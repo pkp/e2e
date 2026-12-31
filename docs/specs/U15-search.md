@@ -62,8 +62,8 @@ shared. <sup>b</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | **Search box** (labelled "Search articles for", "Search preprints for" on a server: the label shows above the box and a screen reader reads it out; the box carries no hint text) | No | The words to look for. Left empty, or holding only spaces, the page behaves as Rule 5 says. Reloaded with results, the box still holds the words searched. |
-| **Advanced filters › Published After** (three selects labelled "Year", "Month", "Day", each starting blank) | No | Keeps only articles published on or after the chosen day; where the site's time zone (Settings that modify behavior; UTC on the test installs) is east of UTC, on or after the day before it ⚠ [A18](#a18) (Rule 9). The Year list runs from the earliest to the latest publication date of the journal's articles, published or not ⚠ [A15](#a15). All three parts must be chosen: a Year with one or no other part is ignored, and the selects show an earlier date ⚠ [A1](#a1); a Month or Day without a Year is ignored and the selects go blank. The Day list offers 1 to 31 for every month; a day the month lacks rolls over: 31 September is applied as 1 October ⚠ [A14](#a14). {OJS OPS} |
-| **Advanced filters › Published Before** (the same three selects) | No | Keeps only articles published before the chosen day, not on it ⚠ [A2](#a2), and where the site's time zone is east of UTC (Settings that modify behavior) not the day before it either ⚠ [A18](#a18). Same Year list ⚠ [A15](#a15), same all-three-parts rule ⚠ [A1](#a1) and same handling of an impossible day ⚠ [A14](#a14). {OJS OPS} |
+| **Advanced filters › Published After** (three selects labelled "Year", "Month", "Day", each starting blank) | No | Keeps only articles published on or after the chosen day; where the site's time zone (Settings that modify behavior; UTC on the test installs) is east of UTC, on or after the day before it ⚠ [A18](#a18) (Rule 9). The Year list follows the publication dates entered on the journal's articles, published or not (Rule 9) ⚠ [A15](#a15). The Month list reads "Jan" to "Dec" in English on a French page too ⚠ [A24](#a24). All three parts must be chosen: a Year with one or no other part is ignored, and the selects show an earlier date ⚠ [A1](#a1); a Month or Day without a Year is ignored and the selects go blank. The Day list offers 1 to 31 for every month; a day the month lacks rolls over: 31 September is applied as 1 October ⚠ [A14](#a14). {OJS OPS} |
+| **Advanced filters › Published Before** (the same three selects) | No | Keeps only articles published before the chosen day, not on it ⚠ [A2](#a2), and where the site's time zone is east of UTC (Settings that modify behavior) not the day before it either ⚠ [A18](#a18). Same Year list ⚠ [A15](#a15) and Month list ⚠ [A24](#a24), same all-three-parts rule ⚠ [A1](#a1) and same handling of an impossible day ⚠ [A14](#a14). {OJS OPS} |
 | **Advanced filters › By Journal** (a select, first entry blank) | No | On the site-wide Search page of a journal site only (Rule 10): limits the results to one journal, but only on the first page of results, and the select shows blank again after every search [OJS2](#ojs2). Inside a journal the select is absent, and a press or preprint server site never shows one ⚠ [A10](#a10). {OJS} |
 | **"Search"** button | — | Runs the search with the box and filters as they stand. |
 | Press: **search box** (labelled "Search Query" above it) and **"Search"** button, at the foot of the Search page | No | The press's Search page carries only these two controls, under the results, and no Advanced filters [OMP2](#omp2). |
@@ -77,7 +77,11 @@ shared. <sup>b</sup>
    in its header, beside the navigation menu. The link is absent on the
    Search page itself and on the site's own pages outside any journal, and
    the Dashboard, My Submissions and the reviewer dashboard have their own
-   header without it.
+   header without it. In a window narrower than 992 px the link is behind
+   the header's menu button (a screen reader reads "Open Menu"), with the
+   menus
+   ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
+   its Rule 15b).
    The link opens the Search page: breadcrumb and heading "Search",
    the search box, the Advanced filters (on a journal or server) and the
    "Search" button, with the results below. The header link belongs to the
@@ -190,13 +194,17 @@ shared. <sup>b</sup>
    per page" setting says (Settings that modify behavior). Under the list
    sit "{from} - {to} of {total} items" and the page links: "<<" and "<" to
    go back, the page numbers, ">" and ">>" to go forward; the current
-   page's number is plain text among them. Moving between pages keeps the
-   searched words, the date filters and the sort (Rule 14); the box and
-   the filters show them still. The site-wide page's journal choice is not
-   kept (Rule 10). Page links appear only when there is more than one page.
-   A bookmarked or shared address whose page number is beyond the last
-   page shows "No Results" with the searched words kept; one whose page
-   number is not a number gives a completely empty page instead: no
+   page's number is plain text among them. At most ten page numbers show at
+   once, or as many as the journal's "Page links" setting says (Settings
+   that modify behavior), those around the current page: of twelve pages,
+   page 1 shows 1 to 10 and page 7 shows 2 to 11. Moving between pages
+   keeps the searched words, the date filters and the sort (Rule 14); the
+   box and the filters show them still. The site-wide page's journal choice
+   is not kept (Rule 10). Page links appear only when there is more than
+   one page. A bookmarked or shared address whose page number is beyond the
+   last page shows "No Results" with the searched words kept. One whose
+   page number is a word, such as "abc", gives a completely empty page
+   instead when the search finds something or no words are searched: no
    heading, no search form, no message of any kind ⚠ [A13](#a13).
    <sup>g</sup>
 9. **The date filters** {OJS OPS}. On a site whose time zone is UTC or
@@ -215,11 +223,14 @@ shared. <sup>b</sup>
    the month; a day the month does not have is applied, and shown, as the
    following month's date: 31 September becomes 1 October ⚠ [A14](#a14). The
    Year lists run from the earliest to the latest publication date entered
-   on any of the journal's articles, whether or not that article is
-   published: an unpublished article backdated to an earlier year widens
-   the lists ⚠ [A15](#a15). On a journal where no publication date has ever
-   been entered, the lists offer only blank entries and the page still
-   opens, reading "No Results". A press has no date filters [OMP2](#omp2).
+   on any version of the journal's articles, published or not: an
+   unpublished article, a new version not yet published and a version since
+   replaced each widen the lists ⚠ [A15](#a15). On the site-wide page (Rule
+   10) they follow the versions of any journal's articles, whichever
+   journal is chosen under "By Journal". On a journal where no publication
+   date has ever been entered, the lists offer only blank entries and the
+   page still opens, reading "No Results". A press has no date filters
+   [OMP2](#omp2).
    <sup>h</sup>
 10. **Site-wide search.** On a site that hosts several journals, the Search
     page opened at the site level searches every enabled journal at once;
@@ -411,6 +422,10 @@ configuration file (config.inc.php), search section; no screen shows them.
 - **"Items per page"** on the journal's Settings › Website › Setup › Lists
   screen (a required field, 25 unless changed) sets the results-per-page
   count (Rule 8); the setting belongs to *Appearance & theming*. <sup>g</sup>
+- **"Page links"** on the same screen (10 unless changed) sets the most
+  page numbers shown at once (Rule 8); its rules are in
+  [Appearance & theming](U10-appearance-and-theming.md) (its Rule 30).
+  <sup>g</sup>
 - **The publishing mode** on the journal's Distribution settings gates the
   page (Rule 13); the setting belongs to *Subscriptions & open access
   control*. A preprint server's "Posting Mode" on the same screen says
@@ -822,9 +837,11 @@ Left out of the scenarios above, by reason:
   - on the site-wide Search page, a journal chosen under "By Journal" stays selected after the search and its page 2 lists that journal's articles only (Rule 10; OJS2) [report 2026-10-03]
   - on a press and a server, a published book or preprint returned to the workflow keeps its page, its place in the catalog or preprint list and its search result for a visitor (Rule 2; OMP3, OPS4) [report 2026-10-03]
   - a Search address asking for the sort by published date, newest or oldest first, lists the results in date order (Rule 14; A12) [report 2026-10-03]
-  - a Search address whose page number is not a number, on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
+  - a Search address whose page number is a word, such as "abc", on a search that finds something, shows the first page of results (Rule 8; A13) [report 2026-10-03]
   - a search that finds several items gives the screen-reader status line "Found {N} items." with the count, on a journal and on a preprint server (Rule 7; OJS1, OPS1) [report 2026-10-03]
   - a contributor who has a Preferred Public Name is found by their given and family names too (Rule 3; A22): the guard, waits for the fix [incidental 2026-12-18]
+  - in a window narrower than 992 px, the home page's header shows no "Search" until its menu button is pressed; "Search" pressed there opens the Search page, on all three apps (Rule 1) [incidental 2026-12-31]
+  - a search over more than ten pages ("Items per page" at 2 over scenario 6's 27 articles): page 1 shows the page numbers 1 to 10 and no "11", page 7 shows 2 to 11, on all three apps (Rule 8) [incidental 2026-12-31]
 - **Rarely met**:
   - "Items per page" changed on Settings › Website › Setup › Lists, the
     results per page following it (Rule 8, Settings): the Journal Manager
@@ -865,8 +882,9 @@ Left out of the scenarios above, by reason:
   - A1 (a Year without Month and Day ignored, the selects showing an
     unchosen date; Rule 9)
   - A14 (a day the month lacks applied as the next month's date; Rule 9)
-  - A15 (the Year lists following the dates on unpublished articles too;
-    Rule 9)
+  - A15 (the Year lists following the dates on unpublished articles and
+    on every version, and on the site-wide page every journal's; Rule 9)
+  - A24 (the Month lists in English on a French page; Fields)
   - A18 (both date filters working from the day before the chosen day on
     a site whose time zone is east of UTC; Rule 9, Settings)
   - A10 (a press or server site's site-wide page: no picker, no name under
@@ -886,8 +904,8 @@ Left out of the scenarios above, by reason:
     alone, the date sort answering an error page; Rules 8, 14)
   - A17 (a sort the page does not know answering an empty error page;
     Rule 14)
-  - A13 (a page number that is not a number giving a completely empty page;
-    Rule 8)
+  - A13 (a page number that is a word giving a completely empty page, in
+    a journal and site-wide; Rule 8)
   - OMP3 and OPS4 (a book or preprint returned to the workflow, declined
     or not, still listed by Search while its title opens "404 Not Found"
     for a visitor and it is gone from the catalog or preprint list; Rule 2)
@@ -942,6 +960,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A18](#a18) | On a site east of UTC, the Search page's "Published After" and "Published Before" apply the day before the chosen date | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
 | [A19](#a19) | An article, book or preprint imported already published with Native XML is never found by search | 🐞 | medium | issues (claude), 2026-12-07 — re-verified |
 | [A22](#a22) | A contributor who has a Preferred Public Name is no longer found by their given or family name | 🐞 | user-visible | — |
+| [A24](#a24) | The Month lists of both date filters read "Jan" to "Dec" in English on a French page | 🐞 | minor | — |
 | [OJS1](#ojs1) | Screen readers hear a raw code, or "Found one item.", when a search finds several items | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OJS2](#ojs2) | On the site-wide Search page, "By Journal" limits the first page only and never shows as chosen | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS4](#ojs4) | Rebuilding one journal's search index by its path leaves Search empty on every other journal until a full rebuild | 🐞 | medium | — |
@@ -958,7 +977,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A8](#a8) | The page honours refinements that no control on it offers | ❓ | latent | — |
 | [A10](#a10) | The site-wide Search page of a press or server site has no journal picker and names no press or server under its results | ❓ | minor | — |
 | [A14](#a14) | A day the month does not have is offered, and applied as the next month's date | ❓ | minor | — |
-| [A15](#a15) | The Year lists follow the dates entered on unpublished articles too | ❓ | minor | — |
+| [A15](#a15) | The Year lists follow the dates entered on unpublished articles and versions too | ❓ | minor | — |
 | [A16](#a16) | Whether a journal's own configuration should govern its presence on the site-wide Search page | ❓ | latent | — |
 | [A20](#a20) | A search-index job still waiting when its article is deleted fails and is listed among the failed jobs | ❓ | minor · crash: server | — |
 | [A23](#a23) | A keyword or subject typed into the search box no longer finds the article | ❓ | user-visible | — |
@@ -1154,17 +1173,19 @@ Basis: probe, 2026-10-03. <sup>f-a12</sup>
 <a id="a13"></a>
 **A13 — A Search results address whose page number is not a number opens a completely blank page** · 🐞 · low · crash: server.
 A reader who opens a bookmarked or hand-edited Search results address
-whose page number is not a number (`searchPage=abc`) gets a completely
-blank page: no heading, no search form, no message of any kind. The
-server fails on the request because it uses the page number without
-checking that it is a number. OJS's site-wide Search page fails the
-same way as a journal's. On `main` it takes a search that finds
-something; on 3.5 every search fails.
+whose page number is a word (`searchPage=abc`) gets a completely blank
+page: no heading, no search form, no message of any kind. The server
+fails on the request because it uses the page number without checking
+that it is a number. The site-wide Search page fails the same way on all
+three apps. It takes a search that finds something, or no search words at
+all; a search that finds nothing shows its usual page. A value that
+starts with a digit, such as "2x" or "1.5", still opens a results page.
 
 Nothing is lost, and the reader gets back with the browser's back button
 or the journal's address. No link on any page gives such an address, so
 only a typed, mangled or shared one reaches it.
-Basis: probe, 2026-10-03. <sup>f-a13</sup>
+Basis: probe, 2026-10-03; 2026-12-31. <sup>f-a13</sup>
+Report: refresh owed — the drive of 2026-12-31 widens the reach on `main`: a press's and a preprint server's site-wide Search page opens the same blank page, where the report names OJS's site-wide page alone, and so does the Search page with no words searched, on all three apps; the title and the summary row, here and in the report, say "is not a number" where on `main` only a word fails ("2x" and "1.5" open a results page; on 3.5 "2x" fails too); the Cause, `PKPHandler::getRangeInfo()`, is not touched (2026-12-31)
 
 <a id="a14"></a>
 **A14 — An impossible day is offered and rolled into the next month** · ❓ · minor.
@@ -1182,14 +1203,17 @@ Basis: probe. <sup>f-a14</sup>
 <a id="a15"></a>
 **A15 — The Year lists follow unpublished articles' dates too** · ❓ · minor.
 The Year lists under both date filters run from the earliest to the latest
-publication date entered on any of the journal's articles, published or
-not: a submission that has never been published but carries a publication
-date two years back adds those years to the lists, while it stays out of
-the results. A reader who chooses one of those years finds nothing.
+publication date entered on any version of the journal's articles,
+published or not. A submission that has never been published but carries
+a publication date two years back adds those years to the lists, while it
+stays out of the results; so do a new version not yet published and a
+version since replaced. On the site-wide page the lists span every
+journal's dates, also after a search with one journal chosen under "By
+Journal". A reader who chooses one of those years can find nothing.
 Question: should the Year lists be built from published articles only?
 Lean: yes; a year in which the journal published nothing is a dead
 choice.
-Basis: probe. <sup>f-a15</sup>
+Basis: probe, 2026-12-31. <sup>f-a15</sup>
 
 <a id="a16"></a>
 **A16 — Whether a journal's own configuration governs its presence on the site-wide page** · ❓ · latent.
@@ -1295,6 +1319,13 @@ subjects, as it did on 3.5?
 Lean: yes (🐞): it worked on 3.5 and was lost in the 2025 search
 rewrite, which reads as decay rather than a choice.
 Since: 2025-08 (about a year). Basis: probe, 2026-12-18. <sup>f-a23</sup>
+
+<a id="a24"></a>
+**A24 — The Month lists of both date filters stay in English** · 🐞 · minor.
+A reader who uses a journal or server in French gets a French Search form
+("Rechercher", "Filtres avancés"), but the Month lists under both date
+filters read "Jan" to "Dec" in English. The filter itself works.
+Basis: probe, 2026-12-31. <sup>f-a24</sup>
 
 ### OJS
 
@@ -1509,6 +1540,12 @@ role lands on after login (`/dashboard/editorial…`; Author and Translator
 `/dashboard/mySubmissions`; Reviewer `/dashboard/reviewAssignments`; the
 Reader lands on the journal home) has no "Search" link in its header and
 no link ending in `/search` anywhere on it.
+Live-probed 2026-12-31 (Rule 1), OJS, OMP and OPS, two runs, signed out
+(kept script `shared/playwright/checks/U15/I1231/i1231.js`, part
+`narrow`): at 991, 768, 767 and 375 px the "Search" link of the home page
+and of an item's page was not on screen until the header's button, whose
+hidden text is "Open Menu", was pressed; pressed then, it opened the
+Search page. At 992 and 1280 px it stood in the header.
 
 <a id="fn-b"></a>
 **b — the forms.** OJS and OPS: `<app>/templates/frontend/pages/search.tpl`
@@ -1820,6 +1857,14 @@ Stale paging, 2026-09-02, all three apps: `searchPage=1` and `=0` page 1;
 `searchPage=9` beyond the last page → "No Results" (press: "No titles were
 found which matched your search for "uckaharbour"."), the box holding the
 word, no paging line; a non-numeric value is f-a13.
+Live-probed 2026-12-31 (Rule 8), OJS, OMP and OPS, two runs (note a's
+script, part `paging`), 24 hits at 2 a page: page 1 showed the numbers 1
+to 10, page 7 showed 2 to 11, page 12 showed 7 to 12; with "Page links"
+saved as 3, pages 1, 6 and 12 showed 1 to 3, 5 to 7 and 11 to 12.
+Page numbers that are not whole numbers: "abc" is f-a13; "2x" does not
+fail on `main`: it lists the second page's items while the line reads "1
+- 2 of 24 items" and page 1 is marked, and "1.5" does the like; "0" and
+"-1" open page 1.
 
 <a id="fn-h"></a>
 **h — date filters.** Two parsers disagree. Display:
@@ -2434,6 +2479,13 @@ on OJS, OMP and OPS: `…/search/search?query=uckaharbour&searchPage=abc`
 answered status 500 with an empty body (a blank page, no text);
 `searchPage=9` on a one-hit search answered "No Results" with the box
 holding the word.
+Live-probed 2026-12-31, OJS, OMP and OPS, two runs, signed out (note a's
+script, part `paging`): `searchPage=abc` answered status 500 with an
+empty body in a journal, press or server and on the site-wide page, with
+a word that finds something and with an empty box; with a word that finds
+nothing, "No Results" (the press's "No titles were found…"). "2x" and
+"1.5" do not fail (fn-g). On 3.5 every search fails, one that finds
+nothing included, and "2x" fails too.
 Upstream: `pkp/pkp-lib#13982` (open), fix in PRs `pkp/pkp-lib#13984`
 (main) and `pkp/pkp-lib#13983` (3.5), not yet merged (2026-12-07).
 Issue report: [docs/issues/U15-A13-search-text-page-number-blank-page.md](../issues/U15-A13-search-text-page-number-blank-page.md), filed as [pkp-e2e#721](https://github.com/pkp/e2e/issues/721).
@@ -2469,6 +2521,13 @@ published articles and the dated submission stayed unlisted. Whether a
 formerly published article keeps its year after being unpublished was
 not observed; the same query, with `unpublish()` leaving `date_published`
 in place, points to yes.
+Live-probed 2026-12-31, OJS and OPS, two runs, signed out (note a's
+script, part `years`): with one article of 2024 the lists held "2024"; a
+new version of it dated 2009-02-03, unpublished, took them to 2009–2024,
+and they stayed so once that version was published. The site-wide lists
+spanned both contexts, from 2007 with an article of 2007 in the second,
+while the first context's own lists did not move; on OJS a search with a
+journal chosen under "By Journal" left them at 2007–2026.
 
 <a id="fn-f-a16"></a>
 **f-a16** — fn-i. The question was raised on 2026-09-02.
@@ -2613,6 +2672,14 @@ and the subject each listed the item on OJS and OPS, the keyword on OMP
 (no subject was seeded on 3.5's press); the section's or series' name
 gave "No Results" ("No titles were found…" on OMP) on all three, as on
 `main`.
+
+<a id="fn-f-a24"></a>
+**f-a24** — `PKPTemplateManager::smartyHtmlSelectDateA11y()` builds the
+names with PHP's `date('M')`, so no translation can reach them.
+Live-probed 2026-12-31, OJS and OPS, two runs (note a's script, part
+`months`), the site read in French (Canada), no other language driven:
+the form read "Filtres avancés", "De", "À" and "Mois", and both Month
+lists "Jan" to "Dec", before and after a search.
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — fn-g: `templates/frontend/pages/search.tpl` passes `count`

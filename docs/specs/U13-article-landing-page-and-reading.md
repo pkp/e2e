@@ -187,13 +187,15 @@ plugin is on (Settings bullet 4). <sup>h</sup>
 plugin row's "Settings". It opens with the warning "Funding Plugin Not
 Present" ⚠ [OJS2](#ojs2), then these fields. Its "OK", "Cancel" and
 "Close" behave as the "Citation Style Language" window's. When "OK" is
-refused, the window stays open with the message, but its fields show the
-values saved before: whatever was just typed or ticked is gone
-⚠ [OJS7](#ojs7). <sup>k</sup>
+refused, the window stays open with the message. After a wrong society
+"URL" it keeps everything typed. After a refused Scopus or Web of Science
+address, or an index listing that could not be verified, its fields show
+the values saved before, and whatever was just typed or ticked is gone
+⚠ [OJS7](#ojs7). <sup>k</sup> <sup>q15</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| **Society name or acronym**, **URL** | No | Under "Journal Information". Meant for the panel's "Society" row, the name linked to the address [OJS5](#ojs5). An address that is not a web address is refused in the window with "Please enter a valid URL." under the box, and nothing is saved. <sup>k</sup> <sup>q15</sup> |
+| **Society name or acronym**, **URL** | No | Under "Journal Information". Meant for the panel's "Society" row, the name linked to the address [OJS5](#ojs5). An address that is not a web address is refused in the window with "Please enter a valid URL." under the box; nothing is saved, and every value typed in the window stays. <sup>k</sup> <sup>q15</sup> |
 | **Start Date** | No | Under "Exclude by Date": articles submitted before it are meant to get no panel (Rule 19). A date picker (year-month-day); letters cannot be typed. An impossible date such as "2026-99-99" is not refused: "OK" shows "Your changes have been saved." and stores no start date, and the box is empty when the window reopens ⚠ [OJS8](#ojs8). <sup>k</sup> |
 | **Directory of Open Access Journals**, **Google Scholar**, **Latindex**, **MEDLINE** | No | Under "Automated Listing of Indexes in the PFL". Each ticked index is meant to be listed under the panel's "Indexed in". The journal's listing in DOAJ, Latindex and MEDLINE is checked against the index on "OK"; a listing the check cannot confirm is refused, in a notice and not beside the box, with "The journal's indexing in {index} could not be verified. Ensure that your journal is indexed and the appropriate ISSN is configured in Journal Settings." <sup>k</sup> <sup>q15</sup> |
 | **Scopus** and **Web of Science** "URL" | No | Under "Manual Listing of Indexes in the PFL", each with its steps. A Scopus address must have the form of a Scopus source page, a Web of Science address must start with the Master Journal List's address; otherwise "The Scopus URL you entered is not correct. Please read the instructions and try again." ("The Web of Science URL you entered is not correct. Please read the instructions and try again."). <sup>k</sup> <sup>q15</sup> |
@@ -231,8 +233,17 @@ Top to bottom: <sup>j</sup>
    URL Path one, keeping any galley or version part that followed the
    number ⚠ [OPS2](#ops2). <sup>f</sup> <sup>q2</sup>
 2. **Which version the page shows.** The article's address shows the
-   **current version**: the most recently published one. Each older
-   published version has an address of its own, reached from the
+   **current version**: of the published versions, the one of the highest
+   stage and, within that stage, the highest number. The stages run, from
+   the highest, "Version of Record", "Published Manuscript Under Review"
+   (its place read from the code), "Author's Original"; a new version of
+   a preprint is offered "Author's Original" alone. Neither the dates nor
+   the order of publishing matter: with 1.1 dated before 1.0, or 1.0
+   unpublished and published again after 1.1, the address still shows
+   1.1. An "Author's Original 1.0" published after a "Version of Record
+   1.0" {OJS} leaves the address on the Version of Record. Every other
+   published version is an **older version** in this spec, even when it
+   was published later. It has an address of its own, reached from the
    "Versions" list (Rule 8): the article's address followed by
    "/version/" and an id the "Versions" link carries, not the version's
    number ("…/version/68" for "Version of Record 1.0"). The current
@@ -310,8 +321,9 @@ Top to bottom: <sup>j</sup>
      ("2026-09-28 (Author's Original 1.1)"), and the first
      version's own address answers the "404 Not Found" page
      ⚠ [A12](#a12). <sup>g</sup>
-8. **The "Versions" list.** Every published version, the newest first,
-   each as "{date} ({version name})": "2026-09-24 (Version of Record
+8. **The "Versions" list.** Every published version, the current one
+   first and the others after it in the order of Rule 2, whatever their
+   dates, each as "{date} ({version name})": "2026-09-24 (Version of Record
    1.0)", on a preprint server "2026-09-24 (Author's Original 1.0)". The
    version shown is plain text; the current version links to the
    article's address and each older one to its own address (Rule 2). A
@@ -353,22 +365,28 @@ Top to bottom: <sup>j</sup>
       is on (Settings bullet 1);
     - an HTML file {OJS} opens the HTML reader page (Fields), while "HTML
       Article Galley" is on (Settings bullet 2);
-    - an XML file {OJS} opens the journal's page with the article laid out
-      by the eLife Lens reader, while "eLife Lens Article Viewer" is on
-      (Settings bullet 3); the page's own script fails as it loads, so
-      formulas cannot be typeset ⚠ [OJS9](#ojs9);
+    - an XML file {OJS} opens the eLife Lens reader, while "eLife Lens
+      Article Viewer" is on (Settings bullet 3). The reader fills the
+      window: the article at the left, "Contents" and "Info" tabs at the
+      right, and neither the journal's header nor a return arrow nor a
+      "Download". The browser's Back button leads back to the page the
+      link was pressed on. The reader's own script fails as it loads, so
+      a formula written in TeX is missing from the text (one written in
+      MathML shows) ⚠ [OJS9](#ojs9);
     - any other file, or one whose reader is switched off, downloads under
       its file name, and the browser stays on the article's page. On a
       preprint server an HTML or XML galley always downloads [OPS4](#ops4);
     - a remote galley takes the browser to its remote address.
 12. **The readers and older versions.** The return arrow and the title of
     a reader page open the article's address, whichever version the
-    galley belongs to. An older version's galley opens its reader under
-    the notice "This is an outdated version published on {date}. Read the
-    most recent version.", the date written like "2026-09-25" in the PDF
-    reader and like "September 25, 2026" in the HTML reader {OJS}. An
-    older version's PDF reader shows that version's document, and its
-    "Download" saves that version's file.
+    galley belongs to. An older version's PDF or HTML galley opens its
+    reader under the notice "This is an outdated version published on
+    {date}. Read the most recent version.", the date written like
+    "2026-09-25" in the PDF reader and like "September 25, 2026" in the
+    HTML reader {OJS}. An older version's XML galley {OJS} opens in the
+    Lens reader with no notice ⚠ [OJS19](#ojs19). An older version's PDF
+    reader shows that version's document, and its "Download" saves that
+    version's file.
     <sup>d</sup> <sup>e</sup> <sup>q9</sup> <sup>[f-a2](#fn-f-a2)</sup>
     - 12a. **A new version's preview.** On the preview of a new,
       unpublished version (Rule 4), the version's "PDF", and on a journal
@@ -418,12 +436,15 @@ Top to bottom: <sup>j</sup>
       gave a supplementary file, the journal's address followed by
       "article/downloadSuppFile/", the article's number and the file's
       number, opens no file: it answers the "404 Not Found" page, with or
-      without a number after the article's. One case fails instead: typed
-      with nothing after the article's number, on an article that has a
-      file and also a galley with no file of its own (a remote galley, or
-      one saved without an upload), it makes the app fail on the server,
-      and the browser shows an empty page ⚠ [OJS16](#ojs16). On a preprint server the same address answers
-      the "404 Not Found" page. <sup>[f-ojs16](#fn-f-ojs16)</sup>
+      without a number after the article's. In two cases the app fails on
+      the server instead, and the browser shows an empty page
+      ⚠ [OJS16](#ojs16): on an article with a URL Path, every such
+      address, whatever follows the article's number and whatever galleys
+      the article has; and on an article that has a file and also a galley
+      with no file of its own (a remote galley, or one saved without an
+      upload), the address with nothing after the article's number. On a
+      preprint server every such address answers the "404 Not Found"
+      page. <sup>[f-ojs16](#fn-f-ojs16)</sup>
 14. **The "Keywords:", "DOI:" and category lines follow the shown
     version.** An older version's page shows that version's keywords and
     categories; its DOI line is *DOIs*' rule. <sup>c</sup>
@@ -451,9 +472,14 @@ Top to bottom: <sup>j</sup>
       format's and closes the list, without leaving the page. A reload
       shows the primary format again.
     - 15b. **A download.** "Endnote/Zotero/Mendeley (RIS)" or "BibTeX"
-      downloads the citation as a file named after the first 60
-      characters of the version's title, each space written "+", ending
-      ".ris" or ".bib". The RIS file's dates carry a stray "%" ⚠ [A8](#a8).
+      downloads the citation as a file named after the start of the
+      version's title, without its subtitle: the first 60 characters of a
+      plain English title, fewer where letters carry accents and about
+      half as many in Cyrillic. Each space is written "+", and the name
+      ends ".ris" or ".bib". A long Cyrillic title can give a file named
+      "ris" or "bibtex" and nothing more ⚠ [A20](#a20). The RIS file's
+      dates carry a stray "%" ⚠ [A8](#a8), and the "BibTeX" file names a
+      translator as an editor ⚠ [A21](#a21). <sup>h</sup> <sup>q11</sup>
     - 15c. **An article outside a published issue** {OJS}. On an article
       published with no issue (continuous publication), and on one
       published at once into an issue not yet published, the other
@@ -529,11 +555,13 @@ Top to bottom: <sup>j</sup>
       Rule 10). Read from the code (no screen shows it), the kept figures also lapse a day after that first opening. <sup>l</sup>
 <a id="references"></a>
 18. **The "References" block.** A section headed "References" lists the
-    shown version's references, one paragraph each, in list order, with
-    each web address in a reference turned into a link that opens in a
-    new tab. It shows each reference's own text, never the structured
-    details, and appears whenever the version has references, even after
-    the journal switched the References setting off. A version with no
+    shown version's references, one paragraph each, in list order. Each
+    web address that begins "http://", "https://" or "ftp://", in small
+    letters, is a link that opens in a new tab; "www.example.org",
+    "doi:10.1234/abc" and "doi.org/10.1234/abc" stay plain text. The
+    section shows each reference's own text, never the structured details,
+    and appears whenever the version has references, even after the
+    journal switched the References setting off. A version with no
     references shows no "References" heading.
     A trailing "." or "," is left out of a link, but an address written
     inside parentheses takes the closing ")" into its link ⚠ [A10](#a10).
@@ -552,7 +580,7 @@ Top to bottom: <sup>j</sup>
     plugin's "Start Date", is meant to get none. The panel never appears:
     every article's page opens normally without it ⚠ [OJS5](#ojs5). On a
     French (Canada) page, and on a page in any other language the plugin
-    has no labels of its own for (60 of the 78 languages OJS offers), the
+    has no labels of its own for (62 of the 80 languages OJS ships), the
     panel would not show at all ⚠ [OJS3](#ojs3). <sup>k</sup>
     <sup>q13</sup>
 20. **Recommendations** {OJS}. Under the article:
@@ -611,11 +639,14 @@ Top to bottom: <sup>j</sup>
       <sup>[f-a19](#fn-f-a19)</sup>
 22. **The article summary** (Fields). The title and cover open the
     article's address, except where the summary's text lies over the
-    cover, on a screen 768 px wide or wider: on a preprint server's lists
-    the author line, keywords and details line cover a band from just
-    under the title to just under the "Downloads" line (about the middle
-    half of a square cover), on a journal's lists the author line covers
-    its own row; a press there opens nothing ⚠ [OPS9](#ops9).
+    cover, on a screen 768 px wide or wider. A press there opens nothing
+    ⚠ [OPS9](#ops9):
+    - on a preprint server's lists, the author line, keywords and details
+      line cover the band beside them: about half of a square cover for a
+      preprint with a subtitle and keywords, about a quarter without;
+    - on a journal's lists the author line covers its own row, and on its
+      search results the date line covers the next one too.
+
     On search results and category pages the summary leaves out the
     galleys. An issue's table of contents, the home page's "Current Issue"
     included, lists only the main galleys. A journal's "Latest
@@ -630,6 +661,9 @@ Top to bottom: <sup>j</sup>
     and on a preprint server's lists,
     every galley of the current version is shown, one with no file
     included, whose link answers the "404 Not Found" page ⚠ [A4](#a4).
+    A preprint server's lists print the galley links in one row that
+    never wraps, so in a narrow window the last of many stand outside it
+    ⚠ [OPS11](#ops11); the preprint's own page does the same.
     <sup>j</sup> <sup>q7</sup>
 23. **Open peer review** {OJS}. The page carries no reviews. An "Open"
     review can be made public: "Publicly Show Reviewer Comments" ticked
@@ -909,9 +943,9 @@ mail catcher's address and tooling recipe are in the footnote. <sup>s</sup>
      article's page opens. On a preprint server "HTML" downloads
      "preprint.html" and the browser stays on the preprint's page
      ([OPS4](#ops4)) (Fields, the HTML reader page; Rule 11).
-   - **The XML galley** {OJS}: press "XML": a page of the journal opens
-     with the article of "article.xml" laid out by the eLife Lens reader,
-     its text showing ([OJS9](#ojs9)) (Rule 11).
+   - **The XML galley** {OJS}: press "XML": the eLife Lens reader opens
+     and lays out the article of "article.xml", its text showing
+     ([OJS9](#ojs9)) (Rule 11).
    - **A file with no reader**: press "Data": "notes.md"
      ("not-an-image.txt") downloads, and the browser stays on the
      article's page (Rule 11).
@@ -1376,8 +1410,9 @@ Left out of the scenarios above, by reason:
     one, with the browser tab reading the older version's title [report 2026-10-01]
   - the guard for OJS7 (Fields, the settings window; issue report
     `docs/issues/U13-OJS7-publication-facts-settings-refused-save-resets.md`):
-    a refused "OK" in the "Publication Facts Label plugin" settings
-    keeping every value typed in the window {OJS} [report 2026-10-01]
+    an "OK" refused for a Scopus address in the wrong form, in the
+    "Publication Facts Label plugin" settings, keeping every value typed
+    in the window {OJS} [report 2026-10-01]
   - the guard for A1 (Rule 21, scenario 8; issue report
     `docs/issues/U13-A1-french-version-name-raw-key.md`): a page shown
     in French naming each version with its numbers and no
@@ -1434,6 +1469,29 @@ Left out of the scenarios above, by reason:
     written once A13 is fixed: a new version's "PDF" (and, on a journal,
     "HTML") pressed on its preview opening the reader with no outdated
     notice, while an older published version's reader keeps it [incidental 2026-10-02]
+  - an article whose 1.0 is unpublished and published again after 1.1:
+    its address still showing 1.1, "Versions" listing 1.1 above 1.0, and
+    1.0's own address opening under the outdated notice (Rules 2, 5, 8)
+    [incidental 2026-12-31]
+  - an "Author's Original 1.0" published after a "Version of Record 1.0"
+    {OJS}: the article's address still showing the Version of Record, and
+    the Author's Original's own address opening under the outdated notice
+    (Rules 2, 5) [incidental 2026-12-31]
+  - the Lens reader an XML galley opens {OJS}: "Contents" and "Info"
+    showing, no journal header and no "Download", and the browser's Back
+    button returning to the article's page (Rule 11; scenario 2 opens the
+    galley) [incidental 2026-12-31]
+  - the "BibTeX" citation downloaded from an article with a subtitle and
+    an English title, without accents, longer than 60 characters: the
+    file named after the title's first 60 characters, each space written
+    "+", ending ".bib", with no word of the subtitle (Rule 15b)
+    [incidental 2026-12-31]
+  - references holding "www.example.org", "doi:10.1234/abc" and an
+    "ftp://" address: the last alone a link (Rule 18) [incidental 2026-12-31]
+  - a society "URL" that is no web address refused in the "Publication
+    Facts Label plugin" settings window {OJS}, every value typed in the
+    window still there and saved by the corrected "OK" (Fields, the
+    settings window) [incidental 2026-12-31]
 - **Rarely met**:
   - a galley whose component was made a dependent one after the galley
     was built, which the page no longer lists (Rule 10; Settings
@@ -1501,6 +1559,9 @@ Left out of the scenarios above, by reason:
     under the outdated notice, blank-dated or dated; Rule 12a)
   - A7 and A8 (the "ABNT" citation and the RIS file's dates; Rules 15,
     15b)
+  - A20 and A21 (a long Cyrillic title's citation file named "ris" or
+    "bibtex", and a translator named as an editor in the "BibTeX" file;
+    Rule 15b)
   - A14 (the "ABNT" citation's initials, and a journal's without the
     address or access date; Rule 15)
   - A9 (no "Additional Citation Formats" ticked, "More Citation
@@ -1519,16 +1580,17 @@ Left out of the scenarios above, by reason:
   - OPS3 (a galley's number address answering "404 Not Found" on a
     preprint server; Rule 13)
   - OPS10 (a preprint's page, galley or version address requested with
-    a user's API key; Actors, under the table)
+    a user's API key, or with a value that is none; Actors, under the
+    table)
   - OJS14 (an older version's galley typed by its number under the
     version's address, landing on the current version's galley, and a
     new version's galley typed the same way answering "404 Not Found"
     to its preview {OJS}; Rules 13, 13c)
   - OJS15 (an issue's XML galley with "eLife Lens Article Viewer" on
     {OJS}; Settings bullet 3)
-  - OJS16 (the old supplementary-file address typed with nothing after
-    the article's number, on an article with a remote or file-less
-    galley {OJS}; Rule 13d)
+  - OJS16 (the old supplementary-file address on an article with a URL
+    Path, and typed with nothing after the article's number on an article
+    with a remote or file-less galley {OJS}; Rule 13d)
   - A10 (an address in parentheses in a reference; Rule 18)
   - A11 (keywords shown in another order than typed; Fields, the
     landing page and the article summary; scenarios 1 and 10 accept
@@ -1537,6 +1599,8 @@ Left out of the scenarios above, by reason:
     preprint's French keywords label; Rules 8, 9, 21)
   - A19 (the PDF and HTML reader pages laid out left to right in Arabic;
     Rule 21b; Fields, the PDF and HTML reader pages)
+  - OJS19 (an older version's XML galley opened with no notice {OJS};
+    Rule 12)
   - OJS17 and OJS18 (the page numbers' place and a range's order in a
     right-to-left language {OJS}; Fields, the article summary)
   - A4 (a galley with no file, and the additional files, in a preprint
@@ -1544,6 +1608,8 @@ Left out of the scenarios above, by reason:
     current issue; Rule 22)
   - OPS9 (a press on the cover where the summary's text lies over it,
     in a preprint server's lists and a journal's; Rule 22)
+  - OPS11 (the last of many galley links outside a narrow window, in a
+    preprint server's lists and on the preprint's page; Rule 22)
   - OPS6 (the preprint summary's "DOI:" line; Fields, the article
     summary)
   - A3 (the empty chart without "Download data is not yet
@@ -1555,9 +1621,9 @@ Left out of the scenarios above, by reason:
   - OJS5 ("Publication Facts Label plugin" on, and a section marked
     "Will not be peer-reviewed", with no panel either way {OJS};
     Rule 19; Settings bullet 7)
-  - OJS7 and OJS8 (the Publication Facts settings window after a
-    refused "OK", and an impossible "Start Date" {OJS}; Fields, the
-    settings window)
+  - OJS7 and OJS8 (the Publication Facts settings window after an "OK"
+    refused for an index's address or listing, and an impossible "Start
+    Date" {OJS}; Fields, the settings window)
   - OJS2 and OJS3 (the Publication Facts settings window's warning, and
     the panel missing on a French (Canada) page {OJS}; Fields, the
     settings window; Rule 19)
@@ -1614,7 +1680,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-09-24; additions
-2026-09-28, 2026-10-02, 2026-10-05, 2026-10-27, 2026-12-01, 2026-12-08, 2026-12-09 and 2026-12-15), unreviewed unless an entry notes otherwise; the team settles them on spec review.
+2026-09-28, 2026-10-02, 2026-10-05, 2026-10-27, 2026-12-01, 2026-12-08, 2026-12-09, 2026-12-15 and 2026-12-31), unreviewed unless an entry notes otherwise; the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -1630,6 +1696,7 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [A13](#a13) | The PDF or HTML reader opened from a new version's preview calls that version outdated | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A18](#a18) | An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [A19](#a19) | In Arabic, the PDF and HTML reader pages lay out left to right while the article's page runs right to left | 🐞 | minor | — |
+| [A20](#a20) | A citation download of an item with a long Cyrillic title arrives as a file named "ris" or "bibtex" | 🐞 | low | — |
 | [OJS2](#ojs2) | Publication Facts Label settings always warn "Funding Plugin Not Present", for a plugin that no longer exists | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OJS3](#ojs3) | In French (Canada) and every other language without its own labels, article pages show no "Publication Facts" panel | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OJS4](#ojs4) | With "Recommend Articles by Author" on, article pages never show "Most read articles by the same author(s)" | 🐞 | medium · crash: server | issues (claude), 2026-10-01 — re-verified |
@@ -1645,8 +1712,9 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [OJS16](#ojs16) | The old supplementary-file address crashes on an article with a URL Path, a remote galley or a file-less one | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [OJS17](#ojs17) | In Hebrew or Arabic, an issue's table of contents prints page numbers on the wrong side, over covers | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
 | [OJS18](#ojs18) | On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98") | 🐞 | low | issues (claude), 2026-12-21 — re-verified |
+| [OJS19](#ojs19) | An older version's XML galley opens in the Lens reader with nothing saying the version is outdated | 🐞 | low | — |
 | [OPS1](#ops1) | Previewing a new version adds "This is an outdated version published on {the preview day or its saved date}." | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
-| [OPS2](#ops2) | A preprint with a URL Path loses the galley or version part of its ID address; its HTML and other non-PDF downloads answer "404 Not Found" | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
+| [OPS2](#ops2) | A preprint with a URL Path loses the galley or version part of its ID address; its current version's HTML and other non-PDF downloads answer "404 Not Found" | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [OPS3](#ops3) | A galley's ID address answers "404 Not Found" once the galley has a URL Path | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [OPS5](#ops5) | On a preprint server's PDF reader, the return arrow is announced as the code "##article.return##" | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
 | [OPS6](#ops6) | Preprint lists never show a preprint's DOI, though the preprint's own page does | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
@@ -1654,10 +1722,12 @@ Verdicts are the author's judgment (claude, 2026-09-24; additions
 | [OPS8](#ops8) | On a French page the PDF reader's browser tab reads "##article.pageTitle##" | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OPS9](#ops9) | A click on a cover beside its summary text opens nothing, in a journal's issue page and a server's lists | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OPS10](#ops10) | A preprint's page, galley or version address requested with a user's API key fails with an empty page | 🐞 | minor · crash: server | — |
+| [OPS11](#ops11) | In a narrow window, a preprint with many galleys pushes its last links out of the window | 🐞 | low | — |
 | [A3](#a3) | An article with no downloads shows an empty chart instead of "Download data is not yet available." | ❓ | minor | — |
 | [A12](#a12) | Once the first version is unpublished, the page still opens its date line with that version's date | ❓ | minor | — |
 | [A14](#a14) | The "ABNT" citation shortens given names to initials and, on a journal, prints no address or access date | ❓ | minor | — |
 | [A17](#a17) | A screen reader meets two "Downloads" headings, the chart's with nothing to read under it | ❓ | minor | — |
+| [A21](#a21) | The "BibTeX" citation download names a translator as an editor | ❓ | minor | — |
 | [OJS11](#ojs11) | The IEEE citation shown first opens with the number "[1]" | ❓ | minor | — |
 | [OJS13](#ojs13) | "Similar Articles" would leave out an article that shares only some of the keywords | ❓ | latent | — |
 | [OPS4](#ops4) | A preprint server has no HTML or XML reader: those galleys download | ✅ | — | — |
@@ -1955,6 +2025,32 @@ PDF and HTML view pages of a book do the same
 ([Monograph landing page](U69-monograph-landing-page.md)).
 Basis: probe, 2026-12-08; a press's HTML view page 2026-12-09. <sup>[f-a19](#fn-f-a19)</sup>
 
+<a id="a20"></a>
+**A20 — A citation download of an item with a long Cyrillic title arrives as a file named "ris" or "bibtex"** · 🐞 · low.
+A reader who downloads "Endnote/Zotero/Mendeley (RIS)" or "BibTeX" from
+the "How to Cite" block expects a file named after the title, ending
+".ris" or ".bib". With a long title in Cyrillic the browser can save it
+as "ris" or "bibtex", with no title and no extension. The file's content
+is right. Whether it happens depends on the exact title, and nothing on
+screen tells which titles do it: "Сезонные миграции пустельги вдоль
+северного хребта" does it; the same title with "А " in front of it does
+not, and a short title in Cyrillic downloads under its name
+("Сезонные+миграции+пустельги.ris").
+An article's, a preprint's and a press's book page all do it.
+Basis: probe, 2026-12-31. <sup>[f-a20](#fn-f-a20)</sup>
+
+<a id="a21"></a>
+**A21 — The "BibTeX" citation download names a translator as an editor** · ❓ · minor.
+An article, preprint or book with a contributor whose role is
+"Translator" lists that person as an editor in its "BibTeX" file
+("editor={Tolkner, Tomas}"), so a reference manager that reads the file
+has an editor where the work has a translator. The RIS file lists the
+translator apart from the authors, and the "APA", "MLA" and "Chicago"
+citations name them as the translator.
+Question: should the "BibTeX" file name a translator as a translator?
+Lean: yes (🐞); the citations shown beside it do.
+Basis: probe, 2026-12-31. <sup>[f-a21](#fn-f-a21)</sup>
+
 ### OJS
 
 <a id="ojs2"></a>
@@ -1986,12 +2082,13 @@ file per language and stays empty when the page's language has no file
 of its own:
 - French (Canada) and Spanish (Mexico): the labels exist under the base
   language ("fr", "es"), and the page does not look there.
-- 58 more of the 78 languages OJS ships, German, Dutch and Arabic among them: the plugin has no labels at all (read from the code).
+- 60 more of the 80 languages OJS ships, German, Dutch and Arabic among them: the plugin has no labels at all (read from the code).
 With the proposed fix a reader of the first case sees the panel with the
 base language's labels. A reader of the second sees it with English
 labels, or still no panel if the team keeps to no English fallback.
 On `main` this is hidden while the panel never shows ([OJS5](#ojs5)).
-Basis: probe, 2026-10-01. <sup>[f-ojs3](#fn-f-ojs3)</sup>
+Basis: probe, 2026-10-01; the counts, 2026-12-31. <sup>[f-ojs3](#fn-f-ojs3)</sup>
+Report: refresh owed — the drive of 2026-12-31 corrects the counts: OJS ships 80 languages, not 78, and 60 of them, not 58, have no labels at all; the Cause, the label files of `plugins/generic/pflPlugin/pfl/locale/` and `PflPlugin::displayArticlePfl()`, is not touched (2026-12-31)
 
 <a id="ojs4"></a>
 **OJS4 — With "Recommend Articles by Author" on, article pages never show "Most read articles by the same author(s)"** · 🐞 · medium · crash: server.
@@ -2034,19 +2131,23 @@ Basis: probe, 2026-10-01. <sup>[f-ojs6](#fn-f-ojs6)</sup>
 <a id="ojs7"></a>
 **OJS7 — A refused "OK" in the Publication Facts Label settings shows the saved values again, dropping every change just made** · 🐞 · low.
 A journal manager fills in the "Publication Facts Label plugin" settings
-window and presses "OK". When the save is refused (a Scopus or Web of
-Science address in the wrong form, an index listing that cannot be
-verified), the window stays open with the message, but every field
+window and presses "OK". When "OK" is refused for a Scopus or Web of
+Science address in the wrong form, or for a ticked "Directory of Open
+Access Journals", "Latindex" or "MEDLINE" listing that cannot be
+verified, the window stays open with the message, but every field
 shows the value saved before: the address just typed, a box just ticked
 and every other change made in the window are gone.
 The stored settings are untouched. The manager has to enter everything
 again, with the refused field corrected. A manager who corrects only
 the refused field and presses "OK" again gets "Your changes have been
 saved." while the other changes are left out.
-It happens at every refused "OK", on any journal with the plugin on. A
-refusal does not need a mistake: an index listing is also refused when
-the index's server cannot be reached.
-Basis: probe, 2026-10-01. <sup>[f-ojs7](#fn-f-ojs7)</sup>
+It happens at each of these refusals, on any journal with the plugin on.
+A refusal does not need a mistake: an index listing is also refused when
+the index's server cannot be reached. A society "URL" that is no web
+address is refused too ("Please enter a valid URL."), but the window then
+keeps every value typed.
+Basis: probe, 2026-10-01; the society "URL", 2026-12-31. <sup>[f-ojs7](#fn-f-ojs7)</sup>
+Report: refresh owed — the drive of 2026-12-31 narrows "at every refused "OK"" in the Summary: a society "URL" that is no web address is refused in the window before anything is sent, and the window keeps the typed values; the title, here and in the report, is too wide for the same reason, since a refused society "URL" keeps everything; the Cause, `PflPlugin::manage()`, is not touched (2026-12-31)
 
 <a id="ojs8"></a>
 **OJS8 — A typed impossible date, or one in another format, is silently saved as another date or none** · 🐞 · medium.
@@ -2220,8 +2321,10 @@ where the authors should start, and the authors begin further in.
 A journal can correct its own pages with a few lines in its style sheet.
 
 It shows in the default theme, in a window 768 pixels wide or wider, and
-in the same article entries on the home page and in search results.
-Basis: probe, 2026-12-21. <sup>[f-ojs17](#fn-f-ojs17)</sup>
+in the same article entries on the home page, in search results and on
+category pages.
+Basis: probe, 2026-12-21; category pages, 2026-12-31. <sup>[f-ojs17](#fn-f-ojs17)</sup>
+Report: refresh owed — the drive of 2026-12-31 adds category pages (and the site-wide Search page) to the lists the Summary names; the Cause, the default theme's `article_summary.less` and `rtl.less`, is not touched (2026-12-31)
 
 <a id="ojs18"></a>
 **OJS18 — On Hebrew and Arabic pages, an article's page range in an issue's table of contents reads backwards ("71-98")** · 🐞 · low.
@@ -2236,6 +2339,16 @@ No page number is wrong, and a journal can correct its own pages with one
 rule in its style sheet. Persian usage is mixed, and the fix leaves
 Persian pages as they are.
 Basis: probe, 2026-12-21. <sup>[f-ojs18](#fn-f-ojs18)</sup>
+
+<a id="ojs19"></a>
+**OJS19 — An older version's XML galley opens in the Lens reader with nothing saying the version is outdated** · 🐞 · low.
+An older version's PDF and HTML galleys open their readers under "This is
+an outdated version published on {date}. Read the most recent version."
+The same version's XML galley opens in the Lens reader with no notice. A
+reader with a saved link to version 1.0's XML is not told that a newer
+version exists. On the preview of a new, unpublished version the XML
+opens without the notice too, which is right there ([A13](#a13)).
+Basis: probe, 2026-12-31. <sup>[f-ojs19](#fn-f-ojs19)</sup>
 
 ### OPS
 
@@ -2257,18 +2370,27 @@ Basis: probe, 2026-10-06. <sup>[f-ops1](#fn-f-ops1)</sup>
 <a id="ops2"></a>
 **OPS2 — A URL Path cuts the rest of an ID address** · 🐞 · high.
 Once a preprint has a URL Path, an address that uses its ID forwards to
-the URL Path address but drops what came after the ID: a galley's ID
-address opens the preprint's page, and version 1.0's address shows the
-current version's page with no "outdated version" notice (or answers
-"404 Not Found" when the version's ID matches none of the preprint's
-galley IDs), so a reader following a citation of 1.0 reads 2.0 without
-being told. Every galley that downloads rather than opening in a reader
-(an HTML file, any other non-PDF file; a PDF too when the "PDF.JS PDF
-Viewer" plugin is off) passes through such an address, so on that
-preprint those galley links answer "404 Not Found" instead of the file.
-A PDF opens in its reader, whose "Download" works. A journal keeps the
-rest of the address.
-Basis: probe, 2026-10-01. <sup>[f-ops2](#fn-f-ops2)</sup>
+the URL Path address but drops what came after the ID. A galley's ID
+address opens the preprint's page. Version 1.0's address (the preprint's
+number, then "/version/" and the version's ID, Rule 2) does one of three
+things. Versions and galleys are numbered separately, so the version's ID
+can happen to equal the number of one of this preprint's galleys
+(Rule 10b):
+- It equals the number of an older version's galley: the current
+  version's page opens with no "outdated version" notice, so a reader
+  following a citation of 1.0 reads 2.0 without being told.
+- It equals the number of a galley of the current version: that galley
+  opens (a PDF in its reader).
+- It equals no galley's number: the address answers "404 Not Found".
+
+Every galley of the current version that downloads rather than opening
+in a reader (an HTML file, any other non-PDF file; a PDF too when the
+"PDF.JS PDF Viewer" plugin is off) passes through such an address, so on
+that preprint's page those links answer "404 Not Found" instead of the
+file. The same links on an older version's page work. A PDF opens in its
+reader, whose "Download" works. A journal keeps the rest of the address.
+Basis: probe, 2026-10-01; the three outcomes and the older version's page, 2026-12-31. <sup>[f-ops2](#fn-f-ops2)</sup>
+Report: refresh owed — the drive of 2026-12-31 corrects two sentences of the Summary: only the current version's downloading galleys answer "404 Not Found", the same links on an older version's page work; and version 1.0's ID address, when its ID is also a galley's, opens that galley if it is the current version's, and the current version's page only if it is an older one's; the Cause, the redirects in `PreprintHandler::initialize()` and `PreprintHandler::view()`, is not touched (2026-12-31)
 
 <a id="ops3"></a>
 **OPS3 — A galley's ID address stops working** · 🐞 · high.
@@ -2277,6 +2399,7 @@ Found", so a link shared before the URL Path was set breaks. A journal
 forwards the ID address to the URL Path address, though an older
 version's galley lands on the current version's ([OJS14](#ojs14)).
 Basis: probe, 2026-10-01. <sup>[f-ops3](#fn-f-ops3)</sup>
+Report: refresh owed — the report shared with [OPS2](#ops2) owes OPS2's two corrections of 2026-12-31; this entry's own symptom and its Cause in `PreprintHandler::initialize()` are not touched (2026-12-31)
 
 <a id="ops4"></a>
 **OPS4 — No HTML or XML reader on a preprint server** · ✅ · —.
@@ -2337,14 +2460,19 @@ preprints", section, category and search pages), a preprint's cover
 image sits to the right of its author line, keywords and "Downloads …
 Posted" line. On a screen 768 px wide or wider, a click or tap on the
 cover beside those lines does nothing. The dead band runs from just
-under the title to just under the "Downloads" line; on a square cover
-that is about the middle half. Above and below the band the cover opens
-the preprint.
+under the title to just under the "Downloads" line. On a square cover
+that is about half when the preprint has a subtitle and keywords, and
+about a quarter when it has neither. On a low, wide cover it is more than
+half beside a title of one line, and next to nothing beside a title of
+two. Above and below the band the cover opens the preprint.
 A journal's issue page and its other article lists do the same in the
-row of the author line, about an eighth of a square cover's height.
+row of the author line, about an eighth of a square cover's height, and
+its search results in the row of the date too, together nearly a
+quarter.
 The title and the rest of the cover still open the page, so readers get
 there with a second click.
-Basis: probe, 2026-10-01. <sup>[f-ops9](#fn-f-ops9)</sup>
+Basis: probe, 2026-10-01; the band's size and search results, 2026-12-31. <sup>[f-ops9](#fn-f-ops9)</sup>
+Report: refresh owed — the drive of 2026-12-31 corrects the Summary's "about the middle half": the band is about half of a square cover beside a subtitle and keywords and about a quarter without them, and on a low, wide cover it depends on the title's lines; on a journal's search results the date's row is dead too; the Cause, the styles of `.meta` and `.cover` in `preprint_summary.less` and `article_summary.less`, is not touched (2026-12-31)
 
 <a id="ops10"></a>
 **OPS10 — A preprint's page requested with a user's API key fails** · 🐞 · minor · crash: server.
@@ -2355,11 +2483,25 @@ journal gives it (Actors & permissions, under the table). On a preprint
 server the app fails on the server instead and the browser shows an
 empty page with no title. It happens whoever owns the key (the Journal
 Manager, the submission's Author, a Reader) and whether the preprint is
-posted or not, so even a posted preprint's page fails. No screen sends the
+posted or not, so even a posted preprint's page fails. A value that is no
+API key, or none after "Bearer", fails the same way. No screen sends the
 header, so readers and editors in the browser never meet it; an
 application that uses an API key to fetch preprints gets nothing, and
 nobody gains access.
-Basis: probe, 2026-12-15. <sup>[f-ops10](#fn-f-ops10)</sup>
+Basis: probe, 2026-12-15; a value that is no key, 2026-12-31. <sup>[f-ops10](#fn-f-ops10)</sup>
+
+<a id="ops11"></a>
+**OPS11 — In a narrow window, a preprint with many galleys pushes its last links out of the window** · 🐞 · low.
+On a preprint server's home page, "Archives" and section pages, a
+preprint's galley links stand in one row that never wraps. In a window
+375 px wide, a preprint with six galleys makes the page 576 px wide, and
+the last links are reached only by scrolling sideways. One, two or three
+galleys fit. In Arabic, Persian and Hebrew the row sticks out at the
+left. The preprint's own page does the same with four main galleys, one
+of them with its language in brackets, at 375 and at 768 px. The reader
+expects the links to go on in a second row, as they do on a journal's
+lists.
+Basis: probe, 2026-12-31. <sup>[f-ops11](#fn-f-ops11)</sup>
 
 ### Retired
 
@@ -2479,6 +2621,11 @@ the published page and galley and got "404 Not Found" on the three
 unpublished addresses, as the Reader signed in does. On the server all
 five answered 500 for each key (note f-ops10). Signed in without the
 header, the same three users got what Actors row 2 says on both apps.
+Live-probed 2026-12-31 (OPS10), two runs on a scratch server: note
+f-ops10. The journal, the control, opened the page, a galley, its
+download and an older version's address with the manager's and a Reader's
+key, gave a page headed "Error" for a value that is no key, and ignored
+an empty one.
 
 <a id="fn-q1"></a>
 **q1** — Live-probed 2026-09-25 (Actors preamble, row 1), OJS and OPS:
@@ -2761,6 +2908,23 @@ notice; on the server `…/{n}/version/{v1}` went to `…/i05c/{v1}`, "404
 Not Found", and `…/{n}/{print galley}` to the preprint's page. The
 version's "Publication Settings" ("Preprint entry") page showed "URL
 Path" holding "i05c" on both versions.
+Live-probed 2026-12-31 (Rules 2, 8), OJS and OPS, two runs each on
+scratch contexts (kept script
+`shared/playwright/checks/U13/I1231/i1231.js`, part
+`current`): with 1.1 dated 2023-01-10 beside 1.0 dated 2024-03-01 the
+article's address showed 1.1, "Versions" read 1.1 above 1.0, and 1.0's
+address opened under "This is an outdated version published on
+2024-03-01. Read the most recent version."; 1.0 unpublished, then
+published again last, changed none of it. OJS: an "Author's Original
+1.0" published that day beside a "Version of Record 1.0" of 2024 left the
+address on the Version of Record, stood last under "Versions" and opened
+under the outdated notice at its own address; a "Version of Record 1.1"
+then took the address. OPS's "Create New Version" window offered
+"Author's Original (AO)" alone. By the code,
+`Repository::getCurrentPublicationIdByPublications()` takes the last
+published one of the publications, which come ordered by version stage,
+major and minor number; the place of "Published Manuscript Under Review"
+was read there and not driven.
 
 <a id="fn-q3"></a>
 **q3** — Live-probed 2026-09-25 (Rules 3, 4; A5; OPS1), OJS and OPS:
@@ -2931,6 +3095,14 @@ downloaded `article.xml` on the server; `notes.md` / `not-an-image.txt`
 downloaded with the browser on the article's page; the remote galley
 landed on its remote address. With "PDF.JS PDF Viewer", "HTML Article
 Galley" or "eLife Lens Article Viewer" unticked, its galley downloaded.
+Live-probed 2026-12-31 (Rule 11), OJS, two runs, signed out (note q2's
+script, part `lens`): the XML galley's page held one block, Lens's
+`div#container`, over the whole 1280 × 900 window, with "Contents" and
+"Info", no journal header and no link to the article or the file (the
+script replaces the journal page the template prints); Back returned to
+the page the galley was pressed on. The test file has no references, so
+whether a "References" tab shows was not seen. The script error of OJS9
+showed at every opening.
 
 <a id="fn-q9"></a>
 **q9** — Live-probed 2026-09-25 (Rule 12; A2), OJS and OPS, an article
@@ -2985,6 +3157,8 @@ stored `date_published` 2026-11-20, the PDF reader read "This is an
 outdated version published on 2026-11-20. Read the most recent
 version." on both, and OJS's HTML reader "This is an outdated version
 published on November 20, 2026. Read the most recent version."
+Live-probed 2026-12-31 (Rules 12, 12a; A13, OJS19), OJS, two runs: note
+f-ojs19.
 
 <a id="fn-q10"></a>
 **q10** — Live-probed 2026-09-25 (Rule 13; OPS3), OJS and OPS, signed
@@ -3113,6 +3287,12 @@ Abbr."); "ACS", "IEEE" and "Vancouver" printed the server's name. With
 "APA" still printed the old name. The record is pkp/pkp-lib#7527's (the
 context identity stored on the publication, which the plugin's
 `getLocalizedContextAbbreviation()` reads).
+Live-probed 2026-12-31 (Rule 15b; A20, A21), OJS, OMP and OPS, two runs
+(note q2's script, part `files`): "Reed beds" with the subtitle "A field
+study" saved "Reed+beds.ris" while the citation printed both; a
+78-letter English title was cut at 60 characters, "Études des relevés de
+la forêt boréale près de Montréal en été 2026" at 54, a Cyrillic title
+at 32: the cut is at 60 bytes (note h).
 
 <a id="fn-i"></a>
 **i** — Settings window: `CitationStyleLanguageSettingsForm.php` with
@@ -3274,6 +3454,13 @@ coliforms isolated from nosocomial infections in a hospital in Isfahan,
 Iran", which has none either, showed no heading on either side. A preprint
 given the one reference "Ridge, A. (2021). Tide tables u42r9." in a new
 posted version showed "References" over that reference on both sides.
+Live-probed 2026-12-31 (Rule 18; A10), OJS and OPS, a press's book page
+as the control, two runs (note q2's script, part `refs`): of 14
+references, the `http://`, `https://` and `ftp://` addresses were links
+opening a new tab; `ftps://`, "www.example.org/six", "doi:10.1234/seven",
+"doi.org/10.1234/eight", `mailto:`, `urn:` and "HTTPS://" in capitals
+stayed text; a ";" or ":" after an address went into its link. An
+`sftp://` address was linked from its second letter on, as `ftp://…`.
 
 <a id="fn-k"></a>
 **k** — Publication Facts Label: `plugins/generic/pflPlugin/PflPlugin.php`
@@ -3318,6 +3505,11 @@ Reader, after a full valid save, with "Start Date" 2099-01-01 or
 2020-01-01, with "Will not be peer-reviewed" ticked or unticked, and on
 the French page, which fetched no label file either. Each page answered
 normally; the server log recorded the plugin failing in both its hooks.
+Live-probed 2026-12-31 (Rules 19, 20; OJS4, OJS5, OJS10), OJS, two runs:
+with this plugin, "Recommend Articles by Author" and "Recommend Similar
+Articles" all on, and a second article by the same contributor with the
+same keyword, the article's page showed no "Publication Facts" and
+neither list.
 
 <a id="fn-q15"></a>
 **q15** — Live-probed 2026-09-25 (Fields, the settings window; OJS7;
@@ -3339,6 +3531,12 @@ with their messages, in a notice and in the window;
 each refusal the window showed the saved values: the stored Scopus
 address in place of the typed one, "Directory of Open Access Journals"
 unticked again. "Cancel" after a change stored nothing.
+Live-probed 2026-12-31 (OJS7), OJS, two runs (note q2's script, part
+`pfl`): with a society name typed and "Google Scholar" ticked, "not a
+url" in the society "URL" was refused with no request sent, every value
+stayed, and the corrected "OK" saved them all; a wrong Scopus address
+(one request) put the stored society name back; with both wrong, the
+window's own refusal came first and nothing was lost.
 
 <a id="fn-n"></a>
 **n** — Recommendations: `plugins/generic/recommendByAuthor/RecommendByAuthorPlugin.php::callbackTemplateArticlePageFooter()`
@@ -3866,6 +4064,25 @@ failed with "PDFJS is not defined" on every visit, the known fault of
 [Monograph landing page](U69-monograph-landing-page.md#a23), its A23.
 Arabic was unticked and removed from the site after the runs.
 
+<a id="fn-f-a20"></a>
+**f-a20** — Note h: `downloadCitation()` cuts the title at 60 bytes, not
+60 letters, and a Cyrillic letter takes two. It happens when the cut
+falls inside a letter: the browser cannot read the name left, and saves
+the file under the format's own name. Live-probed
+2026-12-31, OJS, OMP and OPS, two runs (note q2's script, part `files`),
+in Chromium: the title A20 quotes saved "ris" and "bibtex"; with "А " in
+front, "А+Сезонные+миграции+пустельги+вд.ris"; the short one
+"Сезонные+миграции+пустельги.ris".
+
+<a id="fn-f-a21"></a>
+**f-a21** — `citation-styles/bibtex.csl` prints editors and translators
+in one field (its macro `editor-translator`). Live-probed 2026-12-31,
+OJS, OMP and OPS, two runs (note q2's script, part `files`), a
+contributor added with the role "Translator" and the plugin's settings
+never saved: "editor={Tolkner, Tomas}" in the "BibTeX" file, "A4  -
+Tolkner, Tomas" in the RIS file, "Trans." in "APA" and "translated by"
+in "MLA" and "Chicago"; "Vancouver" leaves the translator out.
+
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — `CitationStyleLanguagePlugin::getTemplateData()` passes
 `issueId` only when `ArticleHandler` has an issue;
@@ -3921,10 +4138,12 @@ Live-probed 2026-09-25 (note q13): the French page showed no panel and
 fetched no label file, the same as the English page. Walked 2026-10-01
 on PKP's default test data, OJS 3.5 and `main` with OJS5's fix applied:
 the English page showed the panel and the French (Canada) page none.
-The folder holds 18 label files, and 60 of the 78 languages OJS ships
+The folder holds 18 label files, and 62 of the 80 languages OJS ships
 have none of their own: `fr_CA` and `es_MX`, whose labels sit under the
-base language (`fr`, `es`), which the fetch never tries, and 58 more
-with no labels at all (code).
+base language (`fr`, `es`), which the fetch never tries, and 60 more
+with no labels at all (the files read from the folder). Counted
+2026-12-31, OJS: "Install Locale" offered 78 languages on a site that
+already had two, English and French (Canada), 80 in all.
 Issue report: [pkp-e2e#236](https://github.com/pkp/e2e/issues/236) ([docs/issues/U13-OJS3-publication-facts-panel-missing-without-label-file.md](../issues/U13-OJS3-publication-facts-panel-missing-without-label-file.md)).
 
 <a id="fn-f-ojs4"></a>
@@ -3957,6 +4176,8 @@ Issue report: [pkp-e2e#239](https://github.com/pkp/e2e/issues/239) ([docs/issues
 <a id="fn-f-ojs7"></a>
 **f-ojs7** — Live-probed 2026-09-25, note q15: after a refused "OK" the
 window reloaded its fields from the saved settings.
+Live-probed 2026-12-31, note q15: a wrong society "URL" is refused by the
+window before anything is sent.
 Issue report: [pkp-e2e#227](https://github.com/pkp/e2e/issues/227) ([docs/issues/U13-OJS7-publication-facts-settings-refused-save-resets.md](../issues/U13-OJS7-publication-facts-settings-refused-save-resets.md)).
 
 <a id="fn-f-ojs8"></a>
@@ -4111,6 +4332,13 @@ out, on the default dataset: with an `old-supp-id` stored for each "PDF",
 `/17/209` answered "404 Not Found" and `/1/210`, article 1 having a URL
 Path, was forwarded to `/mwandenga-signalling-theory/210`, which answered
 500 (`PKP\submission\Repository::get()`, a string given for its `int`).
+Live-probed 2026-12-31 (Rule 13d), OJS, two runs, as a visitor, a Reader
+and the Journal Manager (note q2's script, part `supp`): on an article
+with a URL Path, with a PDF galley and with no galley at all, 500 with
+nothing, the file's id, the galley's id and 999999 after the number, and
+by the path itself; on one with a PDF and a remote galley, 500 with
+nothing after the number and 404 otherwise; on one with a PDF alone, or
+no galley, 404. OPS answered 404 every time.
 Issue report: [pkp-e2e#1346](https://github.com/pkp/e2e/issues/1346) ([docs/issues/pkp-lib-8004-old-supplementary-file-links-not-found.md](../issues/pkp-lib-8004-old-supplementary-file-links-not-found.md)).
 
 <a id="fn-f-ojs17"></a>
@@ -4125,6 +4353,11 @@ Live-probed 2026-12-21 on OJS `main` `dee1cf2291` and 3.5, the default
 dataset, 1280 wide, signed out: with a cover on article 1, "71-98"
 stands on it in Hebrew and Arabic and clear of it in English, on the
 issue's page, the home page and search alike.
+Live-probed 2026-12-31, OJS, two runs, signed out, Arabic, Persian and
+Hebrew (kept script `shared/playwright/checks/U16/I1231/i1231.js`):
+"71-98" lay on the cover at 1280 and 768 px on the home page, the issue's
+page, a category's page, the Search page and the site-wide Search page;
+not at 767 or 375 px, and not in English.
 Issue report: [pkp-e2e#1266](https://github.com/pkp/e2e/issues/1266) ([docs/issues/U13-OJS17-rtl-toc-page-numbers-wrong-side.md](../issues/U13-OJS17-rtl-toc-page-numbers-wrong-side.md)).
 
 <a id="fn-f-ojs18"></a>
@@ -4146,6 +4379,16 @@ to right "fine for Persian (and Hebrew)". Persian usage is mixed.
 `PKPPublication::getPageArray()` reads an en dash as a hyphen.
 Issue report: [pkp-e2e#1267](https://github.com/pkp/e2e/issues/1267) ([docs/issues/U13-OJS18-rtl-toc-page-range-order.md](../issues/U13-OJS18-rtl-toc-page-range-order.md)).
 
+<a id="fn-f-ojs19"></a>
+**f-ojs19** — `lensGalley`'s `templates/articleGalley.tpl` prints no
+outdated notice, where `htmlArticleGalley` and `pdfJsViewer` print one.
+Live-probed 2026-12-31, OJS, two runs (note q2's script, part `lens`):
+version 1.0's XML opened with no notice, its PDF under "…published on
+2024-03-01. …" and its HTML under "…published on March 1, 2024. …". On a
+new version's preview the PDF and HTML carried the notice (A13) and the
+XML none. The script error at that opening is OJS9's and not behind the
+missing notice.
+
 <a id="fn-f-ops1"></a>
 **f-ops1** — Note f: `preprint_details.tpl` shows the outdated notice
 whenever the shown publication is not the current one, previews
@@ -4164,6 +4407,17 @@ galley. Live-probed 2026-09-25 (note q2): on the URL-Path preprint the
 HTML link went from `…/view/probe-path/{galley}` to
 `…/download/{number}/{galley}` to `…/download/probe-path`, "404 Not
 Found", while the PDF opened its reader.
+Live-probed 2026-12-31, OPS, two runs, signed out (note q2's script, parts
+`opsaddr` and `copy`): on the current version's page of a preprint with a
+URL Path the HTML and text links answered 404 and the PDF opened its
+reader; on version 1.0's page the HTML and text downloaded and the PDF
+opened; with "PDF.JS PDF Viewer" off, the current page's PDF answered 404
+and the older page's downloaded. `copy`, on a server whose id counters
+were set to make each case: version 1.0's number address opened the
+current page with no notice when its id was also an older galley's, the
+current version's PDF reader when it was that galley's, and answered 404
+otherwise; the URL Path form of the address showed 1.0 under its notice
+in all three. On OJS every link and address worked.
 Issue report: [pkp-e2e#203](https://github.com/pkp/e2e/issues/203) ([docs/issues/U13-OPS2-OPS3-ops-number-address-url-path.md](../issues/U13-OPS2-OPS3-ops-number-address-url-path.md)).
 
 <a id="fn-f-ops3"></a>
@@ -4212,6 +4466,13 @@ opened the preprint, the rest of the band (beside the author line, the
 keywords and the details line) opened nothing; on the journal's current
 issue page the author line's row, 25 px, opened nothing and the cover's
 middle opened the article. A press's catalog has no such band.
+Live-probed 2026-12-31, OJS and OPS, two runs, scanned and pressed (note
+q2's script, part `cover`), a square cover drawn 200 px tall at 1280 px:
+OPS, all six lists, 99 px dead with a subtitle and keywords, 56 px
+without; OJS, 26 px on the home, issue and category pages, 46 px in
+search results. A cover 200 × 50: 0 to 6% dead beside a two-line title,
+52 to 62% beside a one-line one. The same at 768 px; no dead part at 767
+and 375 px.
 Issue report: [pkp-e2e#216](https://github.com/pkp/e2e/issues/216) ([docs/issues/U13-OPS9-preprint-summary-cover-middle-dead.md](../issues/U13-OPS9-preprint-summary-cover-middle-dead.md)). The team's copy for OPS is `pkp/pkp-lib#13775` (2026-11-10).
 
 <a id="fn-f-ops10"></a>
@@ -4233,6 +4494,26 @@ keys); the server log read "PHP Fatal error: Uncaught Error:
 Firebase\JWT\JWT::decode(): Argument #3 ($headers) could not be passed
 by reference in …/pages/preprint/PreprintHandler.php" each time. No
 answer carried the secret.
+Live-probed 2026-12-31, OPS, two runs on a scratch server (note q2's
+script, part `keys`): a posted preprint's page, galley, download and
+version address each answered 500 with an empty body to the manager's
+key, a Reader's key, "notakey" and an empty value after "Bearer", and 200
+with no header and with a header of another kind. OJS, the control: note b.
+
+<a id="fn-f-ops11"></a>
+**f-ops11** — OPS `plugins/themes/default/styles/objects/preprint_summary.less`
+and `preprint_details.less` lay the galley links out with
+`flex-flow: row nowrap`, OJS's `article_summary.less` with `row wrap`.
+Live-probed 2026-12-31, OPS, two runs (note q2's script, part `wide`): on
+the home page, "Archives" and a section page six galleys ("PDF", "HTML",
+"HTML (French (Canada))", "Data", "Notes", "Remote") made the page 576 px
+wide at 320, 375 and 414 px, the last link coming into a 375 px window
+after scrolling 201 px; one, two and three galleys fitted, four and five
+were not tried there; at 768 px the lists fitted. The preprint's own page
+was 399 px wide at 375 and 847 at 768. Category and search lists carry no
+galleys and fitted. In Arabic, Persian and Hebrew at 375 px the lists'
+row stood out at the left (320 px in Arabic); at 768 px it fitted. On
+OJS the links wrapped and no page was wider than the window.
 
 ## Reference — entry points & surfaces
 

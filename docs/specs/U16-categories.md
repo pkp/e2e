@@ -136,6 +136,10 @@ bold, each with a box, and every branch open; then "Save". <sup>f</sup>
 | "Subcategories" | a list of links, one per sub-category directly under this one; absent when there is none | Rule 2 <sup>g</sup> |
 | "All Items" ("All Books" on a press) | a heading drawn on a press; on a journal and a preprint server only a screen reader hears it. Under it the published items placed in the category, each shown as its summary, then the page links | Rules 8–10 <sup>g</sup> |
 
+Read in Arabic, Hebrew or Persian, in a window 768 px wide or wider, a
+journal's or a preprint server's page scrolls sideways far past its
+content ⚠ [A29](#a29). <sup>f-a29</sup>
+
 **The "Browse" block** (the sidebar; Rules 14, 15). Headed "Browse", with
 the line "Categories" and the journal's categories as links under it. A
 press's block may also carry "New Releases" and a "Series" list. On a
@@ -1069,6 +1073,8 @@ Left out of the scenarios above, by reason:
   - A25 (a category's picture kept without its file ending; Rule 12)
   - A27 (a new version published without a category its earlier version
     had, the article still listed on that category's page; Rule 8b)
+  - A29 (a category's page read from right to left, scrolling sideways
+    into empty page; Fields, a category's page)
   - OMP3 (the press's "Browse" for a screen reader; Fields, the "Browse"
     block)
   - OMP4 (the press's "Browse" block with all three "Settings" boxes
@@ -1133,6 +1139,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A24](#a24) | A damaged PNG as a category's "Cover Image" fails "Save" halfway, with "An unexpected error has occurred"; a new category is saved without the picture | 🐞 | medium · crash: server | issues (claude), 2026-12-30 — re-verified |
 | [A25](#a25) | A manager's category picture is stored as a file with no extension | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
 | [A27](#a27) | A category's page keeps listing an article whose current version left the category | 🐞 | user-visible | — |
+| [A29](#a29) | A category's page read from right to left scrolls sideways into empty page | 🐞 | minor | — |
 | [OMP2](#omp2) | A press's "Browse" block lists sub-categories in one alphabetical run, not under their parents | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP3](#omp3) | A press's "Browse" block title is not a heading, so screen-reader users cannot reach it by heading | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP4](#omp4) | A press's "Browse" block with nothing to list still shows as an empty box | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
@@ -1457,6 +1464,16 @@ longer claims to belong there, and the editor can take it off only by
 unpublishing the earlier version. Released versions list an article by
 its current version's categories alone: regression, not choice.
 Since: 2026-01-09 · Basis: probe, 2026-12-04; the regression, code reading. <sup>f-a27</sup>
+
+<a id="a29"></a>
+**A29 — A category's page read from right to left scrolls sideways into empty page** · 🐞 · minor.
+A visitor who reads a journal or a preprint server in Arabic, Hebrew or
+Persian and opens a category's page should see a page as wide as the
+window. Instead, in a window 768 px wide or wider, it scrolls sideways
+into about 2000 px of empty page beside its content. Everything on the
+page can still be read, and at a phone's width the page fits. A press's
+page fits at every width.
+Basis: probe, 2026-12-31. <sup>f-a29</sup>
 
 ### OMP
 
@@ -2786,6 +2803,15 @@ submission `Collector` (`filterByCategoryIds()`), which matches
 released version has it (code; `main` only). Live-probed 2026-12-04:
 note td18. First seen 2026-12-02 on OJS and OPS while driving another
 feature (Article landing page & reading).
+
+<a id="fn-f-a29"></a>
+**f-a29** — Live-probed 2026-12-31, OJS, OMP and OPS, two runs, signed
+out, the site read in Arabic, Hebrew and Persian (kept script
+`shared/playwright/checks/U16/I1231/i1231.js`): on OJS and OPS the
+category's page was 3220 px wide in a 1280 px window (1940 px empty) and
+2748 px in a 768 px one (1980 px empty); at 767 and 375 px it fit, as it
+did at every width in English and on OMP. What reaches past the window
+is the hidden "All Items" heading over the list (note g).
 
 <a id="fn-pr13242"></a>
 **pr13242** — Driven at the PR heads of pkp/pkp-lib#13242 (pkp-lib
