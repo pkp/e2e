@@ -665,7 +665,9 @@ no cleanup fixture.
   stable-3_5_0 has the in-page box alone) flips to the
   cross-status "Search Results" view (`currentViewId=search`), which removes
   the in-page box. A row outside the current view is invisible to the in-page
-  search. Switch view first, or search globally.
+  search. Switch view first, or search globally. A view's address is
+  `currentViewId=<id>`, the ids being the constants of lib/pkp's
+  `DashboardView`; an unknown one opens "Assigned to me" without a word.
 - **Paginated lists accumulate state across runs** on a long-lived DB. Never
   assert presence on an unscoped first page. Search by the test's tag first.
   Drafts, seeded or started on screen, carry a submission date, so a

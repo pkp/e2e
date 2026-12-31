@@ -167,8 +167,8 @@ a key built later is deleted from this list.
   allowed, the "Edit" window's order rule), for the due-yesterday, today and
   tomorrow axis that the stamped weeks settings cannot reach.
 - Submission: OJS `issue` without `published` (the Publication Settings issue
-  assignment of an unpublished article; the key applies only with
-  `published: true`, so an unpublished article in an issue, or one whose
+  assignment of an unpublished article; without `published: true` the key
+  is a 400, so an unpublished article in an issue, or one whose
   Publication Settings must save on a journal with a published issue, is
   assigned on screen).
 - Site: `POST site` `passwordUncompromisedEnabled` and `minPasswordLength`
@@ -2081,7 +2081,9 @@ entry into it; `newExternalReviewRound` (and OMP's `newInternalReviewRound`)
 creates its round but consumes no entry, so that round gets no reviewers, and
 every entry left after the decisions builds a further round of its own.
 `cancelReviewRound`, like the screen, records no decision of its own and
-removes the cancelled round's decisions. On OMP the chain
+removes the cancelled round's decisions; a press's internal round takes
+`cancelInternalReviewRound`, and `cancelReviewRound` answers a bare 500
+there. On OMP the chain
 `sendInternalReview`, `acceptFromInternal`, `requestRevisions` answers 500
 ("Call to a member function getId() on null", `Repository.php`), where
 `sendExternalReview`, `requestRevisions` seeds (not yet traced).

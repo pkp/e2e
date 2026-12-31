@@ -106,7 +106,8 @@ order.
    features' tests run on the refreshed library before the claim check
    starts (`PKP_E2E_LINE=<branch> npm run test:<app>`, or a CI run from
    the build's branch), so a red is the refresh's and not the new
-   feature's. The folder's `NOTES.md` lists the differences every
+   feature's. The copied tests stay on the build's branch until step 8
+   has them green: `main` runs them every night. The folder's `NOTES.md` lists the differences every
    feature meets: read it first, and add one a second feature would
    meet too. The spec's links to what exists
    once (issue reports) are pointed at the root; its links to the

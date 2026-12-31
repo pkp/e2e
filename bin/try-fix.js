@@ -18,7 +18,8 @@
  * `a/classes/…`. It is applied with GNU patch, since lib/pkp and
  * lib/ui-library are submodules a superproject `git apply` cannot reach.
  * A diff that touches lib/ui-library/ or js/ rebuilds the app's JavaScript
- * (`npm run build`, the line's Node) on apply and on revert. One that touches
+ * (`npm run build`, the line's Node) on apply and on revert; one that touches
+ * the Eidos theme rebuilds that theme's dist/. One that touches
  * a `package.json` or `package-lock.json` (the app's or lib/ui-library's, as
  * a dependency update's branch does, DEP-UPDATE.md step 5) first reinstalls
  * the app's node_modules (`npm ci`), on apply and on revert alike.
@@ -61,12 +62,17 @@ function needsBuild(files) {
     return files.some((f) => f.startsWith('lib/ui-library/') || f.startsWith('js/') || f === 'vite.config.js');
 }
 
+// The Eidos theme (OJS) has a Vite build of its own, whose gitignored dist/ is what the pages serve;
+// Tailwind reads the classes to compile from the templates too.
+const EIDOS = 'plugins/themes/eidos';
+const needsEidosBuild = (files) => files.some((f) => f.startsWith(`${EIDOS}/`) && /\.(js|css|vue|ts|json|tpl)$/.test(f));
+
 /** A diff that moves the dependencies: the app's or ui-library's package files. */
 function needsInstall(files) {
     return files.some((f) => /^(lib\/ui-library\/)?package(-lock)?\.json$/.test(f));
 }
 
-function build(app, install = false) {
+function lineEnv() {
     const line = resolveLine();
     const env = {...process.env};
     if (line && line.node) {
@@ -76,6 +82,16 @@ function build(app, install = false) {
             env.PATH = `${nodeBin}:${env.PATH}`;
         }
     }
+    return env;
+}
+
+function buildEidos(app) {
+    console.log(`try-fix: ${app.name}: the Eidos theme's build …`);
+    execFileSync('npm', ['run', 'build'], {cwd: path.join(app.root, EIDOS), stdio: ['ignore', 'ignore', 'inherit'], env: lineEnv()});
+}
+
+function build(app, install = false) {
+    const env = lineEnv();
     if (install) {
         console.log(`try-fix: ${app.name}: npm ci …`);
         execFileSync('npm', ['ci', '--no-audit', '--no-fund'], {cwd: app.root, stdio: ['ignore', 'ignore', 'inherit'], env});
@@ -154,6 +170,7 @@ function apply(diffPath, apps) {
         if (needsBuild(files) || needsInstall(files)) {
             build(app, needsInstall(files));
         }
+        if (needsEidosBuild(files)) buildEidos(app);
         console.log(`try-fix: ${name}${app.line ? ` (${app.line})` : ''}: applied ${path.basename(diffAbs)} to ${files.join(', ')}`);
     }
     settle();
@@ -209,6 +226,7 @@ function revert(apps, diffPath = null) {
         if (needsBuild(rec.files) || needsInstall(rec.files)) {
             build(app, needsInstall(rec.files));
         }
+        if (needsEidosBuild(rec.files)) buildEidos(app);
         reverted = true;
         console.log(`try-fix: ${name}${app.line ? ` (${app.line})` : ''}: reverted ${path.basename(rec.diff)}`);
     }

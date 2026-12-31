@@ -509,16 +509,18 @@ node bin/try-fix.js status [ojs] [omp] [ops]    # exits 1 while a named app (def
   fleets", the reset); on an install already at the version, which the
   upgrade skips, run the migration alone:
   `PKP_CONFIG_FILE=<config> php bin/run-migration.php <app root> '<class>' [down]`.
-- A diff's unit test (REPORT.md "Proposed fix", the guard) runs in the
-  app checkout against a dataset fleet's install:
-  `PKP_CONFIG_FILE=$PWD/config.test.ds<n>.inc.php php lib/pkp/lib/vendor/bin/phpunit -c lib/pkp/tests/phpunit.xml --do-not-cache-result --filter <Test> <file>`
-  (`--do-not-cache-result` keeps the checkout clean).
-  `PKPTestCase::setUp()` points `Config` at the absent `config.inc.php`
-  whatever `PKP_CONFIG_FILE` says, so a test that reads `Config`
-  (`PKPString::stripUnsafeHtml()` does) cannot run here; after a result
-  line, that fatal is the queue provider's. To show the test fails on
-  today's code, apply the diff and put the code file back from
-  `git show HEAD:<path>` for that run, all under the exclusive lock.
+- A diff's unit test (REPORT.md "Proposed fix", the guard) runs in a copy
+  of the app checkout, which needs no lock: `PKPTestCase::setUp()` reads
+  the absent `config.inc.php` whatever `PKP_CONFIG_FILE` says, so in the
+  checkout itself a test that reads `Config`, or runs in a process of its
+  own (every job test), errors with the fix in and out. `rsync` the app
+  root to `.reports/issues/<agent>/unit/` without `node_modules`, `.git`,
+  `cache`, `files*` and `public*`, make an empty `cache/`, copy the
+  dataset fleet's `config.test.ds<n>.inc.php` there as `config.inc.php`,
+  its cache `path` pointed into the copy, then in the copy
+  `php lib/pkp/lib/vendor/bin/phpunit -c lib/pkp/tests/phpunit.xml --do-not-cache-result --filter <Test> <file>`,
+  once without the diff's code change and once with it. Then delete the
+  copy (it takes 800 MB).
 
 ### Dataset fleets
 
