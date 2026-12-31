@@ -2131,7 +2131,11 @@ the ISSNs and publisher (`APP\publication\Publication`). The readers of
 `HasContextIdentityMetadata` (`getLocalizedContextName()`,
 `getLocalizedContextAbbreviation()`, …) return the stamped values, the
 live context's only for an item never stamped; a version inherits the
-stamp and a new major version is stamped again (`clearIdentityMetadata()`).
+stamp, and a new major version is stamped again only while "DOI
+Versioning" is "Yes" (`Repository::version()`, `clearIdentityMetadata()`;
+live-probed 2026-12-31, all three apps, two runs: with "No" a published
+"Major Revision" kept the old name in the page's citation tags, with
+"Yes" it carried the new one).
 Live-probed 2026-10-26 (Rules 7a, 10; Masthead table; all three apps, two
 runs, the plugin on): on a scratch context, an item published before an
 abbreviation was saved and the initials changed to "RPJ" printed the

@@ -57,7 +57,7 @@ engines, indexes and visitors need no account. <sup>b</sup>
 | **Receive a page's search-engine tags and the analytics script** (Rules 7–19) | • whoever can open the page: the tags and the script come with it, and the page's own feature decides who may open it <sup>g</sup> |
 | **Edit and save the "Search Indexing" tab** (Settings › Distribution; Rule 24) | • whoever opens the Settings pages; nobody else <sup>b</sup> <sup>c</sup> |
 | **Edit and save the same form from the Settings Wizard** (Administration › "Hosted Journals", the journal's row arrow › "Settings wizard", first tab "Journal Settings" ("Setup" on a press, "Server Settings" on a preprint server) › side tab "Search Indexing"; Rule 24) | • the Site Administrator alone <sup>b</sup> <sup>q25</sup> |
-| **Enable or disable the three plugins** (Rules 15, 18, 21) | • whoever opens the Settings pages, with each plugin's box on Settings › Website › "Plugins" › "Installed Plugins" under "Generic Plugins"<br>• the Site Administrator, also from the Settings Wizard's "Plugins" tab<br>*Plugins management* owns the list, its confirmations and its messages <sup>a</sup> |
+| **Enable or disable the three plugins** (Rules 15, 18, 21) | • whoever opens the Settings pages, with each plugin's box on Settings › Website › "Plugins" › "Installed Plugins" under "Generic Plugins"<br>• the Site Administrator, also from the Settings Wizard's "Plugins" tab<br>[Plugins management](U62-plugins-management.md) owns the list, its confirmations and its messages <sup>a</sup> |
 | **Open "Google Analytics Plugin"'s "Settings" window and save it** (Rule 20) | • whoever opens the Settings pages, from "Settings" among the plugin row's actions, offered only while the plugin is enabled<br>• the Site Administrator, also from the Settings Wizard's "Plugins" tab, where the arrow of the enabled plugin's row offers "Settings", "Delete" and "Upgrade"; "Settings" opens the same window, showing the journal's number <sup>d</sup> <sup>q22</sup> |
 | **Tick "Google Analytics Plugin" on the site's own Plugins list** (Rule 22) | • the Site Administrator, on Administration › "Site Settings" › "Plugins", a tab that shows while the site hosts two or more journals; the box can be ticked, but no page changes and the row offers no "Settings" ⚠ [A3](#a3) <sup>d</sup> <sup>q24</sup> |
 
@@ -121,7 +121,15 @@ above "Required fields are marked with an asterisk: *". <sup>d</sup>
 
 **What the sitemap lists** (Rule 2), in this order. `{journal
 address}` is the journal's home page address, such as
-`https://example.org/index.php/journal`. <sup>e</sup> <sup>q2</sup>
+`https://example.org/index.php/journal`. A galley's or file's *view
+address* has "view" in it, such as `{journal address}/article/view/12/34`
+("preprint" in place of "article" on a preprint server;
+`{journal address}/catalog/view/12/3/45` on a press); its *download
+address* is the same with "download" in place of "view", and gives the
+file itself. A *remote galley* is one saved with "This galley will be
+available at a separate website." ticked, a *remote format* {OMP} one
+with "This format will be available at a separate website" ticked.
+<sup>e</sup> <sup>q2</sup> <sup>q32</sup>
 
 | Entry | When it is listed | Apps |
 |-------|-------------------|------|
@@ -137,10 +145,10 @@ address}` is the journal's home page address, such as
 | "Search" | always; a press lists no Search page ⚠ [A4](#a4) | OJS OPS <sup>q2</sup> |
 | "Current" and "Archive" | once an issue is published, unless "Publishing Mode" says the journal does not publish online (Rule 2b) | OJS <sup>q4</sup> <sup>q26</sup> |
 | each published issue's page | the same (Rule 2b) | OJS <sup>q2</sup> |
-| each published article's page, followed by its galleys: a PDF galley at its download address, any other at its view page | while the article is published, in a published issue or with "Don't Assign To An Issue" (Rule 2a) | OJS <sup>q3</sup> <sup>q26</sup> |
-| "Catalog", then each published book's page, followed by its chapters' pages and its files: a PDF file at its download address, any other at its view page | always; a chapter while "Show this chapter on its own page…" is ticked for it, at the address the book's page links to (Rule 2c); a file while its format is approved and available and the file is open access or priced | OMP <sup>q2</sup> <sup>q26</sup> |
+| each published article's page, followed by its galleys: a PDF galley at its download address, any other at its view address; a remote galley's view address leads on to the website typed in "URL of remotely-hosted content" | while the article is published, in a published issue or with "Don't Assign To An Issue" (Rule 2a), unless "Publishing Mode" says the journal does not publish online (Rule 2b) | OJS <sup>q3</sup> <sup>q4</sup> <sup>q26</sup> <sup>q32</sup> |
+| "Catalog", then each published book's page, followed by its chapters' pages and its files: a PDF file at its download address, any other at its view address | always; a chapter while "Show this chapter on its own page…" is ticked for it, or while it has a DOI (Settings bullet 15), at the address the book's page links to (Rule 2c); a file while its format is approved and available and the file is open access or priced, its address leading a signed-out visitor to Login in the two cases of Rule 12b (a file for sale, or sign-in required for open access content); no entry for a remote format | OMP <sup>q2</sup> <sup>q26</sup> <sup>q32</sup> <sup>q35</sup> |
 | "New Releases", each series' page, each category's page | always; no category page on a journal or a preprint server [A4](#a4) | OMP <sup>q2</sup> |
-| each posted preprint's page, followed by its galleys: a PDF galley at its download address, any other at its view page | always | OPS <sup>q2</sup> <sup>q6</sup> <sup>q26</sup> |
+| each posted preprint's page, followed by its galleys: a PDF galley at its download address, any other at its view address, which downloads the file (on a preprint with a "URL Path", an HTML galley's ends on "404 Not Found" instead [OPS1](#ops1)); a remote galley's leads on to the website typed in "URL of remotely-hosted content" | always | OPS <sup>q2</sup> <sup>q6</sup> <sup>q26</sup> <sup>q32</sup> |
 
 **What "Google Scholar Indexing Plugin" writes** on a published item's
 page (Rule 12). Each line is a tag named as below whose content is the
@@ -149,12 +157,12 @@ value described. <sup>h</sup> <sup>q14</sup>
 | Tag | Its content | Apps |
 |-----|-------------|------|
 | "gs_meta_revision" | "1.1" | OJS OMP OPS <sup>q14</sup> |
-| "citation_journal_title" | the journal's name in its primary language | OJS <sup>q14</sup> |
-| "citation_journal_abbrev" | "Journal Abbreviation", or without one "Journal Initials", in the primary language | OJS <sup>q14</sup> |
-| "citation_issn" | the "Online ISSN", or without one the "Print ISSN"; on a press the online ISSN of the book's series, when it has one | OJS OMP <sup>q14</sup> |
-| "citation_publisher" | the press's or the server's name in its primary language | OMP OPS <sup>q14</sup> |
-| "citation_author", "citation_author_institution" | one "citation_author" per contributor, in the order of the item's Contributors list, with the contributor's given and family names in the submission's language (the given name alone when the family name was not entered in that language ⚠ [A6](#a6)), also for a contributor whose "Preferred Public Name" the item's page shows in their place ⚠ [A9](#a9); after each, one "citation_author_institution" per affiliation | OJS OMP OPS <sup>q14</sup> <sup>q29</sup> |
-| "citation_title" | the title with its subtitle, in the submission's language | OJS OMP OPS <sup>q14</sup> |
+| "citation_journal_title" | the journal's name in its primary language, as it was when the item was first published (Rule 12c) | OJS <sup>q14</sup> <sup>q33</sup> |
+| "citation_journal_abbrev" | "Journal Abbreviation", or without one "Journal Initials", in the primary language, as they were when the item was first published (Rule 12c) | OJS <sup>q14</sup> <sup>q33</sup> |
+| "citation_issn" | the "Online ISSN", or without one the "Print ISSN", as they were when the item was first published (Rule 12c); on a press the online ISSN of the book's series, when it has one | OJS OMP <sup>q14</sup> <sup>q33</sup> |
+| "citation_publisher" | the press's or the server's name in its primary language, as it was when the item was first published (Rule 12c) | OMP OPS <sup>q14</sup> <sup>q33</sup> |
+| "citation_author", "citation_author_institution" | one "citation_author" per contributor, in the order of the item's Contributors list, with the contributor's given and family names in the submission's language (the given name alone when the family name was not entered in that language ⚠ [A6](#a6)), also for a contributor whose "Preferred Public Name" the item's page shows in their place ⚠ [A9](#a9); an organization under its "Organization Name", an anonymous contributor as "Anonymous"; after each, one "citation_author_institution" per affiliation | OJS OMP OPS <sup>q14</sup> <sup>q29</sup> <sup>q34</sup> |
+| "citation_title" | the title with its prefix and subtitle, its formatting removed, in the submission's language | OJS OMP OPS <sup>q14</sup> <sup>q34</sup> |
 | "citation_language" | the submission language's code, such as "en" | OJS OMP OPS <sup>q14</sup> |
 | "citation_date" | the current version's publication date (Rule 12), written "2024/03/05", unless the article's issue has a year that differs from it: then that year | OJS <sup>q14</sup> <sup>q28</sup> |
 | "citation_online_date" | the current version's date posted (Rule 12), written "2024/03/05" | OPS <sup>q14</sup> <sup>q28</sup> |
@@ -166,9 +174,9 @@ value described. <sup>h</sup> <sup>q14</sup>
 | "citation_abstract_html_url" | the item page's own address, with no language in it | OJS OPS <sup>q14</sup> |
 | "citation_abstract" | the abstract in the submission's language, its formatting removed; an "&" arrives as "&amp;" ⚠ [A7](#a7) | OJS OMP OPS <sup>q14</sup> |
 | "citation_keywords" | one per subject, then one per keyword, in the submission's language | OJS OMP OPS <sup>q14</sup> |
-| "citation_isbn" | each ISBN of the formats whose files are the whole book | OMP <sup>q14</sup> |
-| "citation_pdf_url" | for each PDF galley, its download address; on a press, one for each PDF file of the book (of the chapter, on a chapter's page), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> |
-| "citation_fulltext_html_url" | for each HTML galley, its view address (on a preprint with a "URL Path", an address that ends on "404 Not Found" ⚠ [OPS1](#ops1)); on a press, one for each HTML or XML file of the book (of the chapter, on a chapter's page), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> |
+| "citation_isbn" | each ISBN of the formats whose files are the whole book, once for each such file | OMP <sup>q14</sup> <sup>q35</sup> |
+| "citation_pdf_url" | for each PDF galley, its download address (a remote galley is in neither this tag nor the next); on a press, one for each PDF file given to no chapter (on a chapter's page, one for each of the chapter's; Rule 16), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> <sup>q34</sup> <sup>q35</sup> |
+| "citation_fulltext_html_url" | for each HTML galley, its view address (on a preprint with a "URL Path", an address that ends on "404 Not Found" ⚠ [OPS1](#ops1)); on a press, one for each HTML or XML file given to no chapter (on a chapter's page, one for each of the chapter's; Rule 16), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> <sup>q35</sup> |
 | "citation_reference" | one per reference of the version | OJS OMP OPS <sup>q14</sup> |
 
 **What "Dublin Core Indexing Plugin" writes** {OJS OMP} on a published
@@ -180,8 +188,8 @@ in. <sup>i</sup> <sup>q14</sup>
 |-----|-------------|------|
 | "DC.Contributor.Sponsor" | each "Supporting Agencies" term, per language | OJS OMP <sup>q14</sup> |
 | "DC.Coverage" | "Coverage", per language | OJS OMP <sup>q14</sup> |
-| "DC.Creator.PersonalName" | one per contributor, with the same given and family names as "citation_author" [A6](#a6) [A9](#a9) | OJS OMP <sup>q14</sup> <sup>q29</sup> |
-| "DC.Date.created" | the current version's publication date (Rule 12; on a chapter page, Rule 16), written "2024-03-05" | OJS OMP <sup>q14</sup> <sup>q28</sup> |
+| "DC.Creator.PersonalName" | one per contributor, with the same name as "citation_author" [A6](#a6) [A9](#a9) | OJS OMP <sup>q14</sup> <sup>q29</sup> <sup>q34</sup> |
+| "DC.Date.created" | the current version's publication date (Rule 12; on a chapter's page and on its files' view pages, Rule 16), written "2024-03-05" | OJS OMP <sup>q14</sup> <sup>q28</sup> <sup>q35</sup> |
 | "DC.Date.dateSubmitted" | the day the submission was submitted | OJS OMP <sup>q14</sup> |
 | "DC.Date.issued" | the issue's publication date | OJS <sup>q14</sup> |
 | "DC.Date.modified" | the day of the version's last change | OJS OMP <sup>q14</sup> |
@@ -189,46 +197,51 @@ in. <sup>i</sup> <sup>q14</sup>
 | "DC.Format" | for each galley with a file, the file's type, such as "application/pdf" | OJS <sup>q14</sup> |
 | "DC.Identifier" | the item's "URL Path", or without one its number; on a press's file view page, the book's "URL Path" (or its number), the format's number and the file's number, joined by "/" (Rule 17) | OJS OMP <sup>q14</sup> |
 | "DC.Identifier.pageNumber", "DC.Identifier.articleNumber" | "Pages" and "Article Number", when set; on a press only "DC.Identifier.pageNumber", only on a chapter's file view page (Rule 17) | OJS OMP <sup>q14</sup> |
-| "DC.Identifier.DOI" | the DOI, when the version has one; on a press's file view page, the file's, or without one its chapter's or the book's (Rule 17) | OJS OMP <sup>q14</sup> |
+| "DC.Identifier.DOI" | the DOI, when the version has one; on a chapter's page, the chapter's (Rule 16); on a press's file view page, the file's, or without one its chapter's or the book's (Rule 17) | OJS OMP <sup>q14</sup> <sup>q35</sup> |
 | "DC.Identifier.URN" | the URN ([Identifiers](U44-identifiers.md), Side effects); never on a press's file view page (Rule 17) [OMP7](#omp7) | OJS OMP <sup>q14</sup> |
 | "DC.Identifier.URI" | the item page's own address, with no language in it; on a press's file view page, {journal address}/catalog/book/ followed by the three parts of "DC.Identifier", which opens the book's page (Rule 17) [OMP5](#omp5) | OJS OMP <sup>q14</sup> |
 | "DC.Language" | the submission language's code | OJS OMP <sup>q14</sup> |
-| "DC.Rights" | "Copyright (c) {copyright year} {copyright holder}", worded in the interface language (Rule 14), when the version has a year and has a holder in the submission's language; some items in another language than the journal's primary one have none (Rule 14) ⚠ [→ Publication metadata A28](U40-publication-metadata.md#a28); a second one with the license address, when set | OJS OMP <sup>q14</sup> |
-| "DC.Source" | the journal's name in its primary language | OJS OMP <sup>q14</sup> |
-| "DC.Source.ISSN" | the "Online ISSN", or without one the "Print ISSN"; on a press only on a file's view page, the series' "Online ISSN" alone (Rule 17) | OJS OMP <sup>q14</sup> |
+| "DC.Rights" | "Copyright (c) {copyright year} {copyright holder}", worded in the interface language (Rule 14), when the version has a year and has a holder in the submission's language; some items in another language than the journal's primary one have none (Rule 14) ⚠ [→ Publication metadata A28](U40-publication-metadata.md#a28); a second one with the license address, when set (on a chapter's page and on its files' view pages, the book's; Rule 16) [OMP8](#omp8) | OJS OMP <sup>q14</sup> <sup>q35</sup> |
+| "DC.Source" | the journal's name in its primary language, as it was when the item was first published (Rule 12c) | OJS OMP <sup>q14</sup> <sup>q33</sup> |
+| "DC.Source.ISSN" | the "Online ISSN", or without one the "Print ISSN", as they were when the item was first published (Rule 12c); on a press only on a file's view page, the series' "Online ISSN" alone (Rule 17) | OJS OMP <sup>q14</sup> <sup>q33</sup> |
 | "DC.Source.Issue", "DC.Source.Volume" | the issue's number and volume, each while the issue shows it | OJS <sup>q14</sup> |
 | "DC.Source.URI" | the journal's home page address ⚠ [OJS1](#ojs1) | OJS OMP <sup>q14</sup> |
 | "DC.Subject" | one per subject and one per keyword, per language | OJS OMP <sup>q14</sup> |
-| "DC.Title", "DC.Title.Alternative" | the title with its subtitle in the submission's language; one alternative per other language the title has | OJS OMP <sup>q14</sup> |
+| "DC.Title", "DC.Title.Alternative" | the title with its prefix and subtitle, its formatting removed, in the submission's language; one alternative per other language the title has | OJS OMP <sup>q14</sup> <sup>q34</sup> |
 | "DC.Type" | "Text.Serial.Journal" on a journal; on a press "Text.Book" on the book's and the chapters' pages [OMP3](#omp3) and "Text.Chapter" on every file's view page (Rule 17); then "Type", per language | OJS OMP <sup>q14</sup> |
-| "DC.Type.articleType" | the title of the article's section | OJS <sup>q14</sup> |
+| "DC.Type.articleType" | the title of the article's section, in the journal's primary language | OJS <sup>q14</sup> <sup>q16</sup> |
 
 ## Rules & state
 
 ### The sitemap
 
 1. **Its address.** Every journal has a sitemap at {journal
-   address}/sitemap, from the day it is created, with nothing to
-   enable. A browser shows it as a page of marked-up text: a list of
-   entries, each holding one address and nothing else (no date, no
-   priority). The only link to it on any screen is the word "sitemap" on
-   the "Search Indexing" tab (Fields). <sup>e</sup> <sup>q2</sup>
+   address}/sitemap, from the day it is created, with nothing to enable
+   for it; signed-out visitors reach it once the journal is enabled
+   publicly (Rule 6). A browser shows it as a page of marked-up text: a
+   list of entries, each holding one address and nothing else (no date,
+   no priority). The only link to it on any screen is the word "sitemap"
+   on the "Search Indexing" tab (Fields). <sup>e</sup> <sup>q2</sup>
+   <sup>q31</sup>
 2. **Published work only.** The sitemap lists the pages of the Fields
    table "What the sitemap lists". Of the journal's work it lists only
    what is published: a submission still in the workflow, an article
    scheduled in an issue that is not yet published {OJS}, an unpublished
-   one and another journal's work never appear. A newly published book
-   or preprint is listed at the next load; an unpublished one is gone
-   from it. <sup>e</sup> <sup>q2</sup>
-   - 2a. {OJS} Every published article is listed, whether it sits in a
-     published issue or was published with "Don't Assign To An Issue",
-     each followed by its galleys; an article scheduled in an issue that
-     is not yet published, or unpublished, is not. <sup>q3</sup>
-     <sup>q26</sup>
+   one and another journal's work never appear. A newly published
+   article, book or preprint is listed at the next load. Once
+   unpublished, it is gone at the next load, its galleys or files with
+   it, and once published again it is back. <sup>e</sup> <sup>q2</sup>
+   <sup>q32</sup>
+   - 2a. {OJS} Every published article is listed (Rule 2b has the one
+     exception), whether it sits in a published issue or was published
+     with "Don't Assign To An Issue", each followed by its galleys; an
+     article scheduled in an issue that is not yet published, or
+     unpublished, is not. <sup>q3</sup> <sup>q26</sup>
    - 2b. {OJS} "Current" and "Archive" are listed once the journal has a
      published issue. With "Publishing Mode" set to "OJS will not be
      used to publish the journal's contents online." the sitemap lists
-     no "Current", "Archive" or issue page. <sup>q4</sup> <sup>q26</sup>
+     no "Current", "Archive" or issue page, and no article or galley
+     either. <sup>q4</sup> <sup>q26</sup>
    - 2c. {OMP} A chapter page is listed at the address the book's page
      links to, which stays the same in every version of the book: after
      "Create New Version", and once the new version is published, the
@@ -255,12 +268,14 @@ in. <sup>i</sup> <sup>q14</sup>
    format's and a file's own (a file's "Publisher ID"). A PDF is listed
    at the download address its page's "citation_pdf_url" names (Rule
    12), which carries no language and leads on to the file in the
-   visit's language. On a journal with two or more interface languages,
-   every other address carries the language the sitemap was read in
-   (such as "/en/" after the journal's address), and no other
+   visit's language or, on a press, sends a signed-out visitor to Login
+   in the two cases of Rule 12b (a file for sale, or sign-in required
+   for open access content). On a journal with two or more interface
+   languages, every other address carries the language the sitemap was
+   read in (such as "/en/" after the journal's address), and no other
    language's addresses are listed; the sitemap's own address with no
-   language leads on to the sitemap in the visit's language. <sup>e</sup> <sup>q6</sup>
-   <sup>q26</sup>
+   language leads on to the sitemap in the visit's language.
+   <sup>e</sup> <sup>q6</sup> <sup>q26</sup> <sup>q32</sup>
 5. **The site's index.** The site's own address {site address}/index/sitemap
    (`{site address}` being the part before the journal's path, such as
    `https://example.org/index.php`) lists the sitemap address of every
@@ -323,7 +338,8 @@ in. <sup>i</sup> <sup>q14</sup>
     Indexing Plugin" is enabled {OJS OMP}, it also carries those of
     "What "Dublin Core Indexing Plugin" writes". The tags describe the
     item's current version, its date included, and follow a change to
-    it at the next load. Once a later version is published, the date
+    the item itself at the next load; Rule 12c says when they follow the
+    journal's name. Once a later version is published, the date
     tags ("citation_date" on a journal, "citation_online_date" on a
     preprint server, "citation_publication_date" on a press, and
     "DC.Date.created") carry the later version's day, while the page's
@@ -333,32 +349,60 @@ in. <sup>i</sup> <sup>q14</sup>
     published version's date. On a journal, "citation_date" reads the
     issue's year instead when it differs from that day (Fields), so an
     article in an issue of an earlier year reads that year. Each plugin
-    writes its tags whether or not the other is enabled. On a press,
-    each file address the book's and the chapters' pages name in
-    "citation_pdf_url" and "citation_fulltext_html_url" answers the
-    file itself, with none of the press's pages around it: a browser
-    opening a PDF file's address saves the file, and one opening an
-    HTML file's address shows the file in the browser while "HTML
-    Monograph File" is enabled (Rule 17; a new press has it enabled),
-    and saves it like a PDF file while the plugin is disabled. The one
-    exception is a file for sale ("Direct Sales"): its address sends a signed-out
-    visitor or search engine to the Login page, as the file's own link
-    on the book's page does ([Monograph landing
-    page](U69-monograph-landing-page.md), its Rule 14).
-    <sup>h</sup> <sup>i</sup> <sup>q14</sup> <sup>q27</sup> <sup>q28</sup>
+    writes its tags whether or not the other is enabled. <sup>h</sup>
+    <sup>i</sup> <sup>q14</sup> <sup>q28</sup>
+    - 12a. {OMP} **A file's address in the tags.** Each file address the
+      book's and the chapters' pages name in "citation_pdf_url" and
+      "citation_fulltext_html_url" answers the file itself, with none of
+      the press's pages around it. A browser opening a PDF file's
+      address saves the file. One opening an HTML file's address shows
+      the file while "HTML Monograph File" is enabled (Rule 17; a new
+      press has it enabled), and saves it while the plugin is disabled.
+      <sup>q27</sup> <sup>q28</sup>
+    - 12b. {OMP} **Sent to Login instead.** Two things send a signed-out
+      visitor or search engine opening such an address to the Login
+      page: a file for sale ("Direct Sales"), for that file; and "Users
+      must be registered and log in to view open access content." ticked
+      (Settings bullet 16), for every file the tags name. The file's own
+      link on the book's page does the same ([Monograph landing
+      page](U69-monograph-landing-page.md), its Rules 13c and 14). A
+      signed-in Reader gets the open access file. <sup>q28</sup>
+      <sup>q35</sup>
+    - 12c. **The journal's name in the tags.** The tags name the journal
+      as it was at the moment the item was first published: its name
+      ("citation_journal_title", "citation_publisher", "DC.Source") and
+      on a journal also its abbreviation or initials
+      ("citation_journal_abbrev") and its ISSN ("citation_issn",
+      "DC.Source.ISSN"). A later change on Settings › Journal ›
+      "Masthead" reaches only the items published after it. A new
+      version keeps the old values, except a "Major Revision" made while
+      "DOI Versioning" is "Yes" (Settings bullet 17): once published,
+      its tags carry the current ones. A press's file view pages follow
+      the same rule. The page's "How to Cite" block keeps the old name
+      too ([Journal identity & about
+      pages](U07-journal-identity-and-about-pages.md), Rule 7a).
+      <sup>q33</sup>
 13. **Earlier versions and galleys.** The page of an earlier version
     (its link in the item page's "Versions" list) carries neither
     plugin's tags; it carries a "robots" tag reading "noindex" and a
     "canonical" link to the current version's page instead. A galley's
     view page {OJS OPS} carries no plugin tag, and an earlier version's
     galley page carries the "robots" tag too. On a press, an earlier
-    version's file page (a format's link on that version's page)
-    carries no tag at all: no Dublin Core tag and no "robots" tag.
-    <sup>j</sup> <sup>q15</sup>
-14. **Languages of the tags.** The tags speak the version's submission
-    language, whatever the interface language, except "DC.Rights", whose
-    copyright sentence follows the interface language: "Copyright (c)
-    {copyright year} {copyright holder}" in English, "© {copyright holder}
+    version's chapter page carries the same "robots" tag, and its
+    "canonical" link names the current version's book page, not the
+    chapter's. On a press whose "DOI Versioning" is "No", as on a new
+    press, the earlier version's page of a chapter that has no DOI in
+    that version shows a blank server error page instead ⚠ [→ Monograph
+    landing page A19](U69-monograph-landing-page.md#a19). An earlier
+    version's file page (a format's link on that version's page) carries no tag at
+    all: no Dublin Core tag and no "robots" tag. <sup>j</sup>
+    <sup>q15</sup>
+14. **Languages of the tags.** The item's own values are in the
+    version's submission language, whatever the interface language; the
+    journal's name and abbreviation and the section's title are in the
+    journal's primary language. "DC.Rights" alone follows the interface
+    language: its copyright sentence reads "Copyright (c) {copyright
+    year} {copyright holder}" in English, "© {copyright holder}
     {copyright year}" in French. An item in a language other than the
     journal's primary one has no such sentence when its Copyright Holder
     was filled in at publishing from "Author" (Settings › Distribution ›
@@ -380,33 +424,50 @@ in. <sup>i</sup> <sup>q14</sup>
     plugin "{plugin name}" has been enabled.". With either indexing
     plugin disabled, its tags leave every page at the next load and the
     other plugin's stay; enabled again, they return. <sup>a</sup> <sup>q17</sup>
-16. **A chapter's page** {OMP}. A chapter page's tags name the chapter:
-    its title, its contributors, its abstract, and its publication date
-    while the book gives chapters dates of their own (a chapter with no
-    date of its own takes the book's). Dublin Core gives the chapter's
-    DOI, Google Scholar the book's. "DC.Identifier" and
-    "DC.Identifier.URI" still give the book's (its "URL Path" and its
-    page's address). "DC.Type" reads "Text.Book", as on the book's page
-    [OMP3](#omp3). Keywords, subjects
-    and references are the book's. Google Scholar lists the chapter's
-    files in place of the book's. <sup>h</sup> <sup>i</sup>
-    <sup>q18</sup>
+16. **A chapter's page** {OMP}. A chapter page's tags name the chapter,
+    but some values stay the book's: <sup>h</sup> <sup>i</sup>
+    <sup>q18</sup> <sup>q35</sup>
+    - The title, the contributors, the abstract and the publication date
+      are the chapter's. The date is the chapter's own "Date Published"
+      while the book's "Publication Dates" page (its editorial view,
+      under "Marketing") is set to "Each chapter may have its own
+      publication date." ([Chapters & work
+      type](U72-chapters-work-type.md), Rule 11); a chapter with no date
+      of its own takes the book's.
+    - Dublin Core gives the chapter's DOI, or none when the chapter has
+      none; Google Scholar gives the book's either way.
+    - "DC.Identifier" and "DC.Identifier.URI" give the book's "URL Path"
+      and the address of its page.
+    - "DC.Type" reads "Text.Book", as on the book's page [OMP3](#omp3).
+    - "DC.Rights" gives the book's copyright sentence and license
+      address, or the sentence alone when the book has no license, even
+      where the chapter's page shows readers a license of the chapter's
+      own ⚠ [OMP8](#omp8).
+    - Keywords, subjects and references are the book's.
+    - Google Scholar lists the chapter's files in place of the book's.
+      The Google Scholar tags of the book's page name only the files
+      given to no chapter. So the file of a chapter with no page of its
+      own is in no Google Scholar tag, although readers see its link in
+      the book's table of contents.
 17. **A file's view page** {OMP}. On the book's page or a chapter's, a
     PDF file's link opens the file's view page while "PDF.js PDF
     Viewer" is enabled, and an HTML file's link while "HTML Monograph
-    File" is; a new press has both enabled. The view page's address is
-    {journal address}/catalog/view/ followed by the book's "URL Path"
-    (or its number), the format's "URL Path" (or its number) and the
-    file's number, joined by "/". It carries the Dublin Core tags alone.
-    A chapter's file is described by its chapter (its title and
-    contributors, never the book's abstract), a file for the whole book
-    by the book (its title, contributors and abstract). Any other
+    File" is; a new press has both enabled (Rule 12b names the two cases
+    in which a signed-out visitor gets Login instead). The view page's
+    address is {journal address}/catalog/view/ followed by the book's
+    "URL Path" (or its number), the format's "URL Path" (or its number)
+    and the file's number, joined by "/". It carries the Dublin Core
+    tags alone. A chapter's file is described by its chapter: its title,
+    contributors, abstract and publication date (as in Rule 16; a
+    chapter without an abstract gives none, never the book's). Keywords
+    and subjects are the book's. A file for the whole book is described
+    by the book: its title, contributors, abstract and date. Any other
     file's link, and a PDF or HTML file's link with its viewer plugin
     disabled, downloads the file and opens no page, so no tag describes
     that file. [Monograph landing
     page](U69-monograph-landing-page.md) owns what a file's link opens
     (its Rule 13). The view page's tags:
-    <sup>i</sup> <sup>q19</sup>
+    <sup>i</sup> <sup>q19</sup> <sup>q35</sup>
     - "DC.Identifier" reads the book's "URL Path" (or its number), the
       format's number and the file's number, joined by "/"; it keeps the
       format's number even when the format has a "URL Path";
@@ -433,7 +494,9 @@ in. <sup>i</sup> <sup>q14</sup>
     <sup>a</sup> <sup>q20</sup>
 19. **On, with an account number.** While the plugin is enabled and an
     "Account number" is saved, every public page of the journal carries
-    Google's tracking script with that number: the page source holds
+    Google's tracking script with that number; the "404 Not Found" page
+    of an article or a preprint that does not exist {OJS OPS} is the
+    exception. The page source holds
     "https://www.googletagmanager.com/gtag/js?id=" and the number. A
     visitor sees nothing different; the browser requests that address,
     and Google's script, once loaded, reports the visit with a request
@@ -481,11 +544,12 @@ in. <sup>i</sup> <sup>q14</sup>
   saving the Google Analytics window shows nothing (Rule 20). No email,
   notification or submission log entry comes from the sitemap, the tags,
   the form or the plugins. Enabling and disabling a plugin show the
-  messages of Rule 15, which *Plugins management* owns. <sup>c</sup>
+  messages of Rule 15, which [Plugins
+  management](U62-plugins-management.md) owns. <sup>c</sup>
   <sup>q25</sup>
 - **Visits reported to Google.** While "Google Analytics Plugin" is on
-  with an "Account number" (Rule 19), every visit to a public page of the
-  journal makes the visitor's browser request Google's script from
+  with an "Account number", every visit to a page that carries the
+  script (Rule 19) makes the visitor's browser request Google's script from
   www.googletagmanager.com, which reports the visit to google-analytics.com
   under that number. <sup>k</sup> <sup>q21</sup>
 - **The "Description" elsewhere.** The web feeds' description falls back
@@ -507,15 +571,15 @@ in. <sup>i</sup> <sup>q14</sup>
 3. **"Dublin Core Indexing Plugin"** {OJS OMP} (Settings › Website ›
    "Plugins" › "Installed Plugins" › "Generic Plugins"; default enabled).
    Enabled: the Dublin Core tags (Rules 12, 16, 17). Disabled: none
-   (Rule 15). *Plugins management* owns enabling and disabling.
-   <sup>a</sup>
+   (Rule 15). [Plugins management](U62-plugins-management.md) owns
+   enabling and disabling. <sup>a</sup>
 4. **"Google Scholar Indexing Plugin"** (the same list; default enabled).
    Enabled: the Google Scholar tags (Rules 12, 16). Disabled: none (Rule
    15). <sup>a</sup>
 5. **"Google Analytics Plugin"** (the same list; default disabled).
-   Enabled with an "Account number": the tracking script on every public
-   page (Rule 19). Disabled: no script, no "Settings" (Rule 21).
-   <sup>a</sup>
+   Enabled with an "Account number": the tracking script on the
+   journal's public pages (Rule 19). Disabled: no script, no "Settings"
+   (Rule 21). <sup>a</sup>
 6. **"Account number"** (the plugin's "Settings" window; default empty).
    Set, with the plugin enabled: the script carries it (Rule 19). Empty,
    or saved with no number in it: no script (Fields).
@@ -528,11 +592,14 @@ in. <sup>i</sup> <sup>q14</sup>
    <sup>e</sup>
 8. **"Enable this journal to appear publicly on the site"** ("Enable
    this press to appear publicly on the site", "Enable this preprint
-   server to appear publicly on the site") (Administration › "Hosted Journals", the journal's "Edit"; ticked on
-   every new journal). Unticked: the journal leaves the site's index
-   (Rule 5), a signed-out visitor is sent to Login (Rule 6), and every
-   page carries "noindex,nofollow" (Rule 11). *Hosted journals* owns it.
-   <sup>e</sup> <sup>g</sup>
+   server to appear publicly on the site") (Administration › "Hosted
+   Journals", the journal's "Edit"; unticked in the "Create Journal"
+   window ("Create Press", "Create Server"), so a new journal is not
+   public until the box is ticked). Unticked: the journal is not in the
+   site's index (Rule 5), a signed-out visitor is sent to Login (Rule
+   6), and every page carries "noindex,nofollow" (Rule 11). [Hosted
+   journals](U59-hosted-journals.md) owns it. <sup>e</sup>
+   <sup>g</sup> <sup>q31</sup>
 9. **"Enable announcements"** (Settings › Website › "Setup" ›
    "Announcements"; default unticked). Ticked: the sitemap lists
    "Announcements" and each announcement (Rule 3).
@@ -554,30 +621,52 @@ in. <sup>i</sup> <sup>q14</sup>
     owns them. <sup>e</sup>
 13. **"Publishing Mode"** {OJS} (Settings › Distribution › "Access";
     behaves as open access on a new journal). "OJS will not be used to
-    publish the journal's contents online.": no issue or article in the
-    sitemap (Rule 2b). [Subscriptions & open access
-    control](U51-subscriptions.md) owns it. <sup>e</sup>
+    publish the journal's contents online.": no "Current", "Archive",
+    issue page, article or galley in the sitemap (Rule 2b).
+    [Subscriptions & open access control](U51-subscriptions.md) owns it.
+    <sup>e</sup> <sup>q4</sup>
 14. **The journal's interface languages** (Settings › Website › "Setup"
     › "Languages"; one on a new journal, two on the seeded one). Two or
     more: the sitemap's addresses carry the language (Rule 4) and every
-    public page carries the alternate links (Rule 8). *Languages &
-    locales* owns them. <sup>e</sup> <sup>g</sup>
+    public page carries the alternate links (Rule 8). [Languages &
+    locales](U57-languages-and-locales.md) owns them. <sup>e</sup> <sup>g</sup>
 15. **"Show this chapter on its own page and link to that page from the
     book's table of contents."** {OMP} (a chapter's window on the
     workflow's "Chapters" page; default unticked). Ticked: the chapter's
     page is listed in the sitemap (Fields) and carries its tags (Rule
-    16). *Monograph landing page* owns chapter pages. <sup>e</sup>
+    16). A chapter with a DOI has its page and its entry whatever the box
+    says: beside the box the window reads "(This chapter will always be
+    shown on its own page because it has a DOI.)", and a box unticked and
+    saved is ticked again when the window is reopened. [Monograph landing
+    page](U69-monograph-landing-page.md) owns chapter pages. <sup>e</sup>
+    <sup>q18</sup> <sup>q35</sup>
+16. **"Users must be registered and log in to view open access content."**
+    {OMP} (Settings › Users & Roles › "Site Access Options", under "View
+    Monograph Content"; default unticked). Ticked: the file addresses the
+    tags name, and the files' own links, send a signed-out visitor or
+    search engine to Login (Rule 12b); the book's page and its tags stay.
+    A journal has the same box: ticked, it sends a signed-out visitor who
+    opens a galley to Login, while article pages stay open. [Roles
+    configuration](U54-roles-configuration.md) owns the option (its Rule
+    24). <sup>q35</sup>
+17. **"DOI Versioning"** (Settings › Distribution › "DOIs"; "No" on a new
+    journal and press, "Yes" on a preprint server). "No": the tags of
+    every later version keep the journal's name, abbreviation and ISSN of
+    the item's first publication. "Yes": a new "Major Revision" takes the
+    current ones (Rule 12c). [DOIs](U45-dois.md) owns the setting.
+    <sup>q33</sup>
 
 ## Cross-feature interactions
 
 - [Journal identity & about pages](U07-journal-identity-and-about-pages.md)
   owns who opens the Settings pages, how a Settings tab saves, and the
   About pages and texts the sitemap lists (Rule 3).
-- *Hosted journals* owns the Settings Wizard, whose "Search Indexing"
-  and "Plugins" tabs serve this feature (Actors rows 4–6), and whether
-  a journal is enabled publicly (Rules 5, 6, 11).
-- *Plugins management* owns the "Installed Plugins" list, enabling and
-  disabling, and the plugin rows' actions (Rules 15, 18, 21).
+- [Hosted journals](U59-hosted-journals.md) owns the Settings Wizard,
+  whose "Search Indexing" and "Plugins" tabs serve this feature (Actors
+  rows 4–6), and whether a journal is enabled publicly (Rules 5, 6, 11).
+- [Plugins management](U62-plugins-management.md) owns the "Installed
+  Plugins" list, enabling and disabling, and the plugin rows' actions
+  (Rules 15, 18, 21).
 - [Identifiers](U44-identifiers.md) owns the URN a page's
   "DC.Identifier.URN" and "citation_urn" tags carry.
 - [Article landing page & reading](U13-article-landing-page-and-reading.md)
@@ -586,10 +675,11 @@ in. <sup>i</sup> <sup>q14</sup>
   page](U69-monograph-landing-page.md) owns the book, chapter and file
   pages and the file downloads (Rules 12, 17); [Galleys](U46-galleys.md)
   owns the galley pages (Rule 13).
-- [Publication metadata](U40-publication-metadata.md),
-  [Contributors & affiliations](U41-contributors-and-affiliations.md) and
-  [Citations & references](U42-citations-and-references.md) own the
-  values the tags carry (Fields); *DOIs* owns the DOI.
+- [Publication metadata](U40-publication-metadata.md), [Contributors &
+  affiliations](U41-contributors-and-affiliations.md) and [Citations &
+  references](U42-citations-and-references.md) own the values the tags
+  carry (Fields); [DOIs](U45-dois.md) owns the DOI and "DOI Versioning"
+  (Rule 12c).
 - [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
   owns publishing and versions, which put an item in the sitemap and
   decide its current version (Rules 2, 12, 13); [Issues](U50-issues.md)
@@ -602,9 +692,11 @@ in. <sup>i</sup> <sup>q14</sup>
 - [Sections](U17-sections.md) owns the series whose pages a press's
   sitemap lists, and the finding on those pages that scenario 2 meets
   ([OMP9](U17-sections.md#omp9)).
-- *OAI-PMH* is the other channel through which outside services read the
-  journal's metadata; nothing is shared with the tags or the sitemap.
-- *Languages & locales* owns the interface languages (Rules 4, 8).
+- [OAI-PMH](U19-oai-pmh.md) is the other channel through which outside
+  services read the journal's metadata; nothing is shared with the tags
+  or the sitemap.
+- [Languages & locales](U57-languages-and-locales.md) owns the interface
+  languages (Rules 4, 8).
 
 ## Canonical scenarios
 
@@ -618,7 +710,8 @@ the tooling recipe are in the footnote. <sup>s</sup>
 1. **A new journal's sitemap** {OJS OMP OPS}
 
    Given: Journal Manager, and a visitor, signed out, in a second browser,
-   on a scratch journal with nothing published, as it was created.
+   on a scratch journal enabled publicly, with nothing published and
+   nothing else changed since it was created.
 
    - **The "sitemap" link**: open Settings › Distribution › "Search
      Indexing": under the heading "Search Indexing" the form reads "Help
@@ -1083,20 +1176,40 @@ Left out of the scenarios above, by reason:
   - OMP3 {OMP} (book 14's pages: "DC.Type" "Text.Book" on the book's page and a whole-book file's view page, "Text.Chapter" on a chapter's page and a chapter file's view page; Rule 17) [report 2026-10-03]
   - A6 (an author whose account holds an English name only submits in French: "citation_author" and "DC.Creator.PersonalName" carry the full name; Fields, "citation_author") [report 2026-10-03]
   - OMP5 {OMP} (a book file's view page: "DC.Identifier.URI" names that view page; Rule 17) [report 2026-10-03]
+  - OJS1 {OJS} (scenario 6's article page: "DC.Source.URI" names the journal's home page, an address that opens it; Fields, "DC.Source.URI") [report 2026-12-31]
+  - OMP7 {OMP} (a book file with a URN of its own: its view page carries it in "DC.Identifier.URN"; Rule 17) [report 2026-12-31]
+  - OPS1 {OPS} (a preprint with a "URL Path" and an HTML galley: the address "citation_fulltext_html_url" names gives the file; Fields, "citation_fulltext_html_url") [report 2026-12-31]
+  - {OJS} scenario 2's "Unpublished" and "Published again" on a journal, "Tidal Patterns" with a "PDF" galley: after "Unpublish" the visitor's sitemap holds neither the article's page nor the galley's download address, after the second publish both; the Control then names the page of "Elsewhere" on a journal too (Rule 2) [sweep 2026-12-31]
+  - {OMP} scenario 2 on a press, its last checks: at "Unpublished", the download address of the "PDF" file of the unpublished book, "Tidal Patterns", is gone from the sitemap too; at "Not in the sitemap", no download address of a file of the draft book, "Draft Study", is listed, the book given a "PDF" format with a file first; at "A series", the page of "Sea Series" reads "All Books" and "No titles have been published yet." (Rule 2; Fields, "What the sitemap lists") [sweep 2026-12-31]
+  - a remote galley beside the "PDF" one {OJS OPS}: the sitemap lists it at its view address, which leads on to the website typed in "URL of remotely-hosted content", and the item's page names it in no file tag; a remote format {OMP}: no entry; scenarios 2 and 6 (Fields, "What the sitemap lists", "citation_pdf_url") [sweep 2026-12-31]
+  - {OMP} the sitemap's entry of a priced PDF file, such as that of scenario 6's "Sale Tides": a visitor who follows it lands on Login (Rules 4, 12b) [sweep 2026-12-31]
+  - the journal renamed, with new initials, on "Masthead" after "Tidal Patterns" is published: its page's tags keep the old name (and on a journal the old initials), and an item published after the save carries the new ones. Then, with "DOI Versioning" "No", a "Major Revision" of "Tidal Patterns" is made and published: its tags keep the old name. Last, "Yes" is saved before "Create New Version", and another "Major Revision" is made and published: its tags carry the new name (Rule 12c: what counts is the setting while the version is made; Settings bullet 17) [sweep 2026-12-31]
+  - an item with a "Prefix", formatting in its title, an organization and an anonymous contributor: "citation_title" and the "citation_author" tags, and on a journal and a press "DC.Title" and "DC.Creator.PersonalName"; scenario 6 (Fields) [sweep 2026-12-31]
+  - the DOI tags of an item with a DOI: "citation_doi", and on a journal and a press "DC.Identifier.DOI", name it. On a press whose files have no DOIs of their own: on a chapter's page "citation_doi" is the book's DOI and "DC.Identifier.DOI" the chapter's, or absent when the chapter has none; on a whole-book file's view page "DC.Identifier.DOI" is the book's; on a chapter file's view page the chapter's, or absent when the chapter has none; scenarios 6 and 9 (Fields; Rules 16, 17) [sweep 2026-12-31]
+  - {OMP} a format with an ISBN and two PDF files: "citation_isbn" twice on the book's page, "DC.Identifier.ISBN" on each file's view page; scenario 6 (Fields, "citation_isbn"; Rule 17) [sweep 2026-12-31]
+  - {OJS OMP} the copyright sentence in "DC.Rights", with the copyright holder and year set, read in English and in French (Fields; Rule 14) [sweep 2026-12-31]
+  - {OJS} an article submitted in French to a journal in English whose section has a title in both: "DC.Type.articleType" reads the English one (Rule 14) [sweep 2026-12-31]
+  - {OMP} scenario 9's "The chapter's file page" also reads "DC.Description" "Tides turn twice a day." and, with the book's "Publication Dates" set to "Each chapter may have its own publication date." and the chapter's "Date Published" filled in, that date in "DC.Date.created"; the PDF file of a chapter without a page of its own is linked in the book's table of contents and is in none of the book page's "citation_pdf_url" tags (Rules 16, 17) [sweep 2026-12-31]
+  - {OMP} an earlier version's chapter page: the chapter gets its DOI before "Create New Version", and the new version is published. The visitor opens the first version by its link under "Versions" on the book's page, then the chapter by its link in that version's table of contents: the page's source carries a "robots" tag reading "noindex" and a "canonical" link to the book's page, and no "citation_" or "DC." tag; scenario 7 (Rule 13) [sweep 2026-12-31]
+  - {OMP} a chapter with a DOI, its "Show this chapter on its own page…" box unticked and saved: its page and its sitemap entry stay, and the reopened window shows the box ticked (Settings bullet 15) [sweep 2026-12-31]
+  - {OMP} "Users must be registered and log in to view open access content." ticked: the addresses in the book page's "citation_pdf_url" and "citation_fulltext_html_url" lead a visitor to Login, and a signed-in Reader gets the PDF file (Rule 12b; Settings bullet 16) [sweep 2026-12-31]
+  - {OJS OPS} the "404 Not Found" page of an article or a preprint that does not exist, such as {journal address}/article/view/99999999 ({journal address}/preprint/view/99999999 on a preprint server), with a number saved: no "googletagmanager" in its source; scenario 8's "Pages without it" (Rule 19) [sweep 2026-12-31]
 - **Rarely met**:
   - "User Registration" set to "The Journal Manager will register all
     user accounts. …", which takes "Register" out of the sitemap
     (Settings bullet 10; Rule 3): a journal closes registration once,
     when it is set up, not in an ordinary week
   - {OJS} "Publishing Mode" set to "OJS will not be used to publish the
-    journal's contents online.", which takes "Current", "Archive" and
-    the issue pages out of the sitemap (Settings bullet 13; Rule 2b): a
-    journal that does not publish online is rare, and chooses so once
+    journal's contents online.", which takes "Current", "Archive", the
+    issue pages, the articles and their galleys out of the sitemap
+    (Settings bullet 13; Rule 2b): a journal that does not publish
+    online is rare, and chooses so once
 - **Nothing new to test**:
+  - a new journal's sitemap and its place in the site's index before it is
+    enabled publicly (Rule 1): the same as "Hidden Bay" in scenario 3
   - {OMP OPS} a book or a preprint with a "URL Path", listed in the
     sitemap by it (Rule 4)
-  - a version's other languages in the Dublin Core tags, and "DC.Rights"
-    read on a French page (Rule 14)
+  - a version's other languages in the Dublin Core tags (Rule 14)
   - "Description" and "Custom Tags" in a second form language, and a
     page read in a language whose box is empty (Fields; Rules 9, 10)
   - {OJS OPS} a galley's view page, which carries no plugin tag (Rule
@@ -1131,14 +1244,13 @@ Left out of the scenarios above, by reason:
   - OJS1 {OJS} ("DC.Source.URI"; Fields)
   - OMP7 {OMP} (a URN assigned to a book file: its view page's
     "DC.Identifier.URN"; Rule 17)
+  - OMP8 {OMP} (a chapter with a "License URL" of its own: "DC.Rights" on
+    its page; Rule 16)
   - OPS1 {OPS} (a preprint with a "URL Path": the HTML full-text tag;
     Fields, "citation_fulltext_html_url")
 - **No seed**:
-  - {OMP} the ISBNs of a format (Fields, "citation_isbn"; Rule 17)
-  - the DOI tags (Fields, "citation_doi", "DC.Identifier.DOI"), a
-    file's view page's included (Rule 17)
-  - "Pages", "Coverage", "Type" and the copyright and license tags
-    (Fields, the two tag tables)
+  - the tags of "Pages", "Coverage" and "Type", and the license address
+    in "DC.Rights" (Fields, the two tag tables)
   - the visit Google's script reports to google-analytics.com once it
     has loaded (Rule 19; Side effects): a test browser never reaches
     Google, so no Google script runs in it
@@ -1152,6 +1264,9 @@ Left out of the scenarios above, by reason:
   - leaving the "Search Indexing" tab with a change unsaved (Fields;
     *[Journal identity & about
     pages](U07-journal-identity-and-about-pages.md)*, Rule 5)
+  - the "Create Journal" window's box "Enable this journal to appear
+    publicly on the site", unticked at first (Settings bullet 8;
+    *[Hosted journals](U59-hosted-journals.md)*, its Fields)
   - {OMP} the series' name on the series' page the sitemap leads to,
     which scenario 2 does not read (Fields, "What the sitemap lists";
     *[Sections](U17-sections.md#omp9)*, its register)
@@ -1187,6 +1302,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [OMP3](#omp3) | A press's chapter pages tell indexes they are books, and whole-book file pages that they are chapters | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP5](#omp5) | A press's book file view page names the book's page as its address in Dublin Core tags | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP7](#omp7) | A press's book file view page never names the URN assigned to the file in its Dublin Core tags | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
+| [OMP8](#omp8) | A chapter's own license, shown to readers on its page, reaches no search-engine tag | 🐞 | minor | — |
 | [OPS1](#ops1) | A preprint with a "URL Path" announces an HTML full-text address that ends on "404 Not Found" | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [A3](#a3) | The site's own "Google Analytics Plugin" box can be ticked but changes nothing | ❓ | minor | — |
 | [A4](#a4) | The three apps' sitemaps list different kinds of listing pages: only a press lists its categories, and a press omits its Search page | ❓ | minor | — |
@@ -1405,6 +1521,19 @@ book and for a chapter's file alike. Readers see nothing wrong, and the
 press is not told.
 Basis: probe, 2026-10-21. <sup>f-omp7</sup>
 
+<a id="omp8"></a>
+**OMP8 — A chapter's own license, shown to readers on its page, reaches no search-engine tag** · 🐞 · minor.
+In an edited volume a chapter can have a "License URL" of its own (a box
+of the chapter's window, [Chapters & work
+type](U72-chapters-work-type.md)). Its page then shows readers that
+license, such as "This work is licensed under a Creative Commons
+Attribution 4.0 International License.". An index reading the page
+expects "DC.Rights" to give the same license's address. In a book with
+no license, the chapter's page and its file's view page carry the
+copyright sentence alone, so the index is told of no license.
+Readers see nothing wrong, and the press is not told.
+Basis: probe, 2026-12-31. <sup>f-omp8</sup>
+
 ### OPS
 
 <a id="ops1"></a>
@@ -1413,7 +1542,8 @@ On a preprint with a "URL Path", "citation_fulltext_html_url" names the
 HTML galley's address, which leads on to the preprint's download
 address with the galley dropped and ends on "404 Not Found", as the
 page's own "HTML" link does; without a "URL Path" the same address
-serves the file. [Article landing page &
+serves the file. The sitemap lists the galley at this address too.
+[Article landing page &
 reading](U13-article-landing-page-and-reading.md#ops2) records the
 address fault.
 Basis: probe, 2026-10-01. <sup>f-ops1</sup>
@@ -1447,7 +1577,7 @@ with throwaway accounts and read-only on `publicknowledge`; the `q` notes
 record what the screens showed. Every opening of Settings › Website, the
 Settings Wizard or Administration › "Site Settings" also answered 500 on
 `GET $$$call$$$/grid/plugins/plugin-gallery-grid/fetch-grid`: the Plugin
-Gallery's failure, *Plugins management*'s, not this feature's. The three
+Gallery's failure, [Plugins management](U62-plugins-management.md)'s, not this feature's. The three
 plugins are app-side copies in `plugins/generic/`; `googleAnalytics` is
 byte-identical in the three apps (`diff -r`, locale files included),
 `googleScholar` differs between OJS and OPS only by the OJS article
@@ -1494,7 +1624,7 @@ OMP's own code.
 **q3** — Live-probed 2026-11-13 (Rule 2a) on PKP's default test dataset (`shared/playwright/checks/sync/pkp-lib-13789/walk.js`), OJS `main` with pkp/pkp-lib#13796, pkp/ojs#6077 and pkp/googleScholar#42 at their heads, before their merge: the sitemap listed both published articles of Vol. 1 No. 1, submission 1 by its "URL Path" `mwandenga-signalling-theory` (its second version, in the workflow with the path `mwandenga`, not), each followed by its PDF galley's download address; after submission 15 was published with no issue it was listed as `article/view/15`, and after submission 17 was unpublished it was gone. At the tip (ojs `3c99722dc8`, the same database) the sitemap listed the issue's page and no article or galley, as on 2026-09-26 on scratch journals and `publicknowledge`. OJS 3.5 with pkp/ojs#6078 lists the articles through their published issues, and refuses publishing with no issue ("The publication must be assigned to an issue").
 
 <a id="fn-q4"></a>
-**q4** — Live-probed 2026-09-26 (Rule 2b; Settings bullet 13), OJS: Settings › Distribution › "Access" offered "The journal will provide open access to its contents.", "The journal will require subscriptions to access some or all of its contents." and "OJS will not be used to publish the journal's contents online.", none selected on a new journal; the third saved removed "Current", "Archive" and the issue's page at the next load, and the first restored them.
+**q4** — Live-probed 2026-09-26 (Rule 2b; Settings bullet 13), OJS: Settings › Distribution › "Access" offered "The journal will provide open access to its contents.", "The journal will require subscriptions to access some or all of its contents." and "OJS will not be used to publish the journal's contents online.", none selected on a new journal; the third saved removed "Current", "Archive" and the issue's page at the next load, and the first restored them. Again 2026-12-31, two runs, on a journal with three published articles, each with a galley: the third choice saved also removed every article's page and every galley's address, and the first restored them. Kept check `shared/playwright/checks/U20/K2/k2.js`.
 
 <a id="fn-q5"></a>
 **q5** — Live-probed 2026-09-26 (Rule 3; Settings bullets 9–12; A5), all three apps, the sitemap read signed out after each save: "Enable announcements" ticked with a current announcement and one that expired on 2020-01-31 listed "Announcements" and both, the expired one's address landing on the "Announcements" list; unticked, all three left. "The Journal Manager will register all user accounts. …" removed "Register", and "Visitors can register…" restored it. A text saved in "About the Journal" added its entry, and the text emptied and saved removed it. A "Custom Page" item placed in no menu was listed after "Contact", and its page opened. "Contact" was listed on every context; Settings › Journal › "Contact" with "Name" emptied refused "Save" with "This field is required." and "Please correct one error.", sending nothing, and a "Mailing Address" saved left the sitemap unchanged.
@@ -1527,10 +1657,10 @@ OMP's own code.
 **q14** — Live-probed 2026-09-26 (Rule 12; the two tag tables; A6, A7, OMP1, OMP2, OMP6, OPS1), all three apps, signed out (the same tags as the context's Reader and manager), on scratch contexts in English and French: an item with a title and subtitle, two contributors with three affiliations, a marked-up abstract holding "&", subjects, keywords, two references, "Coverage" and "Type", a licence and a DOI prefix set before publishing, "URL Path" `sea-study`; on OJS "Pages" 12-20 in a published issue Vol. 3 No. 7 (2024); on OMP the formats "PDF", "PDF Two", "HTML", "Notes" (a Markdown file) and "Chapter PDF". Every row of the tables held as stated, at both ends where a row names a condition: ISSN none, print or online; "Journal Abbreviation" or initials; volume and number shown or hidden on the issue's "Issue Data"; "Pages" or "Article Number"; a DOI or none; an ISBN-13 on "PDF" or none; the issue's year against the publication date. "DC.Source.URI" read `{journal address}/{journal path}` on OJS, answering 404, and the press's home page on OMP. "citation_urn" and "DC.Identifier.URN" appeared after "Assign" on the item's Identifiers page. The published version's abstract, edited under "Warning: This version has been published. Editing it may impact the published content.", reached "citation_abstract" and "DC.Description" at the next load. An item submitted in French by an author whose names were entered in English: the page showed "Ada Author", both author tags "Ada" (A6). The abstract "The sea & its tides" read `content="The sea &amp;amp; its tides…"` (A7). OMP, no ISBN: one "citation_pdf_url" (the "PDF Two" file) and one "citation_fulltext_html_url" (the Markdown file); with an ISBN-13 on "PDF" alone, still one "citation_pdf_url" (OMP1, OMP2); every file address the tags named answered 500, the server logging "Typed property APP\pages\catalog\CatalogBookHandler::$publication must not be accessed before initialization" (OMP6; fixed 2026-10-05, f-omp6). OPS, on the preprint with a "URL Path": `preprint/view/sea-study/{galley}` redirected to `preprint/download/{number}/{galley}` and then to `preprint/download/sea-study`, the galley dropped, answering "404 Not Found"; without a "URL Path" the same links served the file (OPS1). OJS and OPS PDF addresses answered the file. Re-driven 2026-10-05 on OMP `main` after omp `8c807c919`, two runs, on a scratch press (book 50, with "PDF", "HTML", a Markdown "Notes" file and a "Chapter PDF" on chapter 9's page): the book page's "citation_pdf_url" `…/catalog/download/50/59/194` answered 200 `application/pdf` as an attachment, its "citation_fulltext_html_url" `…/catalog/download/50/61/196` 200 `text/markdown` as an attachment, the chapter page's "citation_pdf_url" `…/catalog/download/50/62/197` 200 `application/pdf`, each the same to a Googlebot and a plain user agent and sent inline with `?inline=1`; typed in the browser, the PDF addresses saved article.pdf (243 bytes) and the Markdown address notes.md (f-omp6). The field's label reads "Journal Initials" since pkp/ojs#5608, seen 2026-10-01 at the PR head `b5504f9f74`, before its merge ("Journal initials" until then).
 
 <a id="fn-q15"></a>
-**q15** — Live-probed 2026-09-26 (Rule 13), all three apps: after "Create New Version", a changed title and a publish, the first version's page (`…/version/{id}`, the id its link under "Versions" carries: 14 on OJS and OMP, 13 on OPS) carried no "citation_" or "DC." tag, a "robots" tag "noindex" and a "canonical" link to the current page (with the language in it); the current galley pages {OJS OPS} carried no plugin tag, the earlier version's galley pages the "robots" tag alone. OMP: the earlier version's file pages carried no tag at all; the Markdown file's earlier page and every download answered 500 (OMP6; fixed 2026-10-05, f-omp6). The current version opened at its own `…/version/{id}` address (18 on OJS and OMP, 17 on OPS) carried no plugin tag, "robots" or "canonical"; no page links to that address. On OPS, an earlier version opened by number on a preprint with a "URL Path" ended on "404 Not Found", the fault [Article landing page & reading](U13-article-landing-page-and-reading.md#ops2) records.
+**q15** — Live-probed 2026-09-26 (Rule 13), all three apps: after "Create New Version", a changed title and a publish, the first version's page (`…/version/{id}`, the id its link under "Versions" carries: 14 on OJS and OMP, 13 on OPS) carried no "citation_" or "DC." tag, a "robots" tag "noindex" and a "canonical" link to the current page (with the language in it); the current galley pages {OJS OPS} carried no plugin tag, the earlier version's galley pages the "robots" tag alone. OMP: the earlier version's file pages carried no tag at all; the Markdown file's earlier page and every download answered 500 (OMP6; fixed 2026-10-05, f-omp6). The current version opened at its own `…/version/{id}` address (18 on OJS and OMP, 17 on OPS) carried no plugin tag, "robots" or "canonical"; no page links to that address. On OPS, an earlier version opened by number on a preprint with a "URL Path" ended on "404 Not Found", the fault [Article landing page & reading](U13-article-landing-page-and-reading.md#ops2) records. Live-probed 2026-12-31 (Rule 13), OMP, two runs, on a book whose two chapters each have their own page and a DOI: the first version's chapter pages carried "robots" "noindex", a "canonical" link to `catalog/book/sea-study` with the language in it and no chapter, and no "citation_" or "DC." tag. On a press left at "DOI Versioning" "No", its chapter without a DOI, the first version's chapter page answered 500 in both runs ([Monograph landing page](U69-monograph-landing-page.md#a19) A19).
 
 <a id="fn-q16"></a>
-**q16** — Live-probed 2026-09-26 (Rule 14), all three apps: English and French interfaces gave the same tags, except "DC.Rights", which read "Copyright (c) {year} {journal name}" in English and "© {journal name} {year}" in French (OJS, OMP); Dublin Core wrote the abstract, subjects, keywords, supporting agencies, "Coverage", "Type" and the other title in French too, Google Scholar the submission language's only; an item submitted in French spoke French in either interface. A discipline ("marine science"), a "Rights" and a "Source" value appeared in no tag. Live-probed 2026-12-31, OJS and OMP, two runs or more: an item submitted in French to a journal and a press whose primary language is English, published with the holder "Author", had no copyright sentence in "DC.Rights", in English or in French, the license address alone; its English neighbour had both (the evidence of [Publication metadata A28](U40-publication-metadata.md#a28)).
+**q16** — Live-probed 2026-09-26 (Rule 14), all three apps: English and French interfaces gave the same tags, except "DC.Rights", which read "Copyright (c) {year} {journal name}" in English and "© {journal name} {year}" in French (OJS, OMP); Dublin Core wrote the abstract, subjects, keywords, supporting agencies, "Coverage", "Type" and the other title in French too, Google Scholar the submission language's only; an item submitted in French spoke French in either interface. A discipline ("marine science"), a "Rights" and a "Source" value appeared in no tag. Live-probed 2026-12-31, OJS and OMP, two runs or more: an item submitted in French to a journal and a press whose primary language is English, published with the holder "Author", had no copyright sentence in "DC.Rights", in English or in French, the license address alone; its English neighbour had both (the evidence of [Publication metadata A28](U40-publication-metadata.md#a28)). Live-probed 2026-12-31 (Rule 14; the row "DC.Type.articleType"), OJS, two runs: the page of an article submitted in French read "DC.Type.articleType" "Sea Articles", the section's English title, in either interface, though the section has a French one too; the journal's abbreviation and name in its tags were the primary language's (the journal's name was entered in English alone).
 
 <a id="fn-q17"></a>
 **q17** — Live-probed 2026-09-26 (Rule 15; Settings bullets 3, 4), all three apps: unticking asked, in a window headed "Disable", "Are you sure you want to disable this plugin?" (OK, Cancel), then showed "The plugin "…" has been disabled."; ticking asked nothing and showed "…has been enabled.". "Dublin Core Indexing Plugin" off: its tags and the schema link left the article, book, chapter and file pages at the next load and the Google Scholar tags stayed; with "Google Scholar Indexing Plugin" off, the reverse; both on again, every tag returned, in the same counts. OPS: Google Scholar alone, both ends.
@@ -1545,7 +1675,7 @@ OMP's own code.
 **q20** — Live-probed 2026-09-26 (Rule 18), all three apps: "Google Analytics Plugin" unticked on a new context, on `publicknowledge` and on the site's own Plugins list, its description as the plugins table quotes; the home, item and Login pages and the Dashboard held no "googletagmanager".
 
 <a id="fn-q21"></a>
-**q21** — Live-probed 2026-09-26 (Rule 19; Side effects), all three apps: ticked with no number saved, no page carried the script. With `G-TEST12345` saved, the home, item, Login, About, list, Search and Register pages carried the loader with "https://www.googletagmanager.com/gtag/js?id=" and the number, signed out, as the Reader and as the manager; the visible text of the page was unchanged; the browser requested `https://www.googletagmanager.com/gtag/js?id=G-TEST12345` and then `https://region1.google-analytics.com/g/collect?…tid=G-TEST12345…`. No script on the Dashboard, Settings, a workflow page, the statistics page, the user's profile, Administration, the site's home and Login pages, or another context's home page.
+**q21** — Live-probed 2026-09-26 (Rule 19; Side effects), all three apps: ticked with no number saved, no page carried the script. With `G-TEST12345` saved, the home, item, Login, About, list, Search and Register pages carried the loader with "https://www.googletagmanager.com/gtag/js?id=" and the number, signed out, as the Reader and as the manager; the visible text of the page was unchanged; the browser requested `https://www.googletagmanager.com/gtag/js?id=G-TEST12345` and then `https://region1.google-analytics.com/g/collect?…tid=G-TEST12345…`. No script on the Dashboard, Settings, a workflow page, the statistics page, the user's profile, Administration, the site's home and Login pages, or another context's home page. Live-probed 2026-12-31, two runs, with the number saved: the "404 Not Found" page at `article/view/99999999` (OJS) and `preprint/view/99999999` (OPS) held no "googletagmanager" and requested nothing from Google; on OMP `catalog/book/99999999` led a signed-out visitor to Login, which carried the script.
 
 <a id="fn-q22"></a>
 **q22** — Live-probed 2026-09-26, two runs (Actors rows 5, 6; the window; Rule 20; Setting 6), all three apps: unticked, the row had no actions; ticked, its arrow offered "Settings", which opened the window as described, "Account number" with no asterisk. "OK" on the empty box: "This field is required." under the box and no request sent; on a box of spaces: "Please enter an account number." in the same place and "Errors occurred processing this form" at the window's top; the window stayed open and nothing was stored either way. `'G-TEST12345';` and "OK": the window closed with no message and reopened, also after a reload, as `G-TEST12345`; `UA-12345-1` and a 252-character value were stored as typed; `'';` closed the window and reopened empty, with no script on any page. `G-CANCELLED1` and "Cancel": no question, nothing stored. The window's close button after a change asked "The data on this form has changed. Do you wish to continue without saving?", and leaving the page raised the browser's leave question; nothing stored. The Site Administrator on the Settings Wizard's "Plugins" tab got "Settings", "Delete" and "Upgrade" on the ticked row, and "Settings" opened the window showing `G-TEST12345`.
@@ -1573,6 +1703,21 @@ OMP's own code.
 
 <a id="fn-q30"></a>
 **q30** — Live-probed 2026-12-23 (Fields, the tab; Rule 24), all three apps, scratch contexts on a site in English, the wizard's tab beside Distribution's (`shared/playwright/checks/U60/I3-1223/check.js`). Primary French with "Forms" French alone: the wizard shows the heading, the text and "Save" with no box and no language button, and "Save" says "Saved" and changes nothing stored. Primary French with "Forms" French and English: Distribution opens on the French boxes, the wizard on empty English ones, and a save there stores the English and keeps the French. Primary English, with or without French: the same form in both.
+
+<a id="fn-q31"></a>
+**q31** — Live-probed 2026-12-31 (Rule 1; Settings bullet 8), OJS, OMP and OPS, two runs: as the Site Administrator on Administration › "Hosted Journals", the "Create Journal" ("Create Press", "Create Server") window arrived with "Enable this journal to appear publicly on the site" ("…this press…", "…this preprint server…") unticked, and "Edit" showed it unticked after a save that left it so. A signed-out visitor asking for the new context's sitemap landed on its Login page, whose source read "noindex,nofollow", and `{site address}/index/sitemap` did not name it; the administrator got the sitemap at once. With the box ticked in "Edit" and saved, the visitor got the sitemap and the index listed it. Kept check `shared/playwright/checks/U20/SW1231/sw1.js`.
+
+<a id="fn-q32"></a>
+**q32** — Live-probed 2026-12-31 (Rules 2, 4; the sitemap table), two runs each, signed out, on contexts in English and French. OJS and OPS, an item with a PDF, an HTML, a second PDF and a remote galley: the sitemap listed the PDFs at `…/download/{item}/{galley}`, the HTML and the remote one at `…/view/{item}/{galley}`; the remote entry led to the other site's address; the HTML entry opened the view page on OJS and downloaded preprint.html on OPS (`preprint/view/…` leading on to `preprint/download/…`, an attachment). OMP, a book with the formats "PDF", "HTML", "Sale" (a priced PDF), "Notes" (Markdown) and "Remote": the first four listed, "Remote" not, its link on the book's page being the other site's address; the "Sale" entry `catalog/download/{book}/for-sale/{file}` led to Login, read from the English and from the French sitemap; the Markdown entry downloaded notes.md. Unpublishing (three apps, two runs, on the workflow, "Unpublish" or "Unpost"): the item's page and its galley's or file's entry were gone at the next load, and back after a second publish; on OJS `article/view/{id}` and `article/download/{id}/{galley}`, the article going back into the same published issue. Kept checks `shared/playwright/checks/U20/SW1231/sw1.js` and `shared/playwright/checks/U20/K2/k2.js`.
+
+<a id="fn-q33"></a>
+**q33** — Live-probed 2026-12-31 (Rule 12c; Settings bullet 17; the rows "citation_journal_title", "citation_journal_abbrev", "citation_issn", "citation_publisher", "DC.Source", "DC.Source.ISSN"), OJS, OMP and OPS, two runs, on two scratch contexts of each app, one with "DOI Versioning" "No", one with "Yes". Two items were published under the name "Old Tides" and the initials "OTD"; on "Masthead" the name became "New Tides", the initials "NTD" and, on OJS, the abbreviation "New Td." and the "Print ISSN" 0378-5955. Both items' tags kept "Old Tides" (on OJS also "OTD" and no ISSN), as did "DC.Source" on the books' file view pages; a third item published after the save carried "New Tides" (on OJS also "New Td." and 0378-5955). An "Online ISSN" 2049-3630 saved next (OJS) reached a fourth article alone, the third keeping the print one. Then a "Major Revision" of the first item and a "Minor Revision" of the second were made and published: with "Yes" the major one read the current name, abbreviation and online ISSN, the minor one the old values; with "No" both kept the old ones. A change to a series' ISSN was not tried. Mechanism: the plugins read `getPrimaryContextName()`, `getPrimaryContextAbbreviation()`, `getOnlineIssn()` and `getPrintIssn()` of the publication, which return the values stamped at its first publication (pkp/pkp-lib#7527; the [Journal identity & about pages](U07-journal-identity-and-about-pages.md) spec's note aa); `Repository::version()` clears them only for a version that is not minor while `doiVersioning` is on. Kept check `shared/playwright/checks/U20/SW1231/sw1231.js`, part `identity`.
+
+<a id="fn-q34"></a>
+**q34** — Live-probed 2026-12-31 (the rows "citation_title", "DC.Title", "citation_author", "DC.Creator.PersonalName", "citation_pdf_url"), OJS, OMP and OPS, two runs: an item titled "Salt & <em>sea</em>", "The" typed in "Prefix", with contributors of the types "Organization or group" ("Tide Collective") and "Anonymous" added on screen, read "The Salt & sea" in "citation_title" and "DC.Title", its "&" written once as `&amp;` in the source, and "Ada Author", "Tide Collective" and "Anonymous" in the author tags (Dublin Core on OJS and OMP). OJS and OPS: beside a "PDF" galley, a "Remote PDF" galley at another site's address was linked on the page and named by no file tag. Before the item was published, the manager's preview of its page carried both plugins' tags without a date tag, and a visitor got "404 Not Found" with none. Kept check `shared/playwright/checks/U20/SW1231/sw1231.js`, part `edge`.
+
+<a id="fn-q35"></a>
+**q35** — Live-probed 2026-12-31 (Rules 12b, 16, 17; Settings bullets 15, 16; the rows "citation_isbn", "citation_pdf_url", "citation_fulltext_html_url", "DC.Date.created", "DC.Identifier.DOI", "DC.Rights"; OMP8), OMP, two runs, signed out. An edited volume "Tide Volume" with no license, on a press giving DOIs to books alone: the book's page named its "PDF" and "HTML" files; "Licensed Tides", on its own page, named its own HTML file, gave the book's DOI in "citation_doi" and no "DC.Identifier.DOI", and showed its own CC Attribution 4.0 license while "DC.Rights", there and on its file's view page, read "Copyright (c) 2026 Volume Tides" alone; the "Second PDF" of "Pageless Tides", a chapter without its own page, was linked on the book's page and named by no "citation_" tag. In a book with a license, chapters with none of their own gave the book's address in "DC.Rights" on their pages and a file's view page. A second PDF file uploaded into the format with ISBN 9780306406157 made two equal "citation_isbn" tags and two "citation_pdf_url". A chapter's file view page carried the chapter's abstract, and its date 2025-04-01 while the book gave chapters dates, the book's 2025-03-15 once that was off; its subjects the book's. With DOIs for books and chapters, a chapter's file gave the chapter's DOI; with files too, its own. A chapter with a DOI, its "Show this chapter on its own page…" box unticked and saved, kept its page, tags and sitemap entry, and the box was ticked when the window was reopened. On a press with "Users must be registered and log in to view open access content." ticked, the book's page kept its tags; the PDF and the HTML address they named, and both files' own links, led to Login; on another such press its Reader, signed in, got article.pdf from the PDF address. Kept checks `shared/playwright/checks/U20/SW1231/sw1231.js`, parts `chapfile`, `press`, `filedoi` and `chapdoi`, and `shared/playwright/checks/U20/K3/k3.js`.
 
 <a id="fn-s"></a>
 **s** — Seeding for the scenarios. Scenarios 1 to 8 run on OJS, OMP and OPS and scenario 9 on OMP alone, each on scratch contexts of its own from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 1, 2 and 5 to 8, an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and in scenario 3 a `reader` and a `manager`; the Site Administrator of scenario 5 is the installer's `admin` (password `admin`), whom every scratch context enrols as a manager; the visitor is a second browser context, signed out. Items come from `POST scenarios/submission` by the `author`, `published: true`. No scenario passes `plugins`: every context has its plugins as a new context has them (`docs/process/seed-facts.md`: the two indexing plugins ticked, no Dublin Core row on a preprint server, "Google Analytics Plugin" unticked), and scenarios 6 and 8 change them on screen; "Description", "Custom Tags" and the Google Analytics window are typed on their own screens. Scenario 1: the context alone (a scratch context's "About the Journal" text is empty and its principal contact is "Site Admin", seed-facts). Scenario 2: `enableAnnouncements: true` with `announcements: [{title: "Call for Papers"}]`; "Tidal Patterns" published and "Draft Study" `submitted: true`; on OJS `issues: [{volume: 1, number: 1, year: 2024, published: true}, {volume: 1, number: 2, year: 2026}]`, "Tidal Patterns" with `issue` Vol. 1 No. 1, and "Future Tides" `published: true` with `issue` Vol. 1 No. 2, which leaves it scheduled; on OMP `categories: [{path: "cat-one", title: "Cat One"}]`, `series: [{path: "sea-series", title: "Sea Series"}]` and, on "Tidal Patterns", `publicationFormats: [{name: "PDF", file: "article.pdf"}]`, which the key builds approved and available with its file open access, and `chapters: [{title: "Chapter One Tides", page: true}, {title: "Chapter Two Calm"}]`; a second context with "Elsewhere" published (on OJS into its own `issues: [{volume: 1, number: 1, year: 2024, published: true}]`); the unpublish and the second publish are the screens'. Scenario 3: three contexts, `name` "Open Waters", "Members Only" with `restrictSiteAccess: true` and the `reader`, and "Hidden Bay" with `context.enabled: false` and the `manager`. Scenario 4: `publicknowledge`, read signed out (English and French are its interface languages, seed-facts), and a scratch context with its primary language alone. Scenario 5: a scratch context with its primary language alone and "Tidal Patterns" published. Scenario 6: `context` `name` "Sea Letters", `acronym` "SL"; "Tidal Patterns" with `abstract` "Tides follow the moon.", `citationsRaw` of two lines and `datePublished` `2024-03-05`, in the context's own first section ("Articles" on a journal); on OJS and OPS `keywords: ["tides"]` and `galleys: [{label: "PDF", file: "article.pdf"}]` (OPS `preprint.pdf`), on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`; on OMP `publicationFormats: [{name: "PDF", file: "article.pdf"}]` (a press refuses `keywords`), and a second book "Sale Tides" with `publicationFormats: [{name: "PDF", file: "article.pdf", price: "25"}]`, the file's terms "Direct Sales", and a third book "Tide Tables" with `publicationFormats: [{name: "PDF", file: "article.pdf"}, {name: "PDF Two", file: "replacement.pdf"}, {name: "HTML", file: "article.html"}, {name: "Notes", file: "notes.md"}]` (no ISBN: the key leaves a format's other boxes empty) and `mediaFiles: [{file: "figure.png"}]`, the image `article.html` names. Scenario 7: "Tidal Patterns" published with `datePublished` `2024-03-05`, on OJS with no `issue` (a seed without one publishes at once, `docs/process/scenarios.md`), on OMP with the "PDF" format of scenario 6 and `chapters: [{title: "Chapter One Tides", page: true}]`; no key makes a second version, so the new version is the screens' ("Create New Version"). Scenario 8: "Tidal Patterns" published. Scenario 9: no `manager`; `series: [{path: "print-series", title: "Print Series", printIssn: "0317-8471"}, {path: "online-series", title: "Online Series", onlineIssn: "1234-5679"}]` (`series[]` in `docs/process/scenarios.md`); "Tidal Patterns" with `series` "print-series", `urlPath` "sea-study", `abstract` "Tides follow the moon.", `contributors: [{givenName: "Ben", familyName: "Writer", email: …}]`, `publicationFormats: [{name: "PDF", file: "article.pdf", urlPath: "pdf"}, {name: "Chapter PDF", file: "article.pdf"}]` (`publicationFormats[]`, the same file) and `chapters: [{title: "Chapter One Tides", abstract: "Tides turn twice a day.", page: true, authors: [the `author`'s username], files: ["publicationFormats.1"]}]`; "Coastal Notes" with `series` "online-series" and the "PDF" format. The mail catcher is not read: nothing is emailed (Side effects).
@@ -1621,12 +1766,15 @@ Issue report: [docs/issues/U20-OMP3-book-file-page-type-chapter.md](../issues/U2
 Issue report: [docs/issues/U20-OMP5-book-file-page-uri-names-book-page.md](../issues/U20-OMP5-book-file-page-uri-names-book-page.md), filed as [pkp-e2e#672](https://github.com/pkp/e2e/issues/672).
 
 <a id="fn-f-omp6"></a>
-**f-omp6** — Every `GET {press address}/catalog/download/{book}/{format}/{file}`, with or without `?inline=1`, current or earlier version, answered 500, the server logging "Typed property APP\pages\catalog\CatalogBookHandler::$publication must not be accessed before initialization"; the file's view page failed in the browser with "PDFJS is not defined" and "UnexpectedResponseException". The failure is in the book file download, which *Monograph landing page* owns; the tags merely name its addresses. Live-probed 2026-09-26: notes q14, q15, q19. Fixed by omp `8c807c919` (pkp/pkp-lib#13444): `CatalogBookHandler::download()` builds its `UsageEvent` with the local `$publication`. Re-driven 2026-10-05 on OMP `main`, two runs, on a scratch press, signed out (a browser, and a cookie-less client with Googlebot's and a plain user agent) and as the press's Reader: every address the book and chapter pages' "citation_pdf_url" and "citation_fulltext_html_url" give, and every format link's download address, current version and earlier (`…/catalog/download/{book}/version/{publication}/{format}/{file}`), with and without `?inline=1`, answered its file with 200, and no catalog address answered 500. The PDF view page rendered the PDF ("of 1", one page, no error bar), and both its bar's "Download" and the viewer's own "Download" saved article.pdf. Each download wrote a usage line (assocType 515 for a Book or Chapter Manuscript file, 531 for the default "Appendix" component). The page script still logs "PDFJS is not defined" on every PDF view page, which [Monograph landing page](U69-monograph-landing-page.md#a23) A23 records. Kept check `shared/playwright/checks/U20/S05/s05.js`; notes q14, q19.
+**f-omp6** — Every `GET {press address}/catalog/download/{book}/{format}/{file}`, with or without `?inline=1`, current or earlier version, answered 500, the server logging "Typed property APP\pages\catalog\CatalogBookHandler::$publication must not be accessed before initialization"; the file's view page failed in the browser with "PDFJS is not defined" and "UnexpectedResponseException". The failure is in the book file download, which [Monograph landing page](U69-monograph-landing-page.md) owns; the tags merely name its addresses. Live-probed 2026-09-26: notes q14, q15, q19. Fixed by omp `8c807c919` (pkp/pkp-lib#13444): `CatalogBookHandler::download()` builds its `UsageEvent` with the local `$publication`. Re-driven 2026-10-05 on OMP `main`, two runs, on a scratch press, signed out (a browser, and a cookie-less client with Googlebot's and a plain user agent) and as the press's Reader: every address the book and chapter pages' "citation_pdf_url" and "citation_fulltext_html_url" give, and every format link's download address, current version and earlier (`…/catalog/download/{book}/version/{publication}/{format}/{file}`), with and without `?inline=1`, answered its file with 200, and no catalog address answered 500. The PDF view page rendered the PDF ("of 1", one page, no error bar), and both its bar's "Download" and the viewer's own "Download" saved article.pdf. Each download wrote a usage line (assocType 515 for a Book or Chapter Manuscript file, 531 for the default "Appendix" component). The page script still logs "PDFJS is not defined" on every PDF view page, which [Monograph landing page](U69-monograph-landing-page.md#a23) A23 records. Kept check `shared/playwright/checks/U20/S05/s05.js`; notes q14, q19.
 Issue report: [pkp-e2e#282](https://github.com/pkp/e2e/issues/282) (closed 2026-10-05, fixed by omp `8c807c919`).
 
 <a id="fn-f-omp7"></a>
 **f-omp7** — Note i: `DublinCoreMetaPlugin::monographFileView()` writes the pub-ID tags in a loop over the `pubIdPlugins` template variable, which `CatalogBookHandler::download()` (the view page's path) never assigns (only `CatalogBookHandler::book()` does), so the loop never runs. Its condition, `$submissionFile->getStoredPubId(…) ?? $chapter ? $chapter->getDoi() : $publication->getStoredPubId(…)`, groups as `($submissionFile->getStoredPubId(…) ?? $chapter) ? … : …`: assigning the variable alone would make the view page of a whole-book file with a stored URN fail with a server error (`getDoi()` on a null chapter), and would give a chapter's file its chapter's DOI under "DC.Identifier.URN"; a fix needs both. The same code is on `stable-3_5_0`. Live-probed 2026-10-13, OMP `main` (scratch press, two runs) and `stable-3_5_0` (PKP's default test dataset, book 14, two runs), with the URN plugin on for "Chapters", "Publication Formats" and "Files" and URNs assigned to chapter 1, a chapter's file and a whole-book file: chapter 1's page carried "DC.Identifier.URN" with the chapter's URN, and every file's view page answered 200 with no "DC.Identifier.URN" tag. Kept check `shared/playwright/checks/U20/H13D/h13d.js`.
 Issue report: [pkp-e2e#1050](https://github.com/pkp/e2e/issues/1050) ([docs/issues/U20-OMP7-book-file-page-urn-missing.md](../issues/U20-OMP7-book-file-page-urn-missing.md)).
+
+<a id="fn-f-omp8"></a>
+**f-omp8** — Note i: OMP `DublinCoreMetaPlugin::monographView()` and `monographFileView()` read `licenseUrl` from the publication, on a chapter's page too, while `CatalogBookHandler::book()` and `chapter.tpl` show the chapter's own `licenseUrl` when it has one. Live-probed 2026-12-31, OMP, two runs: note q35 (the edited volume "Tide Volume"). A chapter with its own license in a book that has another one was not driven on `main`: by the code its "DC.Rights" gives the book's address, as OMP 3.5 showed on 2026-12-28.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Note h: OPS `citation_fulltext_html_url` names `preprint/view/{bestId}/{galleyBestId}`; with a "URL Path" set, the redirect to the download address drops the galley. Live-probed 2026-09-26: note q14.

@@ -24,7 +24,8 @@
 //   fr    published by the seed with French as its submission language (Rule 14's other end).
 // Phases (in this order): seed · survey (the workflow pages' fields, dumped) · prep (an unsaved leave on Metadata, the
 //   contributor, Metadata, licence, Pages / Catalog Entry, OMP chapter dates and chapters, DOI prefix, publish) · read ·
-//   lang · journal (OJS ISSN, abbreviation, the issue's volume and number hidden) · isbn (OMP) · chapdate (OMP chapter
+//   lang · journal (OJS ISSN, abbreviation, read on "rich", which keeps its own day's, and on an article
+//   published after each save; the issue's volume and number hidden) · isbn (OMP) · chapdate (OMP chapter
 //   dates off and on) · plugins (Rule 15, Settings 3–4) · version (the published version edited; Rule 13) · pk (publicknowledge's
 //   Plugins grid, read only) · urn (OJS, OMP: a URN context) · chapbox (OMP Setting 15 both ends).
 //   Each mutating step is guarded in the state file, so a phase re-run re-reads without re-doing.
@@ -801,7 +802,11 @@ forEachApp(async (app) => {
                 if (vals.onlineIssn) await page.locator('[id="masthead-onlineIssn-control"]').fill(vals.onlineIssn);
                 if (vals.abbreviation) await page.locator('[id="masthead-abbreviation-control-en"]').fill(vals.abbreviation);
                 const sv = await saveVue(page.locator('[id="masthead-name-control-en"]'), `journal-${k}-masthead-saved`);
-                done(k, {vals, save: {status: sv.status, statuses: sv.statuses, fieldErrors: sv.fieldErrors}, tags: await read(`journal-${k}-rich`)});
+                // the tags keep the identity of the day the item was published (pkp/pkp-lib#7527), so an article published after the save is read too
+                const f = await app.api.createSubmission({tag: `${S.t}j${k}`, context: M.path, submitter: M.au, title: `After ${k} ${S.t}`, published: true, issue: {volume: 3, number: 7, year: 2024}});
+                const fo = await source(`journal-${k}-published-after`, cu(M.path, itemPath(f.submissionId)));
+                done(k, {vals, save: {status: sv.status, statuses: sv.statuses, fieldErrors: sv.fieldErrors}, tags: await read(`journal-${k}-rich`),
+                    publishedAfter: {id: f.submissionId, gs: pick(fo.tags, /^citation_(issn|journal_abbrev|journal_title)$/), dc: pick(fo.tags, /^DC\.Source/), snap: fo.snap}});
             }
             // the issue's "Issue Data": Volume and Number unticked, then ticked again
             const W = () => page.locator('[role="dialog"]:visible').last();

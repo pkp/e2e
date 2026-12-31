@@ -827,8 +827,7 @@ test.describe('Search-engine metadata & analytics', () => {
         // addresses of "PDF" and "PDF Two", and one
         // "citation_fulltext_html_url", that of "HTML"; opened, the two PDF
         // addresses save article.pdf and replacement.pdf, one each, and the
-        // HTML one opens article.html (T-omp-1, below). No
-        // tag leads to the "Notes" format's notes.md, beside the "Notes"
+        // HTML one opens article.html (Rule 12). No tag leads to the "Notes" format's notes.md, beside the "Notes"
         // link the same page shows (Rule 12; Fields, "citation_pdf_url",
         // "citation_fulltext_html_url").
         const tablesId = tables.submissionId;
@@ -855,8 +854,7 @@ test.describe('Search-engine metadata & analytics', () => {
         }
         expect(savedPdfs.sort()).toEqual(['article.pdf', 'replacement.pdf']);
         // The HTML address shows the HTML file in the browser rather than
-        // saving it ("HTML Monograph File" serves it; T-omp-1's reading,
-        // .reports/U20/test-omp-findings.md, pending the fold).
+        // saving it ("HTML Monograph File" serves it; Rule 12).
         const shownHtml = await readSource(visitor, tablesHtml[0]);
         expect(shownHtml.status).toBe(200);
         expect(pathOf(shownHtml.url)).toBe(tablesHtml[0]);

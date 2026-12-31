@@ -144,7 +144,7 @@ address}` is the journal's home page address, such as
 | "Current" and "Archive" | once an issue is published, unless "Publishing Mode" says the journal does not publish online (Rule 2b) | OJS <sup>q4</sup> <sup>q26</sup> |
 | each published issue's page, followed by the pages of its published articles | the same (Rule 2b) | OJS <sup>q2</sup> <sup>td2</sup> |
 | each published article's page, followed by its galleys: a PDF galley at its download address, any other at its view address; a remote galley's view address leads on to the other site | under its issue's page, while the article is published (Rule 2a) | OJS <sup>q3</sup> <sup>q26</sup> <sup>td2</sup> |
-| "Catalog", then each published book's page, followed by its chapters' pages and its files: a PDF file at its download address, any other at its view page | always; a chapter while "Show this chapter on its own page…" is ticked for it, or while it has a DOI (Settings bullet 15), at the address the book's page links to (Rule 2c); a file while its format is approved and available and the file is open access or priced, a priced file's address leading a signed-out reader to Login (Rule 12a); no entry for a remote or a physical format | OMP <sup>q2</sup> <sup>q26</sup> |
+| "Catalog", then each published book's page, followed by its chapters' pages and its files: a PDF file at its download address, any other at its view address | always; a chapter while "Show this chapter on its own page…" is ticked for it, or while it has a DOI (Settings bullet 15), at the address the book's page links to (Rule 2c); a file while its format is approved and available and the file is open access or priced, a priced file's address leading a signed-out reader to Login (Rule 12a); no entry for a remote or a physical format | OMP <sup>q2</sup> <sup>q26</sup> <sup>q33</sup> |
 | "New Releases", each series' page, each category's page | always; no category page on a journal or a preprint server [A4](#a4) | OMP <sup>q2</sup> <sup>td9</sup> |
 | each posted preprint's page, followed by its galleys: a PDF galley at its download address, any other at its view address, which downloads the file (on a preprint with a "URL Path", an HTML galley's ends on "404 Not Found" [OPS1](#ops1)); a remote galley's leads on to the other site | always | OPS <sup>q2</sup> <sup>q6</sup> <sup>q26</sup> |
 
@@ -155,10 +155,10 @@ value described. <sup>h</sup> <sup>q14</sup>
 | Tag | Its content | Apps |
 |-----|-------------|------|
 | "gs_meta_revision" | "1.1" | OJS OMP OPS <sup>q14</sup> |
-| "citation_journal_title" | the journal's name in its primary language | OJS <sup>q14</sup> |
+| "citation_journal_title" | the journal's name in its primary language | OJS <sup>q14</sup> <sup>q33</sup> |
 | "citation_journal_abbrev" | "Journal Abbreviation", or without one "Journal initials", in the primary language | OJS <sup>q14</sup> <sup>td5</sup> |
 | "citation_issn" | the "Online ISSN", or without one the "Print ISSN"; on a press the online ISSN of the book's series, when it has one | OJS OMP <sup>q14</sup> |
-| "citation_publisher" | the press's or the server's name in its primary language | OMP OPS <sup>q14</sup> |
+| "citation_publisher" | the press's or the server's name in its primary language | OMP OPS <sup>q14</sup> <sup>q33</sup> |
 | "citation_author", "citation_author_institution" | one "citation_author" per contributor, in the order of the item's Contributors list, with the contributor's given and family names in the submission's language (the given name alone when the family name was not entered in that language ⚠ [A6](#a6)), also for a contributor whose "Preferred Public Name" the item's page shows in their place ⚠ [A9](#a9); after each, one "citation_author_institution" per affiliation | OJS OMP OPS <sup>q14</sup> <sup>q29</sup> |
 | "citation_title" | the title with its prefix and subtitle, its formatting removed, in the submission's language | OJS OMP OPS <sup>q14</sup> |
 | "citation_language" | the submission language's code, such as "en" | OJS OMP OPS <sup>q14</sup> |
@@ -173,7 +173,7 @@ value described. <sup>h</sup> <sup>q14</sup>
 | "citation_abstract" | the abstract in the submission's language, its formatting removed; an "&" arrives as "&amp;" ⚠ [A7](#a7) | OJS OMP OPS <sup>q14</sup> |
 | "citation_keywords" | one per subject, then one per keyword, in the submission's language | OJS OMP OPS <sup>q14</sup> |
 | "citation_isbn" | each ISBN of the formats whose files are the whole book, once for each such file | OMP <sup>q14</sup> |
-| "citation_pdf_url" | for each PDF galley, its download address; on a press, one for each PDF file given to no chapter (on a chapter's page, one for each of the chapter's; Rule 16), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> <sup>td10</sup> |
+| "citation_pdf_url" | for each PDF galley, its download address (a galley at a remote address is in neither this tag nor the next); on a press, one for each PDF file given to no chapter (on a chapter's page, one for each of the chapter's; Rule 16), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> <sup>td10</sup> <sup>q33</sup> |
 | "citation_fulltext_html_url" | for each HTML galley, its view address (on a preprint with a "URL Path", an address that ends on "404 Not Found" ⚠ [OPS1](#ops1)); on a press, one for each HTML or XML file given to no chapter (on a chapter's page, one for each of the chapter's; Rule 16), its download address | OJS OMP OPS <sup>q14</sup> <sup>q26</sup> <sup>td10</sup> |
 | "citation_reference" | one per reference of the version | OJS OMP OPS <sup>q14</sup> |
 
@@ -224,9 +224,11 @@ in. <sup>i</sup> <sup>q14</sup>
    table "What the sitemap lists". Of the journal's work it lists only
    what is published: a submission still in the workflow, an article
    scheduled in an issue that is not yet published {OJS}, an unpublished
-   one and another journal's work never appear. A newly published book
-   or preprint is listed at the next load; an unpublished one is gone
-   from it. <sup>e</sup> <sup>q2</sup>
+   one and another journal's work never appear. A newly published
+   article, book or preprint is listed at the next load. Once
+   unpublished, it is gone at the next load, its galleys or files with
+   it, and once published again it is back. <sup>e</sup> <sup>q2</sup>
+   <sup>td2</sup> <sup>q33</sup>
    - 2a. {OJS} The articles come issue by issue: after each published
      issue's page come the pages of its published articles, each
      followed by its galleys. An article scheduled in an issue that is
@@ -276,12 +278,13 @@ in. <sup>i</sup> <sup>q14</sup>
    number even when it has a "URL Path"; both addresses open it. A PDF
    is listed at the download address its page's "citation_pdf_url" names
    (Rule 12), which carries no language and leads on to the file in the
-   visit's language. On a journal with two or more interface languages,
-   every other address carries the language the sitemap was read in
-   (such as "/en/" after the journal's address), and no other language's
-   addresses are listed; the sitemap's own address with no language
-   leads on to the sitemap in the visit's language. <sup>e</sup>
-   <sup>q6</sup> <sup>q26</sup>
+   visit's language, or for a priced file {OMP} sends a signed-out
+   visitor to Login (Rule 12b). On a journal with two or more interface
+   languages, every other address carries the language the sitemap was
+   read in (such as "/en/" after the journal's address), and no other
+   language's addresses are listed; the sitemap's own address with no
+   language leads on to the sitemap in the visit's language.
+   <sup>e</sup> <sup>q6</sup> <sup>q26</sup> <sup>q33</sup>
 5. **The site's index.** The site's own address {site address}/index/sitemap
    (`{site address}` being the part before the journal's path, such as
    `https://example.org/index.php`) lists the sitemap address of every
@@ -692,7 +695,8 @@ the tooling recipe are in the footnote. <sup>s</sup>
 1. **A new journal's sitemap** {OJS OMP OPS}
 
    Given: Journal Manager, and a visitor, signed out, in a second browser,
-   on a scratch journal with nothing published, as it was created.
+   on a scratch journal enabled publicly, with nothing published and
+   nothing else changed since it was created.
 
    - **The "sitemap" link**: open Settings › Distribution › "Search
      Indexing": under the heading "Search Indexing" the form reads "Help
@@ -1858,6 +1862,9 @@ Gallery's failure, *Plugins management*'s, not this feature's.
 
 <a id="fn-q32"></a>
 **q32** — Live-probed 2026-12-28 (Actors preamble, rows 5, 6), three apps, as a Site Administrator whose manager role in the context was taken away. The "Search Indexing" tab: OMP and OPS, the access-denied page; OJS, the tab under a window "Error" reading "The current role does not have access to this operation.", which "OK" closed, and "Save" then stored the text with "Saved". The Settings Wizard's "Search Indexing" tab saved on all three. Its "Plugins" tab offered the boxes, and a tick or an untick was refused by a browser alert, "##user.authorization.pluginLevel##" on OJS and OPS, "You do not have sufficient privileges to manage this plugin." on OMP; after a reload the box was as before, and after a refused untick the "Disable" window stayed open with "OK" and "Cancel" greyed out. With "Google Analytics Plugin" enabled by the context's manager, its arrow offered "Delete" and "Upgrade" alone. OJS Settings › Website, which opens under the same "Error" window, refused the boxes the same way.
+
+<a id="fn-q33"></a>
+**q33** — Live-probed 2026-12-31 (Fields, the rows "Catalog", "citation_pdf_url", "citation_journal_title", "citation_journal_abbrev", "citation_issn", "citation_publisher", "DC.Source", "DC.Source.ISSN"; Rules 2, 4), at ojs `1838d13871`, omp `079b6c4f89`, ops `807f78b9f5`, each with lib/pkp `8b5600c3fc`, three apps, one run, signed out (`lines/stable-3_5_0/shared/playwright/checks/U20-stable-3_5_0/SW1231/sw1231-35.js`). OMP, a book with the formats "PDF", "HTML", "Notes" (Markdown), "Sale" (a priced PDF) and "Remote": the sitemap listed the two PDFs at `catalog/download/…`, "HTML" and "Notes" at `catalog/view/…`, and "Remote" not at all; the "Notes" entry opened no page and saved notes.md, the "Sale" one led to Login, as on 2026-12-28 (notes q2, td10). OJS and OPS, an item with the galleys "PDF", "HTML", "Word" and "Remote": all four listed, the remote one's entry leading on to the other site; the item's page named "PDF" in "citation_pdf_url" and "HTML" in "citation_fulltext_html_url", and "Word" and "Remote" in no tag; the kept `K3/k3.js` had read the same in both runs of 2026-12-28. The journal's name: an item was published under the name "Old Tides" and the initials "OTD"; the name saved as "New Tides" on Settings › "Masthead" (OJS also the abbreviation "New Td." and the "Print ISSN" 0378-5955) was in the published item's tags at the next load, on a book file's view page too: the plugins read the journal's own current values, and this version does not carry the later change that keeps those of the first publication (pkp/pkp-lib#7527). Rule 2: the kept `K2/k2.js`, both runs of 2026-12-28, three apps: "Unpublish" ("Unpost") took the item's page and both its galleys' or files' entries out, and a second publish brought the list back as it was. Scenario 1's Given: note q31 (a new journal's sitemap leads a signed-out visitor to Login until the journal is enabled publicly).
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-12-28 (Rule 7), three apps: "Open Journal Systems 3.5.0.7", "Open Monograph Press 3.5.0.7" and "Open Preprint Systems 3.5.0.7" in the "generator" tag of the context's home, item, list, About, Login and reader pages, the Dashboard and the other editorial pages, Administration, the access-denied page, and the site's home, Login, Register and lost-password pages. The "404 Not Found" page, reached at an address that names nothing in the context and on the site, and on OJS and OPS at an article's or a preprint's address that does not exist, carried no tag at all.
