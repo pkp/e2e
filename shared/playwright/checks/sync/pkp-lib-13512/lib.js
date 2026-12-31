@@ -57,14 +57,16 @@ function files() {
         // Not pictures: a one-page PDF and a text file.
         'notes.pdf': {name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n')},
         'photo.bmp': {name: 'photo.bmp', mimeType: 'image/bmp', buffer: bmp(400, 200, [153, 0, 153])},
+        'photo.svg': {name: 'photo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="green"/></svg>\n')},
         'notes.txt': {name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('plain text, not a picture\n')},
     };
 }
 
-/** The context's public highlights folder on this install (a dataset fleet's own public dir). */
+/** The context's public highlights folder on this install (a dataset fleet's own public dir); the site's for no contextId. */
 function highlightsDir(app, contextId) {
     const path = require('path');
-    return path.join(app.root, app.dataset ? `public-ds${app.dataset}` : 'public', CONTEXT_DIR[app.name], String(contextId), 'highlights');
+    const base = path.join(app.root, app.dataset ? `public-ds${app.dataset}` : 'public');
+    return contextId ? path.join(base, CONTEXT_DIR[app.name], String(contextId), 'highlights') : path.join(base, 'site', 'highlights');
 }
 
 /** Settings › Website › "Setup" › "Highlights". */
@@ -153,7 +155,10 @@ async function readImageField(d) {
         const f = imageField(d);
         out.pictures = await f.locator('img').evaluateAll((els) => els.map((e) => ({src: e.getAttribute('src'), alt: e.getAttribute('alt'), naturalWidth: e.naturalWidth})));
         out.altText = await f.locator('input.pkpFormField--uploadImage__altTextInput').inputValue().catch(() => null);
+        // `buttons` holds every button a screen reader meets; `buttonsShown` those a person sees
+        // (the box keeps "Upload File" for screen readers only while it holds a value).
         out.buttons = (await f.getByRole('button').allInnerTexts()).map((x) => flat(x, 40)).filter(Boolean);
+        out.buttonsShown = await f.locator('button').evaluateAll((els) => els.filter((e) => !e.closest('.-screenReader') && e.getClientRects().length).map((e) => e.innerText.trim()));
         // innerText keeps the line breaks, so a message printed a letter to a line shows as such.
         out.error = await f.locator('.pkpFieldError').allInnerTexts().catch(() => []);
         out.errorLines = out.error.map((x) => x.split('\n').length);
@@ -187,11 +192,105 @@ async function editRow(page, title) {
     return d;
 }
 
-/** The home page's slideshow: each slide's picture, headline, text and button, as shown. */
-async function readSlides(page, app) {
+/** "Add Highlight" with Title, "URL" and "Button Label" alone, or with a picture `f`; "Save". */
+async function addPlain(page, title, f = null) {
+    await page.locator('.highlightsListPanel').getByRole('button', {name: 'Add Highlight', exact: true}).click();
+    const d = panel(page, 'Add Highlight');
+    await d.getByRole('button', {name: 'Save', exact: true}).waitFor({timeout: T});
+    await idle(page);
+    await rich(page, d, 'highlight-title-control-en', title);
+    await d.locator('#highlight-url-control').fill('https://example.org/');
+    await d.locator('#highlight-urlText-control-en').fill('Read');
+    const out = {};
+    if (f) out.upload = await uploadImage(page, d, f);
+    out.save = await save(page, d);
+    if (out.save.panelOpen) {
+        out.after = await readImageField(d);
+        out.close = await closePanel(page, d);
+    }
+    out.rows = await listRows(page);
+    return out;
+}
+
+/** The list's row titles, as it stands. */
+const listRows = async (page) => (await page.locator('.highlightsListPanel .listPanel__itemTitle').allInnerTexts()).map((x) => flat(x, 80));
+
+/** "Order", the up arrow on the row titled `title` pressed `times` times, "Save Order"; the answer, the dialog, the rows. */
+async function saveOrder(page, title, times) {
     const out = {};
     try {
-        await page.goto(app.url(`/index.php/${app.contextPath}`));
+        const list = page.locator('.highlightsListPanel');
+        await list.getByRole('button', {name: 'Order', exact: true}).click();
+        for (let i = 0; i < times; i++) {
+            await list.locator('.listPanel__item').filter({hasText: title}).first().getByRole('button', {name: /^Increase position of/}).click();
+            await pause(300);
+        }
+        out.rowsMoved = await listRows(page);
+        const answered = page.waitForResponse((r) => /\/highlights\/order/.test(r.url()), {timeout: T}).catch(() => null);
+        await list.getByRole('button', {name: 'Save Order', exact: true}).click();
+        const r = await answered;
+        out.status = r ? r.status() : null;
+        if (r && r.status() >= 400) out.body = flat(await r.text().catch(() => ''), 300);
+        await idle(page);
+        await pause(800);
+        const dlg = page.locator('[role="dialog"]:visible').last();
+        out.dialog = (await dlg.count()) ? flat(await dlg.innerText()) : null;
+        if (out.dialog) await dlg.getByRole('button', {name: 'OK', exact: true}).click().catch(() => {});
+        await pause(500);
+        out.rowsAfter = await listRows(page);
+    } catch (e) {
+        out.error = flat(e.message);
+    }
+    return out;
+}
+
+/** Per-app screen words of Administration's context list. */
+const WORDS = {
+    ojs: {noun: 'Journal', hosted: 'Hosted Journals', table: 'Journals', create: 'Create Journal'},
+    omp: {noun: 'Press', hosted: 'Hosted Presses', table: 'Presses', create: 'Create Press'},
+    ops: {noun: 'Server', hosted: 'Hosted Servers', table: 'Servers', create: 'Create Server'},
+};
+
+/** Administration › Hosted Journals › "Create Journal", filled and saved, public on the site; its status. */
+async function createContext(page, app, {name, initials, path: urlPath, email}) {
+    const {HostedJournalsPage} = require('../../../pages/HostedJournalsPages.js');
+    const hosted = new HostedJournalsPage(page, WORDS[app.name]);
+    await page.goto(app.url('/index.php/index/en/admin/contexts'));
+    await hosted.expectOpen();
+    const win = await hosted.openCreate();
+    await win.type(win.title('en'), name);
+    await win.type(win.initials('en'), initials);
+    await win.type(win.contactName, name);
+    await win.type(win.contactEmail, email);
+    await win.country.selectOption({label: 'Canada'});
+    await win.type(win.path, urlPath);
+    if (await win.languageBox('en').count()) {
+        await win.setBox(win.languageBox('en'), true);
+        await win.setBox(win.primaryChoice('en'), true);
+    }
+    await win.setBox(win.enableBox, true);
+    const r = await win.pressSave();
+    await page.waitForURL(/\/admin\/wizard\/\d+/, {timeout: T}).catch(() => {});
+    return r.status();
+}
+
+/** Administration › "Site Settings" › "Site Setup" › "Highlights". */
+async function openSiteHighlights(page) {
+    const {SiteSettingsPage} = require('../../../pages/SiteSettingsPages.js');
+    const site = new SiteSettingsPage(page);
+    await site.gotoFromAdministration();
+    await site.openTop('Site Setup');
+    await site.open('Site Setup', 'Highlights');
+    await page.locator('.highlightsListPanel').first().waitFor({timeout: T});
+    await idle(page);
+    return {rows: await listRows(page)};
+}
+
+/** The home page's slideshow (the journal's, or the site's for `path` 'index'): each slide's picture, headline, text and button, as shown. */
+async function readSlides(page, app, path = app.contextPath) {
+    const out = {};
+    try {
+        await page.goto(app.url(`/index.php/${path}`));
         await idle(page);
         await pause(800);
         out.slides = await page.locator('.highlights li.swiper-slide').evaluateAll((els) =>
@@ -220,4 +319,4 @@ async function readSlides(page, app) {
     return out;
 }
 
-module.exports = {T, pause, flat, files, highlightsDir, openHighlights, panel, imageField, rich, uploadImage, save, readImageField, closePanel, editRow, readSlides};
+module.exports = {T, pause, flat, files, highlightsDir, openHighlights, panel, imageField, rich, uploadImage, save, readImageField, closePanel, editRow, readSlides, addPlain, listRows, saveOrder, createContext, openSiteHighlights};

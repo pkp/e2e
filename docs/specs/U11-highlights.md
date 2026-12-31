@@ -676,7 +676,6 @@ and "Save Order" saves it to the home page, even when nothing was moved
 that time. The same happens after a "Save Order" the server refuses: the
 moved rows stay on the list as if they had been saved.
 Basis: probe, 2026-10-04. <sup>f-a1</sup>
-Report: refresh owed — its header names OJS 3.4 as affected where `[features] highlights` is on; the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so only a site whose tables someone made by hand could show it (2026-12-30)
 
 <a id="a2"></a>
 **A2 — "URL" accepts any text** · ❓ · user-visible.
@@ -704,7 +703,6 @@ arrow's name ("Increase position of <b>Special</b> issue").
 It shows for every title with formatting or with "&", "<" or ">", in a
 journal's, press's or server's Highlights list.
 Basis: probe, 2026-10-04. <sup>f-a3</sup>
-Report: refresh owed — its header names OJS 3.4 as affected with the `highlights` switch on; the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so only a site whose tables someone made by hand could show it (2026-12-30)
 
 <a id="a4"></a>
 **A4 — "Edit Highlight" closed without "Save" keeps the unsaved title, description and button label, and the next "Save" stores them** · 🐞 · medium.
@@ -722,7 +720,6 @@ language until a reload.
 The same as [Announcements A11](U12-announcements.md#a11)
 and [Institutions A2](U66-institutions.md#a2).
 Basis: probe, 2026-09-30; 2026-11-06; 2026-11-09; 2026-12-30. <sup>f-a4</sup>
-Report: refresh owed — the drive of 2026-12-30 (OJS, OMP, OPS `main`, two runs each) widens the Highlights part: every box entered per language ("Title", "Description", "Button Label", the second language's boxes too) keeps the unsaved text and is stored by the next "Save", where the report names "Title" alone; an emptied "Title" refused at "Save" leaves the row on the other language's title once the panel is closed; and its header names Highlights on 3.4 where `[features] highlights` is on, while the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`) (2026-12-30)
 
 <a id="a5"></a>
 **A5 — The site administrator cannot add site highlights: "Save" leaves the panel open and "Save Order" shows an error** · 🐞 · medium · crash: server.
@@ -743,7 +740,6 @@ shows, in OJS, OMP and OPS (walked 2026-10-20). Since then all three
 apps' pointers carry it, and `main` is fixed in each; 3.5 still fails
 in all three, with no port of the fix (walked 2026-11-05).
 Basis: probe, 2026-10-04; 2026-10-20; 2026-11-05; 2026-12-30. <sup>f-a5</sup>
-Report: refresh owed — its Impact "Who", Severity paragraph, "Site highlights already stored" bullet and "Not verified" line say that an OJS site upgraded from 3.4 with `[features] highlights` on keeps its site highlights; the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so only a site whose tables someone made by hand could hold any, which also takes the ground from "It would be high if …" (2026-12-30)
 
 <a id="a6"></a>
 **A6 — The carousel's dots are not buttons** · ❓ · minor.
@@ -794,7 +790,6 @@ who is not signed in is refused at both addresses. A site highlight read
 on its own at the site's address fails with a server error for the Site
 Administrator too.
 Since: 2023-10-12 · Basis: probe, 2026-10-15; 2026-11-06; 2026-11-09. <sup>f-a10</sup>
-Report: refresh owed — its header names 3.4 as affected (highlights on OJS only, behind `[features] highlights`); the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`), so on 3.4 the highlight half needs tables someone made by hand; the other records it covers stand (2026-12-30)
 
 <a id="a11"></a>
 **A11 — A manager's refused replacement picture deletes a highlight's old picture and leaves its home page slide empty** · 🐞 · medium · crash: server.
@@ -811,7 +806,9 @@ highlight's slide is an empty grey band in place of its picture, headline,
 text and button. Nothing tells the manager that the old picture is gone.
 Later saves go wrong too. A "Save" of that highlight that leaves "Image"
 alone keeps the panel open with the same image error, although the other
-change is stored. "Save Order" on its list makes the application fail on
+change is stored; for a manager other than the one who chose the refused
+picture the message is "The file you uploaded could not be found. Please
+try to upload it again." and the other change is not stored. "Save Order" on its list makes the application fail on
 the server: an "Error" window opens, and only the moves above that
 highlight are saved; the rows stay as moved until a reload. The site's own
 list (Site Settings › "Site Setup" › "Highlights") does the same.
@@ -825,8 +822,7 @@ Before this change the app stored such pictures in place of the old
 one. The change of 2026-10-16 meant to refuse files that are not pictures
 before they are stored, not to delete a stored one: regression, not
 choice. That is `main`, and 3.5 since 2026-10-14.
-Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-12-07; 2026-12-30. <sup>f-a11</sup>
-Report: refresh owed — the drive of 2026-12-30 (OJS, OMP, OPS `main`, two runs each) adds two consequences: while the highlight keeps the refused `temporaryFileId`, every later `Repository::edit()` of it runs `handleImageUpload()` again, so a "Save" of another box is refused with the image error though the change is stored, and `HighlightsController::order()`, which has no `catch`, answers 500 after saving the rows above it; the site's own list, code only in the report, does the same; an SVG and a BMP were driven on the three apps (the report: a BMP on OJS); step 6's box shows no "Upload File", which is there for a screen reader only until "Remove" is pressed; the message is printed one letter to a line on "Add Highlight" too (`HighlightsController::add()`), where the report calls the add clean; and, noted 2026-12-25, its Reach says a publication's cover is checked before anything is written, which is untrue when one "Save" carries two languages (*Publish, schedule & versions* A24) (2026-12-30)
+Since: 2026-10-16 (pkp/pkp-lib#13512; on 3.5 2026-10-14) · Basis: probe, 2026-12-07; 2026-12-30; 2026-12-31. <sup>f-a11</sup>
 
 <a id="a12"></a>
 **A12 — Highlights list shows only its first 100 rows after adding a highlight or saving the order** · 🐞 · low.
@@ -843,7 +839,6 @@ from the server: after an add the list is fetched again, and "Save Order"
 brings its own answer. Both hold at most 100 highlights, and the page
 replaces its rows with them.
 Basis: probe, 2026-11-06; 2026-11-09; 2026-12-30. <sup>f-a12</sup>
-Report: refresh owed — its Summary says the list is fetched again after both saves, while "Save Order" fetches nothing and is cut by its own answer (`HighlightsController::order()`); and its header names OJS 3.4 as affected where `[features] highlights` is on, while the 3.4 code read on 2026-12-30 creates the highlights tables in no install or upgrade step (none of its `dbscripts` names `HighlightsMigration` or `I9262_Highlights`) (2026-12-30)
 
 <a id="a13"></a>
 **A13 — "Jump to next error" does not bring an empty highlight "Title" into view** · 🐞 · minor.
@@ -1707,6 +1702,12 @@ that highlight was kept, on the home page too, and a move below it was
 not. "Remove" and "Save" on it: 200, and "Save Order" then answered 200. The
 site's own list on the three apps: the same 400 and 500. On "Add
 Highlight" the message stood one letter to a line as well.
+Walked 2026-12-31 by the issue reporter
+(`shared/playwright/checks/sync/pkp-lib-13512/highlight.js`), `main` and
+`stable-3_5_0`, OJS, OMP and OPS: the same; as `admin`, who had not
+uploaded the refused file, "Save" with another "URL" was refused by
+`validate()` with "The file you uploaded could not be found. Please try to
+upload it again." and nothing was stored.
 Issue report: [pkp-e2e#1166](https://github.com/pkp/e2e/issues/1166) ([docs/issues/2026-10-19-pkp-lib-13512.md](../issues/2026-10-19-pkp-lib-13512.md)).
 
 <a id="fn-f-a12"></a>

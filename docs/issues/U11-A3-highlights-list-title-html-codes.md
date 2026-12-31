@@ -6,13 +6,16 @@
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS
-  - 3.4: OJS (code; only with the `highlights` switch, off unless added to `config.inc.php`)
+  - 3.4: none (code; nothing creates the highlights tables there)
   - 3.3: none (code; no Highlights)
-- **Introduced** `pkp/ui-library#288` and `pkp/pkp-lib#9321` for `pkp/pkp-lib#9262` · [0abe290a00](https://github.com/pkp/ui-library/commit/0abe290a00a12a22927ade7c379fb446af3b9ee8) and [9984fe4470](https://github.com/pkp/pkp-lib/commit/9984fe447071d461189e58904f47308e7b2920c4) · 2023-10-12 · Nate Wright (NateWr); on 3.4 the backport `pkp/ui-library#285` and `pkp/pkp-lib#9270`
+- **Introduced** `pkp/ui-library#288` and `pkp/pkp-lib#9321` for `pkp/pkp-lib#9262` · [0abe290a00](https://github.com/pkp/ui-library/commit/0abe290a00a12a22927ade7c379fb446af3b9ee8) and [9984fe4470](https://github.com/pkp/pkp-lib/commit/9984fe447071d461189e58904f47308e7b2920c4) · 2023-10-12 · Nate Wright (NateWr)
 - **Upstream** none found (2026-10-04)
 - **Tracked in** spec U11 [A3](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a3)
-- **Checked** 2026-10-04, each branch's tip (the commits in Evidence)
+- **Checked** 2026-10-04, each branch's tip (the commits in Evidence); the 3.4 code again 2026-12-31
 - **Model** claude-opus-5-5
+
+**Update 2026-12-31.** 3.4 is no longer named as affected: no install
+or upgrade step there creates the tables a highlight is stored in.
 
 ## Summary
 
@@ -129,8 +132,9 @@ the list has shown codes from the start.
 Reach:
 
 - The site's own Highlights list (Administration › Site Settings ›
-  Highlights) uses the same component (checked in the code). No
-  highlight can be saved there today (spec U11 A5).
+  Highlights) uses the same component (checked in the code, not
+  walked). On 3.5 no highlight can be saved there (spec U11
+  [A5](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a5)).
 - The same mistake prints a publication's formatted title as text in
   two other lists (checked in the code, not walked): the DOIs page's
   rows (`DoiListPanel.vue` `getItemTitleBase()` builds the title from
@@ -195,9 +199,7 @@ the fix), and a plain title reads as before.
 **What goes with it:**
 
 - No data repair: the stored titles are right.
-- 3.4's older copy of the file has the same two lines
-  (`v-slot:item-title`, `:itemTitle`), so a backport makes the same
-  change by hand.
+- 3.4 needs no backport.
 - A guard: the U11 e2e scenario that adds a formatted title can
   assert the row's bold word.
 - The DOIs and catalog rows under Cause are different components and
@@ -220,19 +222,17 @@ tried.
   showed the Expected, and the neighbour check ran with the fix in and
   out. Databases: PostgreSQL. No request failed and the browser
   reported no script error.
-- 3.4 (code): ui-library `stable-3_4_0` has the same two lines in
-  `HighlightsListPanel.vue`, and pkp-lib's `HighlightForm` has the
-  same `FieldRichText` title. pkp-lib's `ManagementHandler::website()`
-  offers the tab only when `config.inc.php` has `highlights = On` in
-  its `[features]` section, which the config template does not list
-  (`pkp/pkp-lib#9426`). Only OJS mounts `api/v1/highlights`. Per
-  `pkp/pkp-lib#9262`, 3.4 has no Highlights for OMP or OPS.
+- 3.4 (code, read again 2026-12-31: lib/pkp 9291a7c93e, OJS de05379a4d,
+  OMP 6647ac79c, OPS 41b29a3db3): the Highlights code is there, behind
+  `[features] highlights`, which `config.TEMPLATE.inc.php` does not list,
+  but nothing creates its tables. lib/pkp ships the migrations
+  `HighlightsMigration` and `I9262_Highlights`, and no app's
+  `dbscripts/xml/install.xml` or `upgrade.xml` names either.
 - 3.3 (code): no Highlights in pkp-lib, ui-library or the apps.
-- Not driven: 3.4 and 3.3; the site's Highlights list (spec U11 A5
-  blocks saving there); the DOIs and OMP catalog rows named under
-  Cause (code only); italic, underline, superscript and subscript
-  (they reach the list the same way as bold, by the code); MySQL (the
-  fault is in the browser, not the database).
+- Not driven: 3.4 and 3.3; the site's Highlights list; the DOIs and OMP
+  catalog rows named under Cause (code only); italic, underline,
+  superscript and subscript (they reach the list the same way as bold,
+  by the code); MySQL (the fault is in the browser, not the database).
 - The trace: `git blame` on ui-library's line 41 gives 0abe290a00, the
   commit that added the list panel. Lines 40 and 47 blame to
   c2aa1feb74, a lint pass that changed the slot syntax (line 40,

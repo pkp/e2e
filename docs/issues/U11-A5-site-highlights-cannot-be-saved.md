@@ -10,19 +10,19 @@
   - 3.4: none (code; the older API has no such middleware)
   - 3.3: none (code; no highlights)
 - **Introduced** `pkp/pkp-lib#10267` for `pkp/pkp-lib#10266` · [6f727bb567](https://github.com/pkp/pkp-lib/commit/6f727bb567c1b68d6efc5748b3ac6264389edce0) · 2024-08-02 · Taslan Graham (taslangraham)
-- **Upstream** pkp/pkp-lib#14096 (open), the team's copy of this issue (2026-12-21), with the fix for 3.5 in pkp/pkp-lib#14097 (open). pkp/pkp-lib#13521 (for pkp/pkp-lib#13520, the Confirm Access fix) fixes it on `main`, merged 2026-10-20, by its `HasRoles` change (pkp/pkp-lib#13577 ports it to `ore`)
+- **Upstream** pkp/pkp-lib#14096 (open), the team's copy of this issue (2026-12-21), with the fix for 3.5 in pkp/pkp-lib#14097 (opened 2026-12-21, open). pkp/pkp-lib#13521 (for pkp/pkp-lib#13520, the Confirm Access fix) fixes it on `main`, merged 2026-10-20, by its `HasRoles` change (pkp/pkp-lib#13577 ports it to `ore`)
 - **Tracked in** spec U11 [A5](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a5)
-- **Checked** 2026-10-04, each branch's tip; 2026-10-20, `main` with pkp-lib `58c2998847` in `lib/pkp`; 2026-11-05, `main` and `stable-3_5_0` tips (the commits in Evidence)
+- **Checked** 2026-10-04, each branch's tip; 2026-10-20, `main` with pkp-lib `58c2998847` in `lib/pkp`; 2026-11-05, `main` and `stable-3_5_0` tips (the commits in Evidence); the 3.4 code again 2026-12-31
 - **Model** claude-opus-5-5, parts on claude-opus-5-6
 
-## Summary
+**Update 2026-12-31.** 3.5 is still affected: its code still has the
+line the Cause names (read, not walked again).
 
 **Update 2026-11-05.** `main` is fixed in OJS, OMP and OPS: all
 three apps' `lib/pkp` pointers now carry `pkp/pkp-lib#13521`, and the
 Steps end as Expected in each. `stable-3_5_0` still fails exactly as
 below in all three apps. Its pkp-lib tip has the line the Cause names
-unchanged, and the 3.5 port of the fix, `pkp/pkp-lib#14097` (opened
-2026-12-21), is not merged yet. This issue stays open for 3.5.
+unchanged. This issue stays open for 3.5.
 
 **Update 2026-10-20.** `pkp/pkp-lib#13521`, merged on pkp-lib `main` as
 `58c2998847`, changes the line the Cause names
@@ -34,6 +34,8 @@ refusals for a Journal Manager and a Section Editor) read as before.
 OJS's `lib/pkp` pointer already carries the change. OMP's and OPS's
 take it with their next bump. 3.5 still fails as below, and the same
 change (or the Proposed fix) is what it needs.
+
+## Summary
 
 The application fails on the server when the Site Administrator saves
 or orders the site's own highlights under Site Settings › "Site Setup"
@@ -51,31 +53,26 @@ The tab is offered only on a site that hosts two or more journals
 
 ## Impact
 
-- **Lost**: the site's highlights. A typed highlight stays only in the
-  open panel, and is gone once the administrator closes it or leaves
-  the page. The notice asks for a reload, which changes nothing.
-- **Who**: the Site Administrator of every such site, each time they
-  try to promote something on the site's home page. An OJS site
-  upgraded from 3.4 that had site highlights switched on (the unlisted
-  `[features] highlights` setting) keeps its old site highlights on the
-  home page and in the tab, but its administrator cannot edit, reorder
-  or delete them.
+- **Lost**: the means to put a highlight on the site's home page: no new
+  one can be stored. A typed highlight stays only in the open panel, and
+  is gone once the administrator closes it or leaves the page. The notice
+  asks for a reload, which changes nothing.
+- **Who**: the Site Administrator of every site with two or more
+  journals, each time they try to promote something on the site's home
+  page.
 - **Way round**: none on screen. A journal's own highlights still work,
   but they show only on that journal's home page.
 
 Medium: no site highlight can be added and the notice gives no usable
-advice, but the task is optional and rarely done, and only an OJS site
-that switched the unlisted setting on in 3.4 holds highlights it cannot
-change. It would be high if many 3.4 sites had switched site highlights
-on, since their home pages would then carry promotions nobody can
-remove.
+advice, but the task is optional and rarely done, and nothing already
+on the site is lost or wrong.
 
 ## Steps to reproduce
 
 Preconditions:
 
-- PKP's default test dataset for `main` (OJS; OMP and OPS the same,
-  with "Press" or "Server" for "Journal").
+- PKP's default test dataset for `stable-3_5_0` (OJS; OMP and OPS the
+  same, with "Press" or "Server" for "Journal"). `main` is fixed.
 - A second journal, made in step 2. The dataset holds one journal, and
   Site Settings show "Highlights" only on a site with two or more.
 
@@ -189,14 +186,6 @@ Reach:
 - Every highlights route at the site's address: list, one highlight,
   add, edit, order and delete (add, order and list seen on screen; the
   others by code, since no site highlight exists to edit or delete).
-- Site highlights already stored (read in the code). OJS 3.4 saved site
-  highlights when `[features] highlights` was on, through an API
-  without this middleware. The 3.5 upgrade keeps the tables
-  (`I9262_Highlights` creates them only when missing). On `main`
-  `PKPIndexHandler::getHighlights()` shows them on the site's home page,
-  and `AdminHandler::getHighlightsListPanel()` lists them in the tab
-  from the database, but editing, ordering and deleting go through the
-  API and fail.
 - The journals' highlights are unaffected: there the request has a
   journal (seen on screen).
 - Other controllers (read in the code). The site announcements and the
@@ -356,13 +345,16 @@ Small: one line in one shared middleware, and a unit test.
   the apps): no `HasRoles` middleware. The API runs on Slim
   (`APIHandler`), and `HighlightsHandler` checks roles through the
   same policies as `authorize()` on `main`, which keep the site
-  administrator's operations at the site level. OJS 3.4 carries
-  highlights behind a `[features] highlights` setting that
-  `config.TEMPLATE.inc.php` does not list (`AdminHandler`,
-  `PKPIndexHandler::getHighlights()`); OMP and OPS 3.4 do not mount the
-  endpoint. The `main` upgrade `I9262_Highlights` creates the tables
-  only when they are missing. 3.3 (`stable-3_3_0`, the same remotes):
-  no highlights in pkp-lib or the apps.
+  administrator's operations at the site level.
+- Highlights on 3.4 (code, read again 2026-12-31: lib/pkp 9291a7c93e,
+  OJS de05379a4d, OMP 6647ac79c, OPS 41b29a3db3): the Highlights code is
+  there, behind `[features] highlights`, which `config.TEMPLATE.inc.php`
+  does not list, but nothing creates its tables. lib/pkp ships the
+  migrations `HighlightsMigration` and `I9262_Highlights`, and no app's
+  `dbscripts/xml/install.xml` or `upgrade.xml` names either, so an
+  upgrade from 3.4 brings no site highlights.
+- 3.3 (`stable-3_3_0`, the same remotes): no highlights in pkp-lib or
+  the apps.
 - Introduced: `git blame` on `main`'s line 63 gives 6f727bb567
   ("Add exception handling and code cleanup", 2024-08-02); `git log`
   on the file gives its parent 8f0583b1f6 and, before the PR,
@@ -387,5 +379,7 @@ Small: one line in one shared middleware, and a unit test.
   767353f4fe; OJS d68934d0d1, OMP 0aec65441, OPS acd8ae704b.
   `stable-3_3_0`: lib/pkp ac3fa73402; OJS ac77c9fb35, OMP 8e72fc883,
   OPS c5532e2161.
-- Not verified: the stored-highlights case of an OJS site upgraded
-  from 3.4 (read in the code only).
+- Read again 2026-12-31 (code): `HasRoles.php:63` on `stable-3_5_0` at
+  lib/pkp 8b5600c3fc still calls `$context->getId()` unguarded; fix.diff
+  applies there as written (a dry run in all three apps). Not walked
+  again.

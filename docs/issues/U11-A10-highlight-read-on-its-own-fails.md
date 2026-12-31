@@ -7,15 +7,18 @@
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS (the Site Administrator's highlight request answers 500 in the role check, before the highlight code runs)
-  - 3.4: OJS, OMP, OPS (code; highlights on OJS only, behind the unlisted `[features] highlights` setting)
+  - 3.4: OJS, OMP, OPS (code; announcements and institutions only, since nothing creates the highlights tables there)
   - 3.3: none (code; an announcement's link names its journal, and there are no highlights or institutions)
 - **Introduced**
   - the server error: no PR, for `pkp/pkp-lib#13512` · [07bc43fe67](https://github.com/pkp/pkp-lib/commit/07bc43fe6732e0da9d486cea432ac9898d0603ab) · 2026-10-16 · Alec Smecher (asmecher); on `stable-3_5_0` [092ec34b0f](https://github.com/pkp/pkp-lib/commit/092ec34b0ff6242a3fd9c4c63109f7d45096f259)
   - the links: `pkp/pkp-lib#7064` for `pkp/pkp-lib#5328` · [1f48f6e414](https://github.com/pkp/pkp-lib/commit/1f48f6e4148b410d9e5b731e17e54a751f5ca3b4) · 2021-06-03 · Nate Wright (NateWr)
 - **Upstream** none found (2026-11-09)
 - **Tracked in** spec U11 [A10](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a10), spec U12 [A19](https://github.com/pkp/e2e/blob/main/docs/specs/U12-announcements.md#a19), spec U66 [A12](https://github.com/pkp/e2e/blob/main/docs/specs/U66-institutions.md#a12)
-- **Checked** 2026-11-09, each branch's tip (the commits in Evidence)
+- **Checked** 2026-11-09, each branch's tip (the commits in Evidence); the 3.4 code again 2026-12-31
 - **Model** claude-opus-5-5
+
+**Update 2026-12-31.** 3.4 is no longer named for highlights, only for
+announcements and institutions.
 
 **Update 2026-11-09.** Reading one highlight at the journal's API
 address now works on `main` and in OJS, OMP and OPS 3.5.0-6, since
@@ -352,10 +355,9 @@ requested was not found." instead of the 500.
   reached there once the `has.roles` middleware is fixed. On 3.4 the
   default is `CONTEXT_ID_ALL` (`_`), which the router reads as no
   journal (`PKPRouter::getContext()`, line 186), so the links lead to
-  the site-level API there too; and `HighlightsHandler::get()` (line
-  111) still passes the context object, so the journal's address fails
-  with the `TypeError` (both read in the code). The same two changes fit
-  there by hand; whether 3.4 gets them is the team's call.
+  the site-level API there too (read in the code). The change to
+  `getApiUrl()` fits there by hand; whether 3.4 gets it is the team's
+  call. The highlights change is not needed there.
 - Guard: a pkp-lib unit test for the highlight map's `_href` at a
   journal and at the site, beside
   `tests/classes/galley/maps/SchemaTest.php`, which mocks a map's
@@ -396,17 +398,17 @@ rely on them.
   c4c0aa8c52, which holds 092ec34b0f and the same two lines.
 - 3.4 (`origin/stable-3_4_0` in lib/pkp, `upstream/stable-3_4_0` in the
   apps): the three maps' `_href` lines as on `main`, with the default
-  `CONTEXT_ID_ALL`; `HighlightsHandler::get()` line 111 passes the
-  context object where `Repository::get(int $id, ?int $contextId)` takes
-  an id, and no `pkp/pkp-lib#13512` commit is on the branch;
-  `PKPRouter::getContext()` (line 186) gives no context for the path
-  `_`, so the `_href`s lead to the site-level API. OJS's
-  `SettingsHandler` builds the journal's highlights panel only when
-  `[features] highlights` is on; OMP and OPS 3.4 have no
-  `api/v1/highlights`. 3.3 (`origin/stable-3_3_0`):
-  `PKPAnnouncementService::getProperties()` builds `_href` from the
-  announcement's journal `urlPath` (line 124); no highlights or
-  institutions.
+  `CONTEXT_ID_ALL`; `PKPRouter::getContext()` (line 186) gives no context
+  for the path `_`, so the `_href`s lead to the site-level API.
+- Highlights on 3.4 (code, read 2026-12-31: lib/pkp 9291a7c93e, OJS
+  de05379a4d, OMP 6647ac79c, OPS 41b29a3db3): the Highlights code is
+  there, behind `[features] highlights`, which `config.TEMPLATE.inc.php`
+  does not list, but nothing creates its tables. lib/pkp ships the
+  migrations `HighlightsMigration` and `I9262_Highlights`, and no app's
+  `dbscripts/xml/install.xml` or `upgrade.xml` names either.
+- 3.3 (`origin/stable-3_3_0`): `PKPAnnouncementService::getProperties()`
+  builds `_href` from the announcement's journal `urlPath` (line 124);
+  no highlights or institutions.
 - Plugin maps (searched 2026-10-15): the default branches of the 115 GitHub repositories
   that pkp/plugin-gallery's `plugins.xml` links, searched for
   `getApiUrl(` and for classes extending `PKP\core\maps\Schema`. Hits:

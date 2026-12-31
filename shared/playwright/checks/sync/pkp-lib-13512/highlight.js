@@ -5,7 +5,7 @@
 // asserts nothing, so it runs unchanged at the tips and with a fix applied.
 //
 //   npm run fleet-prep -- --feature <f> --dataset <n> --reset                 # every walk changes the dataset
-//   PROBE_FEATURE=<f> PROBE_AGENT=<id> [PROBE_RUN=<run>] [HL_MODE=steps|nonimage|bmp|nb] \
+//   PROBE_FEATURE=<f> PROBE_AGENT=<id> [PROBE_RUN=<run>] [HL_MODE=steps|broken|again|add|site|nonimage|bmp|svg|nb] \
 //     node bin/probe.js <ojs|omp|ops|all> shared/playwright/checks/sync/pkp-lib-13512/highlight.js
 //   PKP_E2E_LINE=stable-3_5_0 … the same on the 3.5 line's dataset fleet.
 //
@@ -14,9 +14,18 @@
 //                    picture of photo2.png under a .jpg name), "Save"; the panel closed and reopened
 //                    without a reload; reopened after a reload; the home page's slide. Then the
 //                    control: "Edit", photo2.png under its own name, "Save".
+//   broken           The later saves (Steps 8 to 11): two more highlights, step 4, then "URL" alone saved
+//                    on the highlight with the refused picture, "Save Order" with a move below it and
+//                    one above it, the same "URL" save and "Save Order" by another user (`admin`),
+//                    and "Remove" and "Save" followed by "Save Order".
+//   again            `broken` from step 8 on, on the state a `broken` walk stopped at step 4 left
+//                    (HL_STOP=4): what a fix does for a highlight broken before it.
+//   add              "Add Highlight" with photo.jpg: the message, and no row added.
+//   site             Steps 3, 4 and 7 to 11 on the site's own list (Administration › "Site
+//                    Settings"), as `admin`, after a second journal is made on screen. `main` only.
 //   nonimage         Step 4 with a file that is not a picture (notes.pdf, then notes.txt) chosen with
 //                    "Upload File" and saved; then the panel after a reload and the home page.
-//   bmp              Step 4 with photo.bmp, a real BMP picture (a type the app does not store).
+//   bmp, svg         Step 4 with photo.bmp or photo.svg, real pictures of types the app does not store.
 //   nb               The neighbour a fix must leave alone (run alone, on a fresh reset): a highlight
 //                    added with photo.png, its picture replaced by photo2.png (stored and shown), then
 //                    "Remove" and "Save" (the picture deleted, the slide text-only: Rule 10).
@@ -29,19 +38,21 @@
 //
 // Records: hl-<mode>[-<PROBE_RUN>]-<app>.json; screenshots hl-<mode>-<step>-<app>.png.
 const fs = require('fs');
-const {forEachApp, launch, signIn, idle, screen, shot, record, sql, serverLog} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, idle, screen, shot, record, sql, serverLog} = require('../../../probe');
 const L = require('./lib');
 
 const MODE = process.env.HL_MODE || 'steps';
 const TITLE = 'Spring issue u11ir7b';
+const SITE = MODE === 'site';
+const STOP = Number(process.env.HL_STOP || 0);
 
 forEachApp(async (app) => {
     const F = L.files();
     const {table, id} = app.contextTables;
     const cid = Number(sql(app, `select ${id} from ${table} where path = '${app.contextPath}'`).trim());
-    const dir = L.highlightsDir(app, cid);
+    const dir = L.highlightsDir(app, SITE ? null : cid);
     const ls = () => (fs.existsSync(dir) ? fs.readdirSync(dir).sort() : 'no folder');
-    const hlId = () => Number(sql(app, `select h.highlight_id from highlights h join highlight_settings s on s.highlight_id = h.highlight_id where h.context_id = ${cid} and s.setting_name = 'title' and s.setting_value like '%${TITLE}%' order by 1 desc limit 1`).trim()) || null;
+    const hlId = () => Number(sql(app, `select h.highlight_id from highlights h join highlight_settings s on s.highlight_id = h.highlight_id where ${SITE ? 'h.context_id is null' : `h.context_id = ${cid}`} and s.setting_name = 'title' and s.setting_value like '%${TITLE}%' order by 1 desc limit 1`).trim()) || null;
     const stored = (hid) => (hid ? sql(app, `select setting_value from highlight_settings where highlight_id = ${hid} and setting_name = 'image'`).trim() : null);
     const log = serverLog(app, {match: /error|exception|fatal|warning|deprecated|\[5\d\d\]/i});
     const facts = {app: app.name, line: app.line || 'main', mode: MODE, contextId: cid, highlightsBefore: sql(app, `select count(*) from highlights where context_id = ${cid}`).trim(), steps: {}};
@@ -60,7 +71,7 @@ forEachApp(async (app) => {
         }
         out.files = ls();
         out.storedImage = stored(hlId());
-        out.serverLog = log.since(from, {only: `/${app.contextPath}/`});
+        out.serverLog = log.since(from, {only: SITE ? '/index/' : `/${app.contextPath}/`});
         await shot(page, `hl-${MODE}-${name}`).catch(() => {});
         record(`hl-${MODE}`, facts);
     };
@@ -68,15 +79,29 @@ forEachApp(async (app) => {
     const {page, close} = await launch(app);
     page.on('dialog', (d) => d.accept().catch(() => {}));
     try {
+        const open = () => (SITE ? L.openSiteHighlights(page) : L.openHighlights(page, app));
         // Step 1.
         await step('1-sign-in', async () => {
-            await signIn(page, 'rvaca', {contextPath: app.contextPath});
+            if (SITE) await signIn(page, 'admin');
+            else await signIn(page, 'rvaca', {contextPath: app.contextPath});
             return {url: page.url()};
         });
+        if (SITE) {
+            await step('2-second-journal', async () => ({
+                status: await L.createContext(page, app, {name: 'u11ir1231c Second', initials: 'U11C', path: 'u11ir1231c', email: 'u11ir1231c@mailinator.com'}),
+            }));
+        }
+        if (MODE === 'add') {
+            await step('add-refused', async () => {
+                await open();
+                return L.addPlain(page, 'Refused on add u11ir1231c', F['photo.jpg']);
+            });
+            return;
+        }
 
         // Steps 2-3: add the highlight with photo.png.
-        await step('3-add', async () => {
-            const out = {list: await L.openHighlights(page, app)};
+        if (MODE !== 'again') await step('3-add', async () => {
+            const out = {list: await open()};
             await page.locator('.highlightsListPanel').getByRole('button', {name: 'Add Highlight', exact: true}).click();
             const d = L.panel(page, 'Add Highlight');
             await d.getByRole('button', {name: 'Save', exact: true}).waitFor({timeout: L.T});
@@ -89,7 +114,7 @@ forEachApp(async (app) => {
             out.save = await L.save(page, d);
             return out;
         });
-        await step('3-home', async () => L.readSlides(page, app));
+        if (MODE !== 'again') await step('3-home', async () => L.readSlides(page, app, SITE ? 'index' : undefined));
 
         if (MODE === 'steps') {
             // Step 4: replace the picture with photo.jpg.
@@ -140,16 +165,80 @@ forEachApp(async (app) => {
                 return out;
             });
             await step('control-home', async () => L.readSlides(page, app));
-        } else if (MODE === 'bmp') {
-            // Step 4 with a real picture of a type the app does not store (a BMP), as in the Steps.
+        } else if (['broken', 'again', 'site'].includes(MODE)) {
             let d;
-            await step('4-replace-bmp', async () => {
+            if (MODE !== 'again') {
+                await step('3-two-more', async () => {
+                    await open();
+                    return {second: (await L.addPlain(page, 'Second u11ir7b')).save, third: (await L.addPlain(page, 'Third u11ir7b')).rows};
+                });
+                await step('4-replace-jpg', async () => {
+                    d = await L.editRow(page, TITLE);
+                    await L.imageField(d).getByRole('button', {name: 'Remove', exact: true}).click();
+                    await L.pause(400);
+                    const out = {upload: await L.uploadImage(page, d, F['photo.jpg'])};
+                    out.save = await L.save(page, d);
+                    out.after = await L.readImageField(d);
+                    await L.closePanel(page, d);
+                    return out;
+                });
+                await step('7-home', async () => L.readSlides(page, app, SITE ? 'index' : undefined));
+                if (STOP === 4) return;
+            }
+            // "URL" alone changed and saved, then read after a reload.
+            const urlAlone = async (url) => {
+                const out = {list: await open()};
+                d = await L.editRow(page, TITLE);
+                out.box = await L.readImageField(d);
+                await d.locator('#highlight-url-control').fill(url);
+                out.save = await L.save(page, d);
+                if (out.save.panelOpen) {
+                    out.after = await L.readImageField(d);
+                    await shot(page, `hl-${MODE}-url-save`).catch(() => {});
+                }
+                await L.closePanel(page, d);
+                await open();
+                d = await L.editRow(page, TITLE);
+                out.urlAfterReload = await d.locator('#highlight-url-control').inputValue();
+                await L.closePanel(page, d);
+                return out;
+            };
+            const order = async (times) => {
+                const out = {before: await open()};
+                Object.assign(out, await L.saveOrder(page, 'Third u11ir7b', times));
+                out.afterReload = await open();
+                return out;
+            };
+            await step('8-url-alone', () => urlAlone('https://example.org/later'));
+            await step('9-order-below', () => order(1));
+            await step('10-order-above', () => order(2));
+            if (!SITE) {
+                await step('other-user', async () => {
+                    await signOut(page);
+                    await signIn(page, 'admin');
+                    return {url: await urlAlone('https://example.org/other-user'), order: await order(1)};
+                });
+            }
+            await step('11-remove', async () => {
+                await open();
+                d = await L.editRow(page, TITLE);
+                await L.imageField(d).getByRole('button', {name: 'Remove', exact: true}).click();
+                await L.pause(400);
+                const out = {save: await L.save(page, d)};
+                await L.closePanel(page, d);
+                out.order = await order(1);
+                return out;
+            });
+        } else if (MODE === 'bmp' || MODE === 'svg') {
+            // Step 4 with a real picture of a type the app does not store (a BMP, an SVG), as in the Steps.
+            let d;
+            await step(`4-replace-${MODE}`, async () => {
                 await L.openHighlights(page, app);
                 d = await L.editRow(page, TITLE);
                 const remove = L.imageField(d).getByRole('button', {name: 'Remove', exact: true});
                 if (await remove.isVisible().catch(() => false)) await remove.click();
                 await L.pause(400);
-                const out = {upload: await L.uploadImage(page, d, F['photo.bmp'], {timeout: 8000})};
+                const out = {upload: await L.uploadImage(page, d, F[`photo.${MODE}`], {timeout: 8000})};
                 out.save = await L.save(page, d);
                 out.after = await L.readImageField(d);
                 return out;

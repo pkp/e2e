@@ -6,13 +6,16 @@
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS
-  - 3.4: OJS (code; the Highlights tab is off unless `[features] highlights = On` is added to `config.inc.php`)
+  - 3.4: none (code; nothing creates the highlights tables there)
   - 3.3: none (code; no highlights)
-- **Introduced** `pkp/pkp-lib#9321` for `pkp/pkp-lib#9262` · [9984fe44](https://github.com/pkp/pkp-lib/commit/9984fe447071d461189e58904f47308e7b2920c4) · 2023-10-12 · Nate Wright (NateWr); on 3.4 the same code came with `pkp/pkp-lib#9270`
+- **Introduced** `pkp/pkp-lib#9321` for `pkp/pkp-lib#9262` · [9984fe44](https://github.com/pkp/pkp-lib/commit/9984fe447071d461189e58904f47308e7b2920c4) · 2023-10-12 · Nate Wright (NateWr)
 - **Upstream** none found (2026-11-09)
 - **Tracked in** spec U11 [A12](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a12)
-- **Checked** 2026-11-09, each branch's tip (the commits in Evidence)
+- **Checked** 2026-11-09, each branch's tip (the commits in Evidence); the 3.4 code again 2026-12-31
 - **Model** claude-opus-5-5
+
+**Update 2026-12-31.** 3.4 is no longer named as affected: no install
+or upgrade step there creates the tables a highlight is stored in.
 
 ## Summary
 
@@ -28,9 +31,9 @@ at once.
 the same way, though the order of every highlight is saved. Editing or
 deleting a highlight leaves the list whole.
 
-The cut comes from the server: after these two saves the list is
-fetched again from an API that answers at most 100 highlights, and the
-page replaces its rows with that answer.
+The cut comes from the server: the list it sends back after an add, or
+after "Save Order", holds at most 100 highlights, and the page replaces
+its rows with it.
 
 ## Impact
 
@@ -102,7 +105,7 @@ Saving an order past 100:
 ending "u11r3 098", "u11r3 099", "u11r3 100"; "u11r3 101" is not listed
 and nothing on the page says rows are hidden. After step 5 the list
 still shows those 100 rows, neither "u11r3 101" nor "u11r3 102". The
-list request the page sends after each save answers 100 items, with a
+list request the page sends after each add answers 100 items, with a
 total of 100:
 
 ```
@@ -252,9 +255,7 @@ page.
 - No data repair: nothing is stored wrong.
 - 3.5 carries the same lines (its controller differs only in its
   authorization), and the diff applies there with its hunks a few lines
-  earlier. 3.4's `HighlightsHandler.php` (the Slim handler of the same
-  code) has the same two limits (lines 131–132 and 258), so the
-  backport is the same two edits there.
+  earlier. 3.4 needs no backport.
 - Test: a step in the e2e scenario "Add a highlight" (spec U11) that
   adds the 101st highlight and reads the list.
 
@@ -279,11 +280,13 @@ page.
   the same 100-row list and step 6 101 rows. No request answered a
   server error and no page script failed. Edit and Delete on a list of
   more than 100 were read in the code, not walked.
-- 3.4 and 3.3 (code): on 3.4 pkp-lib's `HighlightsHandler.php` has the
-  same `getMany()` and `order()` limits and ui-library's list component the same
-  `formSuccess()` and `saveOrder()`; `ManagementHandler` shows the tab
-  only with `[features] highlights` on, and only OJS's 3.4 branch mounts
-  `api/v1/highlights`. 3.3 has no highlights in pkp-lib or ui-library.
+- 3.4 (code, read again 2026-12-31: lib/pkp 9291a7c93e, OJS de05379a4d,
+  OMP 6647ac79c, OPS 41b29a3db3): the Highlights code is there, behind
+  `[features] highlights`, which `config.TEMPLATE.inc.php` does not list,
+  but nothing creates its tables. lib/pkp ships the migrations
+  `HighlightsMigration` and `I9262_Highlights`, and no app's
+  `dbscripts/xml/install.xml` or `upgrade.xml` names either.
+- 3.3 and 3.5 (code): 3.3 has no highlights in pkp-lib or ui-library.
   On 3.5 the list component is the same file as on `main`, and the controller
   differs only by `ReauthenticationRequiredPolicy` for the site.
 - Introduced: blame on both `->limit(self::MAX_COUNT)` calls leads

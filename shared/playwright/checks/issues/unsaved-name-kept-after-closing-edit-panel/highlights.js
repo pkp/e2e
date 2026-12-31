@@ -1,5 +1,6 @@
 // Issue report walk: docs/issues/U66-A2-unsaved-name-kept-after-closing-edit-panel.md, its
-// "Highlights" Steps (spec U11 register A4), refreshed 2026-11-09: the journal's Highlights tab
+// "Highlights" Steps (spec U11 register A4), refreshed 2026-11-09, and 2026-12-31 (every box taken
+// per language, and a "Title" emptied and refused at "Save"): the journal's Highlights tab
 // with the three ways of closing "Edit Highlight" without "Save" (its close control, Escape in
 // "URL", a click outside the panel), then the site's Highlights tab. Takes the Steps through the
 // screens on a dataset fleet (PKP's default test dataset, harness.md "Dataset fleets"): `rvaca` on
@@ -10,19 +11,20 @@
 //
 // Modes (first argument):
 //   (none)      the Highlights Steps (journal tab, then the site's tab).
+//   journal     the journal tab's Steps alone (17 to 23), then the emptied "Title".
 //   neighbour   what the fix must leave alone (runs alone, on a fresh dataset): an ordinary edit
 //               of a journal highlight's English and French title, and of a site highlight's,
 //               saved with "Save"; the row at once and after a reload, and the reopened boxes.
 //
 // Reset:  npm run fleet-prep -- --feature issues-u11r1 --dataset 1 --reset
-// Run:    PROBE_FEATURE=issues-u11r1 PROBE_AGENT=u11r1 node bin/probe.js all shared/playwright/checks/issues/unsaved-name-kept-after-closing-edit-panel/highlights.js [neighbour]
+// Run:    PROBE_FEATURE=issues-u11r1 PROBE_AGENT=u11r1 node bin/probe.js all shared/playwright/checks/issues/unsaved-name-kept-after-closing-edit-panel/highlights.js [journal|neighbour]
 // 3.5:    PKP_E2E_LINE=stable-3_5_0 in front of both (reset with --feature issues-u11r1-3_5),
 //         and PROBE_RUN=r35 PROBE_FEATURE=issues-u11r1-3_5 in front of the run.
 // Fix:    node bin/try-fix.js apply shared/playwright/checks/issues/unsaved-name-kept-after-closing-edit-panel/fix.diff ojs omp ops
 const {forEachApp, launch, signIn, signOut, screen, shot, record, serverLog} = require('../../../probe');
 const L = require('./lib');
 
-const MODE = process.argv.slice(2).includes('neighbour') ? 'neighbour' : 'steps';
+const MODE = ['neighbour', 'journal'].find((m) => process.argv.slice(2).includes(m)) || 'steps';
 const SECOND = {initials: 'U11R1', path: 'u11r1second', email: 'u11r1second@mailinator.com'};
 const NAMES = {ojs: 'u11r1 Second Journal', omp: 'u11r1 Second Press', ops: 'u11r1 Second Server'};
 
@@ -46,28 +48,31 @@ forEachApp(async (app) => {
     const first = async () => (await L.rows(page))[0];
 
     try {
-        if (MODE === 'steps') {
+        if (MODE !== 'neighbour') {
             await signIn(page, 'rvaca', {contextPath: app.contextPath});
             // ---- journal tab
             await step('17 tab', () => L.openContextHighlights(page, app, app.contextPath));
-            await step('17 add', () => L.addHighlight(page, {title: 'Open call', url: 'https://example.org/call', label: 'Read more'}));
+            await step('17 add', () => L.addHighlight(page, {title: 'Open call', url: 'https://example.org/call', label: 'Read more', description: 'Read the call.', french: 'Appel ouvert'}));
             fact('17 rows', await L.rows(page));
             await step('18 close control', async () => {
                 const d = await L.openEdit(page, 'Open call');
                 await L.appendRich(page, d, L.HTITLE('en'), ' Draft');
+                await L.appendRich(page, d, L.HDESC, ' Draft');
+                await d.locator(L.HLABEL).fill('Read more Draft');
+                if (await L.showFrench(page, d)) await L.appendRich(page, d, L.HTITLE('fr_CA'), ' Draft');
                 return {...(await L.closePanel(page, d, 'control')), rows: await L.rows(page)};
             });
             await snap(page, 'step18-after-close');
             await step('19 reopen and save URL', async () => {
                 const d = await L.openEdit(page, await first());
-                const title = await editTitle(d);
+                const texts = await L.readTexts(page, d);
                 await d.locator('#highlight-url-control').fill('https://example.org/call2');
-                return {reopenedTitle: title, save: await L.pressSave(page, d), rows: await L.rows(page)};
+                return {reopened: texts, save: await L.pressSave(page, d), rows: await L.rows(page)};
             });
             await step('20 reload', async () => {
                 const r = await L.openContextHighlights(page, app, app.contextPath);
                 const d = await L.openEdit(page, r[0]);
-                const out = {rows: r, title: await editTitle(d), url: d ? await d.locator('#highlight-url-control').inputValue() : null};
+                const out = {rows: r, texts: await L.readTexts(page, d), url: d ? await d.locator('#highlight-url-control').inputValue() : null};
                 await snap(page, 'step20-reopened-after-reload');
                 if (d) await L.closePanel(page, d, 'control');
                 return out;
@@ -86,6 +91,15 @@ forEachApp(async (app) => {
             });
             await snap(page, 'step22-after-outside');
             await step('23 reload', () => L.openContextHighlights(page, app, app.contextPath));
+            // ---- a "Title" emptied, refused at "Save", the panel closed
+            await step('emptied title', async () => {
+                const d = await L.openEdit(page, await first());
+                await L.setRich(page, d, L.HTITLE('en'), '');
+                const save = await L.pressSave(page, d);
+                await snap(page, 'emptied-refused');
+                return {save, ...(await L.closePanel(page, d, 'control')), rows: await L.rows(page), rowsAfterReload: await L.openContextHighlights(page, app, app.contextPath)};
+            });
+            if (MODE === 'journal') return;
             // ---- the site's tab
             await signOut(page);
             await signIn(page, 'admin');

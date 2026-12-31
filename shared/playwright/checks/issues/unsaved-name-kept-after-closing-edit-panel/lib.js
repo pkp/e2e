@@ -134,6 +134,17 @@ async function showFrench(page, d) {
 }
 const L_FR = 'iframe[id^="highlight-title-control-fr_CA"]';
 
+const HDESC = 'iframe[id^="highlight-description-control-en"]';
+const HLABEL = '#highlight-urlText-control-en';
+
+/** Every box a highlight panel takes per language that the Steps change, as it reads now (the French "Title" shown first). */
+async function readTexts(page, d) {
+    if (!d) return 'no row';
+    const out = {title: await readRich(page, d, HTITLE('en')), description: await readRich(page, d, HDESC), label: await d.locator(HLABEL).inputValue()};
+    out.french = (await showFrench(page, d)) ? await readRich(page, d, HTITLE('fr_CA')) : 'no French box';
+    return out;
+}
+
 /** "Edit" on the row titled `title` (exact); the "Edit Highlight" dialog, or null when no such row. */
 async function openEdit(page, title) {
     const row = panel(page).locator('.listPanel__item').filter({has: page.locator('.listPanel__itemTitle', {hasText: new RegExp(`^\\s*${esc(title)}\\s*$`)})});
@@ -174,7 +185,7 @@ async function pressSave(page, d) {
     await d.waitFor({state: 'hidden', timeout: 8000}).catch(() => {});
     await idle(page); await pause(900);
     let body = null;
-    if (r) body = await r.json().then((j) => ({title: j.title, url: j.url})).catch(() => null);
+    if (r) body = await r.json().then((j) => (r.ok() ? {title: j.title, description: j.description, urlText: j.urlText, url: j.url} : j)).catch(() => null);
     return {
         method: r ? (r.request().headers()['x-http-method-override'] || r.request().method()) : null,
         status: r ? r.status() : null,
@@ -184,7 +195,7 @@ async function pressSave(page, d) {
 }
 
 /** "Add Highlight", fill Title, URL and Button Label, "Save". */
-async function addHighlight(page, {title, url, label}) {
+async function addHighlight(page, {title, url, label, description, french}) {
     await panel(page).getByRole('button', {name: 'Add Highlight', exact: true}).click();
     const d = page.getByRole('dialog', {name: 'Add Highlight'});
     await d.getByRole('button', {name: 'Save', exact: true}).waitFor({timeout: T});
@@ -192,6 +203,8 @@ async function addHighlight(page, {title, url, label}) {
     await setRich(page, d, HTITLE('en'), title);
     await d.locator('#highlight-url-control').fill(url);
     await d.locator('#highlight-urlText-control-en').fill(label);
+    if (description) await setRich(page, d, HDESC, description);
+    if (french && (await showFrench(page, d))) await setRich(page, d, HTITLE('fr_CA'), french);
     const out = await pressSave(page, d);
     if (out.panelOpen) {
         out.panelText = flat(await d.innerText().catch(() => ''), 400);
@@ -200,5 +213,5 @@ async function addHighlight(page, {title, url, label}) {
     return out;
 }
 
-module.exports = {T, pause, flat, rel, WORDS, createContext, panel, HTITLE, rows, openContextHighlights, openSiteHighlights,
+module.exports = {T, pause, flat, rel, WORDS, createContext, panel, HTITLE, HDESC, HLABEL, readTexts, rows, openContextHighlights, openSiteHighlights,
     readRich, setRich, appendRich, showFrench, openEdit, closePanel, pressSave, addHighlight};

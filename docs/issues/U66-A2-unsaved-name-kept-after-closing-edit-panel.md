@@ -6,13 +6,18 @@
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS
-  - 3.4: OJS, OMP, OPS (code; Institutions and Announcements, and Highlights where `[features] highlights` is on)
+  - 3.4: OJS, OMP, OPS (code; Institutions and Announcements only)
   - 3.3: OJS, OMP, OPS (code; Announcements only)
 - **Introduced** `pkp/ui-library#88` for `pkp/pkp-lib#5865` · [d0ffc05ab4](https://github.com/pkp/ui-library/commit/d0ffc05ab4ae7f06e8d2ab82f30ffb8a5ea9a7a3) · 2020-05-13 · Nate Wright (NateWr)
 - **Upstream** none found (2026-10-02; the Highlights part again 2026-11-09)
 - **Tracked in** specs U66 [A2](https://github.com/pkp/e2e/blob/main/docs/specs/U66-institutions.md#a2), U12 [A11](https://github.com/pkp/e2e/blob/main/docs/specs/U12-announcements.md#a11), U11 [A4](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a4), U47 [A5](https://github.com/pkp/e2e/blob/main/docs/specs/U47-media-files.md#a5), U16 [A16](https://github.com/pkp/e2e/blob/main/docs/specs/U16-categories.md#a16), U41 [A22](https://github.com/pkp/e2e/blob/main/docs/specs/U41-contributors-and-affiliations.md#a22), U29 [A11](https://github.com/pkp/e2e/blob/main/docs/specs/U29-review-setup-and-review-forms.md#a11)
-- **Checked** 2026-09-30, each branch's tip (the commits in Evidence); the "Media files" Steps, and the Categories check on `main` and 3.5, again 2026-10-02; the Contributor Roles check on `main`, again 2026-10-03; the Highlights Steps on `main` and 3.5, again 2026-11-09
+- **Checked** 2026-09-30, each branch's tip (the commits in Evidence); the "Media files" Steps, and the Categories check on `main` and 3.5, again 2026-10-02; the Contributor Roles check on `main`, again 2026-10-03; the Highlights Steps on `main` and 3.5, again 2026-11-09, and those of the journal's tab 2026-12-31
 - **Model** claude-opus-5-5
+
+**Update 2026-12-31.** A highlight's "Description", "Button Label" and
+French "Title" are kept and stored the same way (Steps 17 to 20), and a
+highlight's "Title" emptied and refused at "Save" stays emptied on the row
+(Step 23).
 
 **Update 2026-11-09.** The Highlights Steps now close "Edit
 Highlight" without "Save" in three ways: its close control, Escape, and
@@ -27,23 +32,28 @@ site's "Save" answers 500 and the panel stays open.
 
 ## Summary
 
-A manager changes an institution's "Name", an announcement's "Title" or
-a highlight's "Title" in its "Edit" panel, then closes the panel without
-clicking "Save". The manager expects the change to be dropped, as a
-change to "IP ranges" or "URL" is.
+A manager changes an institution's "Name", an announcement's "Title", or a
+highlight's "Title" (in English or in French), "Description" or "Button
+Label" in its "Edit" panel, then closes the panel without clicking "Save".
+The manager expects the change to be dropped, as a change to "IP ranges"
+or "URL" is.
 
-Instead, the row shows the abandoned text as if it were saved, and
-"Edit" reopens with it. The next "Save" of that item, made to change
-another box, stores the abandoned text without any warning. The text
-then shows wherever the item shows, public pages included.
+Instead, the row shows the abandoned name or title as if it were saved,
+and "Edit" reopens with everything that was typed. The next "Save" of
+that item, made to change another box, stores the abandoned text without
+any warning. The text then shows wherever the item shows, public pages
+included. A highlight's "Title" emptied and refused at "Save" is not put
+back either: once the panel is closed, the row shows the title in the
+other language until a reload, or no title at all where the highlight has
+none in another language (read in the code).
 
-On 3.5 only institutions, announcements and highlights break. On
-`main` the same also happens to a site highlight's "Title" under
-Administration › Site Settings, a category's name, a contributor role's
-name, on journals a reviewer recommendation's title, and a media file's
-"Name of the file" in "Edit Metadata" on a publication's "Media" page.
-In that media window it happens even after the editor answers "Yes" to
-"Do you wish to continue without saving?".
+On 3.5 only institutions, announcements and highlights break. On `main`
+the same also happens to a site highlight's "Title" (its other two texts
+by the code) under Administration › Site Settings, a category's name, a
+contributor role's name, on journals a reviewer recommendation's title,
+and a media file's "Name of the file" in "Edit Metadata" on a
+publication's "Media" page. In that media window it happens even after the
+editor answers "Yes" to "Do you wish to continue without saving?".
 A category's row keeps showing the saved name, but its reopened
 "Name" box shows the abandoned one, and the next "Save" stores it.
 
@@ -53,34 +63,35 @@ included (tried).
 
 ## Impact
 
-- **Lost.** The item's saved name or title, replaced by text the manager
-  threw away. That text goes public on the Announcements page (also the
-  site's, on a site with several journals), the home page's highlights,
-  category pages and the contributor roles shown beside authors. On
-  `main` it also reaches the site's home page highlights. An
-  institution's name goes into the COUNTER usage reports its librarians
-  download and, on journals, into its institutional subscription. On a
-  journal or a press, an HTML galley finds its images by the media
-  file's "Name of the file", so a web-resolution image saved under an
-  abandoned name drops out of the readers' HTML page; a preprint server
-  has no HTML galley plugin, and a high-resolution original is never
-  shown there (read in the code, not walked).
-- **Who.** A manager, an editor on the "Media" page, or on `main` the
-  Site Administrator on the site's Highlights tab, who abandons a
-  change to a name or title, then edits the same item again without
-  reloading the page. This is a common sequence: an edit is started,
-  dropped, and something else is fixed instead. Escape and a click
-  outside were tried on the Institutions and Highlights panels only;
-  they break those as the close control does, and the cause covers
-  every way of closing.
+- **Lost.** The item's saved name or title, or a highlight's description
+  or button label, replaced by text the manager threw away. That text goes
+  public on the Announcements page (also the site's, on a site with
+  several journals), the home page's highlights, category pages and the
+  contributor roles shown beside authors. On `main` it also reaches the
+  site's home page highlights. An institution's name goes into the COUNTER
+  usage reports its librarians download and, on journals, into its
+  institutional subscription. On a journal or a press, an HTML galley
+  finds its images by the media file's "Name of the file", so a
+  web-resolution image saved under an abandoned name drops out of the
+  readers' HTML page; a preprint server has no HTML galley plugin, and a
+  high-resolution original is never shown there (read in the code, not
+  walked).
+- **Who.** A manager, an editor on the "Media" page, or on `main` the Site
+  Administrator on the site's Highlights tab, who abandons a change to a
+  name, a title, or a highlight's description or button label, then edits
+  the same item again without reloading the page. This is a common
+  sequence: an edit is started, dropped, and something else is fixed
+  instead. Escape and a click outside were tried on the Institutions and
+  Highlights panels only; they break those as the close control does, and
+  the cause covers every way of closing.
 - **Way round.** Reload the page after closing an edit panel, or retype
   the saved text before saving. Nothing gets worse with time.
 
-Medium: a wrong title can reach a public page with no warning. It takes
-an abandoned edit and a second save of the same item, though, and the
-reopened box shows the abandoned text before that save. It would be
-higher if a panel were found that stores the abandoned text without a
-second edit.
+Medium: a wrong title can reach a public page with no warning. It takes an
+abandoned edit and a second save of the same item, though, and the
+reopened box shows the abandoned text before that save (a French title
+only once "French" is pressed). It would be higher if a panel were found
+that stores the abandoned text without a second edit.
 
 ## Steps to reproduce
 
@@ -139,20 +150,26 @@ Announcements:
 Highlights:
 
 17. Settings › Website › Setup › Highlights: press "Add Highlight", type
-    "Open call" in "Title", `https://example.org/call` in "URL" and "Read
-    more" in "Button Label", and press "Save".
-18. Press "Edit" on "Open call", add " Draft" to "Title" and close the
-    panel with its close control. Read the row.
-19. Press "Edit" on the row, read "Title", change "URL" to
-    `https://example.org/call2` and press "Save".
-20. Reload the page, read the row, press "Edit" and read "Title"; close
-    the panel.
+    "Open call" in "Title", "Read the call." in "Description",
+    `https://example.org/call` in "URL" and "Read more" in "Button
+    Label". Press "French", type "Appel ouvert" in "Title in French",
+    and press "Save".
+18. Press "Edit" on "Open call" and add " Draft" to "Title",
+    "Description" and "Button Label". Press "French" and add " Draft" to
+    "Title in French". Close the panel with its close control. Read the
+    row.
+19. Press "Edit" on the row, press "French" and read the same four boxes.
+    Change "URL" to `https://example.org/call2` and press "Save".
+20. Reload the page, read the row, press "Edit", press "French" and read
+    the four boxes; close the panel.
 21. Press "Edit", add " Esc" to "Title", click in "URL" and press
     Escape there (Escape inside the rich-text "Title" box does not close
     the panel). Read the row.
 22. Press "Edit", read "Title", add " Out" to it and click on the page
     outside the panel. Read the row.
-23. Reload the page. Read the row.
+23. Reload the page. Read the row. Press "Edit", empty "Title" and press
+    "Save"; the save is refused. Close the panel with its close control
+    and read the row. Reload the page and read the row.
 
 Site highlights:
 
@@ -191,10 +208,11 @@ Media files (`main` only):
 37. Reload the page and read the row.
 
 **Expected:** closing a panel without "Save" drops what was typed: the
-rows of steps 5, 9, 10, 14, 18, 21, 22, 26, 32 and 36 keep the saved
-name or title, "Edit" ("Edit Metadata") reopens with it, and the saves
-of steps 7, 15, 19, 27 and 34 store only the box changed there
-("Campus Library" with `10.2.0.0/16`; "Call for papers"; "Open call";
+rows of steps 5, 9, 10, 14, 18, 21, 22, 26, 32 and 36 keep the saved name
+or title, and so does the row of step 23 after the refused "Save"; "Edit"
+("Edit Metadata") reopens with it, and the saves of steps 7, 15, 19, 27
+and 34 store only the box changed there ("Campus Library" with
+`10.2.0.0/16`; "Call for papers"; "Open call" and its other three texts;
 "Site news"; "figure.png" with the caption "Figure 1").
 
 **Observed:** at step 5 the row reads "Campus Library Draft", and at
@@ -211,11 +229,17 @@ reopens with it. After step 16 the row and the public Announcements
 page read "Call for papers Draft".
 
 At step 18 the row reads "Open call Draft", and at step 19 "Edit"
-reopens with it; its save stores "Open call Draft" with the new URL.
-After step 20 the row and "Title" read "Open call Draft". After step
+reopens with "Open call Draft", "Read the call. Draft", "Read more
+Draft" and "Appel ouvert Draft". Its save stores all four with the new
+URL, and after step 20 the row and the boxes read the same. After step
 21 the row reads "Open call Draft Esc", and at step 22 "Title" reopens
 with it; after the click outside the row reads "Open call Draft Esc
-Out". After the reload of step 23 it reads "Open call Draft" again.
+Out". After the first reload of step 23 it reads "Open call Draft" again.
+
+The "Save" of the emptied "Title" in step 23 answers 400, "You must
+complete this field in English.", and the panel stays open. Once it is
+closed the row reads "Appel ouvert Draft", the French title, and after
+the second reload "Open call Draft".
 
 On the site's tab, at step 26 the row reads "Site news Draft", and at
 step 27 "Edit" reopens with it and the save stores it. After step 28
@@ -228,7 +252,7 @@ Error: Call to a member function getId() on null in lib/pkp/classes/middleware/H
 ```
 
 No close in steps 5 to 26 asked for confirmation, and every save in
-steps 7 to 27 returned 200, except step 25's on 3.5.
+steps 7 to 27 returned 200, except step 23's and, on 3.5, step 25's.
 
 On the "Media" page, step 32 first shows the "Warning" dialog: "The data
 on this form has changed. Do you wish to continue without saving?".
@@ -279,7 +303,7 @@ objects. `CategoryManager/categoryManagerStore.js` `getCategoryForm()`
 true})`).
 
 The form then writes a change into that object instead of replacing it:
-`src/components/Form/Form.vue` `fieldChanged()`, line 522,
+`src/components/Form/Form.vue` `fieldChanged()`, line 519,
 `field[prop][localeKey] = value`. Every keystroke in "Name" or "Title"
 edits the row's own object.
 
@@ -303,17 +327,22 @@ Reach:
 
 - Institutions `name`, Announcements `title`, `descriptionShort` and
   `description`, Highlights `title`, `description` and `urlText`: every
-  multilingual box of the three panels. Seen on screen for the names and
-  titles; the descriptions and "Button Label" read in the code.
-- Administration › Site Settings mounts the same `announcements-list-panel`
-  and `highlights-list-panel` (`AdminHandler`, `templates/admin/settings.tpl`),
-  for the site's announcements and its home page's highlights; both
-  tabs show only on a site with two or more journals. The Highlights
-  tab shows the fault on screen on `main` (Steps 24 to 28). On 3.5 it
-  cannot save any highlight (its `HasRoles` still calls
-  `$context->getId()` with no context on a site request), so there
-  only the Announcements tab can show the fault. The site's
-  Announcements tab was read in the code, not walked.
+  multilingual box of the three panels. Seen on screen for the names,
+  the titles and a highlight's three boxes; an announcement's
+  descriptions read in the code. An emptied "Title" is written into the
+  row like any other change, and `localize()` then prints the other
+  language's title, or an empty string when there is none.
+- Administration › Site Settings mounts the same
+  `announcements-list-panel` and `highlights-list-panel` (`AdminHandler`,
+  `templates/admin/settings.tpl`), for the site's announcements and its
+  home page's highlights; both tabs show only on a site with two or more
+  journals. The Highlights tab shows the fault on screen on `main` for
+  "Title" (Steps 24 to 28); "Description" and "Button Label" go through
+  the same `openEditModal()` there (read in the code). On 3.5 it cannot
+  save any highlight (its `HasRoles` still calls `$context->getId()` with
+  no context on a site request), so there only the Announcements tab can
+  show the fault. The site's Announcements tab was read in the code, not
+  walked.
 - Seen on screen on `main` (none of these managers exists on 3.5): each
   item opened with "Edit", its title or name changed, the panel closed
   with its close control, then reopened and saved unchanged:
@@ -373,7 +402,9 @@ still save, in English and French; the "Warning" still asks before an
 unsaved "Edit Metadata" closes. Tried again on Steps 17 to 28: with
 the fix, Escape, a click outside and the site's Highlights tab keep the
 saved title too, and an ordinary edit of a journal's and a site's
-highlight still saves, in English and French.
+highlight still saves, in English and French. The description, the
+button label and the French title are dropped on close as well, and
+after the refused empty "Title" the row keeps the saved one.
 
 Recommended: make `Form.vue`'s `fieldChanged()` replace a multilingual
 value instead of writing into it, and change the same line in the two
@@ -448,10 +479,11 @@ two overrides, in one repo; it covers all seven windows.
     `PROBE_FEATURE=issues PROBE_AGENT=walk node bin/probe.js all shared/playwright/checks/issues/unsaved-name-kept-after-closing-edit-panel/walk.js`
     (stable-3_5_0: `PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35` in front).
   - [highlights.js](https://github.com/pkp/e2e/blob/main/shared/playwright/checks/issues/unsaved-name-kept-after-closing-edit-panel/highlights.js)
-    (helpers in `lib.js` beside it), the Highlights Steps 17 to 28 as
-    they stand since 2026-11-09:
+    (helpers in `lib.js` beside it), the Highlights Steps 17 to 28 (the
+    emptied "Title" of step 23 under a label of its own):
     `PROBE_FEATURE=issues PROBE_AGENT=walk node bin/probe.js all shared/playwright/checks/issues/unsaved-name-kept-after-closing-edit-panel/highlights.js`
-    (stable-3_5_0 as above); with `neighbour` as its argument, an
+    (stable-3_5_0 as above); with `journal` as its argument, Steps 17 to
+    23 alone; with `neighbour`, an
     ordinary edit of a journal highlight's and a site highlight's
     English and French "Title", saved with "Save" and read at once and
     after a reload.
@@ -496,6 +528,10 @@ two overrides, in one repo; it covers all seven windows.
     apps (OJS with the fix in a second trial the same day, after a fault
     of the script that stopped the first run before its saves was
     corrected).
+  - tried again on 2026-12-31 on all three apps at the `main` tips of that
+    day's walk, with `highlights.js journal` and `neighbour`: with the
+    fix, steps 17 to 23 showed the Expected, all four texts as saved, and
+    the ordinary edits were stored.
   - Not driven with the fix: the date and time formats form
     (`DateTimeForm.vue`) and the theme options form (`ThemeForm.vue`).
 - Walked 2026-09-30 on PostgreSQL, each install freshly loaded from
@@ -559,11 +595,22 @@ two overrides, in one repo; it covers all seven windows.
     ui-library commit since 64d67363 touches `Form.vue`, `DateTimeForm.vue`,
     `ThemeForm.vue`, `FieldRichTextarea.vue` or `ListPanel/highlights/`,
     and fix.diff applies as written.
-  - The site's Highlights tab on 3.4, by code: pkp-lib `stable-3_4_0`
-    at 2dd24cc5ae offers it (`AdminHandler`) only on a site with two or
-    more journals and `[features] highlights` on, and ui-library
-    `stable-3_4_0` ee684b34 fills the form the same way
-    (`HighlightsListPanel.vue` line 265).
+- The Highlights Steps of the journal's tab (17 to 23) walked 2026-12-31
+  with `highlights.js journal` on PostgreSQL, each install freshly loaded
+  from pkp/datasets bb3985ed (2026-12-30), the emptied "Title" of step 23
+  for the first time:
+  - main: OJS 8de502dab7 (lib/ui-library 2d8999b9), OMP 767166696 and OPS
+    824447c283 (lib/ui-library f8f56a67), lib/pkp df3295ba5e: the
+    Observed on every app.
+  - stable-3_5_0: OJS 1838d13871 and OMP 079b6c4f8 (lib/ui-library
+    0f33b2fc), OPS 807f78b9f5 (lib/ui-library 71c96fb7), lib/pkp
+    8b5600c3fc: the same on every app.
+- Highlights on 3.4 (code, read 2026-12-31: lib/pkp 9291a7c93e, OJS
+  de05379a4d, OMP 6647ac79c, OPS 41b29a3db3): the Highlights code is
+  there, behind `[features] highlights`, which `config.TEMPLATE.inc.php`
+  does not list, but nothing creates its tables. lib/pkp ships the
+  migrations `HighlightsMigration` and `I9262_Highlights`, and no app's
+  `dbscripts/xml/install.xml` or `upgrade.xml` names either.
 - The "Media" page on 3.5, 3.4 and 3.3, by code: `stable-3_5_0`'s
   ui-library (1a7a4750) has no `src/managers/MediaFileManager/` and its
   pkp-lib (a9c76aed62) no media files API; the page came with
@@ -579,9 +626,7 @@ two overrides, in one repo; it covers all seven windows.
     methods assign `field.value = <row>[field.name]`, and `Form.vue`
     line 434 writes `field[prop][localeKey] = value`.
   - pkp-lib `stable-3_4_0` at df13621c2d: `PKPInstitutionForm` `name`,
-    the announcement `title` and `HighlightForm` `title` multilingual;
-    Highlights registered in `ManagementHandler` only under `[features]
-    highlights`.
+    the announcement `title` multilingual.
 - 3.3, by code: 3.3 has no Institutions or Highlights list panel.
   - ui-library `stable-3_3_0` at 96959f9e: `AnnouncementsListPanel.vue`
     `openEditModal()` assigns the row's value, the row prints

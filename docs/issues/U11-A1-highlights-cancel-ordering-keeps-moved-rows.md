@@ -6,13 +6,16 @@
 - **Affects**
   - main: OJS, OMP, OPS
   - 3.5: OJS, OMP, OPS
-  - 3.4: OJS (code; the Highlights tab is off unless `[features] highlights = On` is added to `config.inc.php`)
+  - 3.4: none (code; nothing creates the highlights tables there)
   - 3.3: none (code; no highlights)
-- **Introduced** `pkp/ui-library#288` for `pkp/pkp-lib#9262` · [0abe290a](https://github.com/pkp/ui-library/commit/0abe290a00a12a22927ade7c379fb446af3b9ee8) · 2023-10-12 · Nate Wright (NateWr); on 3.4 the same code came with `pkp/ui-library#285`
+- **Introduced** `pkp/ui-library#288` for `pkp/pkp-lib#9262` · [0abe290a](https://github.com/pkp/ui-library/commit/0abe290a00a12a22927ade7c379fb446af3b9ee8) · 2023-10-12 · Nate Wright (NateWr)
 - **Upstream** none found (2026-10-04)
 - **Tracked in** spec U11 [A1](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a1)
-- **Checked** 2026-10-04, each branch's tip (the commits in Evidence)
+- **Checked** 2026-10-04, each branch's tip (the commits in Evidence); the 3.4 code again 2026-12-31
 - **Model** claude-opus-5-5
+
+**Update 2026-12-31.** 3.4 is no longer named as affected: no install
+or upgrade step there creates the tables a highlight is stored in.
 
 ## Summary
 
@@ -127,8 +130,8 @@ The "Cancel" button in the header's ordering state is
 `@click="isOrdering = false"` and nothing else. It leaves ordering mode
 but has nothing to restore the list from, so the moved `items` stay. The
 next "Order" (`@click="isOrdering = true"`) starts from those `items`,
-and `saveOrder()` numbers whatever `items` holds and sends it to `PUT
-highlights/order`. A refused save ends the same way: `saveOrder()`'s
+and `saveOrder()` numbers whatever `items` holds and sends it to
+`PUT highlights/order`. A refused save ends the same way: `saveOrder()`'s
 `complete:` callback leaves ordering mode on an error too, and nothing
 puts the saved order back.
 
@@ -136,8 +139,9 @@ Reach:
 
 - The site's Highlights list (Administration › Site Settings, with two or
   more journals) is the same component, so its "Cancel" works the same
-  way (code). It could not be walked: every request of that panel
-  answers a server error (spec U11
+  way (code, not walked). That holds on `main`; on 3.5 every request of
+  that list answers a server error, so it never holds a highlight to
+  order (spec U11
   [A5](https://github.com/pkp/e2e/blob/main/docs/specs/U11-highlights.md#a5)).
 - The other ordering lists keep or restore the saved order (code):
   `ContributorsListPanel.vue` keeps a reference to `items` in
@@ -212,9 +216,8 @@ the dialog asks for a reload, which shows the list as stored.
 
 - No data repair: nothing is stored wrong until a manager saves, and
   then it is the order the list showed.
-- 3.5 carries the same file and the diff applies as written. 3.4's copy
-  (Vue 2) has the same lines to change, but the lines around them differ,
-  so the diff has to be rebuilt for that branch.
+- 3.5 carries the same file and the diff applies as written. 3.4 needs
+  no backport.
 - The guard: the e2e scenario "Reorder the highlights" in spec U11 gains
   a "Cancel" after two moves, read in the list and after a reload.
 
@@ -232,16 +235,14 @@ Small: a few lines in one ui-library component, with an e2e step.
   only. No request answered a server error and no page script failed. The
   installs run PostgreSQL; the fault is in the browser, so the database
   plays no part.
-- Code reads: `HighlightsListPanel.vue` on `main`, 3.5 (the same file),
-  3.4 (the same `@click` lines, `orderUp()` and `orderDown()` through
-  `setItems()`, the same `complete:`) and 3.3 (no such file; pkp-lib has
-  no `classes/highlight`). On 3.4, pkp-lib's `ManagementHandler` and
-  `AdminHandler` show the Highlights tab only when `[features]
-  highlights` is on, and the 3.4 config template does not list that
-  setting. Only OJS's 3.4 branch mounts the highlights API
-  (`api/v1/highlights/index.php`); OMP's and OPS's have none, so no
-  highlight can be listed or added on a 3.4 press or server, which
-  matches `pkp/pkp-lib#9262` (3.4 has highlights on OJS only).
+- Code reads: `HighlightsListPanel.vue` on `main`, 3.5 (the same file)
+  and 3.3 (no such file; pkp-lib has no `classes/highlight`).
+- 3.4 (code, read again 2026-12-31: lib/pkp 9291a7c93e, OJS de05379a4d,
+  OMP 6647ac79c, OPS 41b29a3db3): the Highlights code is there, behind
+  `[features] highlights`, which `config.TEMPLATE.inc.php` does not list,
+  but nothing creates its tables. lib/pkp ships the migrations
+  `HighlightsMigration` and `I9262_Highlights`, and no app's
+  `dbscripts/xml/install.xml` or `upgrade.xml` names either.
 - Introduced: `git blame` on the "Cancel" button's `@click` line in
   `main`'s ui-library leads to 0abe290a, the commit that added the panel
   (`pkp/ui-library#288`); 3.4's copy came with 09d08f38
@@ -250,7 +251,7 @@ Small: a few lines in one ui-library component, with an e2e step.
   searched for highlights ordering and cancel, and for
   `HighlightsListPanel`; the hits were about other screens.
 - Not driven: 3.4 and 3.3 (read in the code); the refused save on 3.5;
-  the site's Highlights list (A5); the drag handle, which the panel
+  the site's Highlights list; the drag handle, which the panel
   hides.
 - The branch tips the walks and code reads used:
   - **`main`:** OJS ff004d0973 (pkp-lib 987776cd04, ui-library
