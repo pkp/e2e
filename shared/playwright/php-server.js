@@ -48,6 +48,19 @@ const http = require('http');
 const path = require('path');
 
 const DEAD_PROXY = 'http://127.0.0.1:9';
+/**
+ * A dead proxy for the HTTP clients that ignore the config's `[proxy]` and
+ * read the environment: the PayPal plugin's would call the real service. The
+ * leaked-password check is such a client too, and its tests need the real
+ * answer (U03 S13, U60 S4), so its host alone is let through. Both spellings:
+ * Guzzle reads the capitals, curl the small letters.
+ */
+const OUTBOUND_ENV = {
+    https_proxy: DEAD_PROXY,
+    HTTPS_PROXY: DEAD_PROXY,
+    no_proxy: 'api.pwnedpasswords.com',
+    NO_PROXY: 'api.pwnedpasswords.com',
+};
 const RESTART_LIMIT = 20;
 const LOG_ROTATE_BYTES = 20 * 1024 * 1024;
 const ROUTER_FILE = path.join(__dirname, 'router.php');
@@ -74,20 +87,16 @@ function phpServerCommand({appRoot, port, logFile, requestLog = false}) {
 /**
  * The environment the server needs on top of the caller's: the config file
  * the app reads (the whole switch between the dev and the test install), the
- * key that enables and gates `/api/v1/_test/*`, and a dead proxy for HTTPS.
- * The config's `[proxy]` covers the app's own HTTP client; a library that
- * brings its own (the PayPal plugin's) reads the environment instead, and
- * would call the real service (harness.md, the `[proxy]` line).
+ * key that enables and gates `/api/v1/_test/*`, and OUTBOUND_ENV.
  *
  * @param {{configFile: string, testApiKey?: string}} options
- * @returns {{PKP_CONFIG_FILE: string, TEST_API_KEY: string, https_proxy: string, HTTPS_PROXY: string}}
+ * @returns {Record<string, string>}
  */
 function phpServerEnv({configFile, testApiKey}) {
     return {
         PKP_CONFIG_FILE: configFile,
         TEST_API_KEY: testApiKey || '',
-        https_proxy: DEAD_PROXY,
-        HTTPS_PROXY: DEAD_PROXY,
+        ...OUTBOUND_ENV,
     };
 }
 
@@ -118,4 +127,4 @@ function phpServerStatus(port, {timeoutMs = 2000} = {}) {
     });
 }
 
-module.exports = {DEAD_PROXY, phpServerCommand, phpServerEnv, phpServerReadyUrl, phpServerStatus, RESTART_LIMIT, ROUTER_FILE};
+module.exports = {OUTBOUND_ENV, phpServerCommand, phpServerEnv, phpServerReadyUrl, phpServerStatus, RESTART_LIMIT, ROUTER_FILE};

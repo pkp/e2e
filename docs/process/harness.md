@@ -1217,8 +1217,10 @@ files dir it must carry:
   ignores `[proxy]` and reads the environment, so every test server
   (`php-server.js`, the kit's `ownServer()`) is started with the same dead
   address in `https_proxy`: a payment page with "Paypal Fee Payment" shows
-  the transaction error and calls nothing. A PHP script run from the
-  command line gets it only when its environment names it.
+  the transaction error and calls nothing. The leaked-password check
+  ignores `[proxy]` too, and is let through to `api.pwnedpasswords.com`
+  (`no_proxy`), because its tests need the real answer. A PHP script run
+  from the command line gets these only when its environment names them.
   SMTP to Mailpit is unaffected; an HTTP call from the app's code to a
   stand-in on 127.0.0.1 goes to the dead proxy like any other (`no_proxy`
   in the environment is not read), so a PHP driver that needs one points

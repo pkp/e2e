@@ -12,7 +12,7 @@ const http = require('http');
 const net = require('net');
 const path = require('path');
 const {execFileSync, spawn} = require('child_process');
-const {DEAD_PROXY} = require('../php-server.js');
+const {OUTBOUND_ENV} = require('../php-server.js');
 
 const FIRST_OFFSET = 70; // basePort + 70 … + 79: between the dataset fleets and the config variants
 const LAST_OFFSET = 79;
@@ -147,7 +147,7 @@ async function start(app, {config = []}, {token, outFile}) {
     child = spawn('php', ['-d', 'max_execution_time=120', '-S', `127.0.0.1:${port}`, '-t', app.root], {
         cwd: app.root,
         detached: true,
-        env: {https_proxy: DEAD_PROXY, HTTPS_PROXY: DEAD_PROXY, ...process.env, PHP_CLI_SERVER_WORKERS: '4', PKP_CONFIG_FILE: configFile, TEST_API_KEY: app.testApiKey},
+        env: {...OUTBOUND_ENV, ...process.env, PHP_CLI_SERVER_WORKERS: '4', PKP_CONFIG_FILE: configFile, TEST_API_KEY: app.testApiKey},
         stdio: ['ignore', log, log],
     });
     fs.closeSync(log);
