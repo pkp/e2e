@@ -1252,40 +1252,18 @@ trips.
 - **A serial file's seeding deadlocks on MySQL and MariaDB** (the
   configurations run). `POST …/_test/scenarios/context` answered 500
   with `SQLSTATE[40001] … 1213 Deadlock found when trying to get lock`
-  in the first try of a serial file's seed, green on the retry: OJS U04
-  S8, OMP U04 S11 and OPS U12 S4 (PHP 8.2 MariaDB, first sighted
-  2026-11-13, run 43340246182; again on 2026-11-19 and 2026-11-20, runs
-  44432262811 and 44649028265, with OJS U64 S11 and U65 S1 outside a
-  serial file and on MySQL: the same 1213 deadlock, all green on the
-  retry); the latest sightings: in the configurations run
-  [49632028452](https://github.com/pkp/e2e/actions/runs/49632028452) (2026-12-15, PHP 8.2 MariaDB, green
-  on the retry): OJS U04 S8 (ojs 3/3, serial, `DELETE FROM journal_settings`), OMP U04 S12 (omp 2/3,
-  serial, `DELETE FROM press_settings`), OPS U04 S11 (ops 1/3, serial, `DELETE FROM server_settings`)
-  and OJS U45 S4 outside a serial file (ojs 3/3, `UPDATE journals SET seq`); again in the configurations run
-  [49993011313](https://github.com/pkp/e2e/actions/runs/49993011313) (2026-12-17, PHP 8.2 MariaDB, all serial,
-  green on the retry): OJS U04 S8 (ojs 3/3, `DELETE FROM journal_settings`), OMP U04 S11 (omp 2/3,
-  `DELETE FROM press_settings`), OPS U04 S11 (ops 1/3, `DELETE FROM server_settings`); again in the configurations run
-  [50995625785](https://github.com/pkp/e2e/actions/runs/50995625785) (2026-12-22, PHP 8.2 MariaDB, all serial,
-  green on the retry): OJS U04 S11 (ojs 3/3, `DELETE FROM journal_settings`), OMP U04 S12 (omp 2/3,
-  `DELETE FROM press_settings`), OPS U04 S11 (ops 1/3, `DELETE FROM server_settings`); again in the configurations run
-  [51266409590](https://github.com/pkp/e2e/actions/runs/51266409590) (2026-12-23, PHP 8.2 MariaDB, green on the retry):
-  OJS U76 S13 outside a serial file (ojs 1/3, `UPDATE journals SET seq`); again in the configurations run
-  [51528775063](https://github.com/pkp/e2e/actions/runs/51528775063) (2026-12-24, PHP 8.2 MariaDB): OJS U04 S11
-  (ojs 3/3, serial, `DELETE FROM journal_settings`), OMP U16 S5 (omp 2/3, serial, `DELETE FROM press_settings`)
-  and OPS U16 S5 (ops 2/3, serial, `DELETE FROM server_settings`), green on the retry, and OJS U20 S8 outside a
-  serial file (ojs 3/3, `UPDATE journals SET seq`), whose retry fell to a race of its own, fixed the same day
-  (the test looked for a notice that leaves the page after 5 s); again in the configurations run
-  [51743232566](https://github.com/pkp/e2e/actions/runs/51743232566) (2026-12-25, PHP 8.2 MariaDB, all serial,
-  green on the retry): OJS U04 S12 (ojs 1/3, `DELETE FROM journal_settings`), OMP U04 S11 (omp 2/3,
-  `DELETE FROM press_settings`), OPS U16 S5 (ops 2/3, `DELETE FROM server_settings`); again, PHP 8.2 MariaDB,
-  green on the retry, in the configurations runs [51910172600](https://github.com/pkp/e2e/actions/runs/51910172600)
-  (2026-12-26: OJS U04 S11 and S12, serial, `DELETE FROM journal_settings`, and U18 S8 outside a serial file,
-  ojs 1/3, `UPDATE journals SET seq`) and [52198014190](https://github.com/pkp/e2e/actions/runs/52198014190)
-  (2026-12-28: OJS U04 S11, serial, ojs 3/3, `DELETE FROM journal_settings`) and [52421429916](https://github.com/pkp/e2e/actions/runs/52421429916)
-  (2026-12-29: OMP U04 S11, serial, omp 1/3) and [52649274071](https://github.com/pkp/e2e/actions/runs/52649274071)
-  (2026-12-30: OJS U04 S8 and S12, ojs 2/3, and OMP U04 S12, omp 1/3, all serial, `DELETE FROM journal_settings` and
-  `press_settings`; OJS U15 S7, serial, ojs 1/3, `UPDATE journals SET seq`; then OJS U13 S9, serial, ojs 1/3,
-  `DELETE FROM journal_settings`, in dispatch [52739563375](https://github.com/pkp-e2e-bot/e2e/actions/runs/52739563375)). The run's "Database log" step holds both
+  in the first try of a serial file's seed, green on the retry: first
+  sighted 2026-11-13 (run 43340246182), then in most nights' runs, on OJS,
+  OMP and OPS, `DELETE FROM journal_settings` (`press_settings`,
+  `server_settings`) in the serial files of U04, U12, U13 and U16, and
+  `UPDATE journals SET seq` outside a serial file too (U15, U18, U20, U45,
+  U76). The last three: the configurations runs
+  [52421429916](https://github.com/pkp/e2e/actions/runs/52421429916) (2026-12-29: OMP U04 S11, omp 1/3) and
+  [52649274071](https://github.com/pkp/e2e/actions/runs/52649274071) (2026-12-30: OJS U04 S8 and S12, ojs 2/3, OMP U04 S12,
+  omp 1/3, and OJS U15 S7, ojs 1/3, `UPDATE journals SET seq`), and dispatch
+  [52905840560](https://github.com/pkp-e2e-bot/e2e/actions/runs/52905840560) (2026-12-31: OJS U13 S9, ojs 1/3, and
+  U04 S12, ojs 2/3), whose database log for U13 S9 shows two transactions meeting, each at its own
+  `DELETE FROM journal_settings`. The run's "Database log" step holds both
   sides of each deadlock, in green jobs too since 2026-12-30. **Watch condition**: a red on both tries, or a sighting on
   the usual configuration.
 
