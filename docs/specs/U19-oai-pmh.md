@@ -199,7 +199,7 @@ By MARC field number: <sup>g</sup>
 | 773 | the journal's name followed by ";", then the issue and the pages (else the "Article Number") joined by ", ", such as "Vol. 1 No. 1 (2026), 15-20" <sup>g</sup> <sup>q14</sup> |
 | 546 | the submission's language as three letters <sup>g</sup> <sup>q14</sup> |
 | 500 | the version's "Coverage" <sup>g</sup> <sup>q14</sup> |
-| 540 | "Copyright (c) {year} {copyright holder}" <sup>g</sup> <sup>q14</sup> |
+| 540 | "Copyright (c) {year} {copyright holder}"; without the holder for an article in a language other than the journal's primary one ⚠ [Publication metadata A28](U40-publication-metadata.md#a28) <sup>g</sup> <sup>q14</sup> |
 
 The `marcxml` record declares the MARC21 schema but does not follow it
 in every field, and the `oai_marc` record spells its subfields two ways

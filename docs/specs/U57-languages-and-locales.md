@@ -294,7 +294,8 @@ as "Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)". <sup>a</sup>
       submission wizard's help texts. A box that already holds a text
       keeps it; "Reload defaults" is the one action that replaces texts
       (Rule 13). On a press and a preprint server the French "Author
-      Guidelines" and checklist arrive as internal names ⚠ [A8](#a8).
+      Guidelines" and checklist, and on a preprint server the French
+      "Privacy Statement" too, arrive as internal names ⚠ [A8](#a8).
       <sup>i</sup>
     - 10b. The tick shows at once, and the other tabs of the Settings
       page gain the new language's button without a reload. Until the
@@ -1057,7 +1058,8 @@ Left out of the scenarios above, by reason:
     same moment; Side effects)
   - A7 (a journal created on a one-language site; Rule 8)
   - A8 (a press's and a preprint server's French "Author Guidelines" and
-    checklist; Rule 10a)
+    checklist, and a preprint server's privacy statement on its French
+    "Submissions" page; Rule 10a)
   - A10 (the site's home naming a journal in another of its languages
     under a new site primary language; Rule 4; scenario 3 passes it)
   - A11 (a browser listing only a regional code, such as "en-US";
@@ -1254,8 +1256,10 @@ On a press or preprint server that offers French (Canada), the French
 the submission checklist should be. A French author starting "Make a
 Submission" is asked to confirm the checklist under that code.
 A preprint server's French "Privacy Statement" page is only
-"##default.contextSettings.privacyStatement##". Its Moderator and
-manager roles are named "##default.groups.name.sectionEditor##" and
+"##default.contextSettings.privacyStatement##". The same code stands on
+its "Submissions" page, under "Déclaration de confidentialité". Its
+Moderator and manager roles are named
+"##default.groups.name.sectionEditor##" and
 "##default.groups.name.manager##" in French: on the public "Editorial
 Masthead", on Users & Roles › "Roles" and in the users list's "Roles"
 column. The server's list of file components, under Settings › Workflow
@@ -1276,8 +1280,8 @@ default texts are untranslated: in about fourteen more languages on a
 press, nine on a preprint server (French (France) among them) and some
 twenty on a journal (the list under Cause).
 The same fault: [Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3), [OPS4](U07-journal-identity-and-about-pages.md#ops4); [Users management](U53-users-management.md#ops1); [Submission intake configuration](U58-submission-intake-configuration.md#a9).
-Basis: probe, 2026-10-04. <sup>[f-a8](#fn-a8)</sup>
-Report: refresh owed — with Journal identity & about pages' OPS3, in the same report (pkp-e2e#360): the drive of 2026-12-29 (OPS `main`, two runs) read the privacy code on the French page before French is ticked under "Forms", so the manager has no box to replace it in until then, and on the English page once the English statement is emptied, where the Summary says a manager can replace each one on screen; its Cause (`PKPContextService::add()`, `PKPSchemaService::getDefault()`) is not touched (2026-12-29)
+Basis: probe, 2026-10-04 and 2026-12-31. <sup>[f-a8](#fn-a8)</sup>
+Report: refresh owed — with Journal identity & about pages' OPS3, in the same report (pkp-e2e#360): the drive of 2026-12-29 (OPS `main`, two runs) read the privacy code on the French page before French is ticked under "Forms", so the manager has no box to replace it in until then, and on the English page once the English statement is emptied, where the Summary says a manager can replace each one on screen; its Cause (`PKPContextService::add()`, `PKPSchemaService::getDefault()`) is not touched (2026-12-29). Driven 2026-12-31 (OPS `main`, two runs): the server's French "Submissions" page shows the privacy code too, under "Déclaration de confidentialité", where the Summary and Steps 1, 8 and 11 name the guidelines' and the checklist's codes there alone (2026-12-31)
 
 <a id="a10"></a>
 **A10 — The site's home once named a press in French** · ❓ · minor.
@@ -1589,7 +1593,7 @@ Issue report: [pkp-e2e#363](https://github.com/pkp/e2e/issues/363) ([docs/issues
 Issue report: [pkp-e2e#364](https://github.com/pkp/e2e/issues/364) ([docs/issues/U57-A7-create-journal-one-language-script-error.md](../issues/U57-A7-create-journal-one-language-script-error.md)).
 
 <a id="fn-a8"></a>
-**f-a8** — `omp/locale/fr_CA/default.po` and `ops/locale/fr_CA/default.po` carry `default.contextSettings.authorGuidelines` and `default.contextSettings.checklist` with empty texts, which `Locale::translate()` answers as the internal name (note p); `ojs/locale/fr_CA/default.po` has both. Code read 2026-09-27. Live-probed 2026-09-27 (OMP, OPS; OJS the control): after a French "Forms" tick and on a press or server created with French under "UI", the French "Author Guidelines" and checklist boxes held the internal names, and `…/fr_CA/about/submissions` showed them, on the seeded press and server too.
+**f-a8** — `omp/locale/fr_CA/default.po` and `ops/locale/fr_CA/default.po` carry `default.contextSettings.authorGuidelines` and `default.contextSettings.checklist` with empty texts, which `Locale::translate()` answers as the internal name (note p); `ojs/locale/fr_CA/default.po` has both. Code read 2026-09-27. Live-probed 2026-09-27 (OMP, OPS; OJS the control): after a French "Forms" tick and on a press or server created with French under "UI", the French "Author Guidelines" and checklist boxes held the internal names, and `…/fr_CA/about/submissions` showed them, on the seeded press and server too. Live-probed 2026-12-31 (kept script `shared/playwright/checks/U58/I1231/k3.js`), OPS, two runs, on a seeded server and one made on "Create Server" with English and French, signed out and, on the seeded one, as an Author: `fr_CA/about/submissions` held the codes `authorGuidelines` under "Directives aux auteurs-es", `checklist` under "Liste de vérification de la soumission" and `privacyStatement` under "Déclaration de confidentialité"; the English page read its texts.
 Issue report: [pkp-e2e#360](https://github.com/pkp/e2e/issues/360) ([docs/issues/U57-A8-french-default-texts-stored-as-codes.md](../issues/U57-A8-french-default-texts-stored-as-codes.md)).
 
 <a id="fn-a10"></a>

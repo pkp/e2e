@@ -767,14 +767,18 @@ comments' discussion, whatever language its readers use. <sup>q</sup>
   a Section Editor a Journal Manager added to the draft, and an Editor
   who submitted in that role. A preprint server sends it to neither
   ⚠ [OPS10](#ops10). <sup>q</sup>
-- **Managers are told when nobody was assigned automatically.** If the
-  section's setup assigned no editor, every Journal Manager, Editor and
-  Production Editor gets a task notification ("A new article has been
-  submitted to which an editor needs to be assigned.", worded per app)
-  and the "needs an editor" email. Of a manager's own choices for the
-  row of that same sentence (Profile › "Notifications"), "Do not send me an email for these
-  types of notifications." stops the email. "Enable these types of
-  notifications." unticked stops the task, but the email still comes
+- **Managers are told when nobody was assigned automatically.** If
+  nobody was assigned through the "Editorial Assignments" ticks of the
+  submission's section or of its categories, every Journal Manager,
+  Editor and Production Editor gets a task notification ("A new article
+  has been submitted to which an editor needs to be assigned.", worded
+  per app) and the "needs an editor" email. When the only user so
+  assigned is a Funding coordinator {OJS OMP}, the managers get neither
+  the task nor the email ⚠ [→ Categories A31](U16-categories.md#a31). Of a manager's own choices
+  for the row of that same sentence (Profile › "Notifications"), "Do not
+  send me an email for these types of notifications." stops the email.
+  "Enable these types of notifications." unticked stops the task, but the
+  email still comes
   ⚠ [→ Notifications center A10](U05-notifications-center-and-email-preferences.md#a10).
   Editors already on the submission do not count: the alert
   still goes out when a Section Editor is on the draft or the submitter
@@ -3603,6 +3607,14 @@ publication" and "Never", and on a new server with no prefix, none.
 A7 issue reports: [pkp-e2e#328](https://github.com/pkp/e2e/issues/328) ([docs/issues/U21-A7-completion-screen-claims-unsent-confirmation.md](../issues/U21-A7-completion-screen-claims-unsent-confirmation.md)) (the screen's claim) and [pkp-e2e#327](https://github.com/pkp/e2e/issues/327) ([docs/issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md](../issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md)) (the editorial-role submitter, with OPS5).
 OPS5 issue report: [pkp-e2e#327](https://github.com/pkp/e2e/issues/327) ([docs/issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md](../issues/U21-A7-OPS5-editorial-submitter-no-acknowledgement.md)).
 A8 issue report: [pkp-e2e#329](https://github.com/pkp/e2e/issues/329) ([docs/issues/U21-A8-section-editors-not-assigned-second-journal.md](../issues/U21-A8-section-editors-not-assigned-second-journal.md)).
+Live-probed 2026-12-31 (Side effects, "Managers are told"), OJS and OMP,
+two runs each on an own copy of the seeded install, whose first journal
+and press assign automatically (kept script
+`shared/playwright/checks/U16/I1231/k3.js`, `PART=coordinator`): with a
+"Section editor" ("Series editor") ticked under the submission's category
+alone, no manager got the alert; with a Funding coordinator alone, under
+the category or the section (series), neither; with nobody ticked, all
+three managers got the email and the task.
 
 <a id="fn-r"></a>
 **r** — Schema. The submission record itself is defined in the shared

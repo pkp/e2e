@@ -395,7 +395,10 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     section has no abbreviation travels with no section, and its import
     is refused too (Rule 16b). A title's prefix comes back doubled: the
     imported copy of a submission whose "Prefix" (Publication ›
-    "Title & Abstract") is "The" is titled "The The …" ⚠ [A20](#a20). Which identifiers travel is described in
+    "Title & Abstract") is "The" is titled "The The …" ⚠ [A20](#a20). A
+    section that travels in an issue's file {OJS} leaves behind the words
+    of its "Identify items published in this section as a(n)" box
+    ⚠ [OJS16](#ojs16). Which identifiers travel is described in
     [Identifiers](U44-identifiers.md), and the references in
     [Citations & references](U42-citations-and-references.md).
     <sup>h</sup>
@@ -668,9 +671,13 @@ Sync", "Error"), and a "Search" button. That "Search" narrows the list
     (Rule 32a) also gives:
     - its copyright line, "Copyright (c) {year} {holder}", in the
       article's language ("CopyrightInformation" in the file), when it
-      has both a Copyright Holder and a Copyright Year
+      has a Copyright Year and, in that language, a Copyright Holder
       ([Publication metadata](U40-publication-metadata.md)); with either
-      missing, the file has no such line;
+      missing, the file has no such line. An article in a language other
+      than the journal's primary one has no such line when its Copyright
+      Holder was filled in at publishing from "Author" (Settings ›
+      Distribution › License)
+      ⚠ [→ Publication metadata A28](U40-publication-metadata.md#a28);
     - its contributors' "Competing Interests" statements
       ([Contributors & affiliations](U41-contributors-and-affiliations.md)),
       in one entry ("CoiStatement"): "{name}: {statement}" for each
@@ -1943,6 +1950,8 @@ Left out of the scenarios above, by reason:
     page; Rule 31)
   - OJS15 (an issue file whose new section is abbreviated "0"; Rule
     18a)
+  - OJS16 (a section's type words, left out of the issue's file; Rule
+    20)
   - OMP1 (the press's "Tab Delimited Content Import Plugin" link; Rule
     6; scenario 1 marks it)
   - OMP4 (the same tool run from the server's command line; Rule 6)
@@ -1982,6 +1991,9 @@ Left out of the scenarios above, by reason:
     *[DOIs](U45-dois.md)*, Rule 44, left out of its scenarios)
   - the "Permissions" tab and its reset (Rule 1;
     *[Publication metadata](U40-publication-metadata.md)*, scenario 7)
+  - the PubMed file of an article in a language other than the journal's
+    primary one, published with no copyright line {OJS} (Rule 31a;
+    *[Publication metadata](U40-publication-metadata.md#a28)*, its A28)
   - an imported reviewer role's words on the roles page while "Enable
     listing of reviewers on the masthead" is ticked, "Appear on the
     masthead" (Rule 24a;
@@ -2034,6 +2046,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [OJS11](#ojs11) | The daily DOAJ deposit never sends an article that reads "Failed" again | ❓ | minor | — |
 | [OJS12](#ojs12) | Unpublishing an article sends DOAJ nothing, and the DOAJ tool has nothing that removes an article there | ❓ | minor | — |
 | [OJS14](#ojs14) | Every PubMed export the check refuses ends in a server failure behind the "Validation errors:" page | ❓ | minor · crash: server | — |
+| [OJS16](#ojs16) | A Native XML issue file leaves out a section's type words, so the imported articles are harvested as "Peer-reviewed Article" | ❓ | minor | — |
 | [OMP2](#omp2) | A press's Native XML export reminds the manager to fill in the press's ONIX details | ✅ | minor | — |
 | [OMP3](#omp3) | A press's import creates a series the file names but the press lacks | ✅ | minor | — |
 
@@ -2536,6 +2549,20 @@ issue nor the section is created. The message blames an abbreviation
 that is there. The way round is to create the section, abbreviated
 "0", in the importing journal first: the import then uses it.
 Since: 2026-12-16 · Basis: probe, 2026-12-16. <sup>f-ojs15</sup>
+
+<a id="ojs16"></a>
+**OJS16 — A Native XML issue file leaves out a section's type words, so the imported articles are harvested as "Peer-reviewed Article"** · ❓ · minor.
+A journal's section "Essays" has "Zymurgy Digest" in the box "Identify
+items published in this section as a(n)", and the records the journal
+hands to harvesters ([OAI-PMH](U19-oai-pmh.md)) give its articles that
+type. The section's issue is exported and imported into another journal.
+There the import makes the section with the box empty, and the same
+article's record reads "Peer-reviewed Article". Neither the export's
+results nor the import's mention it.
+Question: should the file carry the words? Lean: yes, a defect; the
+section's title, abbreviation, policy and tick boxes travel in the same
+file.
+Basis: probe, 2026-12-31. <sup>f-ojs16</sup>
 
 ### OMP
 
@@ -3396,6 +3423,11 @@ Read in the code and not driven: a missing year alone, a statement held
 only in another language (left out), the grants' place after the
 keywords (the script's article had none), and "Export Issues", which
 runs the same filter.
+Live-probed 2026-12-31 (Rule 31a), OJS, two runs: "Export Articles" gave
+an article submitted in French, on a journal whose primary language is
+English, no `CopyrightInformation`, and the English one beside it
+"Copyright (c) 2026 Ari Author (Author)"; the cause is in the evidence of
+[Publication metadata A28](U40-publication-metadata.md#a28).
 
 <a id="fn-o"></a>
 **o** — `ojs/plugins/generic/doaj/settings.xml` installs `enabled`
@@ -4748,6 +4780,21 @@ the same refusal; `MODE=way` on `main`, with the section "Zero Notes
 u63rr" created first, abbreviated "0", the same file imported with no
 second section added.
 Issue report: [pkp-e2e#1257](https://github.com/pkp/e2e/issues/1257) ([docs/issues/2026-12-16-ojs-6229.md](../issues/2026-12-16-ojs-6229.md)).
+
+<a id="fn-f-ojs16"></a>
+**f-ojs16** — Live-probed 2026-12-31 (Rule 20; kept script
+`shared/playwright/checks/U63/I1231/k3.js`), OJS, two runs on scratch
+journals: "Essays" with the words "Zymurgy Digest" and "Plain" with an
+empty box, one published article each. Neither the "Export Issues" nor
+the "Export Articles" file held the words; the issue file's `<section>`
+carried `abbrev`, `policy`, `title` and the tick boxes as attributes,
+and no element for `identifyType`. Imported on "Import" into a second
+journal ("The import completed successfully."), the file made both
+sections with no `identifyType` stored, and the "Essays" window's box
+was empty. The `oai_dc` record of the "Essays" article gave
+"Zymurgy Digest" in the first journal and "Peer-reviewed Article" in
+the second; the lines under "Errors occured:" named countries and
+contributor roles alone.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — Note v. Seen 2026-09-27 on OMP (Plugins management claim

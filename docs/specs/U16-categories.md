@@ -62,13 +62,14 @@ Items" in the table. <sup>c</sup>
 "Add"; "Edit Category" from a row's "Edit"). It opens from the right and
 holds one form with "Save" at its foot. A save the form refuses behaves as
 on Settings › Journal: "This field is required." under each empty required
-box, the error count and "Go to" links beside "Save" (see
+box, and beside "Save" the error count with "Jump to next error" (a
+screen reader also hears a "Go to" button for each box; see
 [Journal identity & about pages](U07-journal-identity-and-about-pages.md),
 Fields). A path refused once "Save" is pressed (one already taken) is
 shown as Settings › Journal shows a value the journal's records refuse:
 the message under "Path"; beside "Save", "Please correct one error." with
-"Go to Path: The category path already exists. Please enter a unique
-path." and "Jump to next error"; and a notice reading "The form was not
+"Jump to next error" (a screen reader also hears "Go to Path: The
+category path already exists. Please enter a unique path."); and a notice reading "The form was not
 saved because 1 error(s) were encountered. Please correct these errors
 and try again." "Save" stays grayed out until "Path" changes. The
 window's "Close", and Escape, shut it without a question, whatever was
@@ -82,7 +83,7 @@ top to bottom: <sup>d</sup> <sup>td1</sup> <sup>td17</sup>
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "Name" | yes, in the primary language | Plain text, per language. What the tab, the category's page, the "Browse" block and the pickers show. Two categories may share a name <sup>d</sup> |
-| "Path" | yes | Under it: "The category's URL will be: {address}", the journal's address followed by "catalog/category/path" ("preprints/category/path" on a preprint server): the last word stays "path" whatever the box holds, also in "Edit Category" for a saved category ⚠ [A21](#a21). Letters, digits, "-", "_", "." and "/" are accepted; anything else is refused with "The category path must consist of only letters and numbers." ⚠ [A9](#a9). A path another category of the journal already has is refused with "The category path already exists. Please enter a unique path." Whether a path that differs from another only in letter case counts as taken depends on the site's database: on PostgreSQL it is accepted ("ARTS" beside "arts"), and each address opens its own category; on MySQL and MariaDB it is refused with the same message (Rule 5a). A path containing "/" is saved, and every link prints it ("sci%2Fphys"), but following one opens the page of the category whose path is the part before the "/" ("Slashed", path "sci/phys", opens "Science"), or the not-found page of Rule 13 when there is none ⚠ [A8](#a8). What the path does: Rule 5 <sup>d</sup> <sup>td2</sup> <sup>td17</sup> |
+| "Path" | yes | Under it: "The category's URL will be: {address}", the journal's address followed by "catalog/category/path" ("preprints/category/path" on a preprint server): the last word stays "path" whatever the box holds, also in "Edit Category" for a saved category ⚠ [A21](#a21). Letters, digits, "-", "_", "." and "/" are accepted; anything else is refused with "The category path must consist of only letters and numbers." ⚠ [A9](#a9). A path another category of the journal already has is refused with "The category path already exists. Please enter a unique path." Whether a path that differs from another only in letter case counts as taken depends on the site's database: on PostgreSQL it is accepted ("ARTS" beside "arts"), and each address opens its own category; on MySQL and MariaDB it is refused with the same message (Rule 5a). A path containing "/" is saved, and every link prints it ("sci%2Fphys"), but following one opens the page of the category whose path is the part before the "/" ("Slashed", path "sci/phys", opens "Science"), or the not-found page of Rule 13 when there is none; a path of "..", "." or one that begins with "/" is saved too, and its link does not open the category's page either ⚠ [A8](#a8). What the path does: Rule 5 <sup>d</sup> <sup>td2</sup> <sup>td17</sup> |
 | "Description" | no | Formatted text per language with the buttons "Bold", "Italic", "Superscript", "Subscript", "Insert/edit link" and "Blockquote". Shown on the category's page (Rule 9) <sup>d</sup> |
 | "Order of articles" ("Order of monographs" on a press, "Order of preprints" on a preprint server) | always has a value | A list under "Choose how to order articles in this category." ("…books…", "…preprints…"): "Title (A-Z)", "Title (Z-A)", "Publication date (oldest first)" and "Publication date (newest first)", the last preselected on a new category; a press adds "Series position (lowest first)" and "Series position (highest first)". What it changes: Rule 10 <sup>d</sup> |
 | "Cover Image" | no | An upload box for a .jpg, .png or .gif picture, with its "Alternate text" box once a picture is in; the box works as the upload boxes of [Appearance & theming](U10-appearance-and-theming.md) (Fields) describe. A file of another type is refused as it is dropped ("You can't upload files of this type."); a file named as a picture but holding none is refused at "Save" with "An invalid image was uploaded. Accepted formats are .png, .gif, or .jpg.", after leaving a broken preview ⚠ [A17](#a17). A picture whose data is damaged uploads like a sound one, and "Save" then fails with "An unexpected error has occurred. Please reload the page and try again.": a new category is created without the picture ⚠ [A24](#a24). Shown on the category's page (Rule 12) <sup>d</sup> |
@@ -134,7 +135,7 @@ bold, each with a box, and every branch open; then "Save". <sup>f</sup>
 | Count | "{n} Items" ("{n} Titles" on a press): the published items listed below, over all pages; one item reads "1 Items" ("1 Titles") | Rule 8 <sup>g</sup> |
 | Picture and description | the category's "Cover Image", as a small copy, and its "Description", each only when set | Rule 12 <sup>g</sup> |
 | "Subcategories" | a list of links, one per sub-category directly under this one; absent when there is none | Rule 2 <sup>g</sup> |
-| "All Items" ("All Books" on a press) | a heading drawn on a press; on a journal and a preprint server only a screen reader hears it. Under it the published items placed in the category, each shown as its summary, then the page links | Rules 8–10 <sup>g</sup> |
+| "All Items" ("All Books" on a press) | a heading. On a press it is drawn; on a journal and a preprint server it is drawn in a window narrower than 768 px, as on a phone, and in a wider one only a screen reader hears it. Under it the published items placed in the category, each shown as its summary, then the page links | Rules 8–10 <sup>g</sup> <sup>td19</sup> |
 
 Read in Arabic, Hebrew or Persian, in a window 768 px wide or wider, a
 journal's or a preprint server's page scrolls sideways far past its
@@ -211,7 +212,9 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
        and the old address still opens the category.
 6. **Editing.** "Edit" opens the category's window filled with its saved
    values, its editors ticked. Everything the window holds can change;
-   the category's place in the tree cannot (Rule 1). <sup>d</sup>
+   the category's place in the tree cannot (Rule 1). A ticked user whose
+   account is disabled has no box in the window, and "Save" then removes
+   their tick ⚠ [A32](#a32). <sup>d</sup> <sup>f-a32</sup>
 7. **Deleting.** "I understand the consequences, delete this category"
    stays grayed out until the box holds the category's name exactly as
    the tab shows it. Pressed, it deletes the category and every
@@ -274,9 +277,9 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
    follow: with "Items per page" at 1 and three books, "?categoryPage=2"
    and "?categoryPage=3" each list one book, neither the first page's.
    An empty category still shows
-   "0 Items", then "0 - 0 of 0 items" (a screen reader also hears the
-   heading "All Items"); {OMP}: "0 Titles", the visible heading "All
-   Books", nothing under it. The message
+   "0 Items", then, under the heading "All Items" (drawn or only heard,
+   as Fields says), "0 - 0 of 0 items"; {OMP}: "0 Titles", the visible
+   heading "All Books", nothing under it. The message
    "Nothing has been published in this category yet." ("No titles have
    been published yet." on a press) never shows ⚠ [A1](#a1).
    <sup>g</sup> <sup>td7</sup> <sup>td8</sup>
@@ -326,8 +329,9 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     - 12a. **A category with no picture.** The small copy's address (the
       footnote gives it), typed for a category with no "Cover Image",
       should answer the not-found page of Rule 13. On a journal, a
-      preprint server and a press it never finishes loading: the server
-      fails ⚠ [A22](#a22). <sup>td15</sup>
+      preprint server and a press the server fails instead: Chrome shows
+      a blank window, and Firefox stays on the page it was on
+      ⚠ [A22](#a22). <sup>td15</sup>
 13. **An unknown path.** A category address whose path no category of the
     journal has answers a bare page reading "404 Not Found", with no
     header and no links, as an unknown article's or preprint's address
@@ -382,16 +386,26 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     - 16c. **An unscheduled article** {OJS}. On a journal with at least
       one issue, the Publication Settings page of an article not yet
       scheduled also holds "Issue Assignment"; with no issue chosen there,
-      the page's "Save" is refused ("Please correct one error.", "Go to
-      Issue: This field is required.") until an issue or "Don't Assign To
-      An Issue" is chosen
+      the page's "Save" is refused, "Please correct one error." with "Jump
+      to next error" beside it (a screen reader also hears "Go to Issue:
+      This field is required."), until an issue or "Don't Assign To An
+      Issue" is chosen
       ([Publish, schedule & versions](U49-publish-schedule-and-versions.md),
       Fields). The chosen categories stay on screen meanwhile. On a
       journal with no issue the page has no "Issue Assignment" and its
       "Save" asks for no issue (Rule 15 there). <sup>f</sup>
+    - 16d. **Letters typed and left.** Letters typed in the box with no
+      suggestion chosen should choose nothing. Instead pressing Tab,
+      anything beside the box, the wizard's "Continue" or the "Filters"
+      window's "Apply Filters" adds the first suggested category by
+      itself: "sci" adds "Applied Science" ⚠ [A30](#a30). Escape pressed
+      before leaving adds nothing, and so do letters that match no
+      category. <sup>f-a30</sup>
 17. **What placing an article does.** From the page's "Save" on, the
-    submission lists' "Categories" filter finds the submission
-    ([Submissions dashboard (editorial)](U23-submissions-dashboard.md)).
+    submission lists' "Categories" filter finds a submission not
+    published yet
+    ([Submissions dashboard (editorial)](U23-submissions-dashboard.md));
+    for a published article's new version, see Rule 17a.
     The filter finds only submissions placed in the chosen category
     itself: one placed in "Computer Vision" is found under "Computer
     Vision", not under its parent "Applied Science". Once the version is
@@ -400,6 +414,13 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
     sub-category after its parent ("Computer Science > Computer Vision";
     [Article landing page & reading](U13-article-landing-page-and-reading.md)).
     <sup>f</sup>
+    - 17a. **A new version.** On a new version of a published article the
+      filter keeps to the published version's categories until the new
+      version is published: moved from "Arts" to "Zoology" and saved, the
+      article is still found under "Arts" and not under "Zoology" in the
+      Dashboard's "Published" view, which lists published articles; once
+      the version is published ("Publish"; "Post" on a preprint server),
+      it is the reverse. <sup>td19</sup>
 18. **"Editorial Assignments".** When a submission arrives carrying a
     category, every user ticked under that category's "Editorial
     Assignments" is meant to be assigned to it in the ticked role,
@@ -424,6 +445,12 @@ cannot be reached by heading ⚠ [OMP3](#omp3). <sup>h</sup>
       Publication Settings page, assigns nobody, and changing the ticks
       changes nothing for submissions already received ⚠ [A14](#a14).
       <sup>k</sup> <sup>td13</sup>
+    - 18c. **Only a Funding coordinator ticked** {OJS OMP}. On the first
+      journal or press created, a submission whose category and section
+      (series on a press) together have one tick, a Funding
+      coordinator's, arrives with that person among its participants.
+      Neither they nor any manager is emailed ⚠ [A31](#a31).
+      <sup>f-a31</sup>
 
 ## Side effects
 
@@ -572,8 +599,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      the line "0/2 languages completed" under "Name" and under
      "Description". Press "Save": "This field is required." shows under
      "Name" and under "Path", the footer beside "Save" reads "Please
-     correct 2 errors." with a "Go to" link for each box (as on Settings
-     › Journal, see
+     correct 2 errors." with "Jump to next error" (a screen reader also
+     hears a "Go to" button for each box; as on Settings › Journal, see
      [Journal identity & about pages](U07-journal-identity-and-about-pages.md),
      Fields), and the window stays open (Fields, the category window;
      Rule 4).
@@ -755,7 +782,8 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      Choose "Applied Science > Computer Science > Computer Vision": a chip
      reads the same line, with a button "Remove Applied Science > Computer
      Science > Computer Vision". Type "SCI": the box offers the other
-     three lines alone (Rule 16).
+     three lines alone. Clear the box: letters left in it would choose a
+     category by themselves [A30](#a30) (Rules 16, 16d).
    - **Leaving without saving**: open "Title & Abstract" in the side
      menu, then "Publication Settings" ("Catalog Entry", "Preprint
      entry") again: nothing asks, and the field reads "Selected: None"
@@ -772,8 +800,9 @@ passwords and the tooling recipe are in the footnote. <sup>s</sup>
      and "Computer Vision" are ticked. Untick "Arts" and press "Close":
      both chips are still there (Rule 16a).
    - **"Issue Assignment"** {OJS}: press the page's "Save": it is refused
-     with "Please correct one error." and "Go to Issue: This field is
-     required.", and both chips stay. Choose "Don't Assign To An Issue"
+     with "Please correct one error." and "Jump to next error" (a screen
+     reader also hears "Go to Issue: This field is required."), and both
+     chips stay. Choose "Don't Assign To An Issue"
      under "Issue Assignment" (Rule 16c).
    - **Saved**: press the page's "Save", then reload the page: the two
      chips are back (Rule 16b).
@@ -1042,6 +1071,18 @@ Left out of the scenarios above, by reason:
   - a PNG saved as a category's "Cover Image", its full-size picture's
     address offering it under a name ending in ".png" ([A25](#a25)): the
     guard the regression report proposes [upstream 2026-10-19]
+  - {OJS OPS} a category's page in a window narrower than 768 px, a
+    phone's: the heading "All Items" is drawn over the list, and in a
+    wider window it is not (Fields, a category's page) [incidental 2026-12-31]
+  - on a journal with the category "Applied Science", the wizard's "For
+    the Editors" step ("For Readers" on a preprint server): "sci" typed in
+    the "Categories" box, then Escape and Tab: no chip is added; the box
+    cleared, "zzz", which matches no category, typed, then Tab: no chip is
+    added (Rule 16d) [incidental 2026-12-31]
+  - a published article's new version moved from "Arts" to "Zoology" and
+    saved: in the Dashboard's "Published" view the "Categories" filter
+    finds the article under "Arts" and not under "Zoology"; the version published
+    ("Post" on a preprint server), it is the reverse (Rule 17a) [incidental 2026-12-31]
 - **Register carries it**:
   - A2 ("Order of articles" set to another choice, with no effect on the
     page; Rule 10; Settings bullet 3)
@@ -1049,7 +1090,7 @@ Left out of the scenarios above, by reason:
     parent's page; Rule 8)
   - A5 (a third-level category's breadcrumb, which skips the top level;
     Rule 11)
-  - A8 (a path containing "/"; Fields, "Path")
+  - A8 (a path containing "/", or made of ".." or "."; Fields, "Path")
   - A10 (the "Browse" block on a journal or preprint server with no
     category; Rule 14)
   - A11 (the tab's arrows from the keyboard and for a screen reader;
@@ -1075,6 +1116,11 @@ Left out of the scenarios above, by reason:
     had, the article still listed on that category's page; Rule 8b)
   - A29 (a category's page read from right to left, scrolling sideways
     into empty page; Fields, a category's page)
+  - A30 (letters typed in the "Categories" box and left there; Rule 16d;
+    scenario 3 clears the box)
+  - A31 (a Funding coordinator as the only user assigned; Rule 18c)
+  - A32 (a category saved while a ticked user's account is disabled;
+    Rule 6)
   - OMP3 (the press's "Browse" for a screen reader; Fields, the "Browse"
     block)
   - OMP4 (the press's "Browse" block with all three "Settings" boxes
@@ -1088,7 +1134,8 @@ Left out of the scenarios above, by reason:
     shared seeded one, which the scenarios only read, and every other
     journal assigns nobody (A13)
 - **Owned by another feature**:
-  - a save refused after the press, with its "Go to" link, "Jump to next
+  - a save refused after the press, with its "Go to" button for a screen
+    reader, "Jump to next
     error", "Save" grayed out and the notice "The form was not saved…"
     (Fields, the category window; scenario 1 reads the message under
     "Path"; *[Journal identity & about
@@ -1140,6 +1187,8 @@ an entry notes otherwise; the team settles them on spec review.
 | [A25](#a25) | A manager's category picture is stored as a file with no extension | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
 | [A27](#a27) | A category's page keeps listing an article whose current version left the category | 🐞 | user-visible | — |
 | [A29](#a29) | A category's page read from right to left scrolls sideways into empty page | 🐞 | minor | — |
+| [A30](#a30) | Letters typed in the "Categories" box and left there choose the first suggested category | 🐞 | medium | — |
+| [A31](#a31) | A new submission whose only automatic assignment is a Funding coordinator is announced to nobody | 🐞 | low | — |
 | [OMP2](#omp2) | A press's "Browse" block lists sub-categories in one alphabetical run, not under their parents | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP3](#omp3) | A press's "Browse" block title is not a heading, so screen-reader users cannot reach it by heading | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [OMP4](#omp4) | A press's "Browse" block with nothing to list still shows as an empty box | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
@@ -1149,6 +1198,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A5](#a5) | The breadcrumb names only the nearest parent | ❓ | minor | — |
 | [A14](#a14) | A category added after a submission arrives brings no editors | ❓ | minor | — |
 | [A21](#a21) | The "Path" help ends in the word "path", never in a saved category's own path | ❓ | minor | — |
+| [A32](#a32) | Saving a category while a ticked user's account is disabled removes that user's tick, with no message | ❓ | minor | — |
 
 ### All apps
 
@@ -1235,8 +1285,12 @@ Readers who press the category in a list of sub-categories, on a book,
 article or preprint page, or in a press's navigation menu, land on the
 wrong category, and nobody is told. A press's series path with "/"
 breaks its links too.
-Basis: probe, 2026-10-02. <sup>f-a8</sup>
-Report: refresh owed — the sweep of 2026-12-21 walked the item pages' links and a press's "Category" menu items (a journal and a preprint server offer no "Category" menu item type), so the Summary's "or in a menu" becomes "or in a press's navigation menu" and the Reach's menu item and item pages move from checked in the code to walked; an observation, `PKPCatalogHandler::category()` and `PKPPageRouter::url()` unchanged (2026-12-21)
+A path of ".." saves too, and its link opens "404 Not Found" on a
+journal, "Catalog" on a press and "Archives" on a preprint server. A
+path of ".", or one that begins with "/", saves and its link answers
+"404 Not Found".
+Basis: probe, 2026-10-02 and 2026-12-31. <sup>f-a8</sup>
+Report: refresh owed — the sweep of 2026-12-21 walked the item pages' links and a press's "Category" menu items (a journal and a preprint server offer no "Category" menu item type), so the Summary's "or in a menu" becomes "or in a press's navigation menu" and the Reach's menu item and item pages move from checked in the code to walked; an observation, `PKPCatalogHandler::category()` and `PKPPageRouter::url()` unchanged (2026-12-21). Driven 2026-12-31 (`main`, OJS, OMP, OPS, two runs), the reach is wider than the title and the Summary: a path of ".." saves and its link opens "404 Not Found" (OJS), "Catalog" (OMP) or "Archives" (OPS), and a path of "." or one that begins with "/" saves and answers "404 Not Found"; a fix that only bars "/" leaves ".." and "."; an observation, no class or method the report names is changed (2026-12-31)
 
 <a id="a9"></a>
 **A9 — The path message understates what a path may hold** · 🐞 · low.
@@ -1345,14 +1399,19 @@ picture as the preview and offers "Alternate text" for it, and the
 browser asks the server for a page named "[object Event]", which does
 not exist. Only "Save" refuses the file, each box with its own message:
 a category's "Cover Image" reads "An invalid image was uploaded.
-Accepted formats are .png, .gif, or .jpg." under the box, while
-"Favicon" (Settings › Website › "Appearance" › "Advanced") reads "There
-was an error uploading this image." beside "Save" only.
+Accepted formats are .png, .gif, or .jpg." and an announcement's "Image"
+"There was an error uploading this image.", each under the box. "Logo",
+the journal's (press's, server's) thumbnail, "Homepage Image", "Favicon"
+and a version's "Cover Image" show no reason: beside "Save" stands only
+"Please correct one error." with "Jump to next error", and the reason is
+in a list that only a screen reader hears
+([Appearance & theming A16](U10-appearance-and-theming.md#a16) records
+the missing message).
 Every image upload box that shows its picture with "Alternate text"
 beside it, on the settings and publication forms, takes such a file the
 same way; the issue report in the footnote lists them per app.
-Basis: probe, 2026-10-02. <sup>f-a17</sup>
-Report: refresh owed — the sweep of 2026-12-21 put the same file in "Favicon" (Settings › Website › "Appearance" › "Advanced"): the same broken preview and "[object Event]" request, then "Save" refused with "There was an error uploading this image." beside "Save" only, so the Summary's "Only "Save" says the file is not a picture: "An invalid image was uploaded…"" holds for a category's "Cover Image" and not for every box of the Reach; an observation, `FieldUploadImage.vue` and `FieldUpload.vue` unchanged (2026-12-21)
+Basis: probe, 2026-10-02 and 2026-12-31. <sup>f-a17</sup>
+Report: refresh owed — the Summary's "Only "Save" says the file is not a picture: "An invalid image was uploaded…"" holds for a category's "Cover Image" alone. Driven on `main` (OJS, OMP, OPS; "Favicon" 2026-12-21, every box 2026-12-31, two runs each), "Save" answers "There was an error uploading this image." for the others, shown under an announcement's "Image" only; "Logo", the thumbnail, "Homepage Image", "Favicon" and a version's "Cover Image" show no reason on screen, which a list for screen readers alone holds (`FormErrors.vue`; the subject of pkp-e2e#1029); the broken preview and the "[object Event]" request are walked in all of them; an observation, `FieldUploadImage.vue` and `FieldUpload.vue` unchanged (2026-12-31)
 
 <a id="a18"></a>
 **A18 — The box where a manager types a category's name to delete it has no name for a screen reader** · 🐞 · low.
@@ -1391,13 +1450,15 @@ address (`…/catalog/thumbnail?type=category&id=2` for its small copy,
 opened for a category that has no "Cover Image", should answer the bare
 "404 Not Found" page. Instead the server fails while answering: it logs
 a PHP warning, sends "200 OK" with headers promising 4096 bytes, and
-closes the connection without sending any of them. The browser then
-keeps the page loading and never shows anything.
+closes the connection without sending any of them. The browser gives up
+at once: Chrome shows a blank window, and Firefox stays on the page it
+was on.
 
 No page links to these addresses. A visitor meets one by keeping the
 address of a picture the manager has since removed in the category
 window, or by typing or bookmarking one. (Rule 12a)
-Basis: probe, 2026-11-10. <sup>f-a22</sup>
+Basis: probe, 2026-11-10 and 2026-12-31. <sup>f-a22</sup>
+Report: refresh owed — the drive of 2026-12-31 (`main`, OJS, OMP, OPS, two runs) saw the browser stop at once, Chromium on a blank window and Firefox on the page it was on, so "never finishes loading" in the title, "keeps the page loading and never shows anything" in the Summary and "waits on a page that never completes" in the Impact are wrong (a script that waits for the page's "load" event reads it so); proposed title: "The picture address of a category with no picture shows a blank window instead of "404 Not Found""; the server's half holds, its Cause (`PKPCatalogHandler::thumbnail()`, `fullSize()`) unchanged (2026-12-31)
 
 <a id="a23"></a>
 **A23 — A category page number typed past the last page opens an empty page instead of "404 Not Found"** · 🐞 · low.
@@ -1474,6 +1535,49 @@ into about 2000 px of empty page beside its content. Everything on the
 page can still be read, and at a phone's width the page fits. A press's
 page fits at every width.
 Basis: probe, 2026-12-31. <sup>f-a29</sup>
+
+<a id="a30"></a>
+**A30 — Letters typed in the "Categories" box and left there choose the first suggested category** · 🐞 · medium.
+Someone types letters in the "Categories" box, picks none of the
+suggestions and moves on: Tab, a press beside the box, the submission
+wizard's "Continue" or the "Filters" window's "Apply Filters". Nothing
+should be chosen. Instead the first suggested category is added: "sci"
+adds "Applied Science".
+In the wizard the category is saved with the submission and shows on
+"Review". On "Publication Settings", "Preprint entry" and "Catalog
+Entry" the page's own "Save" stores it. In "Filters" it narrows the
+list to the submissions of that category. The same fault as a press's
+"Add Entry" ([Catalog management A8](U70-catalog-management.md#a8)).
+Basis: probe, 2026-12-31. <sup>f-a30</sup>
+
+<a id="a31"></a>
+**A31 — When the only user assigned automatically to a new submission is a Funding coordinator, nobody is told it arrived** · 🐞 · low.
+On a journal or a press, a submission arrives, and the only tick under
+"Editorial Assignments" in its section (series on a press) and its
+category together is a Funding coordinator's. The managers should be
+told that it needs an editor, as they are when nobody is ticked. Instead
+the Funding coordinator becomes a participant, with no email, and the
+managers get neither the "needs an editor" email nor the task, whether
+the tick is the section's or the category's. The submission does stand
+in the managers' "Needs editor" list, where only a manager who looks
+finds it. It can be met on the install's first journal or press only,
+since no other assigns anyone ([A13](#a13)). The alert itself is
+described in [Submission wizard](U21-submission-wizard.md) (Side
+effects).
+Basis: probe, 2026-12-31. <sup>f-a31</sup>
+
+<a id="a32"></a>
+**A32 — Saving a category while a ticked user's account is disabled removes that user's tick** · ❓ · minor.
+On a journal or a press, a user ticked under a category's "Editorial
+Assignments" has no box in the window while their account is disabled. A
+manager who presses "Save" there, for any other change, removes the
+tick, and nothing says so: "Category saved" shows as ever. Once the
+account is enabled again the box is back, unticked, and the user is no
+longer among those to be assigned to new submissions. After "Close" the
+tick is kept. A section's window does the same
+([Sections A15](U17-sections.md#a15)).
+Question: should the tick outlast the time the account is disabled? Lean: yes, a defect; the manager cannot see that they are removing it.
+Basis: probe, 2026-12-31. <sup>f-a32</sup>
 
 ### OMP
 
@@ -2406,6 +2510,24 @@ app, a workflow item absent, their addresses answering "404 Not Found".
 The seeded "Applied Science" and "Engineering" read "0 Items" ("0
 Titles") on the fresh fleet.
 
+<a id="fn-td19"></a>
+**td19** — Live-probed 2026-12-31, OJS, OMP and OPS on `main`, two runs
+each on scratch contexts (kept script
+`shared/playwright/checks/U16/I1231/k3.js`, whose other parts the notes
+f-a8, f-a17, f-a22 and f-a30 to f-a32 cite). `PART=narrow` (Fields, a
+category's page; Rule 9), signed out: "All Items" clipped to 1 px in
+windows 1280 and 768 px wide, drawn at 767 and 375 px, on a category
+with an article and on an empty one (OJS, OPS); "All Books" drawn at all
+four (OMP). `PART=version` (Rule 17a), as manager: a new version of an
+article published in "Arts" was given "Zoology" for it and saved (200);
+on the Dashboard's "Published" view, "Zoology" in "Filters" gave "No
+Items" and "Arts" listed the article;
+after publishing the version (OPS posting it) "Zoology" listed it and
+"Arts" no longer did. On OMP the new version was not published: that
+half rests on the code there, lib/pkp's submission `Collector`, which
+matches `s.current_publication_id` against `publication_categories` for
+the three apps.
+
 <a id="fn-f-a1"></a>
 **f-a1** — `catalogCategory.tpl` (all three apps) tests `{if
 empty($results)}`, and `$results` is the `LengthAwarePaginator`
@@ -2478,6 +2600,13 @@ in the header, pressed with the same result; OJS's and OPS's "Navigation
 Menu Type" offers no "Category". A book in the series "History Slash"
 (`hist/deep`) linked `…/catalog/series/hist%2Fdeep`, which opened the
 page of "History" (`hist`) without the book.
+Live-probed 2026-12-31 (note td19's script, `PART=paths`), three apps,
+two runs, each category's link pressed in the "Browse" block: ".." saved
+(200), its link `…/category/..` resolved by the browser to `…/catalog/`
+(OPS `…/preprints/`), which answered 404 on OJS, "Catalog" on OMP and
+"Archives" on OPS; "." went to `…/category/` and "/lead" to
+`…/category/%2Flead`, both 404; "sci/2" and "sci/phys" opened "Science"
+with its item listed, and "nothing/here" answered 404.
 Issue report: [pkp-e2e#584](https://github.com/pkp/e2e/issues/584) ([docs/issues/U16-A8-category-path-slash-wrong-page.md](../issues/U16-A8-category-path-slash-wrong-page.md)).
 
 <a id="fn-f-a9"></a>
@@ -2586,6 +2715,16 @@ this image."]}`, beside "Save" "Please correct one error. Go to Favicon:
 There was an error uploading this image." and the notice "The form was
 not saved because 1 error(s) were encountered. Please correct these
 errors and try again.", nothing under the box.
+Those words are not on screen: `FormErrors.vue` lists them for a screen
+reader alone.
+Live-probed 2026-12-31 (note td19's script, `PART=refused`), three apps,
+two runs, the same text file in a category's "Cover Image", "Logo",
+"Journal thumbnail" ("Press thumbnail", "Server thumbnail"), "Homepage
+Image", "Favicon", an announcement's "Image" and a version's "Cover
+Image": in each the broken preview, "Alternate text", the 404 request
+for "[object Event]" and "Save" answered 400. The message showed under
+the category's and the announcement's box; the other five showed
+"Please correct one error." and "Jump to next error" alone.
 Issue report: [pkp-e2e#600](https://github.com/pkp/e2e/issues/600) ([docs/issues/U16-A17-not-a-picture-broken-preview.md](../issues/U16-A17-not-a-picture-broken-preview.md)).
 
 <a id="fn-f-a18"></a>
@@ -2614,10 +2753,18 @@ of its fix.
 **f-a22** — Note td15: `PKPCatalogHandler::thumbnail()` reads the
 category's `image` setting, null for a category with no picture, logs
 the PHP warning "Trying to access array offset on null" and sends a
-response the browser never completes. A guard that answers
+response cut short, which note td15's walk, a script waiting for the
+page's "load" event, read as never finishing. A guard that answers
 `NotFoundHttpException` when the category has no picture, in
 `thumbnail()` and `fullSize()`, would give the 404 (the OMP1 report's
 "What goes with it", 2026-10-02).
+Live-probed 2026-12-31 (note td19's script, `PART=picture`), three apps,
+two runs, both addresses, before any category had a picture and after
+one was removed: "200 OK", "Content-Length: 4096", no body. Chromium
+failed with `net::ERR_CONTENT_LENGTH_MISMATCH` and stopped loading,
+mostly within 0.2 s (a run's first load 0.1 to 7.9 s), on a blank
+window; Firefox with `NS_ERROR_NET_PARTIAL_TRANSFER`, its address and
+page unchanged. On OPS the stop time was read in one run.
 Issue report: [pkp-e2e#934](https://github.com/pkp/e2e/issues/934) ([docs/issues/U16-A22-category-no-picture-address-never-loads.md](../issues/U16-A22-category-no-picture-address-never-loads.md)).
 
 <a id="fn-f-a23"></a>
@@ -2812,6 +2959,49 @@ category's page was 3220 px wide in a 1280 px window (1940 px empty) and
 2748 px in a 768 px one (1980 px empty); at 767 and 375 px it fit, as it
 did at every width in English and on OMP. What reaches past the window
 is the hidden "All Items" heading over the list (note g).
+
+<a id="fn-f-a30"></a>
+**f-a30** — Live-probed 2026-12-31 (Rule 16d; note td19's script,
+`PART=typing`), OJS, OMP and OPS, two runs each. In the wizard, "sci"
+offered "Applied Science", "Applied Science > Engineering" and
+"Science"; with none picked, Tab, a press beside the box and "Continue"
+each left the chip "Applied Science", which "Review" listed, the
+submission stored and the reopened draft still had. "Apply Filters" gave
+the chip "Categories: Applied Science" and the list of that category
+alone; the entry page's "Save" (200) stored it. Escape and then Tab, and
+a word with no match and then Tab, added nothing. The cause is that of
+the report on a press's "Add Entry",
+[pkp-e2e#731](https://github.com/pkp/e2e/issues/731)
+([docs/issues/U70-A8-add-entry-publishes-book-nobody-chose.md](../issues/U70-A8-add-entry-publishes-book-nobody-chose.md)):
+the suggestion box (`Autosuggest.vue`, behind `FieldAutosuggestPreset`)
+hands over its highlighted first line on Tab and when it is left.
+
+<a id="fn-f-a31"></a>
+**f-a31** — Note k: `AssignEditors::handle()` returns before the
+managers' alert when `SubEditorsDAO::assignEditors()` assigned anyone.
+Live-probed 2026-12-31 (Rule 18c; note td19's script,
+`PART=coordinator`), OJS and OMP, two runs each on an own copy of the
+seeded install, whose first journal and press assign automatically; the
+author submitted through the wizard. A Funding coordinator ticked alone,
+under the category or under the section (series): the coordinator and the
+Author were the participants, no email went to the coordinator or to the
+three managers, the manager's "Tasks" had no line for the submission,
+and "Needs editor" listed it. Controls: with nobody ticked each of the
+three managers got "A new submission needs an editor to be assigned:
+"{title}"" and the task; with a "Section editor" ("Series editor")
+ticked under the category alone, that person got "You have been assigned
+as an editor on a submission to {journal}" and the managers nothing.
+
+<a id="fn-f-a32"></a>
+**f-a32** — `CategoryForm` lists the enabled accounts only
+(`PKP\user\Collector`'s default status), and
+`Category\Repository::updateEditors()` deletes the category's rows and
+stores the boxes sent. Live-probed 2026-12-31 (Rule 6; note td19's
+script, `PART=disabled`), OJS and OMP, two runs each: the box missing
+while the account was disabled; with "Close" the tick survived; with the
+name changed and "Save", "Category saved" showed, nothing asked, and the
+stored tick was gone; the account enabled again, the box was back,
+unticked.
 
 <a id="fn-pr13242"></a>
 **pr13242** — Driven at the PR heads of pkp/pkp-lib#13242 (pkp-lib

@@ -1589,7 +1589,8 @@ day the server is made, where a journal and a press show a French
 statement. The manager sees that text, in the tab's French box, only once
 French is ticked under "Forms" on Settings › Website › "Setup" ›
 "Languages". Emptying the English statement puts it on the English page
-too ([A15](#a15)).
+too ([A15](#a15)). The server's French "Submissions" page shows it as
+well ([Languages & locales A8](U57-languages-and-locales.md#a8)).
 Basis: probe, 2026-12-29. <sup>f-ops3</sup>
 Report: refresh owed — the drive of 2026-12-29 (OPS `main`, two runs) read the code on the French page before French is ticked under "Forms", so the manager has no box to replace it in until then, and on the English page once the English statement is emptied (entry A15), where the Summary puts it on the French page alone and says a manager can replace each one on screen; its Cause (`PKPContextService::add()`, `PKPSchemaService::getDefault()`) is not touched (2026-12-29)
 

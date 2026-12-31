@@ -334,7 +334,10 @@ a journal. Fields in screen order: <sup>m</sup>
    - 8a. **Who is emailed.** On a journal and a press those ticked in an
      editor role (Journal editor or Section editor, for example) are
      emailed; one ticked only as Funding coordinator is assigned without
-     an email. On a preprint server nobody ticked is emailed
+     an email, and when nobody else is assigned no Journal Manager is told
+     that the submission arrived
+     ⚠ [→ Categories A31](U16-categories.md#a31). On a preprint server
+     nobody ticked is emailed
      ⚠ [→ Submission wizard OPS10](U21-submission-wizard.md#ops10).
      <sup>td19</sup>
    - 8b. **A role that has ended.** A user who no longer holds the role
@@ -617,9 +620,12 @@ on Settings › Journal › "Sections", a row's "Edit" (Settings › Press ›
     empty, on a journal: the articles of a section that came with the
     journal, or was imported, are given there as "Peer-reviewed Article"
     until the section's window is first saved
-    ⚠ [→ OAI-PMH A7](U19-oai-pmh.md#a7). On a preprint server the box
-    changes nothing: no page shows the words, and the harvested records
-    call every preprint a preprint whatever the box holds [OPS2](#ops2).
+    ⚠ [→ OAI-PMH A7](U19-oai-pmh.md#a7). The words do not travel in the
+    journal's Native XML export file
+    ⚠ [→ Import & export OJS16](U63-import-export.md#ojs16). On a
+    preprint server the box changes nothing: no page shows the words, and
+    the harvested records call every preprint a preprint whatever the box
+    holds [OPS2](#ops2).
     <sup>k</sup>
 12. **"Abbreviation"** {OJS OPS}. Required. Names the section as a set in
     the records handed to harvesters ([OAI-PMH](U19-oai-pmh.md)); no page
@@ -1680,6 +1686,8 @@ disabled. A manager who presses "Save" there, for any other change, removes
 the tick, and nothing says so. Once the account is enabled again the box
 is back, unticked, and the person is no longer among those to be assigned
 to new submissions. If nobody pressed "Save" meanwhile, the tick is kept.
+A category's window does the same
+([Categories A32](U16-categories.md#a32)).
 Question: should the tick outlast the time the account is disabled? Lean:
 yes; the manager cannot see that they are removing it.
 Basis: probe, 2026-12-29. <sup>f-a15</sup>

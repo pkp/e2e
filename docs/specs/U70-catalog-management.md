@@ -988,6 +988,7 @@ choices. In a decision's "Notify Reviewers" email, a name typed in "To"
 and left without a pick adds the first suggested reviewer, who is then
 mailed.
 Basis: probe, 2026-10-03. <sup>f-a8</sup>
+Report: refresh owed — the drive of 2026-12-31 (`main`, OJS, OMP, OPS, two runs) walked boxes the report's Reach has as read in the code and its "Unverified" line as not walked: "Categories" in the submission wizard (Tab, a press beside the box and "Continue" each add the first match, which the submission keeps), in the submission lists' "Filters" ("Apply Filters" narrows the list by it) and on "Publication Settings", "Catalog Entry" and "Preprint entry" (the page's "Save" stores it); A30 of the Categories spec records them and belongs in its "Tracked in"; the OMP email composer was not driven; its Cause (`Autosuggest.vue`) is not touched (2026-12-31)
 
 <a id="a9"></a>
 **A9 — Catalog "Add Entry" still offers a book already chosen, and "Save" publishes it twice** · 🐞 · medium.

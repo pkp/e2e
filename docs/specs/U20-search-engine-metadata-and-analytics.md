@@ -193,7 +193,7 @@ in. <sup>i</sup> <sup>q14</sup>
 | "DC.Identifier.URN" | the URN ([Identifiers](U44-identifiers.md), Side effects); never on a press's file view page (Rule 17) [OMP7](#omp7) | OJS OMP <sup>q14</sup> |
 | "DC.Identifier.URI" | the item page's own address, with no language in it; on a press's file view page, {journal address}/catalog/book/ followed by the three parts of "DC.Identifier", which opens the book's page (Rule 17) [OMP5](#omp5) | OJS OMP <sup>q14</sup> |
 | "DC.Language" | the submission language's code | OJS OMP <sup>q14</sup> |
-| "DC.Rights" | "Copyright (c) {copyright year} {copyright holder}" when both are set, worded in the interface language (Rule 14); a second one with the license address, when set | OJS OMP <sup>q14</sup> |
+| "DC.Rights" | "Copyright (c) {copyright year} {copyright holder}", worded in the interface language (Rule 14), when the version has a year and has a holder in the submission's language; some items in another language than the journal's primary one have none (Rule 14) ⚠ [→ Publication metadata A28](U40-publication-metadata.md#a28); a second one with the license address, when set | OJS OMP <sup>q14</sup> |
 | "DC.Source" | the journal's name in its primary language | OJS OMP <sup>q14</sup> |
 | "DC.Source.ISSN" | the "Online ISSN", or without one the "Print ISSN"; on a press only on a file's view page, the series' "Online ISSN" alone (Rule 17) | OJS OMP <sup>q14</sup> |
 | "DC.Source.Issue", "DC.Source.Volume" | the issue's number and volume, each while the issue shows it | OJS <sup>q14</sup> |
@@ -359,8 +359,12 @@ in. <sup>i</sup> <sup>q14</sup>
     language, whatever the interface language, except "DC.Rights", whose
     copyright sentence follows the interface language: "Copyright (c)
     {copyright year} {copyright holder}" in English, "© {copyright holder}
-    {copyright year}" in French. Dublin Core also writes the abstract,
-    the subjects and keywords, the supporting agencies,
+    {copyright year}" in French. An item in a language other than the
+    journal's primary one has no such sentence when its Copyright Holder
+    was filled in at publishing from "Author" (Settings › Distribution ›
+    License) ⚠ [→ Publication metadata A28](U40-publication-metadata.md#a28).
+    Dublin Core also writes the abstract, the subjects and keywords, the
+    supporting agencies,
     "Coverage", "Type" and the other titles in each further language the
     version has them in; Google Scholar writes the submission language's
     only. The "Disciplines", "Rights" and "Source" boxes of the version's
@@ -1159,6 +1163,10 @@ Left out of the scenarios above, by reason:
     disabled (Rule 17; *[Monograph landing
     page](U69-monograph-landing-page.md)*, its Rule 13 and Settings
     bullets 1 and 2)
+  - {OJS OMP} an item in a language other than the journal's primary
+    one, whose page carries no copyright sentence in "DC.Rights" (Fields;
+    Rule 14; *[Publication metadata](U40-publication-metadata.md#a28)*,
+    its A28)
   - {OMP} the HTML file's address that "citation_fulltext_html_url"
     names, saved instead of shown while "HTML Monograph File" is
     disabled (Rule 12; *[Media files](U47-media-files.md)*, scenario 9)
@@ -1522,7 +1530,7 @@ OMP's own code.
 **q15** — Live-probed 2026-09-26 (Rule 13), all three apps: after "Create New Version", a changed title and a publish, the first version's page (`…/version/{id}`, the id its link under "Versions" carries: 14 on OJS and OMP, 13 on OPS) carried no "citation_" or "DC." tag, a "robots" tag "noindex" and a "canonical" link to the current page (with the language in it); the current galley pages {OJS OPS} carried no plugin tag, the earlier version's galley pages the "robots" tag alone. OMP: the earlier version's file pages carried no tag at all; the Markdown file's earlier page and every download answered 500 (OMP6; fixed 2026-10-05, f-omp6). The current version opened at its own `…/version/{id}` address (18 on OJS and OMP, 17 on OPS) carried no plugin tag, "robots" or "canonical"; no page links to that address. On OPS, an earlier version opened by number on a preprint with a "URL Path" ended on "404 Not Found", the fault [Article landing page & reading](U13-article-landing-page-and-reading.md#ops2) records.
 
 <a id="fn-q16"></a>
-**q16** — Live-probed 2026-09-26 (Rule 14), all three apps: English and French interfaces gave the same tags, except "DC.Rights", which read "Copyright (c) {year} {journal name}" in English and "© {journal name} {year}" in French (OJS, OMP); Dublin Core wrote the abstract, subjects, keywords, supporting agencies, "Coverage", "Type" and the other title in French too, Google Scholar the submission language's only; an item submitted in French spoke French in either interface. A discipline ("marine science"), a "Rights" and a "Source" value appeared in no tag.
+**q16** — Live-probed 2026-09-26 (Rule 14), all three apps: English and French interfaces gave the same tags, except "DC.Rights", which read "Copyright (c) {year} {journal name}" in English and "© {journal name} {year}" in French (OJS, OMP); Dublin Core wrote the abstract, subjects, keywords, supporting agencies, "Coverage", "Type" and the other title in French too, Google Scholar the submission language's only; an item submitted in French spoke French in either interface. A discipline ("marine science"), a "Rights" and a "Source" value appeared in no tag. Live-probed 2026-12-31, OJS and OMP, two runs or more: an item submitted in French to a journal and a press whose primary language is English, published with the holder "Author", had no copyright sentence in "DC.Rights", in English or in French, the license address alone; its English neighbour had both (the evidence of [Publication metadata A28](U40-publication-metadata.md#a28)).
 
 <a id="fn-q17"></a>
 **q17** — Live-probed 2026-09-26 (Rule 15; Settings bullets 3, 4), all three apps: unticking asked, in a window headed "Disable", "Are you sure you want to disable this plugin?" (OK, Cancel), then showed "The plugin "…" has been disabled."; ticking asked nothing and showed "…has been enabled.". "Dublin Core Indexing Plugin" off: its tags and the schema link left the article, book, chapter and file pages at the next load and the Google Scholar tags stayed; with "Google Scholar Indexing Plugin" off, the reverse; both on again, every tag returned, in the same counts. OPS: Google Scholar alone, both ends.

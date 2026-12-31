@@ -350,7 +350,8 @@ descriptions as raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
     fields still empty is filled once. Copyright Holder comes from
     Settings › Distribution › License: with "Author", the contributors'
     names as one string, each followed by their contributor role in
-    parentheses, "Alice Probe (Author)" ⚠ [A11](#a11); with "Journal", or
+    parentheses, "Alice Probe (Author)" ⚠ [A11](#a11), in the journal's
+    primary language alone ⚠ [A28](#a28); with "Journal", or
     no choice saved yet, the journal's name; with "Custom copyright
     statement", the custom text, even when it is empty ⚠ [A12](#a12).
     Copyright Year comes from the item's publication date. On a journal
@@ -1215,6 +1216,9 @@ Left out of the scenarios above, by reason:
   - A27 (on MySQL and MariaDB, a first title in a second language saved on
     the newest submission during a Native XML import, waiting or failing;
     Rule 4)
+  - A28 (an item in a language other than the journal's primary one, its
+    automatic copyright holder missing from the records other services
+    read; Rule 12)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
     license; Rule 15; scenario 5 marks it)
   - OMP6 (a Thema category's heading typed in full, not listed: kept as
@@ -1256,7 +1260,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-28; A16, A17 and the
-retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to every rich-text box tried 2026-12-20; A27 2026-12-22), unreviewed unless an entry notes otherwise;
+retirement of A4 2026-09-09; the retirement of A16 2026-09-14; A10 settled 2026-09-18; OJS2 and the retirement of A10 2026-09-21; A18–A20 2026-09-28; OPS3 and the correction of A15's press face 2026-09-30; A22 and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to every rich-text box tried 2026-12-20; A27 2026-12-22; A28 2026-12-31), unreviewed unless an entry notes otherwise;
 the team settles them on spec review. The summary
 is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
 and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1275,6 +1279,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [OMP6](#omp6) | Subjects on a press with Thema: a category's heading typed in full is not listed, so it is kept as free text or cannot be added | 🐞 | minor | — |
 | [A25](#a25) | A rich-text box (License Terms, Abstract, a review's competing-interests statement …): Bold or Italic pressed after a typed space puts the word's first letter at the caret and the rest at the start of the box | 🐞 | user-visible | — |
 | [A27](#a27) | On MySQL and MariaDB, "Save" on "Title & Abstract" waits or fails during a Native XML import when it fills in a field for the first time on the newest submission | 🐞 | medium · crash: server | issues (claude), 2026-12-23 — re-verified |
+| [A28](#a28) | An item in a language other than the journal's primary one is handed to harvesters and indexers without its copyright holder {OJS OMP} | 🐞 | low | — |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished and declined included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A17](#a17) | The Author's Contributors page offers "Add Contributor", "Edit", "Delete" and "Order" on a new version of a published item; whether a save there is kept is untried | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled article keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-10-07 — seen live |
@@ -1599,6 +1604,24 @@ The same fault holds up "Begin Submission"
 [A33](U21-submission-wizard.md#a33)): until an import ends, the database
 holds back what others store for the first time on the newest submission.
 Basis: probe, 2026-12-22; issue report walk, 2026-12-23 (the three apps on both databases). <sup>f-a27</sup>
+
+<a id="a28"></a>
+**A28 — An item in a language other than the journal's primary one is handed to harvesters and indexers without its copyright holder** {OJS OMP} · 🐞 · low.
+On a journal whose primary language is English, with "Copyright Holder"
+set to "Author" on Settings › Distribution › License, an article
+submitted in French is published. Its page names the author as holder in
+both languages, and the records made from it should too. Instead the
+page's "DC.Rights" tag
+([Search engine metadata & analytics](U20-search-engine-metadata-and-analytics.md))
+gives the license address alone, the MARC21 record's rights field
+([OAI-PMH](U19-oai-pmh.md)) reads "© 2026", and the PubMed file
+([Import & export](U63-import-export.md)) has no copyright line. On a
+press the book's page lacks the "DC.Rights" sentence the same way. The
+holder is stored in the primary language only, and these outputs ask for
+the item's own. The article submitted in English beside it is right in
+all of them. The Dublin Core record that harvesters collect (OAI-PMH),
+unlike the page's "DC.Rights" tag, names the holder for both articles.
+Basis: probe, 2026-12-31. <sup>f-a28</sup>
 
 ### OJS
 
@@ -3254,6 +3277,26 @@ MariaDB and was saved at once on OJS with MySQL and on OMP with MariaDB
 first category answered 500 after 50 s on OJS with MySQL, and before the
 report's whole fix on OJS with MariaDB.
 Issue report: [pkp-e2e#1293](https://github.com/pkp/e2e/issues/1293) ([docs/issues/U21-A32-A33-begin-submission-fails-during-native-import.md](../issues/U21-A32-A33-begin-submission-fails-during-native-import.md)).
+
+<a id="fn-f-a28"></a>
+**f-a28 — A28 evidence.** Live-probed 2026-12-31 (Rule 12; kept script
+`shared/playwright/checks/U40/I1231/k3.js`), three runs on OJS, two on
+OMP and OPS, on scratch contexts in English (primary) and French with
+the CC BY license: one item in each language, published with the holder
+"Author". Both stored `copyrightHolder` in `en` alone ("Ari Author
+(Author)": `Submission::_getContextLicenseFieldValue()`, note h). The
+French item's page read "Copyright (c) 2026 Ari Author (Author)" and "©
+Ari Author (Author) 2026"; `DC.Rights` held the license address alone
+(OJS, OMP: `DublinCoreMetaPlugin`), field 540 of `marcxml` and
+`oai_marc` "© 2026" (OJS), and the PubMed file no
+`CopyrightInformation` (OJS, two runs: `ArticlePubMedXmlFilter`). These
+read `getData('copyrightHolder', $publicationLocale)`, with no other
+language to fall back to; the page and `oai_dc` have one. OPS: the
+preprint's page has no `DC.Rights` tag and the server gave no MARC
+record for either item, so nothing is lost there. Only "Author" was
+driven. The report of pkp/pkp-lib#10475 names the same gap under "What
+it does not fill"
+([docs/issues/pkp-lib-10475-reset-permissions-keeps-other-language-holder.md](../issues/pkp-lib-10475-reset-permissions-keeps-other-language-holder.md)).
 
 <a id="fn-f-ojs1"></a>
 **f-ojs1 — OJS1 evidence.** The submission's status comes from lib/pkp
