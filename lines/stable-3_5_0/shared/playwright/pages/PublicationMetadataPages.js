@@ -232,6 +232,36 @@ function withPublicationForms(Base) {
             await expect.poll(() => readRichText(this.page, id), {timeout: T}).toMatch(new RegExp(`<(em|i)>${word}</\\1>$`));
         }
 
+        /**
+         * Give one word of the title a format from the box's "Formatting"
+         * menu ("Underline", "Superscript", "Subscript"), with the keyboard
+         * and the button. The subtitle's box is clicked first: the click
+         * after a use of the menu is lost to it.
+         *
+         * @param {string} word the word's first place in the title is taken
+         * @param {'Bold'|'Italic'|'Underline'|'Superscript'|'Subscript'} format
+         */
+        async formatTitleWord(word, format, locale = 'en') {
+            const id = `titleAbstract-title-control-${locale}`;
+            await waitForEditorReady(this.page, id);
+            const body = this.page.frameLocator(`[id="${id}_ifr"]`).locator('body');
+            const at = (await body.innerText()).replace(/\u00a0/g, ' ').indexOf(word);
+            if (at < 0) throw new Error(`formatTitleWord: no "${word}" in the title`);
+            await this.page.frameLocator(`[id="titleAbstract-subtitle-control-${locale}_ifr"]`).locator('body').click();
+            await body.click();
+            await body.press('ControlOrMeta+Home');
+            for (let i = 0; i < at; i++) await body.press('ArrowRight');
+            for (let i = 0; i < word.length; i++) await body.press('Shift+ArrowRight');
+            await expect
+                // @ts-ignore tinymce is the page's global
+                .poll(() => this.page.evaluate((e) => window.tinymce.get(e).selection.getContent({format: 'text'}), id), {timeout: T})
+                .toBe(word);
+            const before = await readRichText(this.page, id);
+            await this.page.getByRole('button', {name: 'Formatting'}).filter({visible: true}).click();
+            await this.page.locator('.tox-toolbar__overflow').getByRole('button', {name: format, exact: true}).click();
+            await expect.poll(() => readRichText(this.page, id), {timeout: T}).not.toBe(before);
+        }
+
         /** The labels of the boxes on screen, top to bottom, as a sighted reader meets them. */
         async expectFields(labels) {
             const read = async () =>
