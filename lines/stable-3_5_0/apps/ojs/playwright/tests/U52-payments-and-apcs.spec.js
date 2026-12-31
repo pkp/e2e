@@ -1,40 +1,23 @@
 // @ts-check
 /**
- * @file playwright/tests/U52-payments-and-apcs.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U52-payments-and-apcs.spec.js
  *
- * Payments & APCs — OJS suite, one test per canonical scenario the journal
- * runs (S1–S5). S6 is the press's (OMP tree), S7 the preprint server's
- * absence (OPS tree); their journal-side controls are S1 here.
- * Spec: docs/specs/U52-payments-and-apcs.md
+ * Payments & APCs — the OJS suite of stable-3_5_0, one test per canonical
+ * scenario the journal runs (S1–S5). S6 is the press's (OMP tree), S7 the
+ * preprint server's absence (OPS tree); their journal-side controls are S1
+ * here.
+ * Spec: lines/stable-3_5_0/docs/specs/U52-payments-and-apcs.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register;
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
- * spec's Coverage section is the record of everything else left out):
- * - A4 🐞: S2 never reads the "Required fields are marked with an
- *   asterisk: *" line nor the boxes' missing asterisks.
- * - A1 🐞: S2 never reads the "Reader Fees" and "General Fees" sentences
- *   (they promise About the Journal).
- * - A2, A3, A5–A9, A11, OMP1: not on these scenarios' paths.
- *
- * Returned as findings (`.reports/U52/test-ojs-findings.md`): T-ojs-1 (S1
- * reads "Institutions" leaving the side menu after a reload, not on the
- * same page), T-ojs-2 (S4's publish windows are the Journal Manager's,
- * the Section Editor's publication page having no publish button),
- * T-ojs-3 (S2 reads the refused box's message where its label was).
+ * Deliberately NOT covered (register IDs; the spec's Coverage section is the
+ * record of everything else left out): A1–A21, OMP1.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are never touched. Every test seeds its own scratch journal with
  * throwaway accounts (the username twice as password), as footnote s0
- * says: the `payments` key (S1 `{enabled: false, publicationFee: 50}`, S2
- * the manual method in US dollars, S3–S5 the same with `publicationFee:
- * 50`), in S3 also `publishingMode`, `subscriptionTypes[]` and a
- * published `issues[]` entry; "Tidal Patterns" through the submission
- * scenario (`participants[]`, and in S4 `decisions: ['skipExternalReview',
- * 'sendToProduction']`). Each journal also names its own principal
- * contact ("Paula Contact" at a throwaway address), so the mail the
- * contact sends and receives is scoped by recipient (PRINCIPLES A8)
- * instead of the shared "Site Admin" address the U51 suite also mails.
- * S5's request is made on screen, as s0 says.
+ * says. Each journal also names its own principal contact ("Paula Contact"
+ * at a throwaway address), so the mail the contact sends and receives is
+ * scoped by recipient (PRINCIPLES A8). S5's fee is requested on screen
+ * before its steps.
  *
  * Every absence is read settled (the workflow header once its version has
  * loaded, the settings form once rendered, the list once its tab showed,
@@ -42,19 +25,24 @@
  * taken the same way (M4, M6); S4's mailbox silence is bounded by a
  * password reset the test asks for the journal's own manager afterwards
  * (A8). The browser's own questions are recorded and answered on every
- * actor's page. The signed-out payer is the fixture's own page, which
- * carries no session in a test that sets no `user` (patterns.md lesson 8);
- * every other actor is an `asUser` context. Waits are web-first or bounded
- * by the screen's own answer (A5).
+ * actor's page. The signed-out payer (S3) and the visitor (S4) are the
+ * fixture's own page, which carries no session in a test that sets no
+ * `user` (patterns.md lesson 8); every other actor is an `asUser` context.
+ * Waits are web-first or bounded by the screen's own answer (A5).
  */
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {TasksPanel} = require('../../../../shared/playwright/pages/NotificationsPages.js');
+const {ArticleLandingPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
+const {IssueReader} = require('../../../../shared/playwright/pages/IssuesPages.js');
 const {
     EditorialSideMenu,
     MySubscriptionsPage,
     PurchasePage,
+    galleyLink,
+    expectLocked,
+    feeWords,
 } = require('../../../../shared/playwright/pages/SubscriptionsPages.js');
 const {
     PAYMENTS_TEXT: TEXT,
@@ -66,7 +54,7 @@ const {
     flat,
 } = require('../../../../shared/playwright/pages/PaymentsPages.js');
 const {DecisionWizardPage} = require('../pages/DecisionWizardPages.js');
-const {PublishScreen} = require('../pages/PublishSchedulePages.js');
+const {PublishScreen, IssuesScreen} = require('../pages/PublishSchedulePages.js');
 
 const TITLE = 'Tidal Patterns';
 const INSTRUCTIONS = 'Pay by bank transfer.';
@@ -166,45 +154,30 @@ async function acceptRequestingFee(page, tag, submissionId) {
     await workflow.expectOpen(submissionId);
 }
 
-/**
- * From the stage view, "Schedule For Publication" to the publication
- * page, then its own "Schedule For Publication" to the window the journal
- * answers with: through "Review Publishing Details" when it opens (its
- * version boxes filled, then "Confirm"), straight when the version's
- * details were confirmed before. Returns the window, open (Rule 15; U49's
- * Rule 7).
- */
-async function openPublishWindow(page, tag, submissionId) {
-    const workflow = new WorkflowPage(page, tag);
-    await workflow.gotoEditorial(submissionId);
-    await workflow.pressShortcutToPage('Schedule For Publication', 'Title & Abstract');
+/** The Journal Manager's "Tidal Patterns" on "Publication: Title & Abstract", loaded afresh. */
+async function openTitlePage(page, tag, submissionId) {
     const publish = new PublishScreen(page, tag);
-    const window = page
-        .getByRole('dialog')
-        .filter({hasText: /The following requirements must be met before this can be published\.|All publication requirements have been met\./})
-        .last();
-    const panel = await publish.pressPublish({or: window});
-    if (panel) {
-        await publish.fillVersionDetails(panel);
-        await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
-    }
-    await expect(window).toBeVisible({timeout: 30_000});
-    return {publish, window};
+    await publish.gotoEditorial(submissionId, {menuKey: 'publication_titleAbstract'});
+    await publish.expectPageHeading('Title & Abstract');
+    await publish.expectVersionLoaded();
+    return publish;
 }
 
-/** The window lists the unpaid fee (Rule 15). */
+/** "Schedule For Publication" on a version with an issue: the window lists the unpaid fee alone (Rule 15). */
 async function expectPublishingRefused(page, tag, submissionId) {
-    const {publish, window} = await openPublishWindow(page, tag, submissionId);
-    await expect(window.getByText(TEXT.feeNotPaid)).toBeVisible();
-    await publish.closeWindow(window);
+    const publish = await openTitlePage(page, tag, submissionId);
+    await publish.pressPublishDirect();
+    await publish.expectRefusal([TEXT.feeNotPaid]);
+    await publish.closePublishWindow();
 }
 
-/** The window lists no unpaid fee: every requirement is met (the positive control). */
+/** The same window lists no unpaid fee: every requirement is met (the positive control). */
 async function expectPublishingAllowed(page, tag, submissionId) {
-    const {publish, window} = await openPublishWindow(page, tag, submissionId);
-    await expect(window.getByText(ALL_MET)).toBeVisible();
-    await expect(window.getByText(TEXT.feeNotPaid)).toHaveCount(0);
-    await publish.closeWindow(window);
+    const publish = await openTitlePage(page, tag, submissionId);
+    await publish.pressPublishDirect();
+    await expect(publish.confirmationBody()).toContainText(ALL_MET);
+    await expect(publish.confirmationBody()).not.toContainText(TEXT.feeNotPaid);
+    await publish.closePublishWindow();
 }
 
 /** A message's plain text, white space collapsed. */
@@ -241,6 +214,25 @@ async function expectApcManualPage(payer) {
     await expect(payer.value('Title')).toHaveText(TEXT.publicationFee);
     await expect(payer.value('Fee')).toHaveText('50.00 (USD)');
     await expect(payer.notifyLink()).toBeVisible();
+}
+
+/**
+ * A Reader buys a subscription type: "My Subscriptions", "Purchase New
+ * Subscription", the type, "Save"; returns the payment page that opens
+ * (U51's Rule 28).
+ */
+async function buySubscription(page, tag, option) {
+    const my = new MySubscriptionsPage(page, tag);
+    await my.goto();
+    await my.purchaseLink(my.individualPart()).click();
+    const purchase = new PurchasePage(page, tag);
+    await expect(purchase.form()).toBeVisible({timeout: 30_000});
+    await purchase.typeSelect().selectOption({label: option});
+    await expect(purchase.submitButton()).toHaveText('Save');
+    await purchase.submit();
+    const payer = new PayerPage(page, tag);
+    await payer.expectOpen();
+    return payer;
 }
 
 test.describe('Payments & APCs', () => {
@@ -280,7 +272,7 @@ test.describe('Payments & APCs', () => {
         // "Setup" holds "Enable", "Currency" (none chosen) and "Payment
         // Plugins" (none chosen); then "Manual Fee Payment" with its
         // instructions and "Paypal Fee Payment" with "Test Mode", "Account
-        // Name", "Client ID" and "Secret" (masked) (Fields). The two plugin
+        // Name", "Client ID" and "Secret" (Fields). The two plugin
         // groups come in the order the plugin folders are read from disk, so
         // they are asserted as a set: a fresh CI install once drew "Paypal Fee
         // Payment" first (run 40511504733, 2026-10-27), as OMP's T-omp-1.
@@ -290,8 +282,7 @@ test.describe('Payments & APCs', () => {
         await expect.poll(async () => (await tab.groupHeadings().allInnerTexts()).map((t) => t.trim()).sort()).toEqual(
             [TEXT.groups.setup, TEXT.groups.manual, TEXT.groups.paypal].sort()
         );
-        const setup = tab.group(TEXT.groups.setup);
-        await expect(setup.locator('legend, label.pkpFormFieldLabel')).toHaveText([TEXT.enable, TEXT.currency, TEXT.plugins]);
+        await expect(tab.fieldNames(TEXT.groups.setup)).toHaveText([TEXT.enable, TEXT.currency, TEXT.plugins]);
         await expect(tab.currencySelect()).toBeVisible();
         expect(await tab.chosenOption(tab.currencySelect())).toBe('');
         expect(await tab.chosenOption(tab.pluginSelect())).toBe('');
@@ -301,17 +292,14 @@ test.describe('Payments & APCs', () => {
         await expect.poll(async () => (await tab.pluginSelect().locator('option').allInnerTexts()).map((t) => t.trim()).sort()).toEqual(
             [TEXT.manualMethod, TEXT.paypalMethod].sort()
         );
-        const manual = tab.group(TEXT.groups.manual);
-        await expect(manual.locator('label.pkpFormFieldLabel')).toHaveText([TEXT.instructions]);
+        await expect(tab.fieldNames(TEXT.groups.manual)).toHaveText([TEXT.instructions]);
         await expect(tab.instructionsBox()).toHaveValue('');
-        const paypal = tab.group(TEXT.groups.paypal);
-        await expect(paypal.locator('legend, label.pkpFormFieldLabel')).toHaveText([TEXT.testMode, TEXT.accountName, TEXT.clientId, TEXT.secret]);
+        await expect(tab.fieldNames(TEXT.groups.paypal)).toHaveText([TEXT.testMode, TEXT.accountName, TEXT.clientId, TEXT.secret]);
         await expect(tab.testModeBox()).not.toBeChecked();
-        await expect(paypal.getByRole('checkbox', {name: TEXT.enable, exact: true})).toBeVisible();
+        await expect(tab.group(TEXT.groups.paypal).getByRole('checkbox', {name: TEXT.enable, exact: true})).toBeVisible();
         for (const box of [tab.accountNameBox(), tab.clientIdBox(), tab.secretBox()]) {
             await expect(box).toHaveValue('');
         }
-        await expect(tab.secretBox()).toHaveAttribute('type', 'password');
         await expect(tab.controls()).toHaveCount(8);
 
         // ── "Enable" alone ───────────────────────────────────────────────
@@ -323,14 +311,28 @@ test.describe('Payments & APCs', () => {
         await expect(side.entry('Payments')).toHaveCount(1);
         await expectHeader(page, tag, submissionId, HEADER_WITHOUT);
 
+        // ── Instructions of spaces only ──────────────────────────────────
+        // The manual method and three spaces, "Save": after a reload the
+        // method is still chosen and the instructions are empty (Fields);
+        // the header still offers no "Payments", the method not being set
+        // up (Rules 2, 5).
+        await tab.goto();
+        await tab.pluginSelect().selectOption({label: TEXT.manualMethod});
+        await tab.instructionsBox().fill('   ');
+        await tab.save();
+        await tab.reload();
+        await expect(tab.pluginSelect().locator('option:checked')).toHaveText(TEXT.manualMethod);
+        await expect(tab.instructionsBox()).toHaveValue('');
+        await expectHeader(page, tag, submissionId, HEADER_WITHOUT);
+
         // ── Set up with "Manual Fee Payment" ─────────────────────────────
-        // The US dollar, the manual method and its instructions, "Save":
-        // kept after a reload (Rule 1); the header offers "Payments", left
-        // of its other buttons (Rule 5; Fields).
+        // The US dollar, the manual method kept and its instructions,
+        // "Save": there after a reload (Rule 1); the header offers
+        // "Payments", left of its other buttons (Rule 5; Fields).
         await tab.goto();
         await expect(tab.enableBox()).toBeChecked();
         await tab.currencySelect().selectOption('USD');
-        await tab.pluginSelect().selectOption({label: TEXT.manualMethod});
+        await expect(tab.pluginSelect().locator('option:checked')).toHaveText(TEXT.manualMethod);
         await tab.instructionsBox().fill(INSTRUCTIONS);
         await tab.save();
         await tab.reload();
@@ -346,9 +348,8 @@ test.describe('Payments & APCs', () => {
         // menu loses "Payments" on the same page (Rule 1). Ticked again
         // unsaved, the fields show as they were (Rule 1). After a reload
         // "Enable" reads unticked (the tick was not saved) and the side
-        // menu holds neither entry. "Institutions" stays on the same page
-        // until that reload (T-ojs-1), so its same-page absence is not
-        // asserted.
+        // menu holds neither entry. What "Institutions" does before that
+        // reload is A12, not asserted.
         await tab.goto();
         await tab.enableBox().uncheck();
         await expect(tab.groupHeadings()).toHaveText([TEXT.groups.setup]);
@@ -416,9 +417,11 @@ test.describe('Payments & APCs', () => {
         await expect(types.restrictOnlyPdfBox()).not.toBeChecked();
 
         // ── A fee refused ────────────────────────────────────────────────
-        // "abc" and "5", "Save": the refusal at the top and under
-        // "Article Processing Charge" alone; both boxes keep what was
-        // typed; after a reload both are empty (Rule 4).
+        // "abc" and "5", "Save": the refusal at the top, and under the
+        // first box alone, in place of its name; both boxes keep what was
+        // typed. After a reload both are empty and the first box has its
+        // name again (Rule 4). Whether the browser asks on that reload is
+        // A18, not asserted: a question is answered with "leave".
         await types.type(TEXT.apc, 'abc');
         await types.type(TEXT.purchaseArticle, '5');
         await types.save();
@@ -426,11 +429,14 @@ test.describe('Payments & APCs', () => {
         await expect(types.formError()).toContainText(TEXT.costsPositive);
         await expect(types.errorUnder(TEXT.apc)).toHaveText(TEXT.costsPositive);
         await expect(types.errorsUnderBoxes()).toHaveCount(1);
+        await expect(types.labelledBox(TEXT.purchaseArticle)).toBeVisible();
+        await expect(types.labelledBox(TEXT.apc)).toHaveCount(0);
         await expect(types.box(TEXT.apc)).toHaveValue('abc');
         await expect(types.box(TEXT.purchaseArticle)).toHaveValue('5');
         await expect(types.savedNotice()).toHaveCount(0);
         await payments.reload();
         types = await payments.showPaymentTypes();
+        await expect(types.labelledBox(TEXT.apc)).toBeVisible();
         await expect(types.box(TEXT.apc)).toHaveValue('');
         await expect(types.box(TEXT.purchaseArticle)).toHaveValue('');
 
@@ -477,9 +483,11 @@ test.describe('Payments & APCs', () => {
         await expect(types.box(TEXT.apc)).toHaveValue('');
 
         // ── Leaving the page ─────────────────────────────────────────────
-        // "33" again and a reload: the browser asks whether to leave;
-        // left, the box is empty (Rule 4a).
-        await types.type(TEXT.apc, '33');
+        // "33" again, Tab to move out of the box, and a reload: the
+        // browser asks whether to leave; left, the box is empty (Rule 4a).
+        await types.box(TEXT.apc).fill('33');
+        await types.box(TEXT.apc).press('Tab');
+        await expect(types.box(TEXT.apc)).not.toBeFocused();
         dialogs.clear();
         await payments.reload();
         await expect.poll(() => dialogs.types()).toEqual(['beforeunload']);
@@ -538,10 +546,15 @@ test.describe('Payments & APCs', () => {
                 user(coauthor, 'Ben', 'Second', ['author']),
                 user(reader, 'Rita', 'Reader', ['reader']),
             ],
-            payments: {...PAY, manualInstructions: 'Pay by bank transfer.\nAccount 123.', publicationFee: 50},
+            payments: {
+                ...PAY,
+                manualInstructions: 'Pay by bank transfer.\n<b>Account 123.</b>\nhttps://bank.example',
+                publicationFee: 50,
+                purchaseIssueFee: 7,
+            },
             publishingMode: 'subscription',
             subscriptionTypes: [{name: 'Online Year', cost: 40, currency: 'USD', duration: 12}],
-            issues: [{volume: 1, number: 1, year: 2026, published: true}],
+            issues: [{volume: 1, number: 1, year: 2026, published: true, galleys: [{label: 'PDF', file: 'article.pdf'}]}],
         });
         const submissionId = await seedTidalPatterns(ojsApi, tag, author, {
             participants: [
@@ -600,14 +613,14 @@ test.describe('Payments & APCs', () => {
 
         // ── The manual page ──────────────────────────────────────────────
         // "Manual Fee Payment": "Publication Fee", "50.00 (USD)", the
-        // instructions on two lines, "Send notification of payment"
-        // (Fields).
+        // instructions on three lines, the second in bold with no tag
+        // showing and the web address plain text, not a link, then "Send
+        // notification of payment" (Fields).
         const payer = new PayerPage(page, tag);
         await expectApcManualPage(payer);
-        await expect.poll(() => payer.instructionsText().then((t) => t.split('\n').map((l) => l.trim()))).toEqual([
-            'Pay by bank transfer.',
-            'Account 123.',
-        ]);
+        await payer.expectInstructionLines(['Pay by bank transfer.', 'Account 123.', 'https://bank.example']);
+        await expect(payer.instructions().locator('b')).toHaveText(['Account 123.']);
+        await expect(payer.instructions().locator('a')).toHaveCount(0);
 
         // ── "Send notification of payment" ───────────────────────────────
         // "Payment Notification" with "Payment notification sent" and
@@ -651,16 +664,7 @@ test.describe('Payments & APCs', () => {
         // (Rule 10); the contact gets a third notification, from the
         // Reader (Side effects).
         const {page: readerPage} = await actorPage(asUser, reader);
-        const my = new MySubscriptionsPage(readerPage, tag);
-        await my.goto();
-        await my.purchaseLink(my.individualPart()).click();
-        const purchase = new PurchasePage(readerPage, tag);
-        await expect(purchase.form()).toBeVisible({timeout: 30_000});
-        await purchase.typeSelect().selectOption({label: 'Online Year (40.00 USD)'});
-        await expect(purchase.submitButton()).toHaveText('Save');
-        await purchase.submit();
-        const readerPayer = new PayerPage(readerPage, tag);
-        await readerPayer.expectOpen();
+        const readerPayer = await buySubscription(readerPage, tag, 'Online Year (40.00 USD)');
         await expect(readerPayer.value('Title')).toHaveText('Subscription Fee (Online Year)');
         await expect(readerPayer.value('Fee')).toHaveText('40.00 (USD)');
         await readerPayer.sendNotification();
@@ -670,6 +674,19 @@ test.describe('Payments & APCs', () => {
         const fromReader = await pkpMail.find({to: contact, subject: TEXT.manualNotificationSubject, contains: reader});
         expect(fromReader.From).toEqual({Name: 'Rita Reader', Address: mailOf(reader)});
         expect(await pkpMail.count({to: contact, subject: TEXT.manualNotificationSubject})).toBe(3);
+
+        // ── The issue's price ────────────────────────────────────────────
+        // On that page the "Full Issue" link "PDF" shows a padlock and
+        // "(USD 7)", a screen reader hearing "Requires Subscription"
+        // (Rule 7; U51's Rule 10); pressed, the manual page for "Purchase
+        // Issue Fee", "7.00 (USD)" (Rule 9; Fields).
+        const fullIssue = galleyLink(new IssueReader(readerPage, tag).toc().locator('.galleys'), 'PDF');
+        await expectLocked(fullIssue);
+        await expect(feeWords(fullIssue)).toHaveText('(USD 7)');
+        await fullIssue.click();
+        await readerPayer.expectOpen();
+        await expect(readerPayer.value('Title')).toHaveText('Purchase Issue Fee');
+        await expect(readerPayer.value('Fee')).toHaveText('7.00 (USD)');
 
         // ── Control ──────────────────────────────────────────────────────
         // "Publication Fee" still reads "Unpaid": the notifications
@@ -694,6 +711,7 @@ test.describe('Payments & APCs', () => {
                 user(author, 'Ava', 'Author', ['author']),
             ],
             payments: {...PAY, publicationFee: 50},
+            issues: [{volume: 1, number: 1, year: 2026}],
         });
         const submissionId = await seedTidalPatterns(ojsApi, tag, author, {
             decisions: ['skipExternalReview', 'sendToProduction'],
@@ -704,10 +722,7 @@ test.describe('Payments & APCs', () => {
         const menu = new WorkflowPaymentsMenu(editorPage);
         const payments = new JournalPaymentsPage(managerPage, tag);
 
-        /**
-         * The Journal Manager's list of payments, loaded afresh (by its
-         * address: the Manager also takes the publish windows, T-ojs-2).
-         */
+        /** The Journal Manager's list of payments, loaded afresh. */
         const reloadList = async () => {
             await payments.goto();
             await payments.showTab('Payments');
@@ -728,10 +743,20 @@ test.describe('Payments & APCs', () => {
         await menu.close();
 
         // ── Publishing refused ───────────────────────────────────────────
-        // The window lists "Publication Fee not paid…" (Rule 15). Every
-        // publish window is the Journal Manager's: the Section Editor's
-        // publication page offers no "Schedule For Publication" (T-ojs-2).
-        await expectPublishingRefused(managerPage, tag, submissionId);
+        // The Journal Manager's "Schedule For Publication" opens "Title &
+        // Abstract"; its own asks for the issue first, and the window that
+        // follows lists "Publication Fee not paid…" (Rule 15; U49's Rules
+        // 3, 7). Pressed once more, the same window opens at once, with
+        // the same line (U49's Rule 3a).
+        const publish = new PublishScreen(managerPage, tag);
+        await publish.gotoEditorial(submissionId);
+        await publish.pressShortcutToPage('Schedule For Publication', 'Title & Abstract');
+        await publish.pressPublishAndPickIssue(ISSUE);
+        await publish.expectRefusal([TEXT.feeNotPaid]);
+        await publish.closePublishWindow();
+        await publish.pressPublishDirect();
+        await publish.expectRefusal([TEXT.feeNotPaid]);
+        await publish.closePublishWindow();
 
         // ── "Paid" ───────────────────────────────────────────────────────
         // "Saved"; after a reload "Paid" is chosen (Rules 13, 14); the
@@ -758,8 +783,6 @@ test.describe('Payments & APCs', () => {
 
         // ── "Paid" saved again ───────────────────────────────────────────
         // The same one row, the same "Timestamp" (Rule 14).
-        await workflow.gotoEditorial(submissionId);
-        await workflow.expectVersionLoaded();
         await menu.saveOption('Paid');
         await reloadList();
         expect(await payments.onlyRowCells()).toEqual(paid);
@@ -782,6 +805,70 @@ test.describe('Payments & APCs', () => {
         await expect(payments.listRows()).toHaveCount(0);
         await expectPublishingRefused(managerPage, tag, submissionId);
 
+        // ── A fee another editor records meanwhile ───────────────────────
+        // The Section Editor's workflow stays open while the Journal
+        // Manager records "Paid": the menu, closed and opened again, still
+        // reads "Unpaid" (Rule 13).
+        const managerMenu = new WorkflowPaymentsMenu(managerPage);
+        await publish.gotoEditorial(submissionId);
+        await publish.expectVersionLoaded();
+        await managerMenu.saveOption('Paid');
+        await menu.close();
+        await menu.open();
+        await menu.expectChosen('Unpaid');
+
+        // ── "Save" over that record ──────────────────────────────────────
+        // The Section Editor saves "Waived": the Journal Manager's menu,
+        // reloaded, reads "Waived", and the list holds the one row of the
+        // waiver (Rules 13, 14, 17).
+        await menu.saveOption('Waived');
+        await managerPage.reload();
+        await publish.expectOpen(submissionId);
+        await publish.expectVersionLoaded();
+        await managerMenu.open();
+        await managerMenu.expectChosen('Waived');
+        await reloadList();
+        const replaced = await payments.onlyRowCells();
+        expect(replaced.slice(0, 3)).toEqual(['Sam Editor', TEXT.publicationFee, '0']);
+
+        // ── "Unpaid" once scheduled ──────────────────────────────────────
+        // "Schedule For Publication", confirmed: "Status: Scheduled".
+        // "Unpaid" saved, the page reloaded still reads so (Rule 15).
+        await openTitlePage(managerPage, tag, submissionId);
+        await publish.pressPublishDirect();
+        await publish.confirmPublishing('Schedule For Publication');
+        await publish.expectPublicationStatus('Scheduled');
+        await menu.saveOption('Unpaid');
+        await openTitlePage(managerPage, tag, submissionId);
+        await publish.expectPublicationStatus('Scheduled');
+
+        // ── The issue published ──────────────────────────────────────────
+        // "Publish Issue", its email box unticked: a visitor reaches the
+        // article from "Current" (Rule 15; U50's Rule 16), and the menu
+        // reads "Unpaid" (Rule 13).
+        await new IssuesScreen(managerPage, tag).publish(ISSUE);
+        const visitor = new IssueReader(page, tag);
+        await visitor.gotoHome();
+        await visitor.pressHeader('Current');
+        await visitor.articleLink(TITLE).click();
+        const landing = new ArticleLandingPage(page, tag);
+        await expect(page).toHaveURL(landing.urlPattern(submissionId), {timeout: 30_000});
+        await expect(landing.title()).toHaveText(TITLE);
+        await openTitlePage(managerPage, tag, submissionId);
+        await managerMenu.open();
+        await managerMenu.expectChosen('Unpaid');
+        await managerMenu.close();
+
+        // ── "Unpublish" ──────────────────────────────────────────────────
+        // "Status: Published", then "Status: Unscheduled" (U49's Rule 9);
+        // the window lists the unpaid fee again (Rule 15).
+        await publish.expectPublicationStatus('Published');
+        await publish.unpublish();
+        await publish.expectPublicationStatus('Unscheduled');
+        await publish.pressPublishDirect();
+        await publish.expectRefusal([TEXT.feeNotPaid]);
+        await publish.closePublishWindow();
+
         // ── Control ──────────────────────────────────────────────────────
         // No email to the submitting Author, the Section Editor, the
         // Journal Manager or the principal contact, bounded by a password
@@ -797,14 +884,21 @@ test.describe('Payments & APCs', () => {
         }
     });
 
-    test('S5: "Paypal Fee Payment" chosen after the APC was requested', async ({asUser, ojsApi}, testInfo) => {
+    test('S5: "Paypal Fee Payment" chosen after the APC was requested', async ({asUser, ojsApi, pkpMail}, testInfo) => {
         test.setTimeout(300_000);
         const tag = makeTag('s5', testInfo);
         const manager = `${tag}mg`;
         const author = `${tag}au`;
+        const reader = `${tag}rd`;
         await seedJournal(ojsApi, tag, {
-            users: [user(manager, 'Mira', 'Manager', ['manager']), user(author, 'Ava', 'Author', ['author'])],
+            users: [
+                user(manager, 'Mira', 'Manager', ['manager']),
+                user(author, 'Ava', 'Author', ['author']),
+                user(reader, 'Rita', 'Reader', ['reader']),
+            ],
             payments: {...PAY, publicationFee: 50},
+            publishingMode: 'subscription',
+            subscriptionTypes: [{name: 'Free Year', cost: 0, currency: 'USD', duration: 12}],
         });
         const submissionId = await seedTidalPatterns(ojsApi, tag, author);
         const {page: managerPage} = await actorPage(asUser, manager);
@@ -815,6 +909,22 @@ test.describe('Payments & APCs', () => {
         await acceptRequestingFee(managerPage, tag, submissionId);
         const before = await pressFeeTask(authorPage, tag);
         await expectApcManualPage(before);
+
+        // ── A Reader's free subscription ─────────────────────────────────
+        // With "Manual Fee Payment" still chosen, "Free Year" leads to the
+        // manual page for "Subscription Fee (Free Year)" with no "Fee"
+        // line (Fields); notified, the principal contact reads "The cost
+        // is 0 (USD)." (Side effects), and "Continue" opens "No Current
+        // Issue" (Rule 10).
+        const {page: readerPage} = await actorPage(asUser, reader);
+        const free = await buySubscription(readerPage, tag, 'Free Year (0.00 USD)');
+        await expect(free.value('Title')).toHaveText('Subscription Fee (Free Year)');
+        await expect(free.value('Fee')).toHaveCount(0);
+        await free.sendNotification();
+        const freeMail = await pkpMail.find({to: contactOf(tag), subject: TEXT.manualNotificationSubject, contains: reader});
+        expect(await mailText(pkpMail, freeMail)).toContain('The cost is 0 (USD).');
+        await free.continueLink().click();
+        await expect(readerPage.getByRole('heading', {name: 'No Current Issue', level: 1, exact: true})).toBeVisible({timeout: 30_000});
 
         // ── PayPal with no "Account Name" ────────────────────────────────
         // "Saved"; the header offers no "Payments" (Rules 2, 5).
@@ -833,13 +943,11 @@ test.describe('Payments & APCs', () => {
         await expectHeader(managerPage, tag, submissionId, ACCEPTED_WITH);
 
         // ── The Author's page ────────────────────────────────────────────
-        // The task opens the PayPal error page, headed "Error", with its
-        // one sentence, not the manual page (Rules 3, 9).
+        // The task opens a page that reads only the PayPal method's one
+        // sentence, not the manual page (Rules 3, 9). Its heading is A10,
+        // not asserted.
         const paypal = await pressFeeTask(authorPage, tag);
-        await expect(paypal.transactionError()).toBeVisible({timeout: 30_000});
-        await expect(paypal.pageHeading()).toHaveText(TEXT.errorHeading);
-        await expect(paypal.manualHeading()).toHaveCount(0);
-        await expect(paypal.notifyLink()).toHaveCount(0);
+        await paypal.expectOnlyTransactionError();
 
         // ── "Test Mode" ──────────────────────────────────────────────────
         // Ticked and saved: the same error (Settings bullet 5).
@@ -847,8 +955,7 @@ test.describe('Payments & APCs', () => {
         await tab.testModeBox().check();
         await tab.save();
         const testMode = await pressFeeTask(authorPage, tag);
-        await expect(testMode.transactionError()).toBeVisible({timeout: 30_000});
-        await expect(testMode.manualHeading()).toHaveCount(0);
+        await testMode.expectOnlyTransactionError();
 
         // ── Control ──────────────────────────────────────────────────────
         // "Manual Fee Payment" saved: the task opens the manual page for

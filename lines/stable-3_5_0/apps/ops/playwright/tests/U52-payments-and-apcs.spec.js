@@ -9,7 +9,7 @@
  * the server's own words: the Preprint Server Manager's Settings ›
  * Distribution tab row. S1–S5 are the journal's and S6 the press's, in
  * their trees.
- * Spec: docs/specs/U52-payments-and-apcs.md
+ * Spec: lines/stable-3_5_0/docs/specs/U52-payments-and-apcs.md
  *
  * The spec's control is taken on a journal (scenario 1), which the OPS
  * fleet does not serve; the journal half (Distribution offering
@@ -21,7 +21,7 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1–A11, OMP1: all on a journal's or a press's payment screens, which a
+ * - A1–A21, OMP1: all on a journal's or a press's payment screens, which a
  *   preprint server does not have.
  *
  * Seeding: none. The seeded server publicknowledge and the seeded Preprint

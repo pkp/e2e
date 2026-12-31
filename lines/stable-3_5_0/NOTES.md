@@ -581,7 +581,7 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   the pages open by their addresses alone (U50's spec, Actors).
 - **A version's number** is the column `publications.version` here; `version_major` and the rest are `main`'s, and a kept script that reads
   them stops there.
-- **`getByRole('group')` in a settings form** counts the unnamed outer `fieldset` round the fields, a plain `div` on `main`: count the groups inside that group.
+- **`getByRole('group')` in a settings form** counts the unnamed outer `fieldset` round the fields, a plain `div` on `main`: count the groups inside that group. A titled group ("Setup", "Manual Fee Payment") has no accessible name either: find it by its `.pkpFormGroup__legend` text, as `PaymentSettingsTab.group()` does.
 - **An issue made before its journal required subscriptions** stays "Open access", its articles with it: choose the mode first, or seed `accessStatus` on a
   journal that already requires them (U51's spec, Rule 3; an open journal's seed refuses the key).
 - **A Site Administrator with no role in the journal** is refused restricted galleys like a Reader (U51's spec, Rule 11a).

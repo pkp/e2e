@@ -3,7 +3,7 @@
  * @file lines/stable-3_5_0/shared/playwright/pages/PaymentsPages.js
  *
  * Page objects for Payments & APCs (spec:
- * docs/specs/U52-payments-and-apcs.md, `main`'s). The settings tab is shared by a
+ * lines/stable-3_5_0/docs/specs/U52-payments-and-apcs.md). The settings tab is shared by a
  * journal and a press (the press's own sentence is passed in by its
  * suite, PRINCIPLES M2); everything else is a journal's alone. The
  * "Payments" page, its tab bar, its legacy lists and the reader's
@@ -29,15 +29,17 @@
  * - PayerPage — the payer's side: the "Manual Fee Payment" page (Title,
  *   Fee, the instructions with their line breaks, "Send notification of
  *   payment"), the "Payment Notification" page that follows ("Payment
- *   notification sent", "Continue"), and the PayPal method's error line.
+ *   notification sent", "Continue"), and the PayPal method's error page,
+ *   read by its one sentence.
  * - recordDialogs — the browser's own questions (the "Payment Types"
  *   tab's confirm, the page-leave question), recorded with their type and
  *   answered as queued.
  *
  * DOM shapes (U52 claim check, `.reports/U52/screen-notes.md` ccK1–ccK3,
  * and the tojs probes of 2026-09-27): the settings tab is the Vue form
- * `#payments`, whose groups are `role=group` named by their heading and
- * whose fields under "Enable" are not rendered at all while it is
+ * `#payments`, whose groups are `fieldset.pkpFormGroup` with no accessible
+ * name (the heading's `legend` is not the fieldset's own child) and whose
+ * fields under "Enable" are not rendered at all while it is
  * unticked; its "Save" posts `api/v1/_payments`. The "Payment Types" form
  * is the legacy `#paymentTypesForm` (sections `div.section` headed by a
  * bare `label`), saved through `payments/savePaymentTypes`, which answers
@@ -47,7 +49,8 @@
  * the header (`[data-cy="sidemodal-header"]`) whose panel is inline, not
  * portaled; its "Save" posts `_submissions/{id}/payment`. The manual page
  * is `.page_payment_form` (the instructions a `<p>` with `<br>`), the
- * notification page `.page_message`.
+ * notification page and the PayPal error page `.page_message` (breadcrumb,
+ * `h1`, the sentence in `.description`, a link back when there is one).
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
@@ -97,7 +100,6 @@ const TEXT = {
     notificationSent: 'Payment notification sent',
     continue: 'Continue',
     transactionError: 'A transaction error occurred. Please contact the journal manager for details.',
-    errorHeading: 'Error',
     feeDue: 'The publication fee is due for payment.',
     feeNotPaid: 'Publication Fee not paid. To schedule item for publication notify author to pay fee or waive fee.',
     requestFee: (amount, currency) => `Request publication fee (${amount} ${currency})`,
@@ -198,9 +200,16 @@ class PaymentSettingsTab extends BasePage {
         return this.page.locator('#payments');
     }
 
-    /** A group of the form by its heading ("Setup", "Manual Fee Payment", "Paypal Fee Payment"). */
+    /** A group of the form by its heading's text ("Setup", "Manual Fee Payment", "Paypal Fee Payment"). */
     group(name) {
-        return this.panel().getByRole('group', {name, exact: true});
+        return this.panel()
+            .locator('fieldset.pkpFormGroup')
+            .filter({has: this.page.locator('.pkpFormGroup__legend', {hasText: new RegExp(`^\\s*${name}\\s*$`)})});
+    }
+
+    /** The names of a group's fields, top to bottom, the group's own heading left out (a locator for `toHaveText`). */
+    fieldNames(name) {
+        return this.group(name).locator('.pkpFormGroup__fields').locator('legend, label.pkpFormFieldLabel');
     }
 
     /** Every group's heading, top to bottom (a locator for `toHaveText`). */
@@ -523,15 +532,15 @@ exports.WorkflowPaymentsMenu = WorkflowPaymentsMenu;
 // ---------------------------------------------------------------------------
 
 class PayerPage extends ManualPaymentPage {
-    /** The manual page's heading. */
-    manualHeading() {
-        return this.main().locator('h1.page_title');
-    }
-
     /** The instructions as the browser lays them out (line breaks kept). */
     async instructionsText() {
         await expect(this.instructions()).toBeVisible({timeout: T});
         return (await this.instructions().innerText()).replace(/ /g, ' ').trim();
+    }
+
+    /** The instructions show exactly these lines, top to bottom. */
+    async expectInstructionLines(lines) {
+        await expect.poll(async () => (await this.instructionsText()).split('\n').map((l) => l.trim()), {timeout: T}).toEqual(lines);
     }
 
     /** The "Payment Notification" page's heading. */
@@ -554,14 +563,19 @@ class PayerPage extends ManualPaymentPage {
         await expect(this.notificationHeading()).toHaveText(TEXT.notificationHeading, {timeout: T});
     }
 
-    /** A system message page's heading (the PayPal error page reads "Error"). */
-    pageHeading() {
-        return this.main().locator('.page > h1');
-    }
-
     /** The PayPal method's error line. */
     transactionError() {
         return this.main().getByText(TEXT.transactionError, {exact: true});
+    }
+
+    /**
+     * The PayPal method's error page reads its one sentence and nothing
+     * else under its heading: no table, no instructions, no link back. The
+     * heading itself is not read (A10).
+     */
+    async expectOnlyTransactionError() {
+        await expect(this.main().locator('.page_message > :not(nav):not(h1)')).toHaveText([TEXT.transactionError], {timeout: T});
+        await expect(this.notifyLink()).toHaveCount(0);
     }
 }
 exports.PayerPage = PayerPage;

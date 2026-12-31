@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * @file playwright/tests/U52-payments-and-apcs.spec.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/tests/U52-payments-and-apcs.spec.js
  *
  * Payments & APCs — OMP suite. A press does not install fees (the spec's
  * title badge is {OJS}), so the press runs the one scenario written for
@@ -9,7 +9,7 @@
  * review round, Settings › Distribution › "Payments" with the press's
  * "Enable" sentence, and the press's "Accept Submission". S1–S5 are the
  * journal's (OJS tree), S7 the preprint server's absence (OPS tree).
- * Spec: docs/specs/U52-payments-and-apcs.md
+ * Spec: lines/stable-3_5_0/docs/specs/U52-payments-and-apcs.md
  *
  * S6's "Control" bullet is taken on a journal (scenario 1), which the OMP
  * fleet does not serve: the journal half (the same save adding
@@ -23,23 +23,21 @@
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A1–A11: all on a journal's fee screens, which a press does not have.
- *
- * Returned as findings (`.reports/U52/test-omp-findings.md`): T-omp-1 (S6
- * reads the two method groups and the "Payment Plugins" options as sets;
- * a press never saved showed "Paypal Fee Payment" first).
+ * A1 to A21. S6 passes none of them: its payment address names no request,
+ * with the method set up, which is Rule 9's own page and not A3's or A14's.
  *
  * Seeding: scenario endpoints only; the seeded press publicknowledge and
  * the seeded roster are never touched. The test seeds its own scratch
  * press with a throwaway Press Manager and Author (the username twice as
  * password), and "Tidal Patterns" through the submission scenario with
- * `decisions: ['sendExternalReview']`, as footnote s0 says. The `payments`
- * key is OJS only (a press answers 400), so the press's tab is saved on
- * screen: that save is the behavior under test.
+ * `decisions: ['sendExternalReview']`, as footnote s0 says. The context is
+ * seeded without the `payments` key: S6 saves the press's tab on screen,
+ * and that save is the behavior under test.
  *
  * Every absence is read settled (the tab once its form rendered, the side
  * menu after the save's answer and its "Saved", the workflow header once
- * its version loaded, the step rail once the wizard's heading showed) and
+ * its version loaded, the step rail once the wizard's heading showed, the
+ * address with no request by its answer and the page's whole text) and
  * paired with a positive control taken the same way (M4, M6). The
  * browser's own questions are recorded and answered, and every server
  * failure or page script error on the way is collected and asserted
@@ -51,6 +49,7 @@ const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {EditorialSideMenu} = require('../../../../shared/playwright/pages/SubscriptionsPages.js');
 const {PAYMENTS_TEXT: TEXT, PaymentSettingsTab, recordDialogs} = require('../../../../shared/playwright/pages/PaymentsPages.js');
+const {expectNotFoundPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {DecisionWizardPage} = require('../pages/DecisionWizardPages.js');
 
 const TITLE = 'Tidal Patterns';
@@ -68,6 +67,21 @@ const mailOf = (username) => `${username}@mail.test`;
 function user(username, givenName, familyName, roles) {
     return {username, givenName, familyName, email: mailOf(username), roles};
 }
+
+/**
+ * A group of the "Payments" tab by its heading. The heading's `legend` is
+ * not its fieldset's own child, so the group has no accessible name and is
+ * found by the heading's text.
+ */
+function groupOf(tab, name) {
+    return tab
+        .panel()
+        .locator('fieldset.pkpFormGroup')
+        .filter({has: tab.page.locator('.pkpFormGroup__legend', {hasText: new RegExp(`^\\s*${name}\\s*$`)})});
+}
+
+/** The names of a group's fields, top to bottom (the group's own heading left out). */
+const fieldNames = (group) => group.locator('.pkpFormGroup__fields').locator('legend, label.pkpFormFieldLabel');
 
 /**
  * Collect what failed on `page`: every answer of 500 or more and every
@@ -134,17 +148,16 @@ test.describe('Payments & APCs', () => {
         // "Manual Fee Payment" with "Manual Payment Instructions" and
         // "Paypal Fee Payment" with "Test Mode", "Account Name", "Client ID"
         // and "Secret" (Fields, the "Payments" tab).
-        // The two method groups and the list's two methods are read as
-        // sets: on a press never saved they came "Paypal Fee Payment"
-        // first, against the scenario's order (T-omp-1).
+        // The two method groups come in either order, so they and the
+        // list's two methods are read as sets.
         await tab.enableBox().check();
         await expect(tab.groupHeadings()).toHaveCount(3);
         await expect(tab.groupHeadings().first()).toHaveText(TEXT.groups.setup);
         await expect.poll(async () => (await tab.groupHeadings().allInnerTexts()).map((t) => t.trim()).sort()).toEqual(
             [TEXT.groups.setup, TEXT.groups.manual, TEXT.groups.paypal].sort()
         );
-        const setup = tab.group(TEXT.groups.setup);
-        await expect(setup.locator('legend, label.pkpFormFieldLabel')).toHaveText([TEXT.enable, TEXT.currency, TEXT.plugins]);
+        const setup = groupOf(tab, TEXT.groups.setup);
+        await expect(fieldNames(setup)).toHaveText([TEXT.enable, TEXT.currency, TEXT.plugins]);
         await expect(tab.currencySelect()).toBeVisible();
         await expect.poll(() => tab.chosenOption(tab.currencySelect())).toBe('');
         await expect.poll(() => tab.chosenOption(tab.pluginSelect())).toBe(TEXT.manualMethod);
@@ -152,13 +165,14 @@ test.describe('Payments & APCs', () => {
         await expect.poll(async () => (await tab.pluginSelect().locator('option').allInnerTexts()).map((t) => t.trim()).sort()).toEqual(
             [TEXT.manualMethod, TEXT.paypalMethod].sort()
         );
-        const manual = tab.group(TEXT.groups.manual);
-        await expect(manual.locator('label.pkpFormFieldLabel')).toHaveText([TEXT.instructions]);
+        const manual = groupOf(tab, TEXT.groups.manual);
+        await expect(fieldNames(manual)).toHaveText([TEXT.instructions]);
         await expect(tab.instructionsBox()).toHaveValue('');
-        const paypal = tab.group(TEXT.groups.paypal);
-        await expect(paypal.locator('legend, label.pkpFormFieldLabel')).toHaveText([TEXT.testMode, TEXT.accountName, TEXT.clientId, TEXT.secret]);
-        await expect(tab.testModeBox()).not.toBeChecked();
-        await expect(paypal.getByRole('checkbox', {name: TEXT.enable, exact: true})).toBeVisible();
+        const paypal = groupOf(tab, TEXT.groups.paypal);
+        await expect(fieldNames(paypal)).toHaveText([TEXT.testMode, TEXT.accountName, TEXT.clientId, TEXT.secret]);
+        const testMode = paypal.getByRole('group', {name: TEXT.testMode, exact: true}).getByRole('checkbox', {name: TEXT.enable, exact: true});
+        await expect(testMode).toBeVisible();
+        await expect(testMode).not.toBeChecked();
         for (const box of [tab.accountNameBox(), tab.clientIdBox(), tab.secretBox()]) {
             await expect(box).toHaveValue('');
         }
@@ -190,6 +204,14 @@ test.describe('Payments & APCs', () => {
         await expect(side.entry('Distribution').first()).toBeAttached();
         await expect(side.entry('Payments')).toHaveCount(0);
         await expect(side.entry('Institutions')).toHaveCount(0);
+
+        // ── A payment address naming no payment request ──────────────────
+        // The press's address followed by "payment/pay/999999", with the
+        // manual method just read back as set up: the page reads "404 Not
+        // Found" and nothing else (Rule 9). The same session's workflow,
+        // opened next, is the control that the press itself answers.
+        await expectNotFoundPage(page, `/index.php/${tag}/payment/pay/999999`);
+        await expect(page.locator('body')).toHaveText(/^\s*404 Not Found\s*$/);
 
         // ── No fees ──────────────────────────────────────────────────────
         // "Tidal Patterns": the header, read once the version has loaded,
