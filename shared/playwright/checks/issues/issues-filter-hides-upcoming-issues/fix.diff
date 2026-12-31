@@ -1,0 +1,22 @@
+--- a/api/v1/issues/IssueController.php
++++ b/api/v1/issues/IssueController.php
+@@ -203,13 +203,15 @@
+ 
+         Hook::call('API::issues::params', [&$collector, $illuminateRequest]);
+ 
+-        // You must be a manager or site admin to access unpublished Issues
+-        $isAdmin = $currentUser->hasRole([Role::ROLE_ID_MANAGER], $context->getId()) || $currentUser->hasRole([Role::ROLE_ID_SITE_ADMIN], \PKP\core\PKPApplication::SITE_CONTEXT_ID);
+-        if (isset($collector->isPublished) && !$collector->isPublished && !$isAdmin) {
++        // You must have an editorial role in the journal or be a site admin to access unpublished Issues.
++        // These are the roles OjsIssueRequiredPolicy gives access to a single unpublished Issue.
++        $canAccessUnpublished = $currentUser->hasRole([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR, Role::ROLE_ID_ASSISTANT], $context->getId())
++            || $currentUser->hasRole([Role::ROLE_ID_SITE_ADMIN], \PKP\core\PKPApplication::SITE_CONTEXT_ID);
++        if (isset($collector->isPublished) && !$collector->isPublished && !$canAccessUnpublished) {
+             return response()->json([
+                 'error' => __('api.submissions.403.unpublishedIssues'),
+             ], Response::HTTP_FORBIDDEN);
+-        } elseif (!$isAdmin) {
++        } elseif (!$canAccessUnpublished) {
+             $collector->filterByPublished(true);
+         }
+ 
