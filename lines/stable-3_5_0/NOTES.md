@@ -589,4 +589,3 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   have been saved." Read the saved date back (U51's spec, Rule 19).
 - **A date some months on from a month's last days** runs into the month after ("Delayed Open Access", "Renew"): a test computes it as `mktime()` does (U51's
   spec, A38, A43).
-- **The PayPal plugin calls `api.paypal.com` past the dead `[proxy]`**: never open its payment page on the fleet (harness.md, the `[proxy]` line).
