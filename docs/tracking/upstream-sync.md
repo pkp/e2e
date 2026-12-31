@@ -40,6 +40,11 @@ deletes each once it is a report, a register entry or dismissed._
 
 ## Sync log
 
+- **2026-12-31 — PR review round 1 of pkp/pkp-lib#12807 on `main` and `stable-3_5_0` (a reviewer's one-click link ends in an error 500; U28 A10, pkp-e2e#595; asked in the thread, VM s2): defstat, two commits per branch on the tips: pkp-lib#14149 `e43b5ebe36` with ojs#6348 `1769616bec` (pointer bump); 3.5 pkp-lib#13272 `dfaa1bd2a7` with ojs#6349 `4a4f742970`. No OMP or OPS PR. Item 1 (low) outstanding. Companions ready. Not merged; baselines not advanced.**
+  - Read by the session and by a regression reader (`rr1231a`, read only: no regression; one fault already at the base, the email-change link of a disabled account, to incidentals).
+  - Walked at the heads on OJS and OMP on both branches with `checks/sync/pkp-lib-14149/walk.js`; the before-evidence is U28 A10's issue report.
+  - CI from `main` at the heads: [52951035162](https://github.com/pkp-e2e-bot/e2e/actions/runs/52951035162) 9/9 green; 3.5 [52951036986](https://github.com/pkp-e2e-bot/e2e/actions/runs/52951036986) 9/9 green. The companions at the same heads: [52953415147](https://github.com/pkp-e2e-bot/e2e/actions/runs/52953415147) 9/9 green, OJS U76 S4 on the retry (U76 A76); 3.5 [52953418907](https://github.com/pkp-e2e-bot/e2e/actions/runs/52953418907) 9/9 green.
+  - Security: one review item and one finding, both in the private repo.
 - **2026-12-30 — PR review round 2 of pkp/pkp-lib#12765 on `main` and `stable-3_5_0` (an invitation to a person whose account is disabled; pkp-e2e#1240; asked in the thread, VM s1, round 1 the same day): defstat, a second commit per branch, on the tips: pkp-lib#14148 `9e0d3988e9` with ojs#6347 `220fc46f82` (pointer bump); 3.5 pkp-lib#14147 `e58a8fe527` with ojs#6346 `3b3a2aae34`. No OMP or OPS PR. Nothing outstanding; round 1's items fixed. Companions ready. Not merged; baselines not advanced.**
   - The second commit no longer links a disabled account to the invitation, counts disabled accounts in `EmailMustNotExistRule`, and gives the refusal its own text (`userInvitation.user.notActive`). Read by the session; round 1's `rr1230p` read the callers.
   - Walked at the heads with `checks/sync/pkp-lib-14148/walk.js` and `table.js` on the three apps on both branches, `notactivated.js` on OJS on both.
