@@ -47,6 +47,7 @@
 const http = require('http');
 const path = require('path');
 
+const DEAD_PROXY = 'http://127.0.0.1:9';
 const RESTART_LIMIT = 20;
 const LOG_ROTATE_BYTES = 20 * 1024 * 1024;
 const ROUTER_FILE = path.join(__dirname, 'router.php');
@@ -72,16 +73,21 @@ function phpServerCommand({appRoot, port, logFile, requestLog = false}) {
 
 /**
  * The environment the server needs on top of the caller's: the config file
- * the app reads (the whole switch between the dev and the test install) and
- * the key that enables and gates `/api/v1/_test/*`.
+ * the app reads (the whole switch between the dev and the test install), the
+ * key that enables and gates `/api/v1/_test/*`, and a dead proxy for HTTPS.
+ * The config's `[proxy]` covers the app's own HTTP client; a library that
+ * brings its own (the PayPal plugin's) reads the environment instead, and
+ * would call the real service (harness.md, the `[proxy]` line).
  *
  * @param {{configFile: string, testApiKey?: string}} options
- * @returns {{PKP_CONFIG_FILE: string, TEST_API_KEY: string}}
+ * @returns {{PKP_CONFIG_FILE: string, TEST_API_KEY: string, https_proxy: string, HTTPS_PROXY: string}}
  */
 function phpServerEnv({configFile, testApiKey}) {
     return {
         PKP_CONFIG_FILE: configFile,
         TEST_API_KEY: testApiKey || '',
+        https_proxy: DEAD_PROXY,
+        HTTPS_PROXY: DEAD_PROXY,
     };
 }
 
@@ -112,4 +118,4 @@ function phpServerStatus(port, {timeoutMs = 2000} = {}) {
     });
 }
 
-module.exports = {phpServerCommand, phpServerEnv, phpServerReadyUrl, phpServerStatus, RESTART_LIMIT, ROUTER_FILE};
+module.exports = {DEAD_PROXY, phpServerCommand, phpServerEnv, phpServerReadyUrl, phpServerStatus, RESTART_LIMIT, ROUTER_FILE};
