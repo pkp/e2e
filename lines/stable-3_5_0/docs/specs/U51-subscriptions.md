@@ -1,6 +1,6 @@
 ---
 name: subscriptions
-status: draft
+status: verified
 ---
 
 # Subscriptions & open access control {OJS}
