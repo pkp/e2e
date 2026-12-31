@@ -12,13 +12,14 @@
  * Deliberately NOT covered (the spec's Findings register; a 🐞 is never
  * asserted as the contract, a ❓ is parked, not a gap): A1 🐞, A3 🐞, A5 ❓,
  * A6 ❓, A7 🐞, A8 ❓, A9 🐞, A10 ❓, A11 🐞, A12 🐞, A13 🐞, A14 🐞, A15 🐞,
- * A16 ❓, A17 ❓, A18 ❓, A19 🐞, A20 🐞, A22 🐞, OMP1 ✅, OMP2 🐞.
+ * A16 ❓, A17 ❓, A18 ❓, A19 🐞, A20 🐞, A22 🐞, A24 🐞,
+ * A25 🐞, A26 ❓, A27 🐞, A28 🐞, A29 ❓, OMP1 ✅.
  * The spec's Coverage section records the rest.
  *
  * Seeding: scenario endpoints only, through the context passthroughs
  * `enableAnnouncements`, `announcementsIntroduction`,
  * `numAnnouncementsHomepage`, `announcements[]`, `announcementTypes[]`,
- * `plugins` and `sidebar`, and `context.supportedFormLocales` for the second
+ * `plugins`, `sidebar` and `restrictSiteAccess`, and `context.supportedFormLocales` for the second
  * form language (scenarios.md "POST scenarios/context"); no settings screen
  * is driven to reach a given. Every scenario runs on a scratch journal with
  * throwaway accounts (footnotes s1–s8): the seeded journal keeps
@@ -30,8 +31,8 @@
  * text and the stored file under the journal's public files directory,
  * never the rendered picture. Signed-out reads run in a second browser
  * context with an empty storage state (patterns.md, parallel lesson 8).
- * Feeds are read with the visitor's request context, because a page
- * navigation to XML downloads it. Waits are event-based (announcements API
+ * S7 presses the feed box's logos in the page and reads the feeds' content
+ * with the visitor's request context. Waits are event-based (announcements API
  * responses, temporary-file uploads, the list's own fetch, web-first
  * assertions) — no hard-coded sleeps. Everything here runs in the parallel
  * `ojs` project.
@@ -40,6 +41,7 @@ const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {unordered} = require('../../../../shared/playwright/support/order.js');
+const {expectLoginPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {
     AnnouncementsSettingsTab,
     SideMenu,
@@ -162,6 +164,17 @@ test.describe('announcements', () => {
                 account(tag, 'rd', 'Rita', 'Reader', 'reader'),
             ],
         });
+        // The second journal, closed to visitors, with a Reader of its own.
+        const closedTag = `${tag}c`;
+        const closed = await ojsApi.createContext({
+            tag: closedTag,
+            restrictSiteAccess: true,
+            enableAnnouncements: true,
+            numAnnouncementsHomepage: 1,
+            announcements: [{title: 'Members only', descriptionShort: '<p>For members.</p>'}],
+            users: [account(closedTag, 'rd', 'Rosa', 'Reader', 'reader')],
+        });
+        const membersOnlyId = closed.announcements.find((a) => a.title === 'Members only').id;
         const page = await (await asUser(manager)).newPage();
         const visitor = await (await signedOut(browser, baseURL)).newPage();
         const publicList = new PublicAnnouncements(visitor, tag);
@@ -271,6 +284,36 @@ test.describe('announcements', () => {
         await expect(admin.tab('Announcement Types')).toBeVisible();
         await expect(admin.list().emptyMessage()).toBeVisible();
         await expect(admin.list().rows()).toHaveCount(0);
+
+        // The closed journal, signed out: the Announcements page, the page
+        // of "Members only" and the home page each open the Login page
+        // instead (Actors row 4; Rule 17).
+        const closedList = new PublicAnnouncements(visitor, closedTag);
+        const closedView = new AnnouncementView(visitor, closedTag);
+        await expectLoginPage(visitor, closedList.url());
+        await expectLoginPage(visitor, closedView.url(membersOnlyId));
+        await expectLoginPage(visitor, `/index.php/${closedTag}`);
+
+        // The closed journal, its Reader: the same three addresses show the
+        // summary, the announcement and the home page's block (Actors row
+        // 4; Rules 9–11).
+        const member = await (await asUser(`${closedTag}rd`)).newPage();
+        const memberList = new PublicAnnouncements(member, closedTag);
+        await memberList.goto();
+        await expect(memberList.heading()).toHaveText('Announcements');
+        await expect(memberList.articles()).toHaveCount(1);
+        await expect(memberList.summary('Members only').titleLink).toBeVisible();
+        const memberView = new AnnouncementView(member, closedTag);
+        await memberView.goto(membersOnlyId);
+        await expect(member).toHaveURL(new RegExp(`/announcement/view/${membersOnlyId}$`));
+        await expect(memberView.heading()).toHaveText('Members only');
+        await gotoHome(member, closedTag);
+        const memberHome = homeBlock(member);
+        await expect(memberHome.section).toBeVisible();
+        await expect(memberHome.heading).toHaveText('Announcements');
+        await expect(memberHome.articles).toHaveCount(1);
+        await expect(memberHome.first.titleLink).toHaveText('Members only');
+        await member.close();
 
         // Control: the Section Editor, the Author and the Reader each get
         // the access-denied page at both addresses and have no
@@ -538,8 +581,10 @@ test.describe('announcements', () => {
         await publicList.goto();
         expect(await publicList.titles()).toEqual(['Workshop 2027', 'Call for papers']);
 
-        // The picture removed: the preview with "Remove"; "Restore Original"
-        // is offered once "Remove" is pressed and brings the preview back
+        // The picture removed: the preview with "Remove" and no upload box
+        // on screen; "Remove" brings the upload box ("Upload File", "Drop
+        // files here to upload") and "Restore Original", which brings the
+        // preview back
         // (T-ojs-1: the panel opens with "Remove" alone, run 2026-09-17);
         // "Remove" then "Save" leaves the page and the summaries text-only
         // and deletes the file (Fields "Image"; Rule 15).
@@ -548,8 +593,10 @@ test.describe('announcements', () => {
         await expect(panel.altTextInput()).toHaveValue('Journal logo');
         await expect(panel.removeButton()).toBeVisible();
         await expect(panel.restoreButton()).toHaveCount(0);
+        await panel.expectUploadBoxOffScreen();
         await panel.removeButton().click();
         await expect(panel.preview()).toHaveCount(0);
+        await panel.expectUploadBoxOnScreen();
         await expect(panel.restoreButton()).toBeVisible();
         await panel.restoreButton().click();
         await expect(panel.preview()).toBeVisible();
@@ -870,9 +917,11 @@ test.describe('announcements', () => {
         expect((await list.rowTitles())[0]).toBe('Newer notice');
         const newerId = await list.idOf('Newer notice');
 
-        // The box: signed out, the home page's sidebar carries a box headed
+        // The box: signed out, the home page at the journal's plain address
+        // (no "/index" at its end) carries in its sidebar a box headed
         // "Announcements" with the three logo links (Rule 18).
         await gotoHome(visitor, tag);
+        await expect(visitor).toHaveURL(new RegExp(`/index\\.php/${tag}$`));
         const box = feedBlock(visitor);
         await expect(box.block).toBeVisible();
         await expect(box.heading).toHaveText('Announcements');
@@ -888,6 +937,25 @@ test.describe('announcements', () => {
             expect(href, `the ${alt} link's address`).toMatch(new RegExp(`${feedUrl(tag, type)}$`));
             hrefs[type] = href;
         }
+
+        // The logo links: pressed on the home page, each from a fresh load
+        // in place of "Back" (footnote s7): "Atom logo" and "RSS2 logo" each
+        // open their feed as a page, "RSS1 logo" downloads "rss.rdf" (Rule
+        // 18).
+        for (const [alt, type, root] of [
+            ['Atom logo', 'atom', 'feed'],
+            ['RSS2 logo', 'rss2', 'rss'],
+        ]) {
+            await gotoHome(visitor, tag);
+            await box.link(alt).click();
+            await expect(visitor).toHaveURL(new RegExp(`${feedUrl(tag, type)}$`));
+            await expect(visitor.locator('body')).toContainText('Older notice');
+            await expect(visitor.locator('body'), `${alt} opens the ${type} feed`).toContainText(`<${root} `);
+        }
+        await gotoHome(visitor, tag);
+        const download = visitor.waitForEvent('download');
+        await box.link('RSS1 logo').click();
+        expect((await download).suggestedFilename(), 'the RSS 1.0 feed downloads').toBe('rss.rdf');
 
         // The feeds: each titled "{journal name}: Announcements", listing
         // "Older notice" and "Newer notice", in any order (the feed's query

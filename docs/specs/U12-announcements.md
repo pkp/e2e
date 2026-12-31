@@ -374,8 +374,9 @@ and leaving the page raises the browser's own question. <sup>g</sup>
     were added), each with the announcement's title, its posted date, its
     page's address and its "Announcement" text, and no text when that is
     empty: unlike the announcement's page (Rule 10), the feeds never
-    print the "Short Description" in its place. Only the RSS 2.0 feed's
-    dates are readable ⚠ [A15](#a15). With "Limit feed to" set the feeds
+    print the "Short Description" in its place. Only the RSS 2.0 feed
+    writes the dates as dates; the two others write them with "%" signs
+    ⚠ [A15](#a15). With "Limit feed to" set the feeds
     carry only the first that many they list without it, not the most
     recent ones the label promises ⚠ [A7](#a7). The plugin's block, "Announcement Feed Plugin", placed in
     the sidebar (*Appearance & theming*, Settings › Website › Appearance ›
@@ -570,12 +571,17 @@ footnote.
 1. **Switch announcements on**
 
    Given: Journal Manager, on a scratch journal with announcements off,
-   with a throwaway Section Editor, Author and Reader.
+   with a throwaway Section Editor, Author and Reader; and a second scratch
+   journal, closed to visitors ("Users must be registered and log in to view
+   the journal site.", "…view the press site." on a press, "…view the server
+   site." on a preprint server, is ticked on Settings › Users & Roles ›
+   "Site Access Options"), with a Reader of its own, announcements on,
+   "Display on Homepage" at 1 and one announcement, "Members only".
 
    - **The public side while off**: in a second browser, signed out, open
-     the journal's Announcements page by its address: it reads "404 Not
-     Found"; the home page's header carries no "Announcements" item (Rule
-     2).
+     the first journal's Announcements page by its address (the journal's
+     own address followed by "/announcement"): it reads "404 Not Found"; its
+     home page's header carries no "Announcements" item (Rule 2).
    - **The side menu while off**: signed in as the Journal Manager, the
      editorial side menu has no "Announcements" entry (Rule 2).
    - **The tab**: open Settings › Website › Setup › Announcements: the box
@@ -614,8 +620,17 @@ footnote.
      "Announcements" with the tabs "Announcements" and "Announcement
      Types", the list reading "No items found." (Actors row 5; Rules 3,
      4).
-   - **Control**: the Section Editor, the Author and the Reader each sign
-     in and open the Website settings and the Announcements page at the
+   - **The closed journal, signed out**: open the second journal's
+     Announcements page, the page of "Members only" and the home page, each
+     by its address: the Login page opens in place of each (Actors row 4;
+     Rule 17).
+   - **The closed journal, its Reader**: sign in as the second journal's
+     Reader and open the three addresses again: the Announcements page lists
+     "Members only", the announcement's page opens with the heading "Members
+     only", and the home page carries the announcements block with "Members
+     only" (Actors row 4; Rules 9–11).
+   - **Control**: the first journal's Section Editor, Author and Reader each
+     sign in and open the Website settings and the Announcements page at the
      addresses the Journal Manager used: each gets the access-denied page
      both times, and none has "Announcements" in their side menu (Actors
      rows 1–2). <sup>s1</sup>
@@ -704,11 +719,13 @@ footnote.
      again (Rule 8).
    - **The picture removed**: press "Edit" on "Call for papers": the picture
      is previewed with "Alternate text" reading "Journal logo" and "Remove",
-     with no upload box and no "Restore Original"; press "Remove": the preview
-     is gone, and the upload box and "Restore Original" are offered; press
-     "Restore Original": the preview and "Journal logo" are back; press
-     "Remove" again, then "Save": signed out, the announcement's page and its
-     summaries are text-only, with no picture (Fields "Image"; Rule 15).
+     and neither the upload box ("Upload File", "Drop files here to upload")
+     nor "Restore Original" is on screen; press "Remove": the preview is
+     gone, and "Upload File", "Drop files here to upload" and "Restore
+     Original" show; press "Restore Original": the preview and "Journal logo"
+     are back; press "Remove" again, then "Save": signed out, the
+     announcement's page and its summaries are text-only, with no picture
+     (Fields "Image"; Rule 15).
    - **Delete**: press "Delete" on "Workshop 2027": the "Delete
      Announcement" dialog asks "Are you sure you want to permanently
      delete the announcement Workshop 2027?" with "Yes" and "No"; press
@@ -879,7 +896,8 @@ footnote.
 
    Given: Site Administrator, on an install hosting the seeded journal
    and a scratch journal with announcements on and "Display on Homepage"
-   empty, the site's announcements off.
+   empty, where the Site Administrator holds a role; the site's
+   announcements off.
 
    - **The site's pages while off**: signed out, the site's Announcements
      page (Rule 16 gives its address) reads "404 Not Found", and the
@@ -910,9 +928,20 @@ footnote.
      link "Skip to announcements"; "Read More" opens the announcement's page,
      headed "Site maintenance on Sunday"; the scratch journal's Announcements
      page and home page show none of it (Rules 1, 9–11, 16).
-   - **No email**: run the background jobs <sup>s6</sup>: the mail catcher holds
-     no email titled "Site maintenance" for the Site Administrator
-     ([A18](#a18)) (Actors row 6; Rule 16).
+   - **The way to the site's Announcements page**: signed out, the site's home
+     page has no link to that page, and its header no "Announcements" item;
+     press "Read More" in the block, then "Announcements" in the breadcrumb of
+     the announcement's page: the site's Announcements page opens (Rule 16).
+   - **A press's home page** {OMP}: signed out, with the site's
+     announcements still on, open the home page of the scratch press and that
+     of the seeded press, whose announcements are off: neither has an
+     announcements block or a "Skip to announcements" (Rules 1, 11).
+   - **No email**: in a second browser the scratch journal's Journal Manager
+     adds "Journal notice" on that journal's Announcements page, with "Send an
+     email about this to all registered users." ticked; then run the
+     background jobs <sup>s6</sup>: the mail catcher holds no email titled
+     "Site maintenance" for the Site Administrator ([A18](#a18)) (Actors
+     row 6; Rule 16).
    - **A site type**: on "Announcement Types" press "Add Announcement
      Type", type "Site news" in "Name" and press "Save": "Announcement
      type added." shows and "Site news" is a row of the table (Rule 16).
@@ -921,9 +950,9 @@ footnote.
      "Settings" untick "Enable announcements" and press "Save": signed
      out, the site's Announcements page reads "404 Not Found" again and
      the site's home page has no block (Rules 2, 7, 16).
-   - **Control**: "Journal notice", added on the scratch journal with the
-     email box ticked before the jobs ran, mails the Site Administrator,
-     who holds a role there: the positive control for the site
+   - **Control**: the same run of the background jobs in "No email" brought
+     the Site Administrator the email "Journal notice" of the scratch
+     journal, where they hold a role: the positive control for the site
      announcement's silence (Actors row 6). <sup>s6</sup>
 
 7. **The announcement feed** {OJS}
@@ -939,17 +968,20 @@ footnote.
      Announcement", type "Newer notice" in "Title" and "Posted second." in
      "Announcement" and press "Save": "Newer notice" is the first row
      (Rule 5).
-   - **The box**: signed out, the home page's sidebar carries a box headed
+   - **The box**: signed out, open the home page at the journal's plain
+     address, with no "/index" at its end: its sidebar carries a box headed
      "Announcements" with the links "Atom logo", "RSS2 logo" and "RSS1
      logo"; the Announcements page carries no box, no "Display feed
      links…" choice being saved ([A16](#a16)) (Rule 18).
-   - **The feeds**: "Atom logo" and "RSS2 logo" each open a feed and "RSS1
-     logo" downloads one, as the file "rss.rdf"; each is titled "{journal
-     name}: Announcements" and lists "Older notice" and "Newer notice", in any
-     order, each with its title, its posted date, its page's address and its
-     "Announcement" text; "Old news" is in none; the RSS 2.0 feed's dates are
-     readable, the Atom and RSS 1.0 feeds' are not ([A15](#a15)) (Rules 8,
-     18).
+   - **The logo links**: on the home page press "Atom logo": the Atom feed
+     opens as a page; go back and press "RSS2 logo": the RSS 2.0 feed opens
+     as a page; go back and press "RSS1 logo": the RSS 1.0 feed downloads as a
+     file named "rss.rdf" (Rule 18).
+   - **The feeds**: each of the three feeds is titled "{journal name}: Announcements"
+     and lists "Older notice" and "Newer notice", in any order, each with its title, its posted date, its page's address and its
+     "Announcement" text; "Old news" is in none; the RSS 2.0 feed gives each
+     announcement the day and time it was posted, and the dates of the Atom
+     and RSS 1.0 feeds are not judged here ([A15](#a15)) (Rules 8, 18).
    - **An announcement with no text**: each feed also lists "Brief
      notice" with its title, its posted date and its page's address and
      no text; "Summary only." is in none (Rule 18).
@@ -1057,11 +1089,6 @@ Left out of the scenarios above, by reason:
   - the guard for A13 (issue report `docs/issues/U12-A13-edited-announcement-type-keeps-old-name.md`): an edited announcement type shows its new name in the table at once, on the context's tab and the site's. [report 2026-10-03]
   - the guard for A9 (issue report `docs/issues/U12-A9-edit-announcement-email-box-sends-nothing.md`): an edit with the email box ticked mails the context's users, and an unticked edit mails nobody. [report 2026-10-03]
   - the guard for A1 (issue report `docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md`): with a second type kept, removing an announcement type with typed announcements leaves them, after a reload of the page, on the list and the public site, and "Edit" on each shows "Announcement Type" with none chosen; on the context's tab and the site's. [report 2026-10-03]
-  - a press's home page beside the site's announcements (Rules 1, 11): in scenario 6's "The site's pages on", while the site's home page shows "Site maintenance on Sunday", the home page of the scratch press (announcements on, "Display on Homepage" empty) and that of the seeded press (announcements off) each open with no announcements block and no "Skip to announcements" {OMP}; the OMP suite reads the scratch press's Announcements page alone [report 2026-12-31]
-  - a journal closed to visitors (Actors row 4; Rules 9–11): a scratch journal with "Users must be registered and log in to view the journal site." ("…view the press site.", "…view the server site."; Settings › Users & Roles › "Site Access Options") ticked, announcements on, "Display on Homepage" at 1 and one announcement, "Members only": signed out, the Announcements page, the page of "Members only" and the home page each show the Login page instead; signed in as the journal's Reader, the three show the announcement; on OJS, OMP and OPS [incidental 2026-12-31]
-  - the way to the site's Announcements page (Rule 16): in scenario 6's "The site's pages on", the site's home page has no link to that page, and "Announcements" in the breadcrumb of the page of "Site maintenance on Sunday" opens it; on OJS, OMP and OPS [incidental 2026-12-31]
-  - the "Image" box with a picture in it (Fields): in scenario 2's "The picture removed", "Upload File" and "Drop files here to upload" not on screen while the picture is previewed, and back after "Remove"; on OJS, OMP and OPS [incidental 2026-12-31]
-  - the logo links pressed (Rule 18): in scenario 7's "The feeds", "Atom logo" and "RSS2 logo" each open a page and "RSS1 logo" downloads "rss.rdf" {OJS}; the suite reads the three addresses without pressing [incidental 2026-12-31]
   - the guard for A14 (issue report `docs/issues/U12-A14-french-announcement-email-english-sentence.md`): on a press and a preprint server whose primary language is French, the announcement email's body sentence arrives in French. [report 2026-10-03]
   - the guard for A7 (issue report `docs/issues/U12-A7-announcement-feed-limit-keeps-oldest.md`): with "Limit feed to" set below the number of current announcements, the three feeds carry the newest ones and RSS 2.0's channel date is the newest's. [report 2026-10-03]
   - the guard for A15 (issue report `docs/issues/U12-A15-announcement-feed-dates-percent-signs.md`): the Atom and RSS 1.0 feeds' dates are well-formed RFC 3339 and W3CDTF values. [report 2026-10-03]
@@ -1084,6 +1111,9 @@ Left out of the scenarios above, by reason:
     typed text, and the ways out of that window {OJS} (Fields; Rule 18)
   - another journal's announcement address landing on the Announcements
     page (Rule 10): scenario 2 opens an expired and an unknown one
+  - a feed address of a journal closed to visitors {OJS} (Actors row 7): the
+    same Login page that journal's other pages give a signed-out visitor in
+    scenario 1
   - a file over the server's upload limit refused in the "Image" box
     (Fields): scenario 2 meets the same box's refusal with a text file
   - "Add Announcement" closed, or left by address, with a title typed
@@ -1180,6 +1210,9 @@ Left out of the scenarios above, by reason:
     settings*)
   - the "Announcements" item removed from the navigation menu (Rule 12;
     *Navigation menus & site chrome*)
+  - a journal the Site Administrator has not enabled sending a signed-out
+    visitor to the Login page (Actors row 4;
+    *[Hosted journals](U59-hosted-journals.md)* scenario 4)
   - a deleted journal's announcements, images and types going with it
     (Side effects; *Hosted journals*)
   - the picture button of "Short Description" and "Announcement": its
@@ -2494,7 +2527,12 @@ the full announcement." on OMP and OPS.
 **s1 — scenario 1 seeding.** `POST scenarios/context` with no
 announcement key (a fresh context has announcements off, seed-facts) and
 `users[]` `manager`, `sectionEditor`, `author` and `reader` (passwords:
-the username twice). The addresses: the Website settings
+the username twice). The second scratch journal: `POST scenarios/context`
+with `restrictSiteAccess: true`, `enableAnnouncements: true`,
+`numAnnouncementsHomepage: 1`, `announcements[]` "Members only" and
+`users[]` its own `reader`; its announcement's page is
+`{path}/announcement/view/{id}` from the seed's response, and the Login
+page is `{path}/login?source=…` (note e). The addresses: the Website settings
 `management/settings/website` (the "Announcements" side tab under Setup),
 the journal's Announcements page `management/settings/announcements`, the
 public page `{path}/announcement` (note e), the access-denied page note
@@ -2511,7 +2549,11 @@ order is read from its entries (note c); the "Edit" link is
 The picture never loads on the test installs (seed-facts), so the suite
 asserts the summary's and the page's `<img>` with its alternate text and
 the stored file `public/…/announcements/{id}.png` (note j), never the
-rendered picture, and after "Remove" the file's absence. Today's and
+rendered picture, and after "Remove" the file's absence. While a picture
+is in the box, "Upload File" and "Drop files here to upload" stay in the
+page inside a one-pixel box for screen readers (`-screenReader`,
+`FieldUploadImage.vue`; code read 2026-12-31), so the suite reads that
+box's size, not the texts' presence. Today's and
 tomorrow's dates are computed in the install's time zone (an expiry
 today is gone from the first second of the day, note k). The unknown
 address is `announcement/view/999999` (note e). The control reads the
@@ -2577,10 +2619,9 @@ site's Announcements page `index/announcement`, its home page `index/`,
 the site announcement's page `index/announcement/view/{id}` (note d). The
 site's settings are shared by every test on the install, so the scenario
 leaves the box unticked in its last bullet and the suite runs it apart
-from tests that read the site's home page. On OMP the suite reads the
-scratch press's Announcements page and not yet its home page (Coverage,
-Planned). The site announcement's
-silence is read at `admin`'s address against the control's journal
+from tests that read the site's home page. The seeded press of the OMP
+bullet is `publicknowledge`, whose announcements are off (seed-facts). The
+site announcement's silence is read at `admin`'s address against the control's journal
 announcement, added through the scratch journal's panel with the box
 ticked and drained as s4.
 
@@ -2594,7 +2635,9 @@ true}}`, `sidebar: ['AnnouncementFeedBlockPlugin']` (no `settings`, so no
 `2020-01-01`) and the `manager`; the newest is added by hand because seeded
 announcements share a posted second (scenarios.md). The feed addresses
 are `gateway/plugin/AnnouncementFeedGatewayPlugin/{atom,rss2,rss}` (note
-g); the dates of [A15](#a15) are the `<updated>`, `<published>`,
+g); the logos are pressed from the journal's plain address, where the box
+shows (Rule 18), each from a fresh load in place of the browser's "Back";
+the dates of [A15](#a15) are the `<updated>`, `<published>`,
 `<dc:date>` and `<pubDate>` elements. The control's second scratch
 journal is seeded with `enableAnnouncements: true` and no `plugins` key
 (the plugin disabled by default, seed-facts). On OMP and OPS the absence

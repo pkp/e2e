@@ -37,7 +37,7 @@
  * press's header and home page and publicknowledge keeps its defaults
  * (A1). The settings, the announcements and the second language come from
  * the context passthroughs `enableAnnouncements`, `numAnnouncementsHomepage`,
- * `announcements[]`, `supportedLocales` and `supportedFormLocales`
+ * `announcements[]`, `restrictSiteAccess`, `supportedLocales` and `supportedFormLocales`
  * (footnotes s1–s5); the panel and the types window are the surfaces
  * under test, so S2's announcements and every type are added through
  * them. Announcements seeded in one request share a posted second, so S3
@@ -65,6 +65,7 @@
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const {test: base, expect} = require('../support/fixtures.js');
+const {expectLoginPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {
     AnnouncementSettingsTab,
     AnnouncementsPage,
@@ -214,6 +215,18 @@ test.describe('Announcements (U12)', () => {
         const author = scratchUser(tag, 'au', 'Ada', 'Author', ['author']);
         const reader = scratchUser(tag, 'rd', 'Rosa', 'Reader', ['reader']);
         await ompApi.createContext({tag, users: [manager, seriesEditor, author, reader]});
+        // The second press, closed to visitors, with a Reader of its own.
+        const closedTag = `${tag}c`;
+        const member = scratchUser(closedTag, 'rd', 'Rita', 'Reader', ['reader']);
+        const closed = await ompApi.createContext({
+            tag: closedTag,
+            restrictSiteAccess: true,
+            enableAnnouncements: true,
+            numAnnouncementsHomepage: 1,
+            announcements: [{title: 'Members only', descriptionShort: '<p>For members.</p>'}],
+            users: [member],
+        });
+        const membersOnlyId = closed.announcements.find((a) => a.title === 'Members only').id;
         const pub = new PublicAnnouncements(visitor);
 
         // The public side while off: the Announcements page answers "404
@@ -328,6 +341,30 @@ test.describe('Announcements (U12)', () => {
         await expect(mgmt.tab('Announcements')).toHaveAttribute('aria-selected', 'true');
         await expect(mgmt.tab('Announcement Types')).toBeVisible();
         await expect(mgmt.list().noItems()).toBeVisible();
+
+        // The closed press, signed out: the Announcements page, the page of
+        // "Members only" and the home page each open the Login page instead
+        // (Actors row 4; Rule 17).
+        await expectLoginPage(visitor, PublicAnnouncements.listUrl(closedTag));
+        await expectLoginPage(visitor, PublicAnnouncements.viewUrl(closedTag, membersOnlyId));
+        await expectLoginPage(visitor, PublicAnnouncements.contextBase(closedTag));
+
+        // The closed press, its Reader: the same three addresses show the
+        // summary, the announcement and the home page's block (Actors row
+        // 4; Rules 9–11).
+        const memberPage = await (await asUser(member.username)).newPage();
+        const memberPub = new PublicAnnouncements(memberPage);
+        await memberPub.gotoList(closedTag);
+        await expect(memberPub.heading()).toHaveText('Announcements');
+        await expect(memberPub.summaryTitles()).toHaveText(['Members only']);
+        await memberPub.gotoView(closedTag, membersOnlyId);
+        await expect(memberPage).toHaveURL(new RegExp(`/${closedTag}/announcement/view/${membersOnlyId}$`));
+        await expect(memberPub.heading()).toHaveText('Members only');
+        await memberPub.gotoHome(closedTag);
+        await expect(memberPub.homeBlock()).toBeVisible();
+        await expect(memberPub.homeHeading()).toHaveText('Announcements');
+        await expect(memberPub.titleLink(memberPub.homeFirst())).toHaveText('Members only');
+        await memberPage.close();
 
         // Control: the Series editor, the Author and the Reader get the
         // access-denied page at both addresses and none has
@@ -567,10 +604,12 @@ test.describe('Announcements (U12)', () => {
         await pub.gotoList(tag);
         await expect(pub.summaryTitles()).toHaveText([edited, CFP]);
 
-        // The picture removed: the edit previews it with "Remove";
-        // "Remove" (which brings "Restore Original") then "Save": the page
-        // and the summaries are text-only and the file is gone (Fields
-        // "Image"; Rule 15).
+        // The picture removed: the edit previews it with "Remove" and no
+        // upload box on screen; "Remove" brings the upload box ("Upload
+        // File", "Drop files here to upload") and "Restore Original", which
+        // brings the preview back; "Remove" then "Save": the page and the
+        // summaries are text-only and the file is gone (Fields "Image";
+        // Rule 15).
         panel = await list.openEdit(CFP);
         await expect(panel.preview()).toHaveCount(1);
         await expect(panel.altTextInput()).toHaveValue(CFP_ALT);
@@ -578,9 +617,16 @@ test.describe('Announcements (U12)', () => {
         // T-omp-1: the edit opens with "Remove" alone; "Restore Original"
         // is offered only once the picture is removed (the run's snapshot).
         await expect(panel.restoreImageButton()).toHaveCount(0);
+        await panel.expectUploadBoxOffScreen();
         await panel.removeImageButton().click();
         await expect(panel.preview()).toHaveCount(0);
+        await panel.expectUploadBoxOnScreen();
         await expect(panel.restoreImageButton()).toBeVisible();
+        await panel.restoreImageButton().click();
+        await expect(panel.preview()).toHaveCount(1);
+        await expect(panel.altTextInput()).toHaveValue(CFP_ALT);
+        await panel.removeImageButton().click();
+        await expect(panel.preview()).toHaveCount(0);
         await panel.save();
         await pub.gotoView(tag, cfp.id);
         await expect(pub.heading()).toHaveText(CFP);

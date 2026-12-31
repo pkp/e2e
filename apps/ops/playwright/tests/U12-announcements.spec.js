@@ -14,16 +14,18 @@
  * Preprint Server Manager alone (no Editor or Production Editor group, and
  * no role can lose "Permit changes to Settings", Actors), the settings
  * sentence names "server news and events", the header's "Announcements"
- * item comes first, the control roles are the Moderator (the `sectionEditor`
+ * item comes right after "Home", the control roles are the Moderator (the `sectionEditor`
  * key), the Author and the Reader, and the stored picture lives under
  * `public/contexts/<id>/announcements/` (footnote s2).
  *
  * Deliberately NOT covered (register IDs; the spec's Coverage section
  * records everything else left out): A1, A3, A5, A6, A7, A8, A9, A10, A11,
- * A12, A13, A14, A15, A16, A17, A18, A19, A20, A22, OMP1, OMP2.
+ * A12, A13, A14, A15, A16, A17, A18, A19, A20, A22, A24, A25,
+ * A26, A27, A28, A29, OMP1.
  *
  * Seeding: scenario endpoints only, through the context passthroughs
- * `enableAnnouncements`, `numAnnouncementsHomepage`, `announcements[]` and
+ * `enableAnnouncements`, `numAnnouncementsHomepage`, `announcements[]`,
+ * `restrictSiteAccess` and
  * `context.supportedFormLocales` for the second form language
  * (scenarios.md "POST scenarios/context"); no settings screen is driven to
  * reach a given. Every scenario runs on a scratch server with throwaway
@@ -60,6 +62,7 @@ const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {expectNoticeTopRight} = require('../../../../shared/playwright/pages/SectionsPages.js');
+const {expectLoginPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {
     AnnouncementsSettingsTab,
     SideMenu,
@@ -163,6 +166,17 @@ test.describe('announcements', () => {
                 account(tag, 'rd', 'Rita', 'Reader', 'reader'),
             ],
         });
+        // The second server, closed to visitors, with a Reader of its own.
+        const closedTag = `${tag}c`;
+        const closed = await opsApi.createContext({
+            tag: closedTag,
+            restrictSiteAccess: true,
+            enableAnnouncements: true,
+            numAnnouncementsHomepage: 1,
+            announcements: [{title: 'Members only', descriptionShort: '<p>For members.</p>'}],
+            users: [account(closedTag, 'rd', 'Rosa', 'Reader', 'reader')],
+        });
+        const membersOnlyId = closed.announcements.find((a) => a.title === 'Members only').id;
         const page = await (await asUser(manager)).newPage();
         const visitor = await (await signedOut(browser, baseURL)).newPage();
         const publicList = new PublicAnnouncements(visitor, tag);
@@ -287,6 +301,36 @@ test.describe('announcements', () => {
         await expect(admin.tab('Announcement Types')).toBeVisible();
         await expect(admin.list().emptyMessage()).toBeVisible();
         await expect(admin.list().rows()).toHaveCount(0);
+
+        // The closed server, signed out: the Announcements page, the page
+        // of "Members only" and the home page each open the Login page
+        // instead (Actors row 4; Rule 17).
+        const closedList = new PublicAnnouncements(visitor, closedTag);
+        const closedView = new AnnouncementView(visitor, closedTag);
+        await expectLoginPage(visitor, closedList.url());
+        await expectLoginPage(visitor, closedView.url(membersOnlyId));
+        await expectLoginPage(visitor, `/index.php/${closedTag}`);
+
+        // The closed server, its Reader: the same three addresses show the
+        // summary, the announcement and the home page's block (Actors row
+        // 4; Rules 9–11).
+        const member = await (await asUser(`${closedTag}rd`)).newPage();
+        const memberList = new PublicAnnouncements(member, closedTag);
+        await memberList.goto();
+        await expect(memberList.heading()).toHaveText('Announcements');
+        await expect(memberList.articles()).toHaveCount(1);
+        await expect(memberList.summary('Members only').titleLink).toBeVisible();
+        const memberView = new AnnouncementView(member, closedTag);
+        await memberView.goto(membersOnlyId);
+        await expect(member).toHaveURL(new RegExp(`/announcement/view/${membersOnlyId}$`));
+        await expect(memberView.heading()).toHaveText('Members only');
+        await gotoHome(member, closedTag);
+        const memberHome = homeBlock(member);
+        await expect(memberHome.section).toBeVisible();
+        await expect(memberHome.heading).toHaveText('Announcements');
+        await expect(memberHome.articles).toHaveCount(1);
+        await expect(memberHome.first.titleLink).toHaveText('Members only');
+        await member.close();
 
         // Control: the Moderator, the Author and the Reader each get the
         // access-denied page at both addresses and have no "Announcements"
@@ -557,8 +601,10 @@ test.describe('announcements', () => {
         await publicList.goto();
         expect(await publicList.titles()).toEqual(['Workshop 2027', 'Call for papers']);
 
-        // The picture removed: the preview with "Remove"; "Restore Original"
-        // is offered once "Remove" is pressed and brings the preview back
+        // The picture removed: the preview with "Remove" and no upload box
+        // on screen; "Remove" brings the upload box ("Upload File", "Drop
+        // files here to upload") and "Restore Original", which brings the
+        // preview back
         // (T-ojs-1's sequence, the panel opening with "Remove" alone);
         // "Remove" then "Save" leaves the page and the summaries text-only
         // and deletes the file (Fields "Image"; Rule 15).
@@ -566,10 +612,11 @@ test.describe('announcements', () => {
         await expect(panel.preview()).toBeVisible();
         await expect(panel.altTextInput()).toHaveValue('Server logo');
         await expect(panel.removeButton()).toBeVisible();
-        await expect(panel.uploadFileButton()).toBeVisible();
         await expect(panel.restoreButton()).toHaveCount(0);
+        await panel.expectUploadBoxOffScreen();
         await panel.removeButton().click();
         await expect(panel.preview()).toHaveCount(0);
+        await panel.expectUploadBoxOnScreen();
         await expect(panel.restoreButton()).toBeVisible();
         await panel.restoreButton().click();
         await expect(panel.preview()).toBeVisible();

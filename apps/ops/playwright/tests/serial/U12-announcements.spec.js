@@ -66,6 +66,8 @@ const {
     gotoHome,
     expectNotFound,
     skipToAnnouncements,
+    headerMenuLink,
+    announcementsPageLinks,
 } = require('../../pages/AnnouncementsPages.js');
 
 const ANNOUNCEMENT_SETTING = 'notificationNewAnnouncement';
@@ -467,10 +469,24 @@ test.describe('announcements (queued email; the site)', () => {
             await expect(siteHome.first.titleLink).toHaveText('Site maintenance on Sunday');
             await expect(siteHome.first.summary).toContainText('Sunday morning.');
             await expect(skipToAnnouncements(visitor)).toHaveText('Skip to announcements');
+
+            // The way to the site's Announcements page: the site's home
+            // page has no link to it and its header no "Announcements" item
+            // ("Login" is there, the positive read); "Read More" in the
+            // block opens the announcement's page, whose breadcrumb carries
+            // the one link, and pressed it opens the page (Rule 16).
+            await expect(headerMenuLink(visitor, 'Login')).toHaveCount(1);
+            await expect(headerMenuLink(visitor, 'Announcements')).toHaveCount(0);
+            await expect(announcementsPageLinks(visitor)).toHaveCount(0);
             await siteHome.first.readMore.click();
             const siteView = new AnnouncementView(visitor, SITE);
             await expect(siteView.heading()).toHaveText('Site maintenance on Sunday');
             await expect(visitor).toHaveURL(new RegExp(`/${SITE}/(en/)?announcement/view/${siteId}$`));
+            await expect(announcementsPageLinks(visitor)).toHaveCount(1);
+            await siteView.announcementsCrumb().click();
+            await expect(visitor).toHaveURL(new RegExp(`/${SITE}/(en/)?announcement$`));
+            await expect(sitePublic.heading()).toHaveText('Announcements');
+            await expect(sitePublic.summary('Site maintenance on Sunday').titleLink).toBeVisible();
             const serverPublic = new PublicAnnouncements(visitor, tag);
             await serverPublic.goto();
             await expect(serverPublic.articles()).toHaveCount(0);

@@ -51,6 +51,7 @@ const {getEmail} = require('../../../../../shared/playwright/data/users.js');
 const NEW_ANNOUNCEMENT_ROW = 'New announcement.';
 const NEW_ANNOUNCEMENT_SETTING = 'notificationNewAnnouncement';
 const SITE = 'index';
+const SEEDED_PRESS = 'publicknowledge';
 const CFP = 'Call for papers';
 const CFP_SHORT = 'Deadline 1 June.';
 const CANCELLED = 'Cancelled meeting';
@@ -454,18 +455,43 @@ test.describe('Announcements (U12), queued email and the site', () => {
             await expect(pub.homeHeading()).toHaveText('Announcements');
             await expect(pub.homeFirst()).toContainText(SITE_TITLE_EDITED);
             await expect(pub.skipToAnnouncements()).toHaveText('Skip to announcements');
-            await pub.gotoList(SITE);
-            await pub.readMore(pub.summary(SITE_TITLE_EDITED)).click();
+
+            // The way to the site's Announcements page: the site's home
+            // page has no link to it and its header no "Announcements" item
+            // ("Login" is there, the positive read); "Read More" in the
+            // block opens the announcement's page, whose breadcrumb carries
+            // the one link, and pressed it opens the page (Rule 16).
+            await expect(pub.headerMenuLink('Login')).toHaveCount(1);
+            await expect(pub.headerMenuLink('Announcements')).toHaveCount(0);
+            await expect(pub.announcementsPageLinks()).toHaveCount(0);
+            await pub.readMore(pub.homeFirst()).click();
             await expect(visitor).toHaveURL(new RegExp(`/index/(en/)?announcement/view/${siteAnnouncement.id}$`));
             await expect(pub.heading()).toHaveText(SITE_TITLE_EDITED);
+            await expect(pub.announcementsPageLinks()).toHaveCount(1);
+            await pub.announcementsCrumb().click();
+            await expect(visitor).toHaveURL(/\/index\/(en\/)?announcement$/);
+            await expect(pub.heading()).toHaveText('Announcements');
+            await expect(pub.summary(SITE_TITLE_EDITED)).toHaveCount(1);
             await pub.gotoList(tag);
             await expect(pub.summary(NOTICE)).toHaveCount(1);
             await expect(pub.summary(SITE_TITLE_EDITED)).toHaveCount(0);
             await expect(visitor.getByText(SITE_TITLE_EDITED)).toHaveCount(0);
-            // The scratch press's home page is not read here: on a press
-            // with no "Display on Homepage" count it carries the site's
-            // block while the site's announcements are on (T-omp-2, a
-            // defect the suite stays silent on, PRINCIPLES M3).
+
+            // A press's home page: with the site's announcements still on,
+            // the scratch press's (announcements on, no "Display on
+            // Homepage" count) and the seeded press's (announcements off)
+            // have no announcements block and no "Skip to announcements";
+            // the other skip links are there, and the site's home page
+            // above showed both (Rules 1, 11).
+            for (const press of [tag, SEEDED_PRESS]) {
+                await pub.gotoHome(press);
+                await expect(visitor).toHaveURL(new RegExp(`/index\\.php/${press}(/en)?(/index)?$`));
+                await expect(pub.headerItem('Catalog')).toHaveCount(1);
+                await expect(pub.skipLinks()).toHaveText(['Skip to main content', 'Skip to main navigation menu', 'Skip to site footer']);
+                await expect(pub.homeBlock()).toHaveCount(0);
+                await expect(pub.skipToAnnouncements()).toHaveCount(0);
+                await expect(visitor.getByText(SITE_TITLE_EDITED)).toHaveCount(0);
+            }
 
             // No email: after the jobs, the mail catcher holds the press
             // announcement's email for the Site Administrator and none

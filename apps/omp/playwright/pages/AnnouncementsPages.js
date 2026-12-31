@@ -191,7 +191,14 @@ class AnnouncementSettingsForm {
 
     /** Press "Save" and wait for the "Saved" status (patterns.md pitfall 14). */
     async save() {
+        // "Saved" stays about five seconds, so a second save in a row would
+        // pass on the first one's: the save's own answer is awaited too.
+        const saved = this.page.waitForResponse(
+            (r) => /\/api\/v1\/(site|contexts\/\d+)$/.test(r.url()) && r.request().method() === 'POST' && r.ok(),
+            {timeout: T}
+        );
         await this.saveButton().click();
+        await saved;
         await expect(this.root.locator('[role="status"]').filter({hasText: 'Saved'})).toBeVisible({timeout: T});
     }
 
@@ -719,6 +726,41 @@ exports.AnnouncementPanel = class AnnouncementPanel {
         return this.imageField().getByRole('button', {name: 'Upload File', exact: true});
     }
 
+    /** The upload box (the drop area with "Drop files here to upload", and "Upload File"); it stays in the page while a picture is previewed. */
+    uploadBox() {
+        return this.imageField().locator('.pkpFormField--upload__control > div').filter({has: this.page.locator('.pkpFormField--upload__uploadActions')});
+    }
+
+    /**
+     * The upload box is off the screen: while a picture is previewed its
+     * wrapper shrinks to one pixel for screen readers (`-screenReader`),
+     * so its size is read, never the texts' presence (footnote s2).
+     */
+    async expectUploadBoxOffScreen() {
+        await expect(this.uploadBox()).toHaveCount(1);
+        await expect
+            .poll(async () => {
+                const box = await this.uploadBox().boundingBox();
+                return !!box && box.width <= 1 && box.height <= 1;
+            }, {message: 'the upload box is one pixel wide and high', timeout: T})
+            .toBe(true);
+    }
+
+    /** The upload box is on the screen, with "Drop files here to upload" and "Upload File" inside it. */
+    async expectUploadBoxOnScreen() {
+        const parts = [this.uploadBox().getByText('Drop files here to upload', {exact: true}), this.uploadFileButton()];
+        for (const part of parts) {
+            await expect(part).toBeVisible({timeout: T});
+        }
+        await expect
+            .poll(async () => {
+                const box = await this.uploadBox().boundingBox();
+                const inner = await Promise.all(parts.map((part) => part.boundingBox()));
+                return !!box && inner.every((b) => !!b && b.width > 1 && b.x >= box.x && b.x + b.width <= box.x + box.width + 1 && b.y + b.height <= box.y + box.height + 1);
+            }, {message: 'the upload box holds its two parts at their full size', timeout: T})
+            .toBe(true);
+    }
+
     /** The preview picture. */
     preview() {
         return this.imageField().locator('.pkpFormField--upload__preview img');
@@ -1020,6 +1062,16 @@ exports.PublicAnnouncements = class PublicAnnouncements {
         return this.page.locator('#navigationPrimary > li > :is(a, button)').filter({hasText: new RegExp(`^\\s*${name}\\s*$`)});
     }
 
+    /** The header's menu links by their text (the site's own header has no primary menu, only the user menu). */
+    headerMenuLink(name) {
+        return this.page.locator('header .pkp_site_nav_menu a').filter({hasText: new RegExp(`^\\s*${name}\\s*$`)});
+    }
+
+    /** Every link to the Announcements page itself (its address ends there; an announcement's page has a number after it). */
+    announcementsPageLinks() {
+        return this.page.locator('a[href$="/announcement"]');
+    }
+
     /** The page's skip links. */
     skipLinks() {
         return this.page.locator('.cmp_skip_to_content a');
@@ -1035,6 +1087,11 @@ exports.PublicAnnouncements = class PublicAnnouncements {
     /** The breadcrumb trail, as one string. */
     breadcrumbs() {
         return this.page.locator('.cmp_breadcrumbs, .cmp_breadcrumbs_announcement').first();
+    }
+
+    /** The "Announcements" link in the breadcrumb of an announcement's page. */
+    announcementsCrumb() {
+        return this.breadcrumbs().getByRole('link', {name: 'Announcements', exact: true});
     }
 
     /** The page's heading ("Announcements", or the announcement's title). */
