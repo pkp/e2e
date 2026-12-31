@@ -104,6 +104,40 @@ exports.SearchPage = class SearchPage extends BasePage {
         return this.page.locator('header').getByRole('link', {name: 'Search', exact: true});
     }
 
+    /** The header's menu button, there only in a window narrower than 992 px (Rule 1). */
+    menuButton() {
+        return this.page.locator('header').getByRole('button', {name: 'Open Menu', exact: true});
+    }
+
+    /** The header's two menus, folded behind the menu button in a narrow window: the primary one and the user one. */
+    menus() {
+        return this.page.locator('header').locator('#navigationPrimary, #navigationUser');
+    }
+
+    /**
+     * The header of a page just opened in a narrow window: the menu button
+     * shows, "Search" and the menus do not. "Search" is in the markup all
+     * along, so this reads whether it shows (Rule 1).
+     */
+    async expectSearchFolded() {
+        await this.stylesApplied();
+        await expect(this.menuButton()).toBeVisible();
+        await expect(this.menus()).toHaveCount(2);
+        for (const menu of await this.menus().all()) {
+            await expect(menu).toBeHidden();
+        }
+        await expect(this.headerSearchLink()).toBeHidden();
+    }
+
+    /** Press the menu button: "Search" shows with the menus. */
+    async openMenus() {
+        await this.menuButton().click();
+        for (const menu of await this.menus().all()) {
+            await expect(menu).toBeVisible();
+        }
+        await expect(this.headerSearchLink()).toBeVisible();
+    }
+
     /** Press the header's "Search" link and wait for the page. */
     async openFromHeader() {
         await this.headerSearchLink().click();
@@ -389,6 +423,14 @@ exports.SearchPage = class SearchPage extends BasePage {
      */
     async expectPageNumbers(numbers) {
         await expect(this.pagination().locator('strong, a').filter({hasText: /^\s*\d+\s*$/})).toHaveText(numbers.map(String));
+    }
+
+    /**
+     * What stands under the list after the "{from} - {to} of {total} items"
+     * line, in order: every page link and the current page's plain number.
+     */
+    pageEntries() {
+        return this.pagination().locator('a, strong');
     }
 
     /** Follow a page link and wait for the new page. */

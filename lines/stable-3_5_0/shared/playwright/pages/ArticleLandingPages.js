@@ -72,7 +72,7 @@
 const fs = require('fs');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
-const {waitForJQueryIdle} = require('../support/legacy.js');
+const {waitForJQueryIdle, waitForLegacyFormSettled} = require('../support/legacy.js');
 const {captureDownload} = require('./SubmissionFilesPages.js');
 const {landingReferences} = require('./CitationsPages.js');
 
@@ -880,6 +880,70 @@ exports.GalleyReaderPage = class GalleyReaderPage extends BasePage {
 };
 
 // ---------------------------------------------------------------------------
+// The eLife Lens page an XML galley opens {OJS} (Rule 11)
+// ---------------------------------------------------------------------------
+
+/**
+ * Lens empties the page and draws itself in its place (`#main` over the
+ * whole window): the article's text in the left panel, the tabs and what
+ * they open in the right one.
+ */
+exports.LensReaderPage = class LensReaderPage extends BasePage {
+    /** The whole reader. */
+    reader() {
+        return this.page.locator('#main > .lens-article');
+    }
+
+    /** The article's text (the left panel). */
+    articleText() {
+        return this.reader().locator('.panel.document');
+    }
+
+    /** The right panel: the tabs and what the pressed one shows. */
+    sidePanel() {
+        return this.reader().locator('.resources');
+    }
+
+    /** A tab at the right by its words ("Contents", "Info"). */
+    tab(name) {
+        return this.reader().locator('a.context-toggle').filter({hasText: whole(name)});
+    }
+
+    /** The journal's own header, which the default theme puts on its pages. */
+    journalHeader() {
+        return this.page.locator('header.pkp_structure_head');
+    }
+
+    /**
+     * Where the reader's parts stand, in rounded window pixels:
+     * `{window, reader}` as `{left, top, right, bottom}` and `{text, tabs}`
+     * as `{left, right}`, `tabs` spanning "Contents" to "Info". Waits for
+     * Lens's own stylesheet, which its script adds to the page, by the two
+     * panels standing side by side (patterns.md parallel lesson 16).
+     */
+    async placement() {
+        await expect(this.tab('Info')).toBeVisible({timeout: T});
+        const read = async (/** @type {import('@playwright/test').Locator} */ locator) =>
+            locator.evaluate((el) => {
+                const r = el.getBoundingClientRect();
+                return {left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom)};
+            });
+        await expect
+            .poll(async () => (await read(this.sidePanel())).left, {timeout: T})
+            .toBeGreaterThan(0);
+        const text = await read(this.articleText());
+        const contents = await read(this.tab('Contents'));
+        const info = await read(this.tab('Info'));
+        return {
+            window: await this.page.evaluate(() => ({left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight})),
+            reader: await read(this.reader()),
+            text: {left: text.left, right: text.right},
+            tabs: {left: Math.min(contents.left, info.left), right: Math.max(contents.right, info.right)},
+        };
+    }
+};
+
+// ---------------------------------------------------------------------------
 // Settings › Website › "Plugins": "Citation Style Language" (Settings
 // bullets 4, 5; Fields, the settings window)
 // ---------------------------------------------------------------------------
@@ -1185,6 +1249,23 @@ exports.PublicationFactsSettings = class PublicationFactsSettings extends export
         await answered;
         await waitForJQueryIdle(this.page);
         await expect(this.form()).toBeVisible({timeout: T});
+    }
+
+    /** The message under the society's "URL" box. */
+    societyUrlError() {
+        return this.form().locator('label.error[for^="academicSocietyUrl"]');
+    }
+
+    /** The "Google Scholar" box. */
+    scholarBox() {
+        return this.form().locator('input[name="includeScholar"]');
+    }
+
+    /** "OK" on a society "URL" that is no web address: waits for the message under the box, the window open. */
+    async pressOkRefused() {
+        await this.okButton().click();
+        await expect(this.societyUrlError()).toBeVisible({timeout: T});
+        await waitForLegacyFormSettled(this.page, this.form());
     }
 };
 
