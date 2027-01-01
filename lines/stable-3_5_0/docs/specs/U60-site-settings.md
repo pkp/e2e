@@ -549,13 +549,16 @@ journals with throwaway accounts. <sup>s</sup>
    - **The page**: open Administration › "Site Settings": the page is
      headed "Site Settings". Its tabs across the top are "Site Setup",
      "Appearance", "Announcements" and "Plugins". "Site Setup" has the
-     side tabs "Settings", "Security", "Information", "Languages",
-     "Navigation", "Highlights", "Bulk Emails", "Statistics" and "ORCID";
-     "Appearance" has "Theme" and "Setup"; "Announcements" has
-     "Settings", "Announcements" and "Announcement Types"; "Plugins" has
-     "Installed Plugins" and "Plugin Gallery" (Rule 1).
-   - **A reload**: open "Site Setup" › "Security" and reload the page:
-     "Security" opens again (Rule 1).
+     side tabs "Settings", "Information", "Languages", "Navigation",
+     "Highlights", "Bulk Emails", "Statistics" and "ORCID"; "Appearance"
+     has "Theme" and "Setup"; "Announcements" has "Settings",
+     "Announcements" and "Announcement Types"; "Plugins" has "Installed
+     Plugins" and "Plugin Gallery" (Rule 1).
+   - **A reload**: open "Site Setup" › "Information" and reload the page:
+     "Information" opens again (Rule 1).
+   - **Back to "Site Setup" from another tab**: press "Appearance", then
+     "Site Setup": "Information", the side tab left open there, shows.
+     Reload the page: "Settings" opens (Rule 1).
    - **A journal's path in the address**: in the page's address, put the
      scratch journal's path in place of "index" and open it: the
      access-denied page "Access denied." (Rule 3).
@@ -586,13 +589,15 @@ journals with throwaway accounts. <sup>s</sup>
      plain text, and the browser tab reads "Site Settings | Open Journal
      Systems" (Rule 7).
    - **Refused while empty**: open "Site Setup" › "Settings", choose the
-     scratch journal under "Journal redirect" and press "Save": "This
-     field is required." shows under "Site Name", and beside "Save"
-     "Please correct one error. Go to Site Name: This field is required.
-     Jump to next error". Reload the page: "Journal redirect" is blank
-     (Rules 4a, 6).
+     scratch journal under "Journal redirect" ("Press redirect", "Server
+     redirect") and press "Save": "This field is required." shows under
+     "Site Name", and beside "Save" stand "Please correct one error." and
+     the button "Jump to next error". Reload the page: "Journal redirect"
+     is blank (Rules 4a, 6).
    - **Saved**: type Harbour Scholarly Site in "Site Name" and press
-     "Save": "Saved" shows beside the button (Rule 4).
+     "Save": "Saved" shows beside the button, and the editorial header
+     still reads "Open Journal Systems" ("Open Monograph Press", "Open
+     Preprint Systems") (Rules 4, 7).
    - **The site's home page**: open it again: the browser tab's title
      and the heading for screen readers read "Harbour Scholarly Site",
      and the header shows "Harbour Scholarly Site" as a link to the
@@ -601,7 +606,10 @@ journals with throwaway accounts. <sup>s</sup>
      Settings" again: the editorial header shows "Harbour Scholarly Site"
      as a link to the site's home page, and the browser tab reads "Site
      Settings | Harbour Scholarly Site" (Rule 7).
-   - **Emptied**: on "Site Setup" › "Settings", clear "Site Name" and
+   - **The Profile page**: open the site's address with "user/profile"
+     after it: the Profile page opens, its editorial header showing
+     "Harbour Scholarly Site" as a link to the site's home page (Rule 7).
+   - **Emptied**: open "Site Setup" › "Settings" again, clear "Site Name" and
      press "Save": "This field is required." shows under it. Reload the
      page: "Site Name" reads Harbour Scholarly Site (Rules 4a, 6).
    - **Control**: open the scratch journal's home page: its header shows
@@ -610,13 +618,13 @@ journals with throwaway accounts. <sup>s</sup>
 
 3. **"Journal redirect"**
 
-   Given: Site Administrator, on a site with a Site Name hosting a
-   scratch journal enabled publicly, with a throwaway Reader, and a
-   second scratch journal not enabled publicly, with a visitor signed out
-   in a second browser.
+   Given: Site Administrator, on a site with a Site Name hosting the
+   seeded journal and three scratch journals, the first and the third
+   enabled publicly and the second not, with a throwaway Reader of the
+   first and two visitors, signed out in a second and a third browser.
 
-   - **Before**: the visitor opens the site's address: the site's home
-     page, with its list of journals (Rule 8).
+   - **Before**: the visitor in the second browser opens the site's
+     address: the site's home page, with its list of journals (Rule 8).
    - **The list**: open "Site Setup" › "Settings": "Journal redirect"
      ("Press redirect", "Server redirect") is blank, with no choice
      selected, under the description "Requests to the main site will be
@@ -634,31 +642,53 @@ journals with throwaway accounts. <sup>s</sup>
    - **Blank again**: the Site Administrator chooses the blank first
      choice and presses "Save": "Saved". The Reader opens the site's
      address: the site's home page, with its list of journals (Rule 8).
+   - **A chosen journal taken off the site**: the Site Administrator
+     chooses the third scratch journal under "Journal redirect" and
+     presses "Save": "Saved". They open Administration › "Hosted
+     Journals" ("Hosted Presses", "Hosted Servers"), the third scratch
+     journal's row, the arrow at its start, then "Edit", untick "Enable
+     this journal to appear publicly on the site" ("Enable this press…",
+     "Enable this preprint server…") and press "Save": "Saved". The
+     visitor in the third browser opens the site's address: the third
+     scratch journal's Login page opens. The Reader, who has no role in
+     that journal, opens the site's address: the third scratch journal's
+     home page opens (Rule 8b;
+     [Hosted journals](U59-hosted-journals.md), Rule 11).
+   - **That redirect ended**: the Site Administrator opens "Site Setup" ›
+     "Settings". "Journal redirect" already reads blank while the redirect
+     holds ⚠ [A17](#a17), so they open the list, choose its blank first
+     choice and press "Save": "Saved". The visitor in the third browser
+     opens the site's address: the site's home page, with its list of
+     journals (Rule 8c).
    - **Control**: the "Journal redirect" list offers the first scratch
      journal and not the second, which is not enabled publicly (Fields).
      <sup>s</sup>
 
-4. **The password rules**
+4. **The minimum password length**
 
-   Given: Site Administrator, at a fresh installation's password rules (a
-   minimum of 6 characters, no compromised-password check), on a site
-   hosting a scratch journal, with the throwaway account Quinn Ashdown,
-   whose password Kq7vz2 has six characters, signed out in a second
-   browser, a third browser signed out, and the internet reachable.
+   Given: Site Administrator, on a site with a Site Name and a minimum of
+   6 characters (a fresh installation's), hosting a scratch journal, with
+   the throwaway account Quinn Ashdown, whose password Kq7vz2 has six
+   characters, signed out in a second browser, and a third browser signed
+   out.
 
-   - **Numbers refused**: open "Site Setup" › "Security", type 3 in
+   - **Numbers refused**: open "Site Setup" › "Settings", type 3 in
      "Minimum password length (characters)" and press "Save": "This must
-     be at least 4." shows under the box, beside "Save" "Please correct
-     one error. Go to Minimum password length (characters): This must be
-     at least 4. Jump to next error", and at the top of the page "The form
-     was not saved because 1 error(s) were encountered. Please correct
-     these errors and try again." Type 4.5 and press "Save": "This is not
-     a valid integer." Clear the box and press "Save": "This field is
-     required." (Fields; Rule 4a).
+     be at least 4." shows under the box, beside "Save" stand "Please
+     correct one error." and the button "Jump to next error", and at the
+     top of the page "The form was not saved because 1 error(s) were
+     encountered. Please correct these errors and try again." Type 4.5 and
+     press "Save": "This is not a valid integer." Clear the box and press
+     "Save": "This field is required." (Fields; Rule 4a).
+   - **An empty number, sent directly**: the page sends nothing while the
+     box is empty, so from the Site Administrator's browser, with their
+     own session, send the save "Site Setup" › "Settings" sends, with
+     nothing in "Minimum password length (characters)": it is refused.
+     Reload the page: the box reads 6 (Rules 4a, 22). <sup>s</sup>
    - **8 saved**: type 8 in the box and press "Save": "Saved" (Rule 4).
-   - **A password chosen before**: Quinn signs in with Kq7vz2: she is
+   - **A password chosen before**: Quinn signs in with Kq7vz2: Quinn is
      signed in (Rule 10).
-   - **Too short**: Quinn opens Profile › Password, types Kq7vz2 as her
+   - **Too short**: Quinn opens Profile › "Password", types Kq7vz2 as the
      current password and abcdefg as the new one, in both of its boxes,
      and saves: "The password must be at least 8 characters." (Rule 10).
    - **"Add User"**: the Site Administrator opens Administration ›
@@ -688,62 +718,66 @@ journals with throwaway accounts. <sup>s</sup>
      must be at least 8 characters." Type Edited12 in both boxes and
      press "OK": "User edited." (Rule 10;
      [Users management](U53-users-management.md), Rule 24).
-   - **A leaked password**: the Site Administrator opens Site Settings ›
-     "Site Setup" › "Security" again, ticks "Check passwords against
-     compromised password databases" and presses "Save": "Saved". On
-     Profile › Password, Quinn types qwerty123456 as the new password, in both
-     boxes, and saves: "This password has appeared in data leaks. Please
-     choose a different, strong password." (Rule 11).
-   - **Control**: the Site Administrator unticks the box, types 6 in
-     "Minimum password length (characters)" and presses "Save": "Saved";
-     Profile › Password now accepts Quinn's qwerty123456 (Rules 10, 11).
-     <sup>s</sup>
+   - **A leaked password**: on Profile › "Password", Quinn types Kq7vz2
+     as the current password and qwerty123456, a password known from data
+     leaks, as the new one, in both of its boxes, and saves: "Your changes
+     have been saved." (Rule 11; [User profile](U03-user-profile.md),
+     Rule 10b).
+   - **Control**: the Site Administrator opens Site Settings › "Site
+     Setup" › "Settings" again, types 6 in "Minimum password length
+     (characters)" and presses "Save": "Saved". On Profile › "Password",
+     Quinn types qwerty123456 as the current password and abcdefg, refused
+     before, as the new one, in both of its boxes, and saves: "Your
+     changes have been saved." (Rule 10). <sup>s</sup>
 
-5. **Rate limiting**
+5. **No limit on failed sign-ins or reset requests**
 
-   Given: Site Administrator, with rate limiting off (a fresh
-   installation's state) and the throwaway accounts Rui Tanaka and Nova
-   Reyes, signed out in a second browser.
+   Given: Site Administrator, and the throwaway account Rui Tanaka of a
+   scratch journal, signed out in a second browser.
 
-   - **The boxes**: open "Site Setup" › "Security" and tick "Enable rate
-     limiting": "Maximum attempts" shows 5 and "Lockout duration
-     (seconds)" 300. Untick it: both boxes are gone. Tick it again (Rule
-     12).
-   - **Numbers refused**: type 0 in "Maximum attempts" and 59 in
-     "Lockout duration (seconds)" and press "Save": "This must be at
-     least 1." and "This must be at least 60." show under them (Fields;
-     Rule 4a).
-   - **Both emptied**: clear both boxes and press "Save": "Saved". Reload
-     the page and open "Security": "Enable rate limiting" is ticked, and
-     the boxes read 5 and 300 (Rule 12).
-   - **The lockout**: type 2 in "Maximum attempts" and 60 in "Lockout
-     duration (seconds)" and press "Save": "Saved". In the second
-     browser, sign in as Rui twice with the password wrong-password, then
-     with his own: each time the Login page shows again with its refusal
-     and Rui is not signed in (Rule 12a; what the page says:
-     [Login & sessions](U01-login-and-sessions.md)).
-   - **Control**: in the same browser, Nova signs in with her own
-     password: she is signed in, since the lockout holds Rui's account
-     alone (Rule 12a). <sup>s</sup>
+   - **The tab "Settings"**: open "Site Setup" › "Settings": its fields
+     are "Site Name", "Journal redirect" ("Press redirect", "Server
+     redirect"), "Minimum password length (characters)" and "Reviewer
+     statistics"; none limits failed sign-ins or password-reset requests,
+     and none checks for leaked passwords (Fields; Rules 11, 12).
+   - **Six reset requests**: in the second browser, press "Forgot your
+     password?" on the site's Login page, type Rui's email address in
+     "Registered user's email" and submit it; do this six times in a row:
+     six emails "Password Reset Confirmation" arrive for Rui (Rule 12a;
+     [Login & sessions](U01-login-and-sessions.md), Rule 7).
+   - **Six failed sign-ins**: on the site's Login page, sign in as Rui
+     with the password wrong-password, six times in a row: each time the
+     page answers "Invalid username/email or password. Please try again."
+     and Rui is not signed in (Rule 12a;
+     [Login & sessions](U01-login-and-sessions.md), Rule 2).
+   - **Control**: straight after the sixth, sign in as Rui with Rui's own
+     password: Rui is signed in (Rule 12a). <sup>s</sup>
 
 6. **The site's information**
 
    Given: Site Administrator, on a site hosting a scratch journal with
-   the throwaway account Quinn Ashdown, the principal contact as installed
+   the throwaway Reader Quinn Ashdown, the principal contact as installed
    (the application's name and the address typed at installation), no
-   "About the Site" and no "Privacy Statement", and a visitor signed out
-   in a second browser.
+   "About the Site" and no "Privacy Statement", a visitor signed out in a
+   second browser, and Quinn signed in in a third.
 
    - **Refused**: open "Site Setup" › "Information", clear "Name of
      principal contact" and press "Save": "This field is required." shows
      under it. Type Site Help Desk in it and not-an-address in "Email of
      principal contact", and press "Save": "This is not a valid email
-     address." shows under the address, beside "Save" "Please correct one
-     error. Go to Email of principal contact: This is not a valid email
-     address. Jump to next error", and at the top of the page "The form
-     was not saved because 1 error(s) were encountered. Please correct
-     these errors and try again." Reload the page and open "Information":
-     the contact reads as installed (Fields; Rule 4a).
+     address." shows under the address, beside "Save" stand "Please
+     correct one error." and the button "Jump to next error", and at the
+     top of the page "The form was not saved because 1 error(s) were
+     encountered. Please correct these errors and try again." Reload the
+     page and open "Information": the contact reads as installed (Fields;
+     Rule 4a).
+   - **Refused in a closed language**: press "French" at the top of the
+     form: the French boxes open. Type not-an-address in the French "Email
+     of principal contact", press "French" again, which closes them, and
+     press "Save": the same line, button and page notice show, and no
+     message stands under any box. Press "Jump to next error": the French
+     boxes open, with "This is not a valid email address." under the
+     French address (Rule 4b). Reload the page and open "Information".
    - **Saved**: type Welcome to the test site. in "About the Site", Site
      Help Desk in "Name of principal contact", helpdesk@mail.test in
      "Email of principal contact" and We keep your data private. in
@@ -754,7 +788,7 @@ journals with throwaway accounts. <sup>s</sup>
      with "about" after it: the Login page. The Site Administrator opens
      the same address: the access-denied page "You cannot call this
      operation without a context (press, journal, conference, etc)."
-     (Rule 13).
+     Quinn opens it: the same page (Rule 13).
    - **The privacy statement**: the visitor opens the site's Register
      page: it asks the visitor to agree to the site's privacy statement.
      The visitor opens the site's Privacy Statement page (a journal's
@@ -764,11 +798,21 @@ journals with throwaway accounts. <sup>s</sup>
      password?" on the site's Login page and asks for a reset of Quinn's
      email address: the email arrives from Site Help Desk at
      helpdesk@mail.test (Rule 14).
-   - **Control**: the Site Administrator clears "About the Site" and
-     "Privacy Statement", types back the name and address the contact
-     held, and presses "Save": "Saved"; the visitor's reloaded site home
-     page has no text above the list of journals, and the site's Privacy
-     Statement page answers "404 Not Found" (Rules 13, 15). <sup>s</sup>
+   - **The same email, asked for in French**: the Site Administrator
+     opens "Information" again, presses "French", types Soutien du site in
+     the French "Name of principal contact" and soutien@mail.test in the
+     French "Email of principal contact", and presses "Save": "Saved". The
+     visitor opens the site's address with "fr_CA/login/lostPassword"
+     after it, the French page that asks for the account's email address,
+     and asks for a reset of Quinn's: the email arrives from Soutien du
+     site at soutien@mail.test (Rule 14).
+   - **Control**: the Site Administrator clears "About the Site",
+     "Privacy Statement" and the French "Email of principal contact",
+     types back the English and French names and the English address the
+     contact held, and presses "Save": "Saved"; the visitor's reloaded
+     site home page has no text above the list of journals, and the site's
+     Privacy Statement page answers "404 Not Found" (Rules 13, 15).
+     <sup>s</sup>
 
 7. **Bulk email for a journal**
 
@@ -818,17 +862,22 @@ journals with throwaway accounts. <sup>s</sup>
    Given: Site Administrator, on a site with no Site Name, "Logo", "Page
    Footer" or "Sidebar" block (a fresh installation's state) hosting a
    scratch journal, a visitor signed out in a second browser, and the
-   file "logo.png", a PNG picture.
+   file "logo.png", a PNG picture of 1600 × 160 pixels.
 
    - **Set**: open "Appearance" › "Setup", upload logo.png under "Logo"
      and type Site logo in its "Alternate text", type Hosted by the test
      site. in "Page Footer", tick "Language Toggle Block" under
      "Sidebar", and press "Save": "Saved" (Rules 4, 18–20).
    - **The site's pages**: the visitor opens the site's home page, then
-     its Login page: on both, the header shows the logo, described "Site
-     logo", as a link to the site's home page; "Hosted by the test site."
-     stands at the foot; and the language block stands in the sidebar
-     (Rules 18–20).
+     its Login page: on both, the header shows the logo, scaled down to 80
+     pixels high and described "Site logo", as a link to the site's home
+     page; "Hosted by the test site." stands at the foot; and the language
+     block stands in the sidebar (Rules 18–20).
+   - **The Administration screens**: the Site Administrator opens
+     Administration: the editorial header reads "Open Journal Systems"
+     ("Open Monograph Press", "Open Preprint Systems") as plain text, with
+     no logo, and the page has neither "Hosted by the test site." at its
+     foot nor the language block (Rules 7, 18–20).
    - **A journal's pages**: the visitor opens the scratch journal's home
      page: its header shows the journal's own name, not the logo, and
      "Hosted by the test site." is not at its foot (Rules 18, 19).
@@ -836,11 +885,12 @@ journals with throwaway accounts. <sup>s</sup>
      and chooses French in the language block: the same logo, described
      "Site logo", and "Hosted by the test site." show, though their
      French boxes are empty (Rule 5).
-   - **Control**: the Site Administrator presses "Remove" under "Logo",
-     clears "Page Footer", unticks "Language Toggle Block" and presses
-     "Save": "Saved"; the visitor's reloaded site home page shows the
-     application's own logo in the header, no "Hosted by the test site."
-     and no language block (Rules 7, 18–20). <sup>s</sup>
+   - **Control**: the Site Administrator opens "Appearance" › "Setup"
+     again, presses "Remove" under "Logo", clears "Page Footer", unticks
+     "Language Toggle Block" and presses "Save": "Saved"; the visitor's
+     reloaded site home page shows the application's own logo in the
+     header, no "Hosted by the test site." and no language block (Rules 7,
+     18–20). <sup>s</sup>
 
 10. **"Reviewer statistics"** {OJS OMP}
 
@@ -893,36 +943,20 @@ journals with throwaway accounts. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - "Site Setup" pressed from another top tab showing the side tab left open
-    there, and a reload then opening "Settings" (Rule 1) [other 2027-01-01]
-  - a bad address in a language whose boxes are closed showing no message
-    until "Jump to next error" opens them (Rule 4b) [other 2027-01-01]
-  - the Site Name in the editorial header of the Profile page opened at the
-    site's address, and on the page it is saved on only from the next load
-    (Rule 7) [other 2027-01-01]
-  - a signed-in account at the site's address, under a redirect to a journal
-    taken off the site, landing on that journal's home page where a visitor
-    gets its Login page (Rule 8b) [other 2027-01-01]
-  - the blank first choice ending a redirect to a journal taken off the site
-    (Rule 8c) [other 2027-01-01]
-  - the site's About address giving a Reader the page it gives the Site
-    Administrator (Rule 13) [other 2027-01-01]
-  - a password reset asked for on a French page coming from the French name
-    and address (Rule 14) [other 2027-01-01]
-  - the Administration pages without the site's "Logo", "Page Footer" and
-    "Sidebar", their header keeping the Site Name as text (Rules 18–20)
-    [other 2027-01-01]
-  - a "Logo" taller than 80 pixels scaled down to that height (Rule 18)
-    [other 2027-01-01]
-  - the site's own save request refusing an empty minimum password length
-    (Rule 22) [other 2027-01-01]
 - **Rarely met**:
+  - a journal whose own primary language is not the page's, listed under
+    "Bulk Emails" by its name in its own language (Rule 16)
   - the raw codes of a press's and a preprint server's French tabs, texts
     the translators have yet to enter (Rule 23)
 - **Nothing new to test**:
   - the minimum password length on the Register page, a password reset
-    and an invitation's acceptance, as on Profile › Password (Rule 10)
+    and an invitation's acceptance, as on Profile › "Password" in
+    scenario 4 (Rule 10)
+  - a leaked password accepted on the other screens of Rule 10, as on
+    Profile › "Password" in scenario 4 (Rule 11)
+  - an email asked for on a French page while the French contact is empty,
+    sent from the English one, the fallback the French pages of scenario 9
+    show (Rules 5, 14)
   - the principal contact as the sender of the "Validate Your Account"
     email of a registration on the site's Register page, and as the
     site-wide harvesting address's "Admin Email" (Rule 14)
@@ -966,7 +1000,8 @@ Left out of the scenarios above, by reason:
     Rule 10a)
   - A16 (a minimum of 33 or more leaving nobody able to register; Rule
     10a)
-  - A17 ("Save" keeping a redirect the list shows as blank; Rule 8c)
+  - A17 ("Save" keeping a redirect the list shows as blank; Rule 8c;
+    scenario 3 passes it)
   - A18 (the site's "Privacy Statement" not shown during author
     submission; Rule 15)
   - A19 (the "Site style sheet" loaded after a journal's own; Rule 21)
@@ -980,12 +1015,16 @@ Left out of the scenarios above, by reason:
   - a site with no journals showing every tab (Rule 2)
   - no journal enabled publicly, the site's address taking the Site
     Administrator to "Hosted Journals" (Rule 8)
+  - a redirect to a journal taken off the site while only one other
+    journal, or none, is enabled publicly (Rule 8b)
   - another theme chosen for the site, "Default Theme" being the only one
     a stock installation offers, and the list with nothing chosen while
     the site's theme is unticked (Rule 17; Fields, "Theme")
 - **Owned by another feature**:
   - a journal unticked under "Bulk Emails" losing its "Notify" tab
     (Rule 16; *[Notify users](U55-notify-users.md)*, scenario 5)
+  - a "Logo" saved without "Alternate text" (Rule 18;
+    *[Appearance & theming](U10-appearance-and-theming.md#a2)*, its A2)
   - the "Sidebar" order and a block whose plugin is disabled (Rule 20;
     *[Appearance & theming](U10-appearance-and-theming.md)*, scenario 4)
   - the side tabs Rule 1's table gives to other features (Rule 1; the
@@ -1769,54 +1808,67 @@ with throwaway `users[]` (password the username twice unless `password`
 gives one; email `<username>@mail.test`); a scratch context beside
 `publicknowledge` is what makes the site's address open the site's home
 page. "Site Name" is set with `pkpApi.setSite({title: …})` where a given
-holds one (scenarios 3 and 10: the "Settings" tab refuses every save
+holds one (scenarios 3, 4 and 10: the "Settings" tab refuses every save
 without it, A1) and put back with `pkpApi.setSite({title: ""})`, the
-install state no screen returns to (scenarios 2, 3, 10); every other
-field is put back through the site's own save as `admin` (`PUT
-index/api/v1/site`, `PUT index/api/v1/site/theme`). The site's addresses:
-home `index/index`, Login `index/login`, About `index/about`, Privacy
-Statement `index/about/privacy`, Site Settings `index/admin/settings`.
-Scenario 1: one context with a `manager`; the direct save is the
-"Settings" tab's own request, a `POST index/api/v1/site` with
-`X-Http-Method-Override: PUT` and the tab's form body
-(`title[en]=Not the site&title[fr_CA]=&redirectContextId=&disableSharedReviewerStatistics=false`),
+install state no screen returns to (scenarios 2, 3, 4, 10); every other
+field is put back through the site's own save as `admin`
+(`PUT index/api/v1/site`, `PUT index/api/v1/site/theme`). The site's
+addresses: home `index/index`, Login `index/login`, About `index/about`,
+Privacy Statement `index/about/privacy`, Profile `index/user/profile`,
+Site Settings `index/admin/settings`. Scenario 1: one context with a
+`manager`; the direct save is the "Settings" tab's own request, a
+`POST index/api/v1/site` with `X-Http-Method-Override: PUT` and the
+tab's form body
+(`title[en]=Not the site&title[fr_CA]=&redirectContextId=&minPasswordLength=6&disableSharedReviewerStatistics=false`),
 sent with the Journal Manager's session and the CSRF token of their own
-Dashboard (`pkp.currentUser.csrfToken`), the one request of this spec no
-screen sends as that account (fn-l). Test run 2026-09-26 (Actors row 3,
-Rule 22; scenario 1; all three apps): it answered 401
-`user.authorization.roleBasedAccessDenied` ("The current role does not
-have access to this operation."), a JSON body `{title: {en: "Not the
-site"}}` got the same answer on OJS, and the Site Name read back empty
-as the Site Administrator; the suites assert a 4xx refusal and the empty
-Site Name. Scenario 3: the first context with a `reader`, the second
-with `context.enabled: false`. Scenario 4: Quinn Ashdown, `reader`, with
-`password: 'Kq7vz2'`; `qwerty123456` is refused through Have I Been
-Pwned, so the test needs the internet (fn-g); the Profile › Password
-boxes carry a 32-character limit (users.md "Maxlength trap"). Milo Bekele is
-not seeded: the scenario creates the account on the scratch journal's
-Settings Wizard (`index/admin/wizard/{id}`), and a test gives it a
-username and an address of its own, `<username>@mail.test`, so that a
-second run meets no name already taken. "Edit User" comes after the
-forced page because its "OK" clears the flag that page needs
-([Login & sessions](U01-login-and-sessions.md#a10), its A10). Scenario
-5: Rui Tanaka and Nova Reyes, `reader`s of one context. Scenario 6:
-Quinn Ashdown, `reader`; the reset email is read in the mail catcher,
-Mailpit at `http://127.0.0.1:8025`, scoped by Quinn's address; the
-contact is put back to the application's name and `admin@mail.test`
-(seed-facts). Scenario 7: two contexts, each with a `manager` and
-without `bulkEmails`; the ticked one stays listed and ticked until the
-fleet is reset, which touches no other test (`scenarios.md`
-`bulkEmails`). Scenario 8: the visitor is a new browser context that has
-loaded no page at the site's address (A9); "Typography" and "Colour" are
-put back to "Noto Sans" and `#1E6292` (seed-facts). Scenario 9:
-`logo.png` is a small PNG fixture. Scenario 10: context A holds the
-throwaway `reviewer` and a submission whose `reviewRounds[]` names them
-with `status: 'completed'`; context B names the same username again with
+Dashboard (`pkp.currentUser.csrfToken`), a request no screen sends as
+that account (fn-l). Test run 2026-09-26 (Actors row 3, Rule 22;
+scenario 1; all three apps), the body without `minPasswordLength`: it
+answered 401 `user.authorization.roleBasedAccessDenied` ("The current
+role does not have access to this operation."), a JSON body
+`{title: {en: "Not the site"}}` got the same answer on OJS, and the Site
+Name read back empty as the Site Administrator; the suites assert a 4xx
+refusal and the empty Site Name. Scenario 3: the first context with a
+`reader`, the second with `context.enabled: false`, the third with
+`country: 'CA'` and an `acronym`, which its "Edit" window refuses to
+save without; the first and `publicknowledge` are the two other journals
+enabled publicly that Rule 8b asks for, and the third stays off the site
+afterwards. Scenario 4: Quinn Ashdown, `reader`, with
+`password: 'Kq7vz2'`; the direct save is scenario 1's request with the
+site's own name in `title[en]` and nothing after `minPasswordLength=`,
+sent with the session and CSRF token of `admin`'s own Site Settings
+page, and a 400 (fn-l); `qwerty123456` is the leaked password of q6; the
+Profile › Password boxes carry a 32-character limit (users.md "Maxlength
+trap"). Milo Bekele is not seeded: the scenario creates the account on
+the scratch journal's Settings Wizard (`index/admin/wizard/{id}`), and a
+test gives it a username and an address of its own,
+`<username>@mail.test`, so that a second run meets no name already
+taken. "Edit User" comes after the forced page because its "OK" clears
+the flag that page needs ([Login &
+sessions](U01-login-and-sessions.md#a10), its A10). Scenario 5: Rui
+Tanaka, `reader` of one context; the six emails are counted in the mail
+catcher, Mailpit at `http://127.0.0.1:8025`, scoped by Rui's address;
+the scenario saves nothing. Scenario 6: Quinn Ashdown, `reader`; the two
+reset emails are read in the mail catcher, scoped by Quinn's address and
+by the time of each request; the French page is
+`index/fr_CA/login/lostPassword`; the contact is put back to the
+application's name in both languages, `admin@mail.test` in English and
+no French address (seed-facts). Scenario 7: two contexts, each with a
+`manager` and without `bulkEmails`; the ticked one stays listed and
+ticked until the fleet is reset, which touches no other test
+(`scenarios.md` `bulkEmails`). Scenario 8: the visitor is a new browser
+context that has loaded no page at the site's address (A9); "Typography"
+and "Colour" are put back to "Noto Sans" and `#1E6292` (seed-facts).
+Scenario 9: `logo.png` is a PNG of 1600 × 160 pixels, twice as high as
+the header shows one. Scenario 10: context A holds the throwaway
+`reviewer` and a submission whose `reviewRounds[]` names them with
+`status: 'completed'`; context B names the same username again with
 `roles: ['reviewer']` (the account exists, so the role is added) beside
-a `manager` and a submission sent to review with `decisions:
-['sendExternalReview']`. Scenario 11: `site.css` is a one-rule style
-sheet fixture; the file stays at `public/site/styleSheet.css` after
-"Remove" (A6), so a test reads the page's link to it, not the file.
+a `manager` and a submission sent to review with
+`decisions: ['sendExternalReview']`. Scenario 11: `site.css` is a
+one-rule style sheet fixture; the file stays at
+`public/site/styleSheet.css` after "Remove" (A6), so a test reads the
+page's link to it, not the file.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-26 (Rule 1; all three apps, two runs): the
