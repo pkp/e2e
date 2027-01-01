@@ -40,16 +40,16 @@ Administrator role, a Journal Manager's included. <sup>q1</sup>
 ## Fields & validation
 
 A field marked "per language" takes one value for each language the site
-offers (Rule 5). The refusals below appear under the field on "Save",
-with the line beside "Save" that Rule 4a quotes.
+offers (Rule 5). The refusals below appear under the field on "Save"
+(Rules 4a, 4b).
 
 **"Site Setup" › "Settings"**
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Site Name" | yes, per language | Empty in the primary language: "This field is required." (Rules 6–7) <sup>d</sup> |
+| "Site Name" | yes, per language | Empty in the primary language: "This field is required." (Rules 4a, 6, 7) <sup>d</sup> |
 | "Journal redirect" ("Press redirect", "Server redirect") | no | A list: a blank first choice, then each journal enabled publicly, under its name ⚠ [A12](#a12): the name in the page's language or, where it has none in that one, in a language it has. The journals come in no fixed order ⚠ [A11](#a11): neither by name nor in the order of Administration › "Hosted Journals" ([Hosted journals](U59-hosted-journals.md#site-order), Rule 13). Description: "Requests to the main site will be redirected to this journal. This may be useful if the site is hosting only a single journal, for example." (both "journal"s read "press" on OMP and "server" on OPS). Shown only while at least one journal is enabled publicly (Rules 8, 8b) <sup>e</sup> <sup>q4</sup> |
-| "Minimum password length (characters)" | yes | A whole number, 4 or more: "This must be at least 4.", "This is not a valid integer.", "This field is required." (Rule 10) <sup>g</sup> <sup>q5</sup> |
+| "Minimum password length (characters)" | yes | A whole number, 4 or more: "This must be at least 4.", "This is not a valid integer.", "This field is required." (Rules 10, 10a) <sup>g</sup> <sup>q5</sup> |
 | "Reviewer statistics" | no | One box, "Disable aggregated reviewer statistics", under the description "In a multi-context installation, reviewer statistics, such as the count of submitted reviews, can be displayed either individually for each context or aggregated collectively." (Rule 9) <sup>f</sup> |
 
 **"Site Setup" › "Information"**
@@ -57,8 +57,8 @@ with the line beside "Save" that Rule 4a quotes.
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | "About the Site" | no, per language | Formatted text (Rule 13) <sup>h</sup> |
-| "Name of principal contact" | yes, per language | "This field is required." (Rule 14) <sup>h</sup> |
-| "Email of principal contact" | yes, per language | An email address: "This is not a valid email address."; empty: "This field is required." (Rule 14) <sup>h</sup> |
+| "Name of principal contact" | yes, per language | Empty in the primary language: "This field is required." (Rules 4a, 14) <sup>h</sup> |
+| "Email of principal contact" | yes, per language | An email address: "This is not a valid email address."; empty in the primary language: "This field is required." (Rules 4a, 14) <sup>h</sup> |
 | "Privacy Statement" | no, per language | Formatted text. Description: "This statement will appear during user registration, author submission, and on the publicly available Privacy page. In some jurisdictions, you are legally required to disclose how you handle user data in this privacy policy." (Rule 15) <sup>h</sup> |
 
 **"Site Setup" › "Bulk Emails"**
@@ -71,7 +71,7 @@ with the line beside "Save" that Rule 4a quotes.
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Theme" | a choice is always made | The themes enabled for the site; a stock installation offers "Default Theme" alone. Description: "New themes may be installed from the Plugins tab at the top of this page." Below it, the chosen theme's own fields (Rule 17) <sup>j</sup> |
+| "Theme" | a choice is always made, except while the site's theme is unticked under "Plugins" ([Appearance & theming](U10-appearance-and-theming.md#a26), its A26) | The themes enabled for the site; a stock installation offers "Default Theme" alone. Description: "New themes may be installed from the Plugins tab at the top of this page." Below it, the chosen theme's own fields (Rule 17) <sup>j</sup> |
 
 **"Appearance" › "Setup"**
 
@@ -106,18 +106,26 @@ with the line beside "Save" that Rule 4a quotes.
    | "Plugins" | "Installed Plugins", "Plugin Gallery" | [Plugins management](U62-plugins-management.md) |
 
    Each top tab, and each side tab of "Site Setup", has an address of its
-   own, so a reload opens the same one again. The side tabs under
-   "Appearance", "Announcements" and "Plugins" do not: reloaded, or
-   opened again from the address the page shows for them, they open
-   "Site Setup" › "Settings" ⚠ [A7](#a7).
+   own, so a reload opens the same one again. One way back does not keep
+   it: pressing "Site Setup" from another top tab shows the side tab left
+   open there, but the address is the top tab's, and a reload opens
+   "Settings".
+
+   The side tabs under "Appearance", "Announcements" and "Plugins" do not
+   open again: reloaded, or opened from the address the page shows for
+   them, they give "Site Setup" › "Settings" ⚠ [A7](#a7). The browser's
+   Back button, pressed while staying on the page, often changes the
+   address and not the open tab ([A7](#a7)).
 2. **A one-journal site shows less.** While the installation hosts
    exactly one journal, the page shows the "Site Setup" tab alone, with
    "Languages", "Bulk Emails", "Statistics" and "ORCID"; a site hosting
    two or more journals shows every tab of Rule 1. The fields of the
    hidden tabs, "Site Name" and "Minimum password length (characters)"
-   among them, cannot be changed there. The count takes in every journal,
-   enabled publicly or not, and a site with none shows every tab.
-   <sup>b</sup> <sup>o</sup> <sup>q2</sup>
+   among them, cannot be changed there. The one-journal page opens on
+   "Languages", also when the address of a tab it does not show is typed.
+   The count takes in every journal, enabled publicly or not. A site with
+   none shows every tab, without "Journal redirect" and with no box under
+   "Bulk Emails". <sup>b</sup> <sup>o</sup> <sup>q2</sup>
 3. **Only at the site's own address.** Site Settings opens at the site's
    address ("index" where a journal's path would be). The same page asked
    for with a journal's path in the address does not open, the Site
@@ -132,15 +140,24 @@ with the line beside "Save" that Rule 4a quotes.
    ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
    Rule 5). <sup>c</sup>
 
-4a. **A refused save.** It stores nothing of that tab. It shows its
-   message under the field, and beside "Save" the line "Please correct
-   one error." (or "Please correct {n} errors.") with a "Jump to next
-   error" button; "Save" stays grayed out until every flagged field has
-   been changed. An empty required field is refused before anything is
-   sent. A refusal that comes back from the server (a badly formed email
-   address, a number out of range) also shows the page notice "The form
-   was not saved because 1 error(s) were encountered. Please correct
-   these errors and try again." <sup>c</sup> <sup>q3</sup>
+4a. **A refused save.** It stores nothing of that tab. Beside "Save" it
+   shows the line "Please correct one error." (or "Please correct {n}
+   errors.") with a "Jump to next error" button, and "Save" stays grayed out
+   until every flagged field has been changed. An empty required field is
+   refused before anything is sent; a required text box holding only spaces
+   is not, and is saved as empty ⚠ [A4](#a4). A refusal that comes back from
+   the server (a badly formed email address, a number below 4) also shows
+   the page notice "The form was not saved because 1 error(s) were
+   encountered. Please correct these errors and try again." <sup>c</sup>
+   <sup>q3</sup>
+
+4b. **Where the message stands.** Under the field's box, in the language
+   the message belongs to. While that language's boxes are closed
+   (pressing the language's name at the top of the form opens and closes
+   them), only the line beside "Save" and, for a refusal from the server,
+   the page notice show; "Jump to next error" opens the language and
+   brings the field into view. A field refused in two languages counts as
+   one error. <sup>c</sup> <sup>q3</sup>
 
 5. **Languages.** A field marked "per language" has one box for each
    language the site offers (which ones: *Languages & locales*). A
@@ -154,20 +171,22 @@ with the line beside "Save" that Rule 4a quotes.
 
 **"Settings"**
 
-6. **"Site Name" is required.** "Save" with it empty in the primary
-   language is refused with "This field is required." under it, and the
-   tab's other three fields are not stored either. A fresh installation
-   has no Site Name ⚠ [A1](#a1), so this tab cannot be saved until one
-   is typed. <sup>d</sup> <sup>td3</sup> <sup>q5</sup>
+6. **"Site Name" is required.** "Save" with it empty in the primary language
+   is refused with "This field is required." under it (Rule 4a), and the
+   tab's other three fields are not stored either. A fresh installation has
+   no Site Name ⚠ [A1](#a1), so this tab cannot be saved until one is typed.
+   <sup>d</sup> <sup>td3</sup> <sup>q5</sup>
 7. **Where the Site Name shows.** <sup>d</sup> <sup>td4</sup>
-   - In the header of every page at the site's own address, as a link to
-     the site's home page, while no "Logo" is set (Rule 18); with neither
-     a logo nor a name, the application's own logo stands there.
+   - In the header of every public page at the site's own address, as a
+     link to the site's home page, while no "Logo" is set (Rule 18); with
+     neither a logo nor a name, the application's own logo stands there.
    - As the browser tab's title of the site's home page, and as that
      page's heading for screen readers.
-   - In the editorial header of the Administration screens, as a link to
-     the site's home page, and after the page name in their browser tabs
-     ("Site Settings | {site name}"). Without a Site Name both read the
+   - In the editorial header of the Administration screens and of the
+     Profile page opened at the site's address, as a link to the site's
+     home page, and after the page name in their browser tabs ("Site
+     Settings | {site name}"). The page it is saved on shows it there from
+     its next load. Without a Site Name the header and the tab read the
      application's name ("Open Journal Systems", "Open Monograph Press",
      "Open Preprint Systems"), the header's as plain text.
    - In the site's own emails wherever their text carries the site's
@@ -180,7 +199,11 @@ with the line beside "Save" that Rule 4a quotes.
    blank choice, saved again, brings the site's home page back. Without
    a redirect, the site's address opens the site's home page while two
    or more journals are enabled publicly, and the one journal's home
-   page while exactly one is. <sup>e</sup> <sup>td5</sup>
+   page while exactly one is. With none enabled publicly it opens the
+   site's home page and, for the Site Administrator, Administration ›
+   "Hosted Journals" ("Hosted Presses", "Hosted Servers")
+   ([Hosted journals](U59-hosted-journals.md), Rule 19). <sup>e</sup>
+   <sup>o</sup> <sup>td5</sup>
 
 8a. **Signing in on the site's Login page.** Under a redirect, the
    site's Login and Register pages stay at the site's address. While
@@ -195,11 +218,18 @@ with the line beside "Save" that Rule 4a quotes.
    "Journal redirect" and later no longer enabled publicly is gone from
    the list, which then reads blank, but the redirect holds while two or
    more other journals are enabled publicly: a signed-out visitor at the
-   site's address lands on that journal's Login page. While exactly one
-   other is, the site's address opens that one. With none enabled
+   site's address lands on that journal's Login page, and a signed-in
+   account, whatever its roles, on that journal's home page. While exactly
+   one other is, the site's address opens that one. With none enabled
    publicly the field itself is gone
    ([Hosted journals](U59-hosted-journals.md), Rule 19, its
    [A18](U59-hosted-journals.md#a18)). <sup>e</sup> <sup>q7</sup>
+
+8c. **Ending that redirect.** Pressing "Save" with the blank-reading list
+   left as it is keeps the redirect ⚠ [A17](#a17), and the journal is
+   chosen again in the list once it is enabled publicly again. Choosing
+   the blank first choice and pressing "Save" ends it. <sup>e</sup>
+   <sup>q7</sup>
 
 9. **"Reviewer statistics"** {OJS OMP}. The figures a journal's "Add
    Reviewer" window shows for each reviewer (active reviews, reviews
@@ -232,6 +262,11 @@ with the line beside "Save" that Rule 4a quotes.
     least {N} characters." ([User invitations](U06-user-invitations.md)).
     Passwords chosen before a change keep working. <sup>g</sup>
     <sup>td7</sup> <sup>q5</sup>
+
+10a. **A minimum too high.** The box names no upper limit. A number above
+    32767 makes the save fail ⚠ [A15](#a15). With 33 or more saved, nobody
+    can register ⚠ [A16](#a16). <sup>g</sup> <sup>q5</sup>
+
 11. **Leaked passwords.** A password known from data leaks is accepted
     on every screen of Rule 10 when it is long enough, and no setting
     changes that. <sup>g</sup> <sup>q6</sup>
@@ -251,18 +286,20 @@ with the line beside "Save" that Rule 4a quotes.
     as on a fresh installation, nothing stands there. The site has no
     About page of its own: its About address (the site's address with
     "about" after it) sends a signed-out visitor to the Login page, and
-    the Site Administrator to the access-denied page "You cannot call
-    this operation without a context (press, journal, conference,
-    etc)." <sup>h</sup> <sup>td9</sup>
+    every signed-in account, the Site Administrator included, to the
+    access-denied page "You cannot call this operation without a context
+    (press, journal, conference, etc)." <sup>h</sup> <sup>td9</sup>
 14. **The site's principal contact.** A fresh installation holds the
     application's name ("Open Journal Systems", "Open Monograph Press",
     "Open Preprint Systems") and the address typed at installation. The
-    emails the site sends on its own come from this name and address:
-    the password-reset email
-    ([Login & sessions](U01-login-and-sessions.md)) and the "Validate
-    Your Account" email of a registration on the site's Register page
+    emails the site sends on its own come from this name and address: the
+    password-reset email ([Login & sessions](U01-login-and-sessions.md)) and
+    the "Validate Your Account" email of a registration on the site's
+    Register page
     ([Registration & account validation](U02-registration-and-account-validation.md)).
-    The site-wide harvesting address names the address as its "Admin
+    An email asked for on a French page comes from the French name and
+    address where they are filled, and from the English ones where they are
+    not. The site-wide harvesting address names the address as its "Admin
     Email" ([OAI-PMH](U19-oai-pmh.md)). <sup>h</sup> <sup>td10</sup>
 15. **"Privacy Statement".** Set, the site's Privacy Statement page shows
     it ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
@@ -270,7 +307,11 @@ with the line beside "Save" that Rule 4a quotes.
     statement is empty), and the Register page at the site's address asks
     the visitor to agree to it
     ([Registration & account validation](U02-registration-and-account-validation.md),
-    Rule 5). Empty on a fresh installation. <sup>h</sup> <sup>td10</sup>
+    Rule 5). Empty on a fresh installation. Although the field's
+    description names author submission, the statement shows on the site's
+    own pages alone ⚠ [A18](#a18), unless the installation's configuration
+    puts it in place of each journal's (Settings bullet 17). <sup>h</sup>
+    <sup>td10</sup>
 
 **"Bulk Emails"**
 
@@ -300,9 +341,9 @@ with the line beside "Save" that Rule 4a quotes.
     Rules 4–9): "Typography" and "Colour" change the site's pages as
     they change a journal's. <sup>j</sup> <sup>td12</sup> <sup>q9</sup>
 
-17a. **Fields that change nothing on the site.** The fields that shape
-    a journal's home page change nothing on the site's pages
-    ⚠ [A5](#a5): "Journal Summary" ("Press Summary" on OMP, "Server
+17a. **Fields that change nothing on the site.** The theme's other
+    fields, which shape a journal's own pages, change nothing on the
+    site's ⚠ [A5](#a5): "Journal Summary" ("Press Summary" on OMP, "Server
     Summary" on OPS), "Show Series" {OMP}, "Header Background Image" and
     "Usage statistics display options". <sup>j</sup> <sup>td12</sup>
     <sup>q9</sup>
@@ -315,37 +356,46 @@ with the line beside "Save" that Rule 4a quotes.
     ([Appearance & theming](U10-appearance-and-theming.md), Rule 6a).
     <sup>td12</sup> <sup>q10</sup>
 
-18. **"Logo".** Set, the logo stands in the header of every page at the
-    site's address in place of the Site Name, as a link to the site's
-    home page, with its "Alternate text" as its description; removed and
-    saved, the Site Name comes back (Rule 7). A journal's pages show the
-    journal's own logo or name, never the site's. <sup>k</sup>
-    <sup>td13</sup>
-19. **"Page Footer".** Set, the text shows at the foot of every page at
-    the site's address; a journal's pages show the journal's own footer.
+18. **"Logo".** Set, the logo stands in the header of every public page
+    at the site's address in place of the Site Name, as a link to the
+    site's home page, with its "Alternate text" as its description;
+    removed and saved, the Site Name comes back (Rule 7). Saved without
+    "Alternate text", it leaves that link without a name for a screen
+    reader, as on a journal
+    ([Appearance & theming](U10-appearance-and-theming.md#a2), its A2).
+    The picture shows at its own size up to 80 pixels high and is scaled
+    down above that, as a journal's is
+    ([Appearance & theming](U10-appearance-and-theming.md), Rule 20). A
+    journal's pages show the journal's own logo or name, never the site's.
+    <sup>k</sup> <sup>td13</sup>
+19. **"Page Footer".** Set, the text shows at the foot of every public page
+    at the site's address; a journal's pages show the journal's own footer.
     The box's toolbar has no picture button. <sup>k</sup> <sup>td14</sup>
-20. **"Sidebar".** One box per block of a plugin enabled for the site
-    (Site Settings › "Plugins"); a fresh installation offers "Language
-    Toggle Block" alone and ticks none. After "Save", the ticked blocks
-    show, in the list's order, in the sidebar of every page at the site's
-    address; the order and a block whose plugin is disabled behave as on
-    a journal ([Appearance & theming](U10-appearance-and-theming.md),
-    Rules 23–25). <sup>k</sup> <sup>td15</sup>
+20. **"Sidebar".** One box per block of a plugin enabled for the site (Site
+    Settings › "Plugins"); a fresh installation offers "Language Toggle
+    Block" alone and ticks none. After "Save", the ticked blocks show, in
+    the list's order, in the sidebar of every public page at the site's
+    address; the order and a block whose plugin is disabled behave as on a
+    journal ([Appearance & theming](U10-appearance-and-theming.md), Rules
+    23–25). <sup>k</sup> <sup>td15</sup>
 21. **"Site style sheet"** {OJS OPS}. After "Save", the file is loaded on
     every public page of the site and of every journal it hosts, after
     the theme's own styles; the editorial screens do not load it. On a
-    press it is loaded nowhere ⚠ [OMP1](#omp1). "Remove" and "Save" take
-    it off the pages, but the file stays where it was, still opening at
-    its address ⚠ [A6](#a6). <sup>k</sup> <sup>td16</sup>
+    journal with a "Journal style sheet" ("Server style sheet") of its own
+    the site's file is loaded after that one too ⚠ [A19](#a19). On a press
+    it is loaded nowhere ⚠ [OMP1](#omp1). "Remove" and "Save" take it off
+    the pages, but the file stays where it was, still opening at its
+    address ⚠ [A6](#a6). <sup>k</sup> <sup>td16</sup>
 
 **The site's own requests**
 
-22. **The saves behind the tabs.** Each "Save" of this spec goes through
-    the site's own requests, which answer the Site Administrator alone;
-    any other signed-in account is refused. They check the formats of
-    Rule 10 and the email address of Rule 14, but not the required
-    fields: a save made outside the page with an empty "Site Name",
-    "Name of principal contact" or "Email of principal contact" is stored ⚠ [A4](#a4). <sup>l</sup>
+22. **The saves behind the tabs.** Each "Save" of this spec goes through the
+    site's own requests, which answer the Site Administrator alone; any
+    other signed-in account is refused. They check the formats of Rule 10,
+    an empty number included, and the email address of Rule 14, but not the
+    three required texts: a save made outside the page with an empty "Site
+    Name", "Name of principal contact" or "Email of principal contact" is
+    stored ([A4](#a4)). <sup>l</sup>
 
 **Other languages**
 
@@ -374,12 +424,15 @@ with the line beside "Save" that Rule 4a quotes.
 - An uploaded "Logo" or style sheet is stored among the site's public
   files and served at an address of its own; "Remove" and "Save" delete
   the logo's file (the style sheet's stays, Rule 21). <sup>m</sup>
-- Every "Save" on "Information", "Bulk Emails", "Statistics" or
-  "Appearance" › "Setup" writes a warning to the server's log while no
-  "Journal redirect" is set; the save itself succeeds ⚠ [A3](#a3). The
-  daily scheduled tasks write the same warning, with nobody saving. A
-  "Save" on "Settings" writes none, and neither does a "Save" on "Theme"
-  that keeps the theme. <sup>m</sup> <sup>q11</sup>
+- While no "Journal redirect" is set, every "Save" on "Information",
+  "Bulk Emails", "Statistics", "ORCID", "Appearance" › "Setup" or
+  "Announcements" › "Settings", and every change of the "Primary locale"
+  on "Languages", writes a warning to the server's log; the save itself
+  succeeds ⚠ [A3](#a3). The scheduled tasks write the same warning, with
+  nobody saving. A "Save" on "Settings" writes one only while no journal
+  is enabled publicly, when the page has no "Journal redirect" field; a
+  "Save" on "Theme" that keeps the theme writes none. <sup>m</sup>
+  <sup>q11</sup>
 - The first opening of Site Settings after the stored page templates
   were emptied writes nine deprecation lines to the server's log; later
   openings write none ⚠ [A13](#a13). The templates are emptied by
@@ -399,12 +452,12 @@ default on a fresh installation and where each end takes effect.
    saved (Rule 6, [A1](#a1)).
 2. **"Journal redirect"** (Site Setup › "Settings"; blank). A journal
    chosen: the site's address opens it, and a sign-in on the site's
-   Login page lands on its home page (Rules 8–8b).
+   Login page lands on its home page (Rules 8–8c).
 3. **"Disable aggregated reviewer statistics"** (Site Setup › "Settings";
    unticked). Ticked: reviewer figures count this journal only (Rule 9).
 4. **"Minimum password length (characters)"** (Site Setup › "Settings";
    6). Another number: the shortest password accepted everywhere
-   (Rule 10).
+   (Rules 10, 10a).
 5. **A check against leaked passwords**: no setting (Rule 11).
    <sup>q6</sup>
 6. **A limit on failed sign-ins and reset requests**: no setting
@@ -448,8 +501,8 @@ default on a fresh installation and where each end takes effect.
 
 - *System administration & jobs* owns the Administration page the
   "Site Settings" button sits on, its other tools, and the notice of a
-  newer release that tops both pages; the user menu's "Administration"
-  entry is [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)'s.
+  newer release; the user menu's "Administration" entry is
+  [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)'s.
 - The side tabs Rule 1's table gives to other features are theirs: this
   spec owns only when they show (Rules 1–2).
 - *Hosted journals* owns creating, enabling and ordering journals, the
@@ -840,17 +893,39 @@ journals with throwaway accounts. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
+- **Planned**:
+  - "Site Setup" pressed from another top tab showing the side tab left open
+    there, and a reload then opening "Settings" (Rule 1) [other 2027-01-01]
+  - a bad address in a language whose boxes are closed showing no message
+    until "Jump to next error" opens them (Rule 4b) [other 2027-01-01]
+  - the Site Name in the editorial header of the Profile page opened at the
+    site's address, and on the page it is saved on only from the next load
+    (Rule 7) [other 2027-01-01]
+  - a signed-in account at the site's address, under a redirect to a journal
+    taken off the site, landing on that journal's home page where a visitor
+    gets its Login page (Rule 8b) [other 2027-01-01]
+  - the blank first choice ending a redirect to a journal taken off the site
+    (Rule 8c) [other 2027-01-01]
+  - the site's About address giving a Reader the page it gives the Site
+    Administrator (Rule 13) [other 2027-01-01]
+  - a password reset asked for on a French page coming from the French name
+    and address (Rule 14) [other 2027-01-01]
+  - the Administration pages without the site's "Logo", "Page Footer" and
+    "Sidebar", their header keeping the Site Name as text (Rules 18–20)
+    [other 2027-01-01]
+  - a "Logo" taller than 80 pixels scaled down to that height (Rule 18)
+    [other 2027-01-01]
+  - the site's own save request refusing an empty minimum password length
+    (Rule 22) [other 2027-01-01]
 - **Rarely met**:
-  - the "Security" tab's raw codes in French, texts its translators
-    have yet to enter (Rule 23)
+  - the raw codes of a press's and a preprint server's French tabs, texts
+    the translators have yet to enter (Rule 23)
 - **Nothing new to test**:
   - the minimum password length on the Register page, a password reset
     and an invitation's acceptance, as on Profile › Password (Rule 10)
   - the principal contact as the sender of the "Validate Your Account"
     email of a registration on the site's Register page, and as the
     site-wide harvesting address's "Admin Email" (Rule 14)
-  - the lockout running out after "Lockout duration (seconds)", and a
-    password-reset request refused the same way (Rule 12a)
   - the Site Name in the site's own emails and as the site-wide
     harvesting address's "Repository Name" (Rule 7)
   - a second language's "Site Name" read on the site's pages in that
@@ -865,69 +940,83 @@ Left out of the scenarios above, by reason:
     [Journal identity & about pages](U07-journal-identity-and-about-pages.md),
     Rule 5)
 - **Register carries it**:
-  - A3 (the server-log warning on most saves; Side effects)
+  - A3 (the server-log warning on most saves, a changed "Primary locale"
+    and the scheduled tasks; Side effects)
+  - A4 (spaces alone saved as an empty value in a required box; Rules 4a,
+    22)
   - A5 (the journal-only theme fields changing nothing on the site;
     Rule 17a)
   - A6 (the removed style sheet still at its address; Rule 21;
     scenario 11 passes it)
   - A7 (a reload on an "Appearance", "Announcements" or "Plugins" side
-    tab opening "Site Setup" › "Settings"; Rule 1)
+    tab opening "Site Setup" › "Settings", and the browser's Back button
+    leaving the open tab as it was; Rule 1)
   - A8 (a sign-in on the site's Login page, under a "Journal redirect"
     or on a site with one journal, landing on the journal's home page;
     Rule 8a)
   - A9 (a theme change in a browser that already opened the site;
     Rule 17b; scenario 8 passes it)
   - A11 (the "Journal redirect" list's order, and its shifts after a
-    Hosted Journals save; Fields)
+    Hosted Journals save or "Order"; Fields)
   - A12 (an "&" in a journal's name in the "Journal redirect" list;
     Fields)
   - A13 (the deprecation lines the first opening of Site Settings after
     an emptied template cache writes to the server's log; Side effects)
-  - A14 (a leaked password accepted on the "Change Password" page at
-    sign-in, "Add User" and "Edit User"; Rule 11)
+  - A15 (a minimum password length above 32767 failing on the server;
+    Rule 10a)
+  - A16 (a minimum of 33 or more leaving nobody able to register; Rule
+    10a)
+  - A17 ("Save" keeping a redirect the list shows as blank; Rule 8c)
+  - A18 (the site's "Privacy Statement" not shown during author
+    submission; Rule 15)
+  - A19 (the "Site style sheet" loaded after a journal's own; Rule 21)
   - OPS1 (the "Reviewer statistics" box changing nothing on a preprint
     server; Rule 9; scenario 10 names it)
 - **No seed**:
-  - a one-journal site's reduced page, and the site's address opening
-    that journal (Rules 2, 8; Settings bullet 16)
+  - a one-journal site's reduced page, opening on "Languages", and the
+    site's address opening that journal (Rules 2, 8; Settings bullet 16)
   - one journal enabled publicly and one not, counted differently by the
     page and the site's address, A10 (Rules 2, 8; Settings bullet 16)
   - a site with no journals showing every tab (Rule 2)
+  - no journal enabled publicly, the site's address taking the Site
+    Administrator to "Hosted Journals" (Rule 8)
   - another theme chosen for the site, "Default Theme" being the only one
-    a stock installation offers (Rule 17; Fields, "Theme")
-  - a security change's audit-log line, with security audit logging
-    turned on in the installation's configuration (Side effects;
-    Settings bullet 17)
+    a stock installation offers, and the list with nothing chosen while
+    the site's theme is unticked (Rule 17; Fields, "Theme")
 - **Owned by another feature**:
   - a journal unticked under "Bulk Emails" losing its "Notify" tab
     (Rule 16; *[Notify users](U55-notify-users.md)*, scenario 5)
   - the "Sidebar" order and a block whose plugin is disabled (Rule 20;
     *[Appearance & theming](U10-appearance-and-theming.md)*, scenario 4)
-  - the Confirm Access gate before Site Settings (Settings bullet 17;
-    *[Login & sessions](U01-login-and-sessions.md)*)
   - the side tabs Rule 1's table gives to other features (Rule 1; the
     features its table names)
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-26), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-26 and 2027-01-01),
+unreviewed unless an entry notes otherwise; the team settles them on spec
+review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A3](#a3) | Site Settings saves, and the daily scheduled tasks, log a PHP warning when no journal redirect is set | 🐞 | low | issues (claude), 2026-12-15 — re-verified |
-| [A4](#a4) | A site save sent outside Site Settings stores an empty contact email, and password resets then fail | 🐞 | low · crash: server | issues (claude), 2026-10-04 — re-verified |
+| [A4](#a4) | Spaces alone in the site's "Email of principal contact" are saved as an empty address, and password resets then fail | 🐞 | low · crash: server | issues (claude), 2026-10-04 — re-verified |
 | [A6](#a6) | A removed journal or site style sheet stops loading but stays online at its old address | 🐞 | low | issues (claude), 2026-10-06 — re-verified |
-| [A7](#a7) | A reload on an "Appearance", "Announcements" or "Plugins" side tab opens "Site Setup" › "Settings" | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
+| [A7](#a7) | A reload on an "Appearance", "Announcements" or "Plugins" side tab opens "Site Setup" › "Settings", and the browser's Back button often leaves the open tab as it was | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A8](#a8) | Signing in on the site's Login page lands on the journal's home page, not its Dashboard | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A11](#a11) | Site Settings' "Journal redirect" list ignores the Hosted Journals order, and on PostgreSQL reshuffles after a journal save | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A12](#a12) | Site Settings' "Journal redirect" list shows a journal named with "&" or an apostrophe as `&amp;` and `&#039;` | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A13](#a13) | The first opening of Site Settings after the template cache is emptied writes nine PHP deprecation notices to the server's log | 🐞 | low | — |
+| [A15](#a15) | A "Minimum password length (characters)" above 32767 makes the save fail, and nothing says which number is allowed | 🐞 | minor · crash: server | — |
 | [OMP1](#omp1) | On an OMP site, a saved "Site style sheet" is loaded on no page, neither the site's nor any press's | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
 | [A1](#a1) | A fresh installation has no Site Name: the site's home page has an empty title | ❓ | user-visible | — |
-| [A5](#a5) | The site's "Theme" tab offers journal home-page fields that change nothing on the site | ❓ | minor | — |
+| [A5](#a5) | The site's "Theme" tab offers journal page fields that change nothing on the site | ❓ | minor | — |
 | [A9](#a9) | A saved "Theme" change does not reach at once a browser that already opened the site | ❓ | user-visible | — |
-| [A10](#a10) | The reduced page and the site's address count journals differently | ❓ | latent | — |
+| [A10](#a10) | The reduced page and the site's address count journals differently | ❓ | minor | — |
+| [A16](#a16) | A minimum password length of 33 or more leaves nobody able to register | ❓ | minor | — |
+| [A17](#a17) | A "Journal redirect" to a journal taken off the site stays in force while the list reads blank | ❓ | minor | — |
+| [A18](#a18) | The site's "Privacy Statement" says it will appear during author submission, and it does not | ❓ | minor | — |
+| [A19](#a19) | The "Site style sheet" wins over a journal's own style sheet {OJS OPS} | ❓ | minor | — |
 | [OPS1](#ops1) | A preprint server offers "Reviewer statistics" with no reviewers to count | ❓ | minor | — |
 
 ### All apps
@@ -945,7 +1034,7 @@ redirect", "Minimum password length (characters)" and "Reviewer
 statistics" cannot be changed before it.
 Question: should a fresh installation start with a Site Name? Lean: yes,
 the application's name, as the principal contact name already does.
-Basis: probe. <sup>f-a1</sup>
+Basis: probe, 2027-01-01. <sup>f-a1</sup>
 
 <a id="a3"></a>
 **A3 — Site Settings saves, and the daily scheduled tasks, log a PHP warning when no journal redirect is set** · 🐞 · low.
@@ -953,52 +1042,58 @@ A Site Administrator presses "Save" on Site Settings
 "Information", "Bulk Emails", "Statistics", "ORCID", "Appearance" ›
 "Setup" or "Announcements" › "Settings". The page shows "Saved" and
 the change is stored, but each save also writes a PHP warning about a
-missing "redirectContextId" to the server's error log. On an install
-with `display_errors = On`, a development setting, the warning is
-printed into the save's answer instead: the page shows "An unexpected
-error has occurred. Please reload the page and try again." in place of
-"Saved", though the change is stored.
+missing "redirectContextId" to the server's error log. So does choosing
+another "Primary locale" on "Languages", and so does a "Save" on
+"Settings" while no journal is enabled publicly.
+
+On an install with `display_errors = On`, a development setting, the
+warning is printed into the save's answer instead: the six tabs named
+first show "An unexpected error has occurred. Please reload the page and
+try again." in place of "Saved", though the change is stored.
 
 The scheduled tasks write the same warning with nobody saving. The first
 page request of each day that starts the daily tasks logs one line per
 task and one more for recording their run times (8 a day on OJS, 6 on
-OMP, 4 on OPS).
+OMP, 4 on OPS; on the 1st of a month, with the monthly tasks, 13, 10 and
+7).
 
 It happens on every site with no "Journal redirect" ("Press redirect",
 "Server redirect") set, which is the default. A one-journal site has no
 way round.
-Basis: probe, 2026-12-15. <sup>f-a3</sup>
+Basis: probe, 2027-01-01. <sup>f-a3</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) adds two saves that warn: another "Primary locale" chosen on "Languages", now seen on screen, and a "Save" on "Settings" while no journal is enabled publicly, when the form has no redirect field to send, where the report has "Settings" as the exception; on the 1st of a month the scheduled tasks log 13 lines on OJS, as it says, and 10 on OMP and 7 on OPS, which it lacks; the cause it names (`SiteDAO::updateObject()`) is not touched (2027-01-01)
 
 <a id="a4"></a>
-**A4 — A site save sent outside Site Settings stores an empty contact email, and password resets then fail** · 🐞 · low · crash: server.
-The site's save request, `PUT /index.php/index/api/v1/site` (the
-request every Site Settings form sends), stores an empty "Site Name",
-"Name of principal contact" and "Email of principal contact". The
-Site Settings page refuses these empty fields before it sends anything,
-so only the same request sent another way gets them through: by a Site
-Administrator from the browser's console, or by a REST API client with
-a Site Administrator's API token where the installation turns API
-tokens on.
-On an installation whose mail settings set no default envelope sender
-(the configuration template's default), every "Forgot your password?"
-request on any journal of the site then fails on the server once the
-contact email is empty: the user gets an empty page and no email, and
-nobody is told why.
+**A4 — Spaces alone in the site's "Email of principal contact" are saved as an empty address, and password resets then fail** · 🐞 · low · crash: server.
+Site Settings › "Information" refuses an empty "Email of principal
+contact", but not one holding only spaces: "Save" shows "Saved" and the
+stored address is gone. "Name of principal contact" and "Site Name" behave
+the same. The site's save request, sent outside the page by a Site
+Administrator or with a Site Administrator's API token, stores the three
+empty as well.
+
+Every "Forgot your password?" request, on the site's Login page and on any
+journal's, then fails on the server: the user gets an empty page and no
+email, and nobody is told why. Only an installation whose mail settings
+both name a default envelope sender and put it to use is spared; the
+configuration template's do neither.
+
 On a site with two or more journals the Site Administrator can type the
 address back on Site Settings › "Information". A site with one journal
-does not show that tab, so its Site Administrator has to send the
-request again with the address, or create a second journal to reach
-the tab.
-Basis: probe, 2026-10-04. <sup>f-a4</sup>
+does not show that tab, so only a request sent outside the page empties
+the address there, and it takes another such request, or a second journal
+to reach the tab, to put it back.
+Basis: probe, 2027-01-01. <sup>f-a4</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) found a way in through the page itself: spaces alone in "Email of principal contact", "Name of principal contact" or "Site Name" pass the page's own check and are stored as empty, so the title's "sent outside Site Settings", the Summary's "only the same request sent another way gets them through", the steps (which use the browser's console) and the severity, which rests on that, need another look; the site's Login page fails as a journal's does; and `default_envelope_sender` alone does not spare an installation, which needs `force_default_envelope_sender` or `allow_envelope_sender` on as well, where the report's way round names the first alone; the cause it names (`PKPSiteService::validate()`) is not touched, and `Form.vue` `validateRequired()`, which it has as the page's own check, lets spaces through (2027-01-01)
 
 <a id="a5"></a>
-**A5 — Journal home-page fields on the site's "Theme" tab** · ❓ · minor.
-The site's "Theme" tab offers the fields that shape a journal's home page
-and article pages (Rule 17a lists each app's); saved on the site, they
-change nothing the Site Administrator can see.
+**A5 — Journal page fields on the site's "Theme" tab** · ❓ · minor.
+The site's "Theme" tab offers the fields that shape a journal's own pages
+(Rule 17a lists each app's); saved on the site, they change nothing the
+Site Administrator can see.
 Question: should the site's tab offer them? Lean: no, show the site only
 the fields that change its pages.
-Basis: probe. <sup>f-a5</sup>
+Basis: probe, 2027-01-01. <sup>f-a5</sup>
 
 <a id="a6"></a>
 **A6 — A removed journal or site style sheet stops loading but stays online at its old address** · 🐞 · low.
@@ -1017,7 +1112,7 @@ The thumbnail of a journal, press or server is left behind too, by a
 separate fault tracked as *[Appearance & theming](U10-appearance-and-theming.md#a20)*
 A20 and outside this report. A removed "Logo", "Homepage Image" or
 "Favicon", and the site's "Logo", are deleted as they should be.
-Basis: probe, 2026-10-06. <sup>f-a6</sup>
+Basis: probe, 2027-01-01. <sup>f-a6</sup>
 
 <a id="a7"></a>
 **A7 — Some side tabs do not survive a reload** · 🐞 · low.
@@ -1030,7 +1125,14 @@ journal's Settings pages
 Setup" tab are both `#setup` in the page's address, so going back to it
 with the browser's Back button lands on "Site Setup", and with the
 first fault fixed a reload on it would still open "Site Setup".
-Basis: probe, 2026-10-04. <sup>f-a7</sup>
+
+Within the page, Back changes the address one step at a time, and the
+open tab often does not follow. After "Information", "Appearance", its
+"Setup", "Announcements" and its "Announcements", Back shows in turn: no
+change; "Site Setup" › "Information"; "Appearance" › "Setup"; no change,
+twice; then the page before Site Settings.
+Basis: probe, 2027-01-01. <sup>f-a7</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) adds to #887 that Back, pressed while staying on the page, often changes the address and leaves the open tab as it was; and corrects its Summary's "On 3.5 and `main` a reload reopens none of the page's side tabs today": on 3.5 the eight side tabs under "Site Setup" reopen; the cause it names, the id `setup` shared by two tabs (`settings.tpl`, `Page.vue` `openUrlHash()`), explains only the return to "Site Setup" (2027-01-01)
 
 <a id="a8"></a>
 **A8 — Signing in on the site's Login page lands on the journal's home page, not its Dashboard** · 🐞 · low.
@@ -1042,7 +1144,7 @@ their Dashboard.
 The site's Login page is where "Logout" in the site's Administration
 leads, so the Site Administrator meets this most often. Other users
 reach that page by a bookmark or a typed address.
-Basis: probe, 2026-10-04. <sup>f-a8</sup>
+Basis: probe, 2027-01-01. <sup>f-a8</sup>
 
 <a id="a9"></a>
 **A9 — A saved theme change does not reach at once a browser that has seen the site** · ❓ · user-visible.
@@ -1055,23 +1157,22 @@ Administrator checking the result in the same browser sees no change.
 Question: should a saved theme change reach every visitor on their next
 load? Lean: yes, a defect: the style sheet's address should change when
 the theme's settings do.
-Basis: probe. <sup>f-a9</sup>
+Basis: probe, 2027-01-01. <sup>f-a9</sup>
 
 <a id="a10"></a>
-**A10 — The page and the site's address count journals differently** · ❓ · latent.
+**A10 — The page and the site's address count journals differently** · ❓ · minor.
 The page shows its reduced form while the installation hosts exactly one
 journal, enabled publicly or not (Rule 2), but the site's address opens a
 journal only while exactly one is enabled publicly (Rule 8). With one
 journal not yet enabled publicly, the site's home page is public while the
 page hides the "Settings", "Information" and "Appearance" tabs that shape
-it; with two journals, one of them enabled, the page shows every tab while
-the site's own pages cannot be reached. Neither install has been seen on
-screen; this is read from the code.
+it; with two journals, one of them enabled publicly, the page shows every
+tab while the site's home page cannot be reached; its Login, Register and
+Reset Password pages can.
 Question: should the page and the address count the same journals? Lean:
 yes, both the journals enabled publicly, since those decide whether the
-site's own pages can be reached; an install with one journal enabled
-publicly and one not would show the difference on screen.
-Basis: code. <sup>f-a10</sup>
+site's home page can be reached.
+Basis: probe, 2027-01-01. <sup>f-a10</sup>
 
 <a id="a11"></a>
 **A11 — Site Settings' "Journal redirect" list ignores the Hosted Journals order, and on PostgreSQL reshuffles after a journal save** · 🐞 · low.
@@ -1085,11 +1186,13 @@ never reaches it. On MySQL that is, by the code, the order the journals
 were created in.
 On PostgreSQL the list also reshuffles: after a journal's "Edit" window
 is saved, even with nothing changed, that journal moves to the end of
-the list.
+the list, and after "Order" the journals whose place changed can move in
+it too.
 Nothing is lost, and the redirect saves as chosen, but on a site with
 many journals the administrator has to scan the whole list to find one.
 Up to 3.1 the list followed the Hosted Journals order.
-Basis: probe, 2026-10-04. <sup>f-a11</sup>
+Basis: probe, 2027-01-01. <sup>f-a11</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) adds a second thing that reshuffles the list on PostgreSQL, a drag under "Order" on Hosted Journals: the journals whose place changed can move in the list, though not into the new order; the report's Summary and "Who" name the "Edit" window alone, while its Cause already has the rows that "Order" rewrites (`OrderGridItemsFeature::saveSequence()`) (2027-01-01)
 
 <a id="a12"></a>
 **A12 — Site Settings' "Journal redirect" list shows a journal named with "&" or an apostrophe as `&amp;` and `&#039;`** · 🐞 · low.
@@ -1105,7 +1208,7 @@ the right one.
 Both come from one change: an escape meant for labels the page prints
 as HTML was also added to these lists, which print plain text. The fix
 removes it from four labels.
-Basis: probe, 2026-10-04. <sup>f-a12</sup>
+Basis: probe, 2027-01-01. <sup>f-a12</sup>
 
 <a id="a13"></a>
 **A13 — The first opening of Site Settings after the template cache is emptied writes nine PHP deprecation notices to the server's log** · 🐞 · low.
@@ -1121,7 +1224,61 @@ again. It happens on every site, whatever tabs the page shows. Expected
 a clean log; observed nine notices each time the cache is emptied. The
 notices announce that a later release of the template library drops
 what the page relies on; the page would then fail to open.
-Basis: probe, 2026-12-07. <sup>f-a13</sup>
+Basis: probe, 2027-01-01. <sup>f-a13</sup>
+
+<a id="a15"></a>
+**A15 — A "Minimum password length (characters)" above 32767 makes the save fail, and nothing says which number is allowed** · 🐞 · minor · crash: server.
+The Site Administrator types a number above 32767 in "Minimum password
+length (characters)" on "Site Setup" › "Settings" and presses "Save". They
+expect it saved, or a message under the box naming the highest number
+allowed. The app fails instead: "An unexpected error has occurred. Please
+reload the page and try again." shows, no message stands under the box,
+and the old number stays. 32767 saves.
+Basis: probe, 2027-01-01. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — A minimum password length of 33 or more leaves nobody able to register** · ❓ · minor.
+"Minimum password length (characters)" takes 33 and more, but the password
+box on the Register page holds 32 characters. With 33 saved, a visitor can
+type no password long enough, and the page refuses each one with "The
+password must be at least 33 characters."
+Question: should the setting have an upper limit? Lean: yes, 32, or no
+limit on the password boxes.
+Basis: probe, 2027-01-01. <sup>f-a16</sup>
+
+<a id="a17"></a>
+**A17 — A "Journal redirect" to a journal taken off the site stays in force while the list reads blank** · ❓ · minor.
+The Site Administrator who opens "Settings" after the chosen journal was
+taken off the site sees a blank "Journal redirect", as with no redirect
+set, while the site's address still leads to that journal (Rule 8b).
+"Save" shows "Saved" and keeps the redirect, and nothing on the page says
+so.
+Question: should the page say that a redirect to a hidden journal is in
+force? Lean: yes; the blank list tells the Site Administrator there is
+none.
+Basis: probe, 2027-01-01. <sup>f-a17</sup>
+
+<a id="a18"></a>
+**A18 — The site's "Privacy Statement" says it will appear during author submission, and it does not** · ❓ · minor.
+On "Information", the description of "Privacy Statement" says it "will
+appear during user registration, author submission, and on the publicly
+available Privacy page". On a journal without a statement of its own, the
+site's shows nowhere: the submission's first page and the journal's
+Register page ask for no consent, and the journal's Privacy Statement page
+answers "404 Not Found".
+Question: should the site's field have its own description? Lean: yes,
+naming the site's pages only.
+Basis: probe, 2027-01-01. <sup>f-a18</sup>
+
+<a id="a19"></a>
+**A19 — The "Site style sheet" wins over a journal's own style sheet** · ❓ · minor.
+{OJS OPS} A journal's manager uploads a "Journal style sheet" ("Server
+style sheet") on a site that has a "Site style sheet". Where both style the
+same thing alike, the journal's pages show the site's rule, not the
+journal's.
+Question: should the journal's own sheet come last? Lean: yes, the
+journal's choice is the more particular one.
+Basis: probe, 2027-01-01. <sup>f-a19</sup>
 
 ### OMP
 
@@ -1135,7 +1292,7 @@ Nothing says the sheet is ignored: the "Site style sheet" field even
 names the stored file after a reload.
 Site Settings offers the field on an OMP install that hosts two or more
 presses, or none yet; an install with one press never sees it.
-Since: 2018-12-21 · Basis: probe, commit, 2026-10-04. <sup>f-omp1</sup>
+Since: 2018-12-21 · Basis: probe, commit, 2027-01-01. <sup>f-omp1</sup>
 
 ### OPS
 
@@ -1145,7 +1302,7 @@ A preprint server has no reviewers, yet its "Settings" tab offers
 "Disable aggregated reviewer statistics", which changes nothing there.
 Question: should a preprint server offer the box? Lean: no, hide it where
 there is no review.
-Basis: code. <sup>f-ops1</sup>
+Basis: probe, 2027-01-01. <sup>f-ops1</sup>
 
 ### Retired
 
@@ -1166,7 +1323,17 @@ Code in these notes is read on `stable-3_5_0` on 2027-01-01: OJS
 which differ in nothing these notes cite. A probe or test run dated
 before 2027-01-01 was made on the apps' development line, unless its note
 names `stable-3_5_0`; it is kept where the code it passed through reads
-the same here. The walks for the issue reports cited under the findings
+the same here. The drive of 2027-01-01 was made on `stable-3_5_0` at those
+commits, on all three apps, two runs each, on PostgreSQL and PHP 8.3, on
+private copies of the install whose site record was first put back to a
+fresh installation's. Its scripts are `K1/k1.js` (Rules 6 to 12a and 22;
+Settings 1 to 6; A1, A4, A8, A11, A12, A15 to A17, OPS1), `K2/k2.js`
+(Actors; Rules 1 to 5, 13 to 16 and 23; Settings 7 to 10; A4, A7, A18),
+`K3/k3.js` (Rules 17 to 21; Settings 11 to 15; A5, A6, A9, A19, OMP1) and
+`K4/k4.js` (Side effects; Settings 16 and 17; A3, A10, A13) in
+`lines/stable-3_5_0/shared/playwright/checks/U60-stable-3_5_0/`; a note
+names the script's `PART` it rests on. A15 to A19 were driven on this
+version only. The walks for the issue reports cited under the findings
 were made on `stable-3_5_0` too, at the commits each report names. No app
 overrides the site forms, the site request controller, the site schema or
 `templates/admin/settings.tpl`: each app's `api/v1/site/index.php` mounts
@@ -1189,6 +1356,10 @@ operation." at `index/en/admin` and `index/en/admin/settings`, and none
 had an "Administration" link; signed out, the Site Settings address
 landed on the site's Login page with the page as its `source`. Actors
 row 4 is the sum of Rules 7–21's audiences.
+Live-probed 2027-01-01 (Actors rows 1–2; K2, `page`): the same for every
+account level below the Site Administrator, at Site Settings and at
+Administration; from the Login page a signed-out visit ends on, the Site
+Administrator reached Site Settings and a manager the access-denied page.
 
 <a id="fn-b"></a>
 **b** — `templates/admin/settings.tpl`: `<tabs :track-history="true">`
@@ -1212,8 +1383,9 @@ Emails", `manager.setup.statistics`, `orcid.displayName`,
 "Setup", `announcement.announcements`, `manager.announcementTypes`,
 `common.plugins`, `manager.plugins.installed`,
 `manager.plugins.pluginGallery`. The "Appearance" side tab "Setup" carries
-the id `setup`, the same as the "Site Setup" top tab (A7). Rule 2's ends:
-fn-o.
+the id `setup`, the same as the "Site Setup" top tab (A7).
+Live-probed 2027-01-01 (Rules 1–2; K2, `page`, `count`): q2, with the
+number of journals in fn-o.
 
 <a id="fn-c"></a>
 **c** — `lib/ui-library/src/components/Form/Form.vue`: `submit()` runs
@@ -1240,6 +1412,10 @@ the Site", "Logo" (with its alternate text) and "Page Footer", and the
 French text once one was set; an emptied French contact name saved. An
 unsaved change stayed across the side tabs and top tabs and was dropped
 without a question once the page was left.
+Live-probed 2027-01-01 (Rules 4–5; K2, `info`, `texts`): q3 and q4. The
+part "Go to …" of the line beside "Save" is there for screen readers; the
+screen shows "Please correct one error. Jump to next error".
+`FormLocales.vue` holds the language buttons of Rule 4b.
 
 <a id="fn-d"></a>
 **d** — `PKPSiteConfigForm`: `title` (`admin.settings.siteTitle` "Site
@@ -1267,7 +1443,8 @@ page's title was empty meanwhile. Seen 2026-09-23 (Navigation menus
 claim check, all three apps): the site's home page with no Site Name
 carried an empty hidden level-1 heading and an empty title. Seed-facts
 (2026-09-02): the test installs' site title is empty in both languages.
-Live-probed 2026-09-26 (Fields "Site Name"; Rules 6–7): td3, td4.
+Live-probed 2027-01-01, as on 2026-09-26 (Fields "Site Name"; Rules 6–7;
+K1, `settings`): td3, td4.
 
 <a id="fn-e"></a>
 **e** — `PKPSiteConfigForm`: `redirectContextId`
@@ -1315,6 +1492,9 @@ the label read "Réacheminement vers la revue" / "Réacheminement de la
 presse" / "Réacheminement vers le serveur"; a journal with a French name
 was listed under it, the others under their English names (English
 being their primary language). The order: f-a11; the "&": f-a12.
+Live-probed 2027-01-01 (Fields "Journal redirect"; Rules 8–8c; K1,
+`redirect`): q4, q7 and td5; the list held the journals enabled publicly
+alone and was gone with none.
 
 <a id="fn-f"></a>
 **f** — `PKPSiteConfigForm`: `disableSharedReviewerStatistics`
@@ -1327,8 +1507,8 @@ cancelled counts, average days, rating) joins `submissions` and filters
 by the collector's context ids only while the site setting is true.
 OPS installs no review stage, so no reviewer search reads it; the box is
 still built by the shared form.
-Live-probed 2026-09-26 (Fields "Reviewer statistics"; Rule 9; OPS1):
-td6.
+Live-probed 2027-01-01, as on 2026-09-26 (Fields "Reviewer statistics";
+Rule 9; OPS1; K1, `stats`): td6.
 
 <a id="fn-g"></a>
 **g** — `PKPSiteConfigForm`: `minPasswordLength`
@@ -1361,6 +1541,8 @@ each; kept script `shared/playwright/checks/U60/I3-1223/check.js`, part
 "Add User", "Edit User" and Register each refused eight characters with
 "The password must be at least 9 characters.", and the first three
 accepted nine.
+Live-probed 2027-01-01 (Rules 10–12a; K1, `settings`, `minimum`,
+`attempts`): q5 and q6; the upper ends f-a15 and f-a16.
 
 <a id="fn-h"></a>
 **h** — `PKPSiteInformationForm`: `about` (`admin.settings.about`),
@@ -1372,8 +1554,11 @@ accepted nine.
 the installer's admin email in the primary locale and never a title.
 Each app's `indexSite.tpl`: highlights, then `.about_site` (`{if
 $about}`), then the announcements list, then the context list.
-No test install has a site highlight or announcement, so only "above
-the list of journals" has been seen (Rule 13).
+With a site highlight and a site announcement set, the home page showed
+the highlights, "About the Site", "Announcements" and the list of
+journals, in this order (live-probed 2027-01-01; K4, `around`; the
+highlight was written to the database, since the page's own "Save" fails:
+[Highlights](U11-highlights.md#a5), its A5).
 `pages/about/index.php` sends the site-level `index` op to
 `AboutContextHandler`, whose `ContextRequiredPolicy` denies it without a
 context: signed out it sends to Login, signed in to the access-denied
@@ -1381,7 +1566,8 @@ page with `user.authorization.contextRequired`. `LoginHandler` (lost password) s
 from the site's contact; `ValidateRegisteredEmail::manageEmail()` sends
 the site registration's mail from the site's contact. `AboutSiteHandler::privacy()`
 shows the site statement at the site level and 404s when it is empty.
-Live-probed 2026-09-26 (Fields "Information"; Rules 13–15): td9, td10.
+Live-probed 2027-01-01, as on 2026-09-26 (Fields "Information"; Rules
+13–15; K2, `info`, `texts`, `contact`): td9, td10.
 Seed-facts: the
 password reset email comes from the application's name and
 `admin@mail.test` on the test installs (2026-09-23); the site has no
@@ -1401,7 +1587,8 @@ ends with the "Further restrictions…" sentence, "Hosted Journals" /
 "Hosted Presses" / "Hosted Servers". The Notify users harness
 (2026-09-26) found the screen's "Save" posts the whole list as the page
 loaded it.
-Live-probed 2026-09-26 (Fields "Bulk Emails"; Rule 16): td11.
+Live-probed 2027-01-01, as on 2026-09-26 (Fields "Bulk Emails"; Rule 16;
+K2, `bulk`): td11, q8.
 
 <a id="fn-j"></a>
 **j** — `AdminHandler::settings()` builds `PKPThemeForm` with the
@@ -1416,8 +1603,15 @@ style sheet), `showDescriptionInJournalIndex`, `useHomepageImageAsHeader` (read 
 with a context's homepage image) and `displayStats` (read on landing
 pages). `indexSite.tpl` reads none of the last three. Only `default` sits
 in `plugins/themes` of each checkout.
-OMP's default theme adds "Show Series". Live-probed 2026-09-26 (Fields "Theme"; Rules
-17–17b): td12.
+OMP's default theme adds "Show Series". Live-probed 2026-09-26 (Fields
+"Theme"; Rules 17–17b): td12.
+Live-probed 2027-01-01 (Fields "Theme"; Rules 17–17b): q9, q10. With a
+second theme enabled for the site, the list offered it, and choosing it
+swapped the fields below for its own; with "Default Theme" unticked too,
+the list opened with nothing chosen and "Save" answered 500 on
+`PUT index/api/v1/site/theme` until a theme was chosen (kept script
+`lines/stable-3_5_0/shared/playwright/checks/U10-stable-3_5_0/K2/theme.js`,
+`PART=site`).
 
 <a id="fn-k"></a>
 **k** — `PKPSiteAppearanceForm`: `pageHeaderTitleImage`
@@ -1441,6 +1635,8 @@ Live-probed 2026-09-26 (Fields "Setup"; Rules 18–21; all three apps):
 td13 to td16; a moved "Sidebar" row stayed moved after a reload; a PNG put
 in "Site style sheet" was refused before sending with "You can't upload
 files of this type.".
+Live-probed 2027-01-01 (Fields "Setup"; Rules 18–21; K3, `logo`,
+`footer`, `sidebar`, `css`): td13 to td16.
 
 <a id="fn-l"></a>
 **l** — `PKP\API\v1\site\PKPSiteController`: route group middleware
@@ -1454,11 +1650,14 @@ existence, and `ValidatorFactory::required()` fed
 `required` list (`title`, `contactName`, `contactEmail`) is never
 checked.
 No screen sends these requests as another account, or with an empty
-required field. The other-account half of Actors row 3 and Rule 22 was
-seen in scenario 1's test run, where a Journal Manager's save sent
-directly was refused on all three apps (fn-s); the empty-field half is
-read from the code. The test tooling's own site request, which passes the same check,
-stored an empty Site Name on all three apps (2026-09-26). Live-probed
+required field; both halves were sent directly (live-probed 2027-01-01;
+Actors row 3, Rule 22; K1, `api`). Signed out and as every account level
+below the Site Administrator, `GET` and `PUT` on `site` and `site/theme`
+answered 401 and stored nothing; as the Site Administrator, 200. 3, "abc",
+4.5, -1 and an empty value as the minimum, and "not-an-address" as the
+contact's email, answered 400 and stored nothing. An empty Site Name,
+contact name and contact email, each sent alone, answered 200 and were
+stored. Scenario 1's test run has the Journal Manager's save too (fn-s). Live-probed
 2026-09-26 (Rule 22; all three apps): every save was a `POST` to
 `index/api/v1/site` (or `site/theme`) with `X-Http-Method-Override: PUT`,
 answered 200 for the Site Administrator; the server refused Rule 10's 3,
@@ -1481,8 +1680,8 @@ it would get the whole stored value (an array), which names no file.
 sanitized props, and `redirectContextId` is absent there while no
 redirect is set, except on "Settings", whose save posts it (empty or a
 journal); `editTheme()` reaches it only when the theme itself
-changes (option values go to the theme plugin's own settings), which the
-apps, shipping "Default Theme" alone, do not let happen. The daily tasks
+changes (option values go to the theme plugin's own settings), which
+takes a second theme installed and then logs the line. The scheduled tasks
 save the site record for their run times
 (`ScheduledTaskHelper::saveLastRunTimes()`) and meet the same line.
 None of these paths sends mail or writes a notification or event log.
@@ -1508,16 +1707,26 @@ showed "Saved" and logged the warning before its
 `redirectContextId` empty) and a "Theme" save keeping the theme
 (`PUT …/api/v1/site/theme` 200) logged none. f-a3 and f-a13 have the runs
 on `stable-3_5_0`.
+Live-probed 2027-01-01 (Side effects, every bullet; K4, `saves`, `cache`):
+q11. A "Theme" save took the compiled style sheets from 7 to none and the
+compiled templates from about 60 to 1, and the next loads rebuilt them; a
+saved logo answered 200 at its address, stayed through "Remove" and
+answered 404 after "Save"; the style sheet's address still answered 200
+after both. No save added a row to the notifications, the event or email
+log or the jobs, or sent a mail.
 
 <a id="fn-n"></a>
 **n** — The installation's configuration file (`config.test.inc.php` on
-the test installs) is read by the server; no screen shows or changes it,
-so its other end is read from the code. On the test installs, as in
-`config.TEMPLATE.inc.php`, `sitewide_privacy_statement` is `Off`; the
-file has no key for a second password step, a limit on attempts or a log
-of changes. Live-probed 2026-09-26 (Settings bullet 17; all three apps):
-the seeded journal's Privacy Statement page showed the journal's own
-statement.
+the test installs) is read by the server; nothing in the interface shows
+or changes it. On the test installs, as in `config.TEMPLATE.inc.php`,
+`sitewide_privacy_statement` is `Off`; the file has no key for a second
+password step, a limit on attempts or a log of changes.
+Live-probed 2027-01-01 (Settings bullet 17; K4, `config`): with the switch
+`Off`, each journal's Privacy Statement page showed the journal's own
+statement, or answered "404 Not Found" without one; on a server of its own
+with the switch `On`, every journal's page showed the site's statement,
+and answered "404 Not Found" while the site had none, whatever the journal
+held.
 
 <a id="fn-o"></a>
 **o** — `AdminHandler::siteSettingsAvailability()` counts every context
@@ -1528,9 +1737,24 @@ only one, the page showed "Site Setup" alone with "Languages", "Bulk
 Emails", "Statistics" and "ORCID". Live-probed 2026-09-16 and 2026-09-23
 (Highlights and Navigation menus claim checks, all three apps): the other
 tabs appeared once a second journal existed. The "ORCID" tab itself is
-described in [ORCID integration](U04-orcid-integration.md), Rule 2. The
-ends where a journal is not enabled publicly, and the site with none, are
-read from the code (q2).
+described in [ORCID integration](U04-orcid-integration.md), Rule 2.
+Live-probed 2027-01-01 (Rules 2, 8; Settings bullet 16; A10; K2, `count`;
+K4, `journals`), the site's address opened in five forms signed out, and
+as a Reader and as the Site Administrator:
+
+| Journals | Tabs | Visitor and Reader | Site Administrator |
+|---|---|---|---|
+| two, both public | all | the site's home page | the same |
+| two, one public | all | the public journal | the same |
+| two, neither public | all, no "Journal redirect" | the site's home page, no journal listed | Hosted Journals |
+| one, not public | the four of Rule 2 | the site's home page, no journal listed | Hosted Journals |
+| one, public | the four of Rule 2 | that journal | the same |
+| none | all, no "Journal redirect", no box under "Bulk Emails" | the site's home page, no journal listed | Hosted Journals |
+
+The one-journal page opened on "Languages", also from the typed address of
+a tab it lacks. In all six states the site's Login, Register, Reset
+Password and about pages opened at the site's address. One journal and
+none were reached by deleting the others from the database.
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. Every scenario runs on OJS, OMP and OPS except
@@ -1602,7 +1826,10 @@ its tabs and side tabs are those of the table, in that order (q2 reads
 them on `stable-3_5_0`); a preprint
 server's "Site Setup" lists "Information". Each top tab and each "Site
 Setup" side tab reopened after a reload and when its address was typed;
-the other side tabs did not (f-a7).
+the other side tabs did not (f-a7). Live-probed 2027-01-01 (K2, `page`):
+the same; "Site Setup" pressed from "Appearance" showed "Information", the
+side tab left open there, with `#setup` in the address, and a reload then
+opened "Settings".
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-26 (Rule 3; all three apps): the Site
@@ -1612,6 +1839,8 @@ denied."; a Journal Manager at the site's address got "The current role
 does not have access to this operation."; signed out, the site's address
 landed on the site's Login page and a journal's on that journal's.
 `index/admin/settings` with no language opens `index/en/admin/settings`.
+Live-probed 2027-01-01 (K2, `page`): the same, for a Site Administrator
+with a role in the journal and without one.
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-26 (Rule 6; all three apps, three runs):
@@ -1619,7 +1848,9 @@ with "Site Name" empty and a scratch journal chosen under "Journal
 redirect", "Save" showed "This field is required." under "Site Name" and
 sent nothing; after a reload the redirect read blank. The French box
 alone filled was refused the same way. No test install had a site title
-before the drive.
+before the drive. Live-probed 2027-01-01 (K1, `settings`): the same, with
+the minimum and the box changed as well and neither stored; a name emptied
+later was refused and the old one stayed.
 
 <a id="fn-td4"></a>
 **td4** — Live-probed 2026-09-26 (Rule 7; all three apps): with no Site
@@ -1636,6 +1867,9 @@ header and tab changed on the next load. The site-level "Password Reset
 Confirmation" read "…reset your password for the  web site." without a
 name and "…for the {name} web site." with one; the site-wide harvesting
 answer's `repositoryName` went from empty to the name.
+Live-probed 2027-01-01 (K1, `settings`): the same; the Profile page at the
+site's address (`index/en/user/profile`) had the name in its editorial
+header and browser tab too.
 
 <a id="fn-td5"></a>
 **td5** — Live-probed 2026-09-26 (Rules 8, 8a; A8; all three apps, three
@@ -1644,6 +1878,9 @@ runs): a scratch journal chosen and saved made `index`, `index/en/index`,
 the site's Login and Register pages stayed at the site's address; signing
 in there landed every account on the journal's home page (f-a8); the
 blank choice saved again brought the site's home page back.
+Live-probed 2027-01-01 (K1, `redirect`): the same from seven forms of the
+site's address; with exactly one journal enabled publicly and no redirect,
+that journal's home page; the other numbers are in fn-o.
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-09-26 (Rule 9; OPS1; all three apps): a
@@ -1654,7 +1891,11 @@ saved: "0 Reviews completed" and "Never assigned"; unticked again: 1. The
 details also list active reviews, declined and cancelled requests and
 average days; no rating showed, the seeded review carrying none. On OPS
 the box is offered and saves, and a preprint's workflow has no "Add
-Reviewer".
+Reviewer". Live-probed 2027-01-01 (K1, `stats`), one reviewer with reviews
+in both journals: unticked, "Add Reviewer" in either journal read 3
+active, 3 completed, 1 declined, 1 cancelled, 3 days since the last
+assignment, 15 days on average, rating 4; ticked, 2, 2, 1, 1, 3, 20 and 5
+in the one and 1, 1, 0, 0, 40, 5 and 2 in the other.
 
 <a id="fn-td7"></a>
 **td7** — Live-probed 2026-09-26 (Rule 10; all three apps): 3 gave
@@ -1667,6 +1908,7 @@ the site's Register page and the emailed reset link's page, and an
 8-character one accepted (an invitation's account step, whose wording is
 its own here: q5); a password of
 6 characters chosen at 6 still signed in. The box is a plain text box.
+Live-probed 2027-01-01: q5.
 
 <a id="fn-td9"></a>
 **td9** — Live-probed 2026-09-26 (Rule 13; all three apps): the saved
@@ -1675,7 +1917,9 @@ home page and was gone once emptied; the site's About address sent a
 signed-out visitor to the Login page (with the address as its `source`)
 and the Site Administrator to `user/authorizationDenied` with "You cannot
 call this operation without a context (press, journal, conference,
-etc).".
+etc).". Live-probed 2027-01-01 (K2, `texts`): the same; a manager, an
+Author and a Reader got the Site Administrator's page, and so did the
+visitor after signing in.
 
 <a id="fn-td10"></a>
 **td10** — Live-probed 2026-09-26 (Rules 14–15; all three apps): the
@@ -1690,7 +1934,11 @@ page showed the heading "Privacy Statement" and the text (in French under
 "Déclaration de confidentialité"), and Register gained "Yes, I agree to
 have my data collected and stored according to the privacy statement.",
 its link opening the site's Privacy Statement page; emptied, both went
-back.
+back. Live-probed 2027-01-01 (K2, `texts`, `contact`): the same; without
+the box ticked the registration was refused. Asked for on a French page,
+the reset and the validation email came from the French name and address
+once both were filled, and from the English ones before. The harvesting
+answer's `adminEmail` was read in English alone.
 
 <a id="fn-td11"></a>
 **td11** — Live-probed 2026-09-26 (Rule 16; all three apps): the list
@@ -1702,7 +1950,8 @@ Roles gained "Notify" between "Roles" and "Site Access Options"; unticked
 and saved, it was gone. The description warns "Misuse of this feature to
 send unsolicited email may violate anti-spam laws…" and ends as quoted,
 and its link opened Administration › "Hosted Journals" in the same
-tab.
+tab. Live-probed 2027-01-01 (K2, `bulk`): the same, and none was ticked on
+OJS either; a journal not enabled publicly gained and lost "Notify" alike.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-26 (Rules 17–17b; all three apps): the
@@ -1712,6 +1961,7 @@ read in a browser that had not opened the site, and left two journals and
 the Administration screens as they were; every home-page field changed
 and saved left the site's home and Login pages identical; a browser that
 already had a site page open kept the old look (f-a9).
+Live-probed 2027-01-01 (K3, `read`, `look`, `quiet`): q9.
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-09-26 (Rule 18; all three apps): the logo
@@ -1719,14 +1969,18 @@ with its alternate text stood in the header of the site's home, Login and
 French home pages, linked to the site's home page; the journals kept their
 own names; removed and saved, the Site Name came back where one was set
 and the application's logo where none was, and the picture's old address
-answered 404.
+answered 404. Live-probed 2027-01-01 (K3, `logo`): the same on every
+public page at the site's address; Administration kept the name as text.
+An 800 × 160 picture without "Alternate text" stood 400 × 80, and its link
+had no name.
 
 <a id="fn-td14"></a>
 **td14** — Live-probed 2026-09-26 (Rule 19; all three apps): the
 sentence showed at the foot of the site's home, Login and French home
 pages and on no journal page; a journal's own footer showed on its own
 pages; the toolbar is Bold, Italic, Superscript, Subscript, Insert/edit
-link.
+link. Live-probed 2027-01-01 (K3, `footer`): the same for every account
+level and signed out; the Administration pages do not show it.
 
 <a id="fn-td15"></a>
 **td15** — Live-probed 2026-09-26 (Rule 20; all three apps): a fresh
@@ -1734,133 +1988,139 @@ site offered "Language Toggle Block" alone, unticked; ticked and saved, it
 showed on the site's home, Login and French home pages only; with
 "Developed By" Block enabled for the site, the order and the disabled
 plugin behaved as Appearance & theming's Rules 23–25 say, the untouched
-save refused with the block's internal name.
+save refused with the block's internal name. Live-probed 2027-01-01 (K3,
+`sidebar`): the same; the Administration pages have no sidebar.
 
 <a id="fn-td16"></a>
 **td16** — Live-probed 2026-09-26 (Rule 21; all three apps): OJS and OPS
 loaded the sheet last, after the theme's own, on the site's and the
 journals' public pages and on no editorial screen; OMP loaded it nowhere;
 "Remove" and "Save" took it off the pages, and `/public/site/styleSheet.css`
-still opened (200).
+still opened (200). Live-probed 2027-01-01 (K3, `css`): the same, on a
+journal made on "Create Journal" too; f-a19 has a journal with a sheet of
+its own.
 
 <a id="fn-q1"></a>
-**q1** — to drive: as the Site Administrator, three apps, sign in, press
-"Administration" and then "Site Settings", and save a tab; then type
-`index/en/admin/confirmAccess`. Record whether any screen asks for the
-password again, and what the typed address answers. Code: fn-a; no
-operation, form or configuration key for it. Seen on `stable-3_5_0` by the
-Login & sessions claim check (its Rule 16).
+**q1** — Live-probed 2027-01-01 (Actors, opening paragraph; K2, `page`): from
+signing in, through "Administration" and "Site Settings", to a "Save" on
+"Information", no page held a password box, and
+`index/en/admin/confirmAccess` answered "404 Not Found"; the same on a
+server with a password timeout configured. Code: fn-a; no operation, form
+or configuration key for it.
 
 <a id="fn-q2"></a>
-**q2** — to drive: as the Site Administrator, three apps, on a site with
-two or more journals, read every top tab of Site Settings and every side
-tab under each, in order; reload on each "Site Setup" side tab. Then, on
-an install with exactly one journal (PKP's dataset), read the same with
-that journal enabled publicly and not. Record the lists, and that no
-"Site Name", redirect list or minimum length is on the one-journal page.
-The site with no journal: read from the code (fn-b) unless an install
-offers it.
+**q2** — Live-probed 2027-01-01 (Rules 1–2; K2, `page`, `count`): the tabs and
+side tabs of the table, in its order; each of the eight "Site Setup" side
+tabs and each top tab reopened after a reload and when its address was
+typed from another page, and the seven others opened "Site Setup" ›
+"Settings". With exactly one journal, enabled publicly or not, the page
+had "Site Setup" alone with its four side tabs, and no "Site Name",
+"Journal redirect", minimum length, contact or "Page Footer" field. The
+site with no journal and the others: fn-o.
 
 <a id="fn-q3"></a>
-**q3** — to drive: as the Site Administrator, three apps, on
-"Information" type "not-an-address" as the contact email and press
-"Save"; reload, empty the contact's name and email and press "Save".
-Record after each press the line beside "Save" as the screen shows it
-(one error, two errors), "Jump to next error", the message under each
-box, the page notice, whether "Save" is grayed out and when it comes
-back, whether a request went out, and what a reload shows stored. Code:
-fn-c; the journal's own pages behave so (Journal identity & about pages,
-Fields).
+**q3** — Live-probed 2027-01-01 (Rules 4a, 4b; K2, `info`): a badly formed
+address went to the server (400), with "Please correct one error.", "Jump
+to next error" and the page notice; an empty name or address sent nothing
+and showed the line without the notice; both empty, "Please correct 2
+errors."; an empty name beside a bad address flagged the name alone, and
+the address on the next "Save". "Save" was grayed out at once, stayed so
+while another field was changed, and came back once every flagged field had
+been changed, whether or not its new value was right. Nothing was stored;
+the typed values stayed in their boxes until a reload. A bad French address
+with the French boxes closed drew no message until "Jump to next error"
+was pressed. Spaces alone: f-a4.
 
 <a id="fn-q4"></a>
-**q4** — to drive: as the Site Administrator, three apps, set "About the
-Site", "Page Footer" and "Privacy Statement" in English alone and then in
-French alone, and read the site's home and Privacy Statement pages,
-signed out, in English and in French each time. Then, with one journal
-enabled publicly whose name is in French alone and one in English alone,
-open "Journal redirect" on the English and the French page. Record the
-text each page shows, and each journal's entry in the list. Code:
+**q4** — Live-probed 2027-01-01 (Rule 5, Fields "Journal redirect"; K2,
+`texts`; K1, `redirect`; the logo K3, `logo`): "About the Site", "Page
+Footer" and "Privacy Statement" in English alone showed in English on the
+English and the French pages, in French alone in French on both, in both
+languages each in its own. In the redirect list a journal named in both
+languages stood under the page's language, one named in French alone under
+that name on both pages, and one whose primary language is French, named
+in English alone, under the English name on both. Code:
 `getBestLocalizedData()` (fn-c); the list's label is
 `getLocalizedData('name')`.
 
 <a id="fn-q5"></a>
-**q5** — to drive: as the Site Administrator, three apps, on "Settings"
-read the fields in order and the minimum's default (6). With "Site Name"
-empty, change the minimum and press "Save"; reload. With a name typed,
-save 3, "abc", 4.5 and an empty box, then 8. With 8 saved, choose a
-password of 7 characters and then one of 8 on Register, Profile ›
-"Password", the "Reset Password" page, the forced "Change Password" page,
-"Add User", "Edit User" and an invitation's account step; sign in with a
-6-character password chosen before. Put 6 back. Record each message word
-for word, the invitation's above all, and what was stored.
+**q5** — Live-probed 2027-01-01 (Rules 6, 10, 10a; K1, `settings`,
+`minimum`): the tab held "Site Name", the redirect list, the minimum (6)
+and "Reviewer statistics", in this order. 3, -1 and 0 drew "This must be at
+least 4.", "abc" and "7x" that and "This is not a valid integer.", 4.5 the
+integer message alone, an empty box "This field is required." with nothing
+sent; 4, 33 and 32767 saved. With the minimum at 6 and at 8, one character
+fewer was refused and exactly that many accepted on the site's and a
+journal's Register page, Profile › "Password", "Reset Password", "Change
+Password", "Edit User" and "Add User" ("The password must be at least {N}
+characters.") and on an invitation's account step ("This must be at least
+{N} characters."). A password of 6 characters chosen at 6 signed in at 8.
 
 <a id="fn-q6"></a>
-**q6** — to drive: three apps; as the Site Administrator look through
-every side tab of "Site Setup" for a setting about leaked passwords or
-attempts. As a throwaway Reader choose "qwerty123456" on Register,
-Profile › "Password", "Reset Password", the forced "Change Password" page
-and an invitation's account step, and as the Site Administrator in "Add
-User" and "Edit User". Then sign in on the site's Login page with a wrong
-password ten times and at once with the right one, and ask for three
-password resets for one address. Record whether each password is
-accepted, each answer, whether the right password signs in, and how many
-emails arrive. Code: fn-g.
+**q6** — Live-probed 2027-01-01 (Rules 11–12a; K1, `settings`, `minimum`,
+`attempts`): none of the eight side tabs had a setting about leaked
+passwords, attempts or a lockout. "qwerty123456" was accepted on every
+screen q5 names. Twenty wrong sign-ins each got "Invalid username/email or
+password. Please try again." and the right password then signed in at once,
+on the site's and on a journal's Login page; six reset requests for one
+address sent six emails. Code: fn-g.
 
 <a id="fn-q7"></a>
-**q7** — to drive: as the Site Administrator, three apps, with three
-journals A, B and C enabled publicly, choose A under "Journal redirect",
-save, and untick A's "Enable this journal to appear publicly on the
-site". Open the site's address signed out, as a Reader and as the Site
-Administrator; open "Settings" and read the list; press "Save" there with
-nothing changed and open the site's address again. Then untick C as well
-and open the address once more. Record where each lands, what the list
-shows, and whether that "Save" clears the redirect. The other end: with A
-enabled publicly again. Code: `getSiteRedirectContext()` takes the
+**q7** — Live-probed 2027-01-01 (Rules 8b, 8c; K1, `redirect`): with the chosen
+journal no longer enabled publicly and two or more others so, the list read
+blank; signed out, the site's address opened that journal's Login page, and
+a Reader of it, a Reader of another journal, its manager and the Site
+Administrator landed on its home page. "Save" with nothing changed showed
+"Saved" and sent the journal's id again, and nothing moved; the blank entry
+chosen and saved, the site's home page was back; enabled publicly again,
+the journal stood chosen in the list. With one other journal public the
+address opened that one for everyone; with none public the field was gone,
+and a "Save" kept the redirect. Code: `getSiteRedirectContext()` takes the
 journal by its id, enabled or not (fn-e).
 
 <a id="fn-q8"></a>
-**q8** — to drive: as the Site Administrator, three apps, with a journal
-whose primary language is French, named in both languages, and one whose
-primary language is French, named in English alone, open "Bulk Emails" on
-the English and the French page. Record each box's label beside the name
-Hosted Journals shows. Code: fn-i. Seen on `stable-3_5_0` on 2027-01-01
-(the Hosted journals spec's A19).
+**q8** — Live-probed 2027-01-01 (Rule 16; K2, `bulk`): a journal whose primary
+language is French, named in both languages, stood under its French name on
+the English and the French page; one named in English alone had a box with
+no label on both, which ticks and saves like the others; one whose primary
+language is English stood under its English name on both. Code: fn-i; the
+Hosted journals spec's A19.
 
 <a id="fn-q9"></a>
-**q9** — to drive: as the Site Administrator, three apps, read every
-field of "Appearance" › "Theme" at the site and on a journal's Settings ›
-Website. Change "Typography" and "Colour", save, and open the site's home
-and Login pages and a journal's home page in a new browser; then change
-each of Rule 17a's fields, save, and compare the site's home and Login
-pages before and after. Record the two lists of fields and what changed.
+**q9** — Live-probed 2027-01-01 (Rules 17, 17a; K3, `read`, `look`, `quiet`):
+the site's tab and a journal's offered the same list, fields, options and
+descriptions. Three pairs of "Typography" and "Colour" changed the site's
+home, Login, Register, lost-password, Privacy Statement and French pages in
+a new browser, and left two journals and the Administration screens as they
+were. Each of Rule 17a's fields, changed alone and saved, left the site's
+pages and a journal's home page identical.
 
 <a id="fn-q10"></a>
-**q10** — to drive: three apps; with the site's "Theme" unsaved for some
-minutes, a visitor opens the site's home page; the Site Administrator
-saves another "Colour"; the visitor at once opens the Login page, reloads
-the home page, and reloads again about 40 seconds later; a browser that
-never opened the site opens it too. Record each colour with its time.
-Seen on `stable-3_5_0` on 2026-12-25 by the Appearance & theming claim
-check, with a sheet about 190 seconds old: the old colour on a reload at
-about 4 seconds, the new at 40.
+**q10** — Live-probed 2027-01-01 (Rule 17b; K3, `cache`): with a sheet three
+to five minutes old, a browser that had opened the site kept the old
+"Colour" and "Typography" on the next page, the home page and a reload
+within 6 seconds of the save, the Site Administrator's own included; at 21
+seconds most had the new look, and at 41 all did. With a sheet a few
+seconds old every browser had the new look at once, and so had one that had
+never opened the site. The wait grows with the age of the sheet the save
+replaces.
 
 <a id="fn-q11"></a>
-**q11** — to drive: as the Site Administrator, three apps, with no
-"Journal redirect" and then with one, press "Save" on each side tab of
-"Site Setup" that is this spec's, on "Statistics", and on both of
-"Appearance". Then press "Delete Template Cache" and open Site Settings
-twice. Record the lines each step adds to the server's log and the
-application's (the warning, the number of deprecation lines, any line
-that names the changed setting), and the same for a "Settings" save with
-no journal enabled publicly, which then has no redirect to send. The
-daily tasks run only where the configuration turns the built-in runner
-on, which the test installs do not: f-a3 has that walk on
-`stable-3_5_0`.
+**q11** — Live-probed 2027-01-01 (Side effects; A3, A13; K4, `saves`, `cache`,
+`journals`): with no redirect, "Information", "Bulk Emails", "Statistics",
+"ORCID", "Appearance" › "Setup", "Announcements" › "Settings" and another
+"Primary locale" on "Languages" logged one line each; "Theme", changed or
+not, and "Settings" with a journal enabled publicly none; "Settings" with
+none so, one. With a redirect set, none of the six tabs did. The nine
+deprecation lines: f-a13. No line of the server's log, no page of
+Administration and no file of the installation named a changed setting.
 
 <a id="fn-q12"></a>
-**q12** — to drive: as the Site Administrator, three apps, open Site
-Settings in French and read every tab of this spec. Record every text
-that shows as a code, with its tab, and that OJS shows none. Code, the
+**q12** — Live-probed 2027-01-01 (Rule 23; K2, `french`): on the tabs of this
+spec OJS showed no code; OMP the side tab "Information", the description of
+"Courriels en lot" and every field of "Default Theme"; OPS that description
+and the label and three choices of "Usage statistics display options". The
+refusals read in French, and the English page showed no code. Code, the
 version's `locale/fr_CA`: OMP's `manager.po` has an empty
 `manager.setup.information`; OMP's and OPS's `admin.po` an empty
 `admin.settings.enableBulkEmails.description`; OMP's default theme has no
@@ -1877,7 +2137,8 @@ repository identifier and the beacon box, and no site name. The symptoms were se
 (Highlights claim check) and 2026-09-23 (Navigation menus claim check),
 all three apps, and the empty name in site mail on 2026-09-02
 (Registration claim check: "an account with , but…"); fn-d has the
-templates.
+templates. Live-probed 2027-01-01 (K1, `settings`): each symptom again,
+the reset email's "…your password for the web site." included.
 
 <a id="fn-f-a2"></a>
 **f-a2** — Live-probed 2026-09-26 (all three apps, two runs);
@@ -1891,6 +2152,7 @@ ORCID".
 Walked 2026-10-04 on `stable-3_5_0` (OMP and OPS; OJS the
 journal control): both codes on a press, the
 description's on a preprint server, the French description on a journal.
+Live-probed 2027-01-01: q12.
 
 <a id="fn-f-a3"></a>
 **f-a3** — Seen 2026-09-26 in the Notify users test runs (OJS, OMP,
@@ -1919,14 +2181,38 @@ opening `<br /> <b>Warning</b>: Undefined array key "redirectContextId"`
 before the site's JSON; the page showed no "Saved" and the notice "An
 unexpected error has occurred. Please reload the page and try again.",
 no crash and no console error, and the change was there after a reload.
+Live-probed 2027-01-01 (K4, `saves`, `journals`, `display`, `tasks`): one
+line for each save on the six tabs the entry names first and for another
+"Primary locale", none with a redirect set, and the line back once the
+redirect was blanked. "Settings" logged none while a journal was enabled
+publicly and one while none was. By the code alone, installing, removing,
+enabling or disabling a language logs it too. With `display_errors = On`
+the six tabs showed the notice and "Theme" and "Settings" showed "Saved".
+With `task_runner = On` the day's first request logged 8 lines on OJS, 6
+on OMP and 4 on OPS, and on the 1st of a month 13, 10 and 7; a site that
+had never run the tasks logged a single line the first time.
 Issue report: [pkp-e2e#885](https://github.com/pkp/e2e/issues/885) ([docs/issues/U60-A3-site-settings-save-logs-redirect-warning.md](../../../../docs/issues/U60-A3-site-settings-save-logs-redirect-warning.md)).
 
 <a id="fn-f-a4"></a>
 **f-a4** — fn-l: `PKPSiteService::validate()` passes the publication
 schema's required and multilingual props to
-`ValidatorFactory::required()`. No screen reaches it: the page refuses
-first (fn-c), and only a direct request gets there; fn-l has the test
-tooling's request that stored an empty Site Name.
+`ValidatorFactory::required()`. The page's own check (fn-c) takes spaces
+for a value, and the server then trims them to nothing (`TrimStrings`,
+`ConvertEmptyStringsToNull` in `PKPRoutingProvider`).
+Live-probed 2027-01-01 (K2, `info`; K1, `api`, `envelope`): spaces alone in
+the English box of each of the three fields, sent one at a time, answered
+200 with "Saved", and the value was gone from the database. With the
+address gone, "Forgot your password?" answered 500 with an empty page on
+`POST index/en/login/requestResetPassword` and on
+`POST {journal}/login/requestResetPassword` ("An email must have a "From"
+or a "Sender" header."), until an address was typed again. With the
+English contact name alone gone, the reset went out under the name the
+French box holds. The empty address sent directly did the same (fn-l), a
+Site Administrator's API key sufficing. With `default_envelope_sender` set
+alone the request still answered 500; with `force_default_envelope_sender`
+or `allow_envelope_sender` on as well, the email arrived from that address
+with no sender name. A one-journal site showed the four side tabs of
+Rule 2.
 Issue report: [pkp-e2e#886](https://github.com/pkp/e2e/issues/886) ([docs/issues/U60-A4-site-save-stores-empty-contact-email.md](../../../../docs/issues/U60-A4-site-save-stores-empty-contact-email.md)).
 
 <a id="fn-f-a5"></a>
@@ -1935,7 +2221,9 @@ landing-page options for the site too, and the site's pages read none of
 them. Live-probed 2026-09-26 (Rule 17a; all three apps): every one of
 these fields changed and saved ("Saved", kept after a reload) left the
 site's home and Login pages identical; OMP's tab offers "Press Summary"
-and "Show Series", OPS's "Server Summary".
+and "Show Series", OPS's "Server Summary". Live-probed 2027-01-01 (K3,
+`quiet`): the same, each field changed alone; the options' own words name
+the home page, the header, an article's page and OMP's catalog page.
 
 <a id="fn-f-a6"></a>
 **f-a6** — fn-m: `PKPSiteService::edit()` calls `_saveFileParam()` for
@@ -1949,6 +2237,9 @@ Live-probed 2026-09-26 (Rule 21; all three apps, OMP included): after
 the file's text (td16).
 Walked 2026-10-04 (Rule 21; all three apps, on `stable-3_5_0` too; the issue report below): the removed site style sheet
 still opened at its address.
+Live-probed 2027-01-01 (K3, `css`, `old`): both halves again; a removed
+journal style sheet and thumbnail still answered 200, and the journal's
+"Logo", "Homepage Image" and "Favicon" and the site's "Logo" 404.
 Issue report: [pkp-e2e#780](https://github.com/pkp/e2e/issues/780) ([docs/issues/U10-A5-removed-style-sheet-stays-public.md](../../../../docs/issues/U10-A5-removed-style-sheet-stays-public.md)).
 
 <a id="fn-f-a7"></a>
@@ -1963,6 +2254,10 @@ and `#settings` … `#orcidSiteSettings` their side tab. Typed, the forms
 their side tab, `#appearance/setup` "Site Setup" › "Settings". fn-b: the
 "Appearance" side tab "Setup" shares the id `setup` with the "Site Setup"
 top tab.
+Live-probed 2027-01-01 (K2, `page`): the same. The walk of the entry's
+last paragraph left `#info`, `#appearance`, `#setup`, `#announcements` and
+`#announcement-items` in the address, and Back went through them in
+reverse.
 Issue reports: [pkp-e2e#784](https://github.com/pkp/e2e/issues/784) ([docs/issues/U07-A7-settings-side-tab-reload-opens-first-tab.md](../../../../docs/issues/U07-A7-settings-side-tab-reload-opens-first-tab.md)), the reload; [pkp-e2e#887](https://github.com/pkp/e2e/issues/887) ([docs/issues/U60-A7-appearance-setup-tab-opens-site-setup.md](../../../../docs/issues/U60-A7-appearance-setup-tab-opens-site-setup.md)), the shared `setup` id.
 
 <a id="fn-f-a8"></a>
@@ -1994,6 +2289,13 @@ home page from the site's Login page (`POST index/en/login/signIn` →
 302 `index/en/index` → 302 `publicknowledge/en`), and `dbarnes` on
 "Assigned to me" from the journal's own. No sign-in answered a server
 error.
+Live-probed 2027-01-01 (K1, `redirect`): under a redirect, nine accounts
+signed in at the site's Login page (the Site Administrator, the journal's
+manager, editor, section editor, copyeditor, reviewer, author and reader,
+and one with no role there) all landed on the journal's home page; so did
+the Site Administrator, the manager and the last one with exactly one
+journal enabled publicly and no redirect. At the journal's own Login page
+all but the last two reached their Dashboard.
 Issue report: [pkp-e2e#889](https://github.com/pkp/e2e/issues/889) ([docs/issues/U60-A8-site-login-lands-on-journal-home.md](../../../../docs/issues/U60-A8-site-login-lands-on-journal-home.md)).
 
 <a id="fn-f-a9"></a>
@@ -2006,13 +2308,13 @@ behaved the same. The compiled sheet (`css?name=stylesheet`) is served
 with a Last-Modified date and no Cache-Control, at an address that does
 not change with the theme's settings, so the browser keeps its copy for a
 while that grows with the sheet's age; the cache files themselves were
-emptied (fn-m). Seen on `stable-3_5_0` on 2026-12-25: q10.
+emptied (fn-m). Live-probed 2027-01-01 (K3, `cache`): q10.
 
 <a id="fn-f-a10"></a>
 **f-a10** — fn-o: `AdminHandler::siteSettingsAvailability()` tests
 `getCount() !== 1` over every context, and `PKPHandler::getTargetContext()`
-returns the only enabled context. No screen of the test installs reaches
-either state.
+returns the only enabled context. Live-probed 2027-01-01 (K4, `journals`):
+the table of fn-o, its second and fourth rows.
 
 <a id="fn-f-a11"></a>
 **f-a11** — `PKPSiteConfigForm` reads the journals through
@@ -2037,6 +2339,10 @@ moves whenever a journal's row is written. Every load of Site Settings
 in the drive also saw the "Plugin Gallery" list fail with a server
 error, which this list does not cause
 ([Plugins management](U62-plugins-management.md#a1), A1).
+Live-probed 2027-01-01 (K1, `redirect`): the list matched the storage order
+on every read, and "Bulk Emails" and Hosted Journals the site's order. A
+drag under "Order" changed the list in five of the six runs; in the sixth
+the moved journals already stood at its end.
 Issue report: [pkp-e2e#888](https://github.com/pkp/e2e/issues/888) ([docs/issues/U60-A11-site-redirect-list-ignores-journal-order.md](../../../../docs/issues/U60-A11-site-redirect-list-ignores-journal-order.md)).
 
 <a id="fn-f-a12"></a>
@@ -2046,7 +2352,8 @@ text, so the name is escaped twice. Live-probed 2026-09-28 (Fields
 "Journal redirect"; all three apps, two runs, English and French pages):
 the option read `Alpha &amp; Omega …`, the only option whose text
 differed from its Hosted Journals name, while "Bulk Emails" read
-`Alpha & Omega …`; the drive of f-a11.
+`Alpha & Omega …`; the drive of f-a11. Live-probed 2027-01-01 (K1,
+`redirect`): `&amp;` and `&#039;` again.
 Issue report: [pkp-e2e#891](https://github.com/pkp/e2e/issues/891) ([docs/issues/U60-A12-site-redirect-list-name-html-codes.md](../../../../docs/issues/U60-A12-site-redirect-list-name-html-codes.md)).
 
 <a id="fn-f-a13"></a>
@@ -2088,6 +2395,51 @@ place; the 9 lines came back on the first opening after "OK" and
 not on the next one, nor after "Delete Data Caches"; and `rvaca`, the
 journal manager, typing the Administration address got "The current
 role does not have access to this operation.".
+Live-probed 2027-01-01 (K4, `cache`): 9 lines on the first opening after
+"Delete Template Cache" and after a "Theme" save, on the one-journal page
+too, and none on the next opening, the French page, a save or after "Delete
+Data Caches".
+
+<a id="fn-f-a15"></a>
+**f-a15** — `site.json` gives `minPasswordLength` a `min:4` and no upper
+limit, and the column is a `smallInteger` (`CommonMigration`), which holds
+32767 at most on PostgreSQL. Live-probed 2027-01-01 on `stable-3_5_0`, on
+this version alone (K1, `settings`), three apps, two runs: 32767 saved;
+32768 answered 500 on `POST index/api/v1/site` (as `PUT`; "Numeric value
+out of range"), with 32767 still stored after a reload. MySQL and MariaDB
+were not tried.
+
+<a id="fn-f-a16"></a>
+**f-a16** — The password inputs of `registrationForm.tpl` carry
+`maxlength="32"`. Live-probed 2027-01-01 on `stable-3_5_0`, on this version
+alone (K1, `minimum`), three apps, two runs: at 33 the site's Register page
+kept 32 of the characters typed and refused them, with no account made. By
+the code alone, the boxes of Profile › "Password", "Reset Password",
+"Change Password", "Add User" and "Edit User" stop at 32 too; no limit was
+found for the invitation's box.
+
+<a id="fn-f-a17"></a>
+**f-a17** — The form holds the journal's id, which matches no entry of the
+list, so the list reads blank and "Save" sends the id back. Live-probed
+2027-01-01 on `stable-3_5_0`, on this version alone (K1, `redirect`), three
+apps, two runs: q7.
+
+<a id="fn-f-a18"></a>
+**f-a18** — `PKPSiteInformationForm` uses the journal's own description,
+`manager.setup.privacyStatement.description`. Live-probed 2027-01-01 on
+`stable-3_5_0`, on this version alone (K2, `texts`), three apps, two runs,
+with the site-wide switch of Settings bullet 17 off: with a site statement
+set, a journal whose own had been emptied in the database had no consent
+box on the submission's first page or on Register, and its Privacy
+Statement page answered 404; with its own statement it had all three.
+
+<a id="fn-f-a19"></a>
+**f-a19** — `TemplateManager::initialize()` of OJS and OPS adds
+`siteStylesheet` after `PKPTemplateManager` has added the journal's own
+sheet. Live-probed 2027-01-01 on `stable-3_5_0`, on this version alone (K3,
+`css`), OJS and OPS, two runs: the journal's home page loaded its own sheet
+and then the site's, and a heading both of them coloured had the site's
+colour.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — OMP's `TemplateManager::initialize()` has no
@@ -2099,12 +2451,16 @@ Live-probed 2026-09-26 (Rule 21; OMP): the sheet saved, reloaded as
 "styleSheet.css" and opened at its address, and no page of the site or of
 a press loaded it (td16). Seen on `stable-3_5_0` on 2026-12-25 by the
 Appearance & theming claim check: loaded on no page of OMP.
+Live-probed 2027-01-01 (K3, `css`): the same, on two presses and on one
+made on "Create Press".
 Issue report: [pkp-e2e#890](https://github.com/pkp/e2e/issues/890) ([docs/issues/U60-OMP1-press-ignores-site-style-sheet.md](../../../../docs/issues/U60-OMP1-press-ignores-site-style-sheet.md)).
 Upstream: [pkp/pkp-lib#12753](https://github.com/pkp/pkp-lib/issues/12753) (open).
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — fn-f: the box is built by the shared `PKPSiteConfigForm` on
-every app; OPS has no review stage and no reviewer search.
+every app; OPS has no review stage and no reviewer search. Live-probed
+2027-01-01 (K1, `stats`): the box ticked, saved and stayed ticked after a
+reload, and the preprint's workflow read the same either way.
 
 ## Reference — entry points & surfaces
 

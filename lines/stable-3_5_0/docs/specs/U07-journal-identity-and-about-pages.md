@@ -468,7 +468,8 @@ changes: Rule 18 and Side effects. <sup>j</sup>
     that page answers "404 Not Found". <sup>j</sup> <sup>td16</sup>
     <sup>v7</sup>
     Through a switch that no screen changes (Settings bullet 9), the
-    installation can show the site's statement on every journal's page instead of its own; this cannot be seen on the test installs.
+    installation can show the site's statement on every journal's page
+    instead of its own. <sup>ac</sup>
 19. **The Information pages and block** {OJS OMP}. <sup>v</sup> <sup>td17</sup>
     - 19a. **The block.** Once a manager places the Information block in
       the sidebar (Settings bullet 6), every public page of the journal
@@ -2362,9 +2363,14 @@ and v7.
 <a id="fn-ac"></a>
 **ac** — The site-wide switch is `general.sitewide_privacy_statement` in
 the installation's `config.inc.php` (Off in `config.TEMPLATE.inc.php`); no
-screen changes it, so its "On" end was not driven. Its default end was:
-with a site statement set, an emptied journal statement still answered
-"404 Not Found" (live-probed 2026-09-23, all three apps).
+screen changes it. Its default end: with a site statement set, an emptied
+journal statement still answered "404 Not Found" (live-probed 2026-09-23,
+all three apps). Its "On" end, on a server of its own: every journal's page
+showed the site's statement, and answered "404 Not Found" while the site
+had none, whatever the journal held (live-probed 2027-01-01 on
+`stable-3_5_0`, all three apps, two runs; kept script
+`lines/stable-3_5_0/shared/playwright/checks/U60-stable-3_5_0/K4/k4.js`,
+part `config`).
 
 <a id="fn-k"></a>
 **k** — Pages and tabs: app `templates/management/context.tpl` (tabs

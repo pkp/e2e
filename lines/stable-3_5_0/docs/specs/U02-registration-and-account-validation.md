@@ -149,8 +149,8 @@ come back empty and must be retyped. <sup>b</sup>
      [Login & sessions](U01-login-and-sessions.md)'s). This state is read
      from the code. <sup>m</sup>
    - **A disabled journal** (one an administrator has switched off under
-     Administration › Hosted Journals; the screen is described in the
-     *Site settings* spec) has no Register page at all for a signed-out
+     Administration › Hosted Journals; the screen is described in
+     [Hosted journals](U59-hosted-journals.md)) has no Register page at all for a signed-out
      visitor. Its Register address shows the journal's Login page, as its
      homepage and its other pages do; its "Reset Password" page still
      opens. The "Register" links on that Login page lead straight back to
