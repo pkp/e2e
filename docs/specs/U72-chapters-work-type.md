@@ -270,7 +270,8 @@ wizard on Review ⚠ [A5](#a5). <sup>h</sup>
       published book: a published Monograph switched to Edited Volume
       reads "Edited Volume" at once, and its chapter windows then show
       "License URL". Choosing the entry the control already reads
-      changes nothing. <sup>d</sup> <sup>td16</sup>
+      changes nothing on the book, yet moves a published one to the top
+      of the press's web feeds ([Web feeds A8](U18-web-feeds.md#a8)). <sup>d</sup> <sup>td16</sup>
     - 13b. The chapters, their authors, files and licenses stay as they
       were. A chapter window opened afterwards shows or hides "License
       URL" by the new type, and an address typed there earlier shows

@@ -1387,10 +1387,11 @@ form has changed. Do you wish to continue without saving?", and so do the
 press beside the window and Escape once the caret has left the box. A
 stray click or key right after typing loses the text. The same
 fault closes every window of the older forms, a section's, a press's
-series' and the "Google Analytics Plugin" window ([Rule
-20](U20-search-engine-metadata-and-analytics.md)) among them (*Submission intake configuration*,
+series', the "Google Analytics Plugin" window ([Rule
+20](U20-search-engine-metadata-and-analytics.md)) and the "Web Feed
+Plugin" window ([Web feeds](U18-web-feeds.md)) among them (*Submission intake configuration*,
 [A15](U58-submission-intake-configuration.md#a15)).
-Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows); probe, 2026-12-30; probe, 2027-01-01 (the Google Analytics window). <sup>f-a21</sup>
+Basis: probe, 2026-11-16; probe, 2026-12-29 (the section and series windows); probe, 2026-12-30; probe, 2027-01-01 (the Google Analytics and Web Feed windows). <sup>f-a21</sup>
 Report: refresh owed — with *Submission intake configuration*'s A15, in the same report (pkp-e2e#1056): the section and series windows as a place; no class or method changed (2026-12-29); the drive of 2026-12-30 on `main` (two runs per app) adds the static page window's "Path" and "Title", on "Add Static Page" and on "Edit" (OJS, OMP), and "Edit" of a saved custom block (OJS, OMP, OPS) (2026-12-30)
 
 <a id="a22"></a>

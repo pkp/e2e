@@ -259,8 +259,12 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
    published; the tab lists the article under that version's title and
    section. So an article whose newer version was published with "Don't
    Assign To An Issue" stays on the tab and in "Items", under the newer
-   version's title [A17](#a17). A version keeps its place in the issue
-   even once unpublished (Rule 12). <sup>m</sup> <sup>f-a17</sup>
+   version's title [A17](#a17). An article of another issue joins the tab,
+   though not "Items", as soon as a new version of it is given this issue
+   on its "Publication Settings" page, before that version is published;
+   the tab lists it under its published title [A17](#a17). A version keeps
+   its place in the issue even once unpublished (Rule 12). <sup>m</sup>
+   <sup>f-a17</sup>
 10. **"Order".** "Order" puts a move icon on every row, section heading
     and article alike, and adds "Done" and "Cancel ordering" under the
     list. An article is dragged into place within its section, below
@@ -461,7 +465,10 @@ page reads "View {issue name}" ⚠ [A7](#a7). <sup>v</sup>
     title and section, and its link opens that version's page, whose
     breadcrumb and "Issue" line name no issue ⚠ [A17](#a17). The article
     stays listed even after "Remove" has taken the version that was in
-    the issue offline (Rule 12a). <sup>w</sup> <sup>f-a17</sup>
+    the issue offline (Rule 12a). An article of another issue is listed
+    here too, under its published title, once an unpublished new version
+    of it is given this issue (Rule 9a); its page still names the other
+    issue. <sup>w</sup> <sup>f-a17</sup>
 24. **"Current".** The header's "Current" (and the journal's address
     followed by "issue" or "issue/current") opens the current issue's
     page. With no current issue it opens a page headed "No Current Issue"
@@ -1325,7 +1332,9 @@ Left out of the scenarios above, by reason:
     "Description"; Fields, after the "Issue Data" table; scenario 2
     passes it)
   - A17 (an article whose newer version was published with "Don't
-    Assign To An Issue" still listed in the issue; Rules 9a, 23a)
+    Assign To An Issue" or into another issue still listed in the issue,
+    and an article of another issue listed once an unpublished new
+    version is given this one; Rules 9a, 23a)
   - A18 ("Remove" on such an article unpublishing its earlier version
     and leaving it in the issue; Rule 12a)
   - A19 (a saved "Issue Data" dropping its issue below another back
@@ -1608,7 +1617,16 @@ how it happens. "Unpublish" on the newer version makes the earlier
 version current again, and the issue lists it under its own title. The
 issue should list the version that is in it, or drop the article. One
 cause with A18.
-Basis: probe, 2026-10-02; issue report walk, 2026-12-21. <sup>f-a17</sup>
+
+It happens the other way round too, before anything is published. An
+editor gives an unpublished new version of an article in another issue
+this issue, on the version's "Publication Settings" page. At once the
+issue lists the article, under its published title, on its page, in its
+"Table of Contents" and, for the current issue, on the home page and in
+the current-issue web feeds, though not in "Items". The article stays in
+its own issue too, which its page still names.
+Basis: probe, 2026-10-02; issue report walk, 2026-12-21; probe, 2027-01-01 (the other issue, the unpublished version). <sup>f-a17</sup>
+Report: refresh owed — with A18, in the same report (pkp-e2e#410): the drive of 2027-01-01 (OJS `main`, two runs) saw a further way in, an unpublished new version of an article in another issue: given the current issue ("Assign To Current/Back Issue" on its "Publication Settings") and saved, it puts the article, under its published title, on the current issue's page, the home page, the "Table of Contents" tab and the three current-issue feeds, "Items" not counting it; the title, Summary, Steps and Reach speak of a published newer version only, and the Evidence says only that `IssueEntryForm` lets an unpublished version take another issue. The same drive walked on `main` a newer version published into another (back) issue with "Assign To Current/Back Issue", which the Reach has as read in the code on main (naming "Assign To Future Issue and Publish Immediately") and the Evidence as "Not walked: main's other-issue path"; it also read the home page and the current-issue feeds on screen, which the Reach has as read in the code. Nothing the report states is false; cause (`filterByIssueIds()`), fix and severity stand, the proposed `filterByListedInIssueIds()` was not tried on the new way in, and no class or method the report names is changed (2027-01-01)
 
 <a id="a18"></a>
 **A18 — "Remove" unpublishes the older version and leaves the article in the issue** · 🐞 · medium.
@@ -2031,7 +2049,7 @@ Issue report: [pkp-e2e#284](https://github.com/pkp/e2e/issues/284) ([docs/issues
 Issue report: [pkp-e2e#375](https://github.com/pkp/e2e/issues/375) ([docs/issues/U09-A19-static-page-content-change-lost-on-close.md](../issues/U09-A19-static-page-content-change-lost-on-close.md)).
 
 <a id="fn-f-a17"></a>
-**f-a17** — Live-probed 2026-09-28 (Fields "Items"; Rules 9, 9a, 23, 23a), OJS, four runs, each on a scratch journal with the sections "Articles" and "Second Section" and the published, current issue "Vol. 1 No. 1 (2024)" holding three published articles. As the journal's Journal Manager, "Create New Version" on two of them, each new version retitled and saved; one was then published with "Don't Assign To An Issue" (the window read "…This will be published immediately without any issue association…", and its Publication Settings then showed "Don't Assign To An Issue" with no issue box), the other with the preselected "Assign To Current/Back Issue" and the issue. Signed out, the issue's page, "Current" (`issue/current`) and the home page's "Current Issue" listed the first article under its new title in "Articles", on the page and after a reload; its link `article/view/{id}` opened the new version's page, with the breadcrumb "Home / Archives / Articles" and an issue part reading only "Section Articles". "Back Issues" read "Items" 3 and the "Table of Contents" tab listed the new title. The article published into the issue was listed under its new title, with the breadcrumb and "Issue" line naming the issue. With the journal's web feed set to "Display items in current published issue." (two of the runs), the Atom, RSS 2.0 and RSS 1.0 items carried the new title and linked to `article/view/{id}`, while an article published with no issue at all was not listed. Code read 2026-09-28 (ojs `72b85f4ba0`): the issue's page, the tab and "Items" start from `APP\submission\Collector::filterByIssueIds()`, which keeps a submission when any of its publications carries the issue's id, whatever that publication's status; `IssueHandler::setupIssueTemplate()`, `Repository::getInSections()` and `Issue::getNumArticles()` then read only the current publication's status and section (notes g, m, w). The current-issue feed applies the same filter ([Web feeds](U18-web-feeds.md), its note f).
+**f-a17** — Live-probed 2026-09-28 (Fields "Items"; Rules 9, 9a, 23, 23a), OJS, four runs, each on a scratch journal with the sections "Articles" and "Second Section" and the published, current issue "Vol. 1 No. 1 (2024)" holding three published articles. As the journal's Journal Manager, "Create New Version" on two of them, each new version retitled and saved; one was then published with "Don't Assign To An Issue" (the window read "…This will be published immediately without any issue association…", and its Publication Settings then showed "Don't Assign To An Issue" with no issue box), the other with the preselected "Assign To Current/Back Issue" and the issue. Signed out, the issue's page, "Current" (`issue/current`) and the home page's "Current Issue" listed the first article under its new title in "Articles", on the page and after a reload; its link `article/view/{id}` opened the new version's page, with the breadcrumb "Home / Archives / Articles" and an issue part reading only "Section Articles". "Back Issues" read "Items" 3 and the "Table of Contents" tab listed the new title. The article published into the issue was listed under its new title, with the breadcrumb and "Issue" line naming the issue. With the journal's web feed set to "Display items in current published issue." (two of the runs), the Atom, RSS 2.0 and RSS 1.0 items carried the new title and linked to `article/view/{id}`, while an article published with no issue at all was not listed. Code read 2026-09-28 (ojs `72b85f4ba0`): the issue's page, the tab and "Items" start from `APP\submission\Collector::filterByIssueIds()`, which keeps a submission when any of its publications carries the issue's id, whatever that publication's status; `IssueHandler::setupIssueTemplate()`, `Repository::getInSections()` and `Issue::getNumArticles()` then read only the current publication's status and section (notes g, m, w). The current-issue feed applies the same filter ([Web feeds](U18-web-feeds.md), its note f). Live-probed 2027-01-01, OJS, two runs (Rules 9a, 23a; A17), on a scratch journal with the current issue "Vol. 1 No. 2 (2025)" holding "InCurrent" and "Mover" and the back issue "Vol. 1 No. 1 (2024)" holding "InBack", the web feeds set to the current issue: a new, retitled version of "InBack" was saved with "Assign To Current/Back Issue" and the current issue on "Publication Settings", nothing published. The issue's page, the home page, the "Table of Contents" tab and the three feeds then listed "InBack" under its published title; "Items" read 2 where the tab listed 3; the back issue's page listed it still, and the article's page named "Vol. 1 No. 1 (2024)". A retitled new version of "Mover" published into the back issue was then listed under its new title on both issues' pages, on the tab, on the home page and in the three feeds.
 Issue report: [pkp-e2e#410](https://github.com/pkp/e2e/issues/410) ([docs/issues/U50-A17-A18-issue-lists-version-published-outside-it.md](../issues/U50-A17-A18-issue-lists-version-published-outside-it.md)).
 
 <a id="fn-f-a18"></a>
