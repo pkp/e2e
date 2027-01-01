@@ -1,6 +1,6 @@
 ---
 name: submission-intake-configuration
-status: draft
+status: verified
 ---
 
 # Submission intake configuration
