@@ -1,0 +1,11 @@
+--- a/plugins/generic/crossref/filter/trait/CrossrefFilterBuilder.php
++++ b/plugins/generic/crossref/filter/trait/CrossrefFilterBuilder.php
+@@ -34,7 +34,7 @@
+         $plugin = $deployment->getPlugin();
+         $headNode = $doc->createElementNS($deployment->getNamespace(), 'head');
+         $headNode->appendChild($node = $doc->createElementNS($deployment->getNamespace(), 'doi_batch_id', htmlspecialchars($context->getData('acronym', $context->getPrimaryLocale()) . '_' . time(), ENT_COMPAT, 'UTF-8')));
+-        $headNode->appendChild($node = $doc->createElementNS($deployment->getNamespace(), 'timestamp', date('YmdHisv')));
++        $headNode->appendChild($node = $doc->createElementNS($deployment->getNamespace(), 'timestamp', (new \DateTime())->format('YmdHisv')));
+         $depositorNode = $doc->createElementNS($deployment->getNamespace(), 'depositor');
+         $depositorName = $plugin->getSetting($context->getId(), 'depositorName');
+         if (empty($depositorName)) {
