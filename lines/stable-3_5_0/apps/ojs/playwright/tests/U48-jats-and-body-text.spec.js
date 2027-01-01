@@ -953,21 +953,23 @@ test.describe('JATS & Body Text', () => {
         await expect(other.jats.xml()).toContainText(FIXTURE_TITLE);
         await expect(other.jats.xml()).not.toContainText(SECOND_TITLE);
 
-        // Two files dropped together: the first handed over is stored and
-        // shown with its line, nothing said of the other; the same on the
-        // page opened again (Rule 4b).
+        // Two files dropped together, the server taking the first handed over
+        // first: it is stored and shown with its line, nothing said of the
+        // other; the same on the page opened again (Rule 4b). The other order
+        // is the next test's.
         await jats.open(together.submissionId);
         await markNotices(page);
-        await jats.dropOnPage([ARTICLE_XML, second]);
-        const either = new RegExp(`${FIXTURE_TITLE}|${SECOND_TITLE}`);
-        await expect(jats.xml()).toContainText(either);
+        const [taken, refused] = await jats.dropTogether([ARTICLE_XML, second], ARTICLE_XML);
+        expect(taken.ok()).toBe(true);
+        expect(refused.ok()).toBe(false);
+        await pastCloseWindow(page); // the page's own handling of the refusal
+        await expect(jats.xml()).toContainText(FIXTURE_TITLE);
         await jats.expectButtons(['Delete', 'Download']);
         const kept = flat(await jats.line().innerText());
         expect(modificationLine(kept).username).toBe(MANAGER);
-        const keptTitle = (await jats.xmlText()).match(either)?.[0] ?? '';
         await expectNoFreshNotice(page);
         await jats.leaveAndReopen();
-        await expect(jats.xml()).toContainText(keptTitle);
+        await expect(jats.xml()).toContainText(FIXTURE_TITLE);
         await expect(jats.line()).toHaveText(kept);
 
         // Control: the file refused twice is taken where no other is stored
@@ -979,6 +981,22 @@ test.describe('JATS & Body Text', () => {
         expect((await jats.dropOnPage(second)).ok()).toBe(true);
         await expect(jats.xml()).toContainText(SECOND_TITLE);
         await expect(frame.errorDialog()).toHaveCount(0);
+    });
+
+    // The app's fault (flake diagnosis 2027-01-01, u48s13; the finding is for
+    // Rule 4b): the second file is stored, and the page keeps its loading
+    // sign. Enabled when the page shows the file that was stored.
+    test.fixme('S13: of two files dropped together, the one the server takes first is shown, whichever it is (Rule 4b: the loading sign stays when it is the second; ci-triage "OJS U48 S13 two files dropped at once")', async ({asUser, ojsApi}, testInfo) => {
+        const tag = makeTag('s13t', testInfo);
+        const second = writeSecondFile(testInfo);
+        const {submissionId} = await seedArticle(ojsApi, tag);
+        const {jats} = await pageAs(asUser, MANAGER, JOURNAL);
+        await jats.open(submissionId);
+        const [taken, refused] = await jats.dropTogether([ARTICLE_XML, second], second);
+        expect(taken.ok()).toBe(true);
+        expect(refused.ok()).toBe(false);
+        await expect(jats.xml()).toContainText(SECOND_TITLE);
+        await jats.expectButtons(['Delete', 'Download']);
     });
 
     // The app's fault, stated in Rule 4a: the page shows the first file

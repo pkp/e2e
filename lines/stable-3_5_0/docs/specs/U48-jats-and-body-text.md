@@ -199,9 +199,13 @@ Nothing on the page is required, and the page has no "Save".
      files. Opening the page again shows the new file, and "Download" saves
      it. <sup>i</sup> <sup>t14</sup>
    - 4b. **Several files at once.** Of two files chosen in the file picker
-     or dropped together, the one the browser hands over first is stored
-     and shown with its line. The other is not stored, and nothing says so.
-     <sup>i</sup> <sup>t6</sup> <sup>t13</sup>
+     or dropped together, the one that reaches the server first is stored.
+     The other is not, and nothing says so. When the stored file is the
+     first of the two in the selection, the page shows it with its line.
+     When it is the second, as with a long first file and a short second
+     one, the page should show it too; instead it keeps its loading sign
+     until it is opened again, and then shows the stored file.
+     <sup>i</sup> <sup>t6</sup> <sup>t13</sup> <sup>t20</sup>
 5. **"Delete".** It opens "Confirm deleting JATS XML": "You are about to
    remove the existing JATS XML File from this publication. Are you
    sure?", with "Delete JATS File" and "Cancel". "Cancel" closes it and
@@ -700,9 +704,11 @@ address and tooling recipe are in the footnote. <sup>v</sup>
       then "JATS XML" again: it shows "A JATS fixture article" (Rules 3b,
       4).
     - **Two files dropped together**: on the third article's "JATS XML" page
-      drop "article.xml" and "second.xml" together: the page shows the one
-      the browser hands over first (either title passes) with its line, and
-      says nothing of the other. Open the page again: the same (Rule 4b).
+      drop "article.xml" and "second.xml" together, "article.xml" the first
+      in the selection and the first to reach the server: the page shows
+      "A JATS fixture article" with its line, and says nothing of the other.
+      Open the page again: the same. (A loading sign that stays means that
+      "second.xml" reached the server first, which is Rule 4b's fault.)
     - **Control**: on the third article press "Delete", then "Delete JATS
       File", and open the page again; now drop "second.xml" alone: it shows
       "A second JATS article": the file refused twice is taken where no
@@ -773,8 +779,8 @@ Left out of the scenarios above, by reason:
     issue
   - "Pages" typed as "99", "99 - 120" or "pp. 99-120", which gives the XML
     its page numbers as the "99-120" of scenario 1 does (Rule 2b)
-  - two files chosen together in the file picker (Rule 4b): one kept, as
-    in scenario 13
+  - two files chosen together in the file picker (Rule 4b): one stored and
+    nothing said of the other, as with the two dropped in scenario 13
   - a second file dropped without opening the page again after the first
     (Rule 3b): refused without a message and the first file kept, as in
     scenario 13
@@ -816,6 +822,9 @@ Left out of the scenarios above, by reason:
   - Rule 4a, the same (the first file shown again after a second upload in
     one visit, and "Download" saving a refusal; scenario 13 opens the page
     again before its second upload)
+  - Rule 4b, the same (the loading sign kept when the second of two files
+    chosen or dropped together reaches the server first; in scenario 13 the
+    first does)
   - Rule 8, the same (a file dropped on a published version stored, with no
     "Delete" for it)
   - a space in an uploaded file's name saved as a plus sign
@@ -1071,8 +1080,9 @@ Code read 2026-12-31 at the version's checkouts: ojs `1838d13871`, omp
 `079b6c4f89`, ops `807f78b9f5`, each on lib/pkp `8b5600c3fc`; ui-library
 `0f33b2fca9` (OJS, OMP) and `71c96fb7a6` (OPS), with the same `src/`; OJS
 `plugins/generic/jatsTemplate` `fc51429` and `plugins/oaiMetadataFormats/oaiJats`
-`bd9c497fc0`. Notes a to m hold what that code says. Notes t1 to t19 hold
-what was driven on this version on 2026-12-31, with two scripts kept under
+`bd9c497fc0`. Notes a to m hold what that code says. Notes t1 to t20 hold
+what was driven on this version on 2026-12-31 (note t20: on 2027-01-01, with a
+script it names), with two scripts kept under
 `lines/stable-3_5_0/shared/playwright/checks/U48-stable-3_5_0/`:
 `K1/k1.js` (notes t7 to t12, t16 and t19) and `K2/k2.js` (the others). Each
 part named in a note ran twice, on scratch journals with an account per
@@ -1103,7 +1113,7 @@ role, and gave the same both times.
 **h** — `ArticleFront.php`. Date: without `datePublished` the code takes `$issue->getDatePublished()`, a date string, and formats `(int)` of it, "2026-…" giving the 2026th second of 1970; it does not ask whether the issue is published, so an unpublished issue with a date gives the same; the version's own date goes through `strtotime()`. License: `createTextNode($ccBadge)` with `getCCLicenseBadge()`'s HTML; `null` for a license that is not a Creative Commons one. Biography: `loadHTML()` without a character set reads the UTF-8 text as ISO-8859-1. Affiliation: a contributor's affiliation already met under an earlier contributor is found by `array_search()` and its token is not added to the second contributor's list (note f-a31). Homepage: `<uri>` takes its `rid` from `$affiliationToken`, which the loop over the contributors never resets, so a contributor without an affiliation gets the one before; for a first contributor it is undefined, `rid` is empty and the server logs "Undefined variable $affiliationToken". Title: `getLocalizedTitle(null, 'html')` and `getLocalizedSubTitle(null, 'html')` follow the interface's language, while `xml:lang` is the publication's (note f-a32).
 
 <a id="fn-i"></a>
-**i** — `PKPJatsController::add()` → `Repo::jats()->addJatsFile()`: no type check; throws "A JATS file already exists" before storing when the version has one; the page's uploader takes several files and sends one request for each, so the second of two is refused the same way. On a file over the server's limit `add()` calls `getUploadErrorResponse()`, which the controller does not have, so the message about the size is never built. `delete()` removes the file. The page's `FileUploader` is mounted whatever buttons show, listens for a drag on the whole document, and is given no accepted types. `WorkflowPublicationJats.vue`'s `newJatsFiles` watcher sets `hasLoadedContent = false` only when the first upload since the component was mounted starts (the list it had was empty), and shows the page again only on a result holding `isDefaultContent`: a failed first upload leaves the spinner, and one that fails after a successful upload leaves the page as it was. It reads `newValue[0]`, while `FileUploader` appends each upload to the list it was given: after a first upload in the same mounting, `[0]` stays the first upload's answer. Dialog texts: `publication.jats.confirmDeleteFile*`.
+**i** — `PKPJatsController::add()` → `Repo::jats()->addJatsFile()`: no type check; throws "A JATS file already exists" before storing when the version has one; the page's uploader takes several files and sends one request for each, so whichever of two the server takes second is refused the same way. On a file over the server's limit `add()` calls `getUploadErrorResponse()`, which the controller does not have, so the message about the size is never built. `delete()` removes the file. The page's `FileUploader` is mounted whatever buttons show, listens for a drag on the whole document, and is given no accepted types. `WorkflowPublicationJats.vue`'s `newJatsFiles` watcher sets `hasLoadedContent = false` only when the first upload since the component was mounted starts (the list it had was empty), and shows the page again only on a result holding `isDefaultContent`: a failed first upload leaves the spinner, and one that fails after a successful upload leaves the page as it was. It reads `newValue[0]`, while `FileUploader` appends each upload to the list it was given: after a first upload in the same mounting, `[0]` stays the first upload's answer. Of two files handed over together, `dropzoneSuccess()` puts the answer in its own file's place, so when the second file is the one stored, `[0]` is the refused one, without `isDefaultContent`, and the loading sign stays. Dialog texts: `publication.jats.confirmDeleteFile*`.
 
 <a id="fn-j"></a>
 **j** — OJS `templates/frontend/objects/article_details.tpl` names no JATS file; `PKPJatsController` has no public route and `schemas/publication.json` no visibility field. OAI: `OAIMetadataFormat_JATS::findJats()` looks for a JATS file among the galleys, then among the submission's production-ready files; U19 Rule 22.
@@ -1126,7 +1136,7 @@ Scenario 1: no `issues` key; the author with `givenName: 'Ada'`, `familyName: 'A
 Scenario 2: `files: [{file: 'article.docx'}]`. Scenario 3: the two Production articles with `jats: {file: 'article.xml'}` and `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]`, the second entry with `canChangeMetadata: true` (left to the role, unticked at the install default, in the first); the Review article with `decisions: ['sendExternalReview']`, `participants: [{username: 'assistant.rita', role: 'funding'}]` and the same `jats`. Scenario 4: the first `galleys: [{label: 'PDF', file: 'article.pdf'}]` and `jats: {file: 'article.xml'}`, the second `galleys: [{label: 'XML', file: 'article.xml'}]`. Scenario 5: the first one's keys, unpublished. Scenario 6: `jats: {file: 'article.xml'}`; the seed uploads as `admin`, so both lines read "by admin" and the seeded upload's "History" line stands under "admin admin"; published from Production, so that "Create New Version" lands on the new version.
 Scenario 7: the context with `issues: [{…, published: true}]`, `plugins: {oaimetadataformatplugin_jats: {enabled: true}}` and the users `productionEditor` and `layoutEditor`; the article with `files: [{file: 'article.xml', list: 'productionReady'}]`; the link is the XML's `production-ready-file-url`. Scenario 8: the context with `restrictArticleAccess: true`, a published issue and a `reader`; the article with scenario 4's first keys. Scenario 9: on OMP `publicknowledge` as `manager.maya` (the Press Manager), the submission `published: true`; on OPS a scratch server from `POST scenarios/context` with `users[]` `manager` (the Preprint Server Manager) and `author`, and one `sections[]` entry with `wordCount: 0`, the submission `published: true` with no `decisions`. The seeded server's section stores no word limit, so its "Title & Abstract", the control's page, opens under an "Error" window (U40 Rule 5).
 Scenario 10: `galleys` of one entry each, with `article.pdf`, `notes.md`, `not-an-image.txt` and `article.xml`; the test server's configuration has no `index[application/pdf]` command. Scenario 11: the context with `publisherInstitution: 'Kestrel Press'`, `context: {country: 'IS'}` and `plugins: {citationstylelanguageplugin: {enabled: true}}`; the XML writes the country as "IS", in the `<publisher-loc>` that also takes the place. Scenario 12: the context with `context: {name: {en, fr_CA}, supportedLocales, supportedFormLocales, supportedSubmissionLocales}`, the three lists `['en', 'fr_CA']`; the article with `title` and `subtitle` as `{en, fr_CA}` maps.
-Scenario 13: the first article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]`; "second.xml" is no fixture: the test writes it to its own output folder, as `article.xml` with another title; the drags are the browser's own drag events with files from the disk, as `K2/lib.js` sends them; the test also drops "second.xml" once before the page is opened again, and the first file was kept; of the two dropped together the test lists "article.xml" first, so that one is stored. Scenario 14: the context with `issues` Vol. 1 No. 1 (2025), published, and Vol. 3 No. 1 (2028), not; a user with `roles: ['editor', 'author']`, the submitter of the last two articles and in their `participants` as `editor`; the first with `published: true`, `issue` the published one and `datePublished: '2025-03-15'`; the scheduled one with `published: true` and `issue` the unpublished one. The Editor opens their own articles by the workflow's address on the editorial dashboard (note t4's drive did the same).
+Scenario 13: the first article with `participants: [{username: 'layouteditor.leo', role: 'layoutEditor'}]`; "second.xml" is no fixture: the test writes it to its own output folder, as `article.xml` with another title; the drags are the browser's own drag events with files from the disk, as `K2/lib.js` sends them; the test also drops "second.xml" once before the page is opened again, and the first file was kept; of the two dropped together "article.xml" is first in the list, and the test holds the request of "second.xml" until the server has answered that of "article.xml", so that one is stored; the other order is a `test.fixme` beside it. Scenario 14: the context with `issues` Vol. 1 No. 1 (2025), published, and Vol. 3 No. 1 (2028), not; a user with `roles: ['editor', 'author']`, the submitter of the last two articles and in their `participants` as `editor`; the first with `published: true`, `issue` the published one and `datePublished: '2025-03-15'`; the scheduled one with `published: true` and `issue` the unpublished one. The Editor opens their own articles by the workflow's address on the editorial dashboard (note t4's drive did the same).
 
 <a id="fn-t1"></a>
 **t1** — Live-probed 2026-12-31 (Purpose; Fields; Rule 1; `K2/k2.js`, `PART=roles` and
@@ -1350,6 +1360,21 @@ every account tried and by key; "JATS XML" still generated, the links
 included; OAI-PMH answered "Cannot disseminate format (JATS XML not
 available)" for an article with neither a JATS galley nor a production-ready
 JATS file, and still served one with either.
+
+<a id="fn-t20"></a>
+**t20** — Test run and live-probed 2027-01-01 (Rule 4b;
+`shared/playwright/checks/U48/I0101/two-files.js`), OJS, as the Journal
+Manager, three runs, an article per case. Two short files dropped, the
+server taking the first first: 200 for it, 500 for the second ("A JATS file
+already exists"), the first shown after 10 seconds and when opened again. A
+first file of 1.8 MB and a short second one, dropped (three runs) or chosen
+in "Upload"'s picker (two): the second stored (200), the first refused (500),
+no notice, the loading sign still there after 10 seconds; "Title & Abstract",
+then "JATS XML" showed the second file. The same with two short files and the
+first one's request held back. With the short file first and the long one
+second, the first was stored and shown. Which answer came back first made no
+difference. Scenario 13's test had failed on the loading sign with nothing
+held, in one run of five.
 
 <a id="fn-f-a6"></a>
 **f-a6** — Note f: `$submission->getCurrentPublication()` inside `ArticleBody::create()`, while `ArticleFront` and `ArticleBack` use the publication passed in. Walked on this version 2026-10-02 (the issue report). Live-probed 2026-12-31 (`K1/k1.js`, `PART=body`), OJS: with version 2 unpublished, its XML had its own title and version 1's galley text, or an empty body where version 1 had only a PDF; with version 2 published, version 1's page and "Download" had version 1's title and version 2's text.

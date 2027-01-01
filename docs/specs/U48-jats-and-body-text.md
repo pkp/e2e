@@ -64,7 +64,7 @@ sit on the heading's right, left to right: <sup>a</sup> <sup>f</sup>
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Upload" | — | Opens the browser's file picker, which offers any file, whatever its type. A text file or a plain-text PDF is taken [A10](#a10); an image breaks the page [A13](#a13) (Rule 3) <sup>d4</sup> |
+| "Upload" | — | Opens the browser's file picker, which offers any file, whatever its type, and lets several be chosen (Rule 4a). A text file or a plain-text PDF is taken [A10](#a10); an image breaks the page [A13](#a13) (Rule 3) <sup>d4</sup> |
 | "More Information" | — | Only once a file is uploaded (Rule 6) |
 | "Delete" | — | Only once a file is uploaded (Rule 5) |
 | "Download" | — | Always, unless the XML could not be produced (Rule 7) |
@@ -157,6 +157,13 @@ Nothing on either page is required, and neither page has a form-level
    version that already has a file replaces the shown content and becomes
    a revision of that one file: the version never holds two JATS files,
    and the file's "History" lists the revision. <sup>k</sup> <sup>d10</sup>
+   - 4a. **Two files at once.** Two files chosen together in the file
+     picker, or dropped on the page together, are both taken: the one that
+     reaches the server later revises the other and is the version's file.
+     "Your file has been uploaded." shows twice. The page should then show
+     the version's file; instead it shows the second of the two in the
+     selection, whichever came later, until it is opened again
+     ⚠ [A31](#a31). <sup>k</sup> <sup>f-a31</sup>
 5. **"Delete".** It opens "Confirm deleting JATS XML": "You are about to
    remove the existing JATS XML File from this publication. Are you
    sure?", with "Delete JATS File" and "Cancel". "Cancel" closes it and
@@ -1139,6 +1146,14 @@ Left out of the scenarios above, by reason:
     Citation Formats", on a Body Text never saved "Citation style" names
     a style, "Cite" inserts a citation as that style writes it, and the
     reference stands under "Cited (1)" [incidental 2026-12-29]
+  - two JATS files dropped together on "JATS XML", the first in the
+    selection reaching the server first: "Your file has been uploaded."
+    shows twice, the page shows the second file with its line, and shows
+    the same when opened again (Rule 4a) [incidental 2027-01-01]
+  - the guard for A31: of two JATS files dropped together on "JATS XML",
+    the second in the selection reaching the server first, the page shows
+    the first, the version's file, without being opened again (Rule 4a):
+    waits for the fix [incidental 2027-01-01]
 - **Rarely met**:
   - "Pages" holding several ranges ("1-5, 8-10") or a number such as
     "e12", which leaves the XML with neither page numbers nor the article
@@ -1206,6 +1221,8 @@ Left out of the scenarios above, by reason:
   - A30 ("Citation style" empty and a citation showing a database number
     with the plugin on and no style ticked that the editor can format;
     Rule 17d)
+  - A31 (the page showing the second of two files uploaded together while
+    the first is the version's file; Rule 4a)
 - **No seed**:
   - an author-date style's citations ("(Beta, 2021)") and a formatted
     "Cited" group (Rule 17a): no seed gives a reference structured data
@@ -1270,6 +1287,7 @@ entry notes otherwise; the team settles them on spec review.
 | [A28](#a28) | On "Body Text", words typed right after a citation are lost or replace it, and "Cite" there can insert nothing, with no message | 🐞 | user-visible | — |
 | [A29](#a29) | An article whose "Pages" range is typed with an en dash ("99–120") gets a JATS XML with no page numbers | 🐞 | user-visible | — |
 | [A30](#a30) | With the "Citation Style Language" plugin on and only "AMA", "ACS" or "Turabian" enabled, or no style, "Citation style" on "Body Text" is empty and a citation shows a database number | 🐞 | minor | — |
+| [A31](#a31) | After two files are uploaded together on "JATS XML", the page can show one while the other is the version's file | 🐞 | minor | — |
 | [A3](#a3) | A published version's Body Text stays editable | ❓ | minor | — |
 | [A4](#a4) | A new version starts with an empty Body Text, though its JATS file and media are copied | ❓ | user-visible | — |
 | [A5](#a5) | The saved Body Text reaches readers and the JATS XML only through "Export" | ❓ | user-visible | — |
@@ -1619,6 +1637,18 @@ before keeps "APA", listed greyed, and its citations. With "APA" ticked
 as well as "AMA", a Body Text never saved starts on "APA".
 Basis: probe, 2026-12-29. <sup>f-a30</sup>
 
+<a id="a31"></a>
+**A31 — After two files are uploaded together on "JATS XML", the page can show one while the other is the version's file** · 🐞 · minor.
+A Journal Manager chooses two files together with "Upload", or drops them
+on the page together. Both are taken, and the one that reaches the server
+later is the version's file. The page should show that one; instead it
+always shows the second of the selection. With a long first file and a
+short second one, the short one arrives first, so the page shows the
+short file and its line while the version's file is the long one. No
+message says so. Opening the page again, by choosing another entry of the
+side menu and then "JATS XML", shows the long file.
+Basis: test run, 2027-01-01. <sup>f-a31</sup>
+
 ### Retired
 
 <a id="a27"></a>
@@ -1679,7 +1709,7 @@ d6, d20, d28).
 **d29** — Live-probed 2026-09-25 (Actors row 8; Settings bullet 1), OJS: the Journal Manager and the Editor ticked and unticked the "JATS Template Plugin" row's box, with the quoted messages (the Editor in two runs); the Site Administrator's row box was enabled (not pressed); a Section Editor opening Settings › Website read "The current role does not have access to this operation.". Every opening of the Plugins tab also answered 500 on `GET $$$call$$$/grid/plugins/plugin-gallery-grid/fetch-grid`, in OMP and OPS too: the plugin gallery's failure, *Plugins management*'s, not this feature's.
 
 <a id="fn-d4"></a>
-**d4** — Live-probed 2026-09-25 (Fields, "Upload"; Rule 3; A10, A13), OJS: the file chooser had no accepted-types filter and took one file. "not-an-image.txt" and a PDF fixture whose content is plain text were taken and shown in place of the XML (the PDF as "%PDF-1.4 1 0 obj…"), with the toast and the line; the published link served the text file as "submission-68-publication-72-jats.xml". "figure.png": note f-a13.
+**d4** — Live-probed 2026-09-25 (Fields, "Upload"; Rule 3; A10, A13), OJS: the file chooser had no accepted-types filter, and was given one file (two together: note f-a31). "not-an-image.txt" and a PDF fixture whose content is plain text were taken and shown in place of the XML (the PDF as "%PDF-1.4 1 0 obj…"), with the toast and the line; the published link served the text file as "submission-68-publication-72-jats.xml". "figure.png": note f-a13.
 
 <a id="fn-d5"></a>
 **d5** — Live-probed 2026-09-25 (Fields, the line under the XML; Rule 3), OJS: after an upload the line read "Last Modification at 2026-09-25 01:46:26 by {the Journal Manager's username}", while the browser's clock read 03:46 (the server runs on UTC); "More Information" › "History" named the same person by full name, "Mira Manager".
@@ -1922,6 +1952,9 @@ ci-triage "Open regressions". Issue report: [pkp-e2e#1165](https://github.com/pk
 
 <a id="fn-f-a30"></a>
 **f-a30** — Rules 17a, 17d. Live-probed 2026-12-29, OJS `8d2302c8f6` (lib/pkp `df3295ba5e`, ui-library `2d8999b9`), `shared/playwright/checks/U48/I1229/cite.js`, two runs, a scratch journal with the plugin on, a never-saved article per set, two references seeded as text, no "Primary Citation Format" chosen; the boxes ticked on screen and read back. "AMA", "ACS", "Turabian" alone, the three together, and none: the select disabled with no option, "Not cited yet (2)" before and after "Cite", the citation "[1]" to "[9]" in one run and "[93]" to "[101]" in the other (the citation's `data-source` id), the same after "Save" (200) and a reload, on "Preview: PDF" and in the downloaded "HTML" galley ("HTML galley saved."); "Create PDF" was not pressed. A text saved in "APA" while the plugin's settings were as they come, opened with "AMA" alone ticked: "APA" selected and greyed, "Cited (1)", its citation "(Alpha, A. (2020).…, n.d.)". Control, "AMA" and "APA" ticked: "APA" alone offered and selected, the same citation, "Cited (1)", the cited reference with "No structured data, so the citation style cannot format this reference."; so Rule 17a's "n.d." reading of a reference without structured data (probe, 2026-12-29, both runs). Mechanism: `CITATION_STYLES` (ui-library `citationStyles.js`) leaves out ACS and AMA (superscript numbers) and Turabian (notes); `BodyTextEditor.vue` filters the journal's `citationStyles` by it and starts on the first one left, or on none, so `useCitationStyle.js` has no formatter and leaves each citation as the editor first wrote it. By the code the "Primary Citation Format" does not count: `Repository::getCitationStyles()` reads `getEnabledCitationStyles()`, the additional formats alone. First seen 2026-12-24, `shared/playwright/checks/sync/pkp-lib-13767/edges.js`.
+
+<a id="fn-f-a31"></a>
+**f-a31** — Rule 4a. Test run and live-probed 2027-01-01, OJS `8de502dab7` (lib/pkp `df3295ba5e`, ui-library `2d8999b9`), `shared/playwright/checks/U48/I0101/two-files.js`, two runs, the Journal Manager of a scratch journal, an article per case. Every upload answered 200 and the toast showed twice in every case. A first file of 1.8 MB and a short second one, dropped or chosen in "Upload"'s picker, with nothing held: the server answered the short one first; the page showed the short file 2 and 10 seconds later, and the long one after "Title & Abstract", then "JATS XML". The same with two short files and the first one's request held back. Controls, the second file taken later (two short files; a short first and a long second): the second shown, and the same when opened again; which answer came back first made no difference. "History" was not opened: that the later file is a revision is note k's `edit()` and note d10. Mechanism: `FileUploader.vue` sends one request per file, two at a time, and `dropzoneSuccess()` puts each answer in its file's place in the list; the `newJatsFiles` watcher of `WorkflowPublicationJats.vue` shows the last answer by place, not by time, and notifies at each. Not driven: a server that takes both requests at the same moment; `addJatsFile()` looks for an existing file without a lock, so by the code both could be stored as first files.
 
 <a id="fn-d36"></a>
 **d36** — Settings bullet 1. At the PR heads pkp-lib `5ea4ca411c` (pkp/pkp-lib#13996), jatsTemplate `b65b2b0091` (pkp/jatsTemplate#130) and ojs `1dd29b48f3` (pkp/ojs#6207), before their merge, read and live-probed 2026-12-07 on the OJS dataset fleet with `shared/playwright/checks/sync/pkp-lib-13926/drive.sh` (a production-ready file added to article 1 and to article 2, in Review; "JATS Metadata Format" on): `ArticleFront::createArticleMeta()` builds the link with `ROUTE_API` and `params: ['stageId' => WORKFLOW_STAGE_ID_PRODUCTION]`, `…/api/v1/submissions/1/files/47/download?stageId=5`; `rvaca` (Journal manager), `dbarnes` (Journal editor), `admin` and `rsharif` (given the Subscription Manager role) get the file (200, `application/pdf`) by `Authorization: Bearer`, `rvaca` by `?apiToken=` too; signed out 401. `rsharif` gets 401 for article 2's production-ready file (`SubmissionPublishedPolicy`). Before (ojs `baf7bfcec1`, jatsTemplate `d6ff313256`) the link was `…/jatsTemplate/download/publicknowledge?submissionFileId=47&fileId=1&submissionId=1&stageId=5`, served by `JatsTemplateDownloadHandler` (Journal Manager and Subscription Manager roles, `Authorization: Bearer` only), with the same four users getting the file.

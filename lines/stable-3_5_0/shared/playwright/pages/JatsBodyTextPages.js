@@ -38,6 +38,7 @@
  *   read; a drop anywhere, the header included, takes it away.
  */
 const fs = require('fs');
+const path = require('path');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {captureDownload} = require('./SubmissionFilesPages.js');
@@ -334,11 +335,63 @@ exports.JatsPage = class JatsPage extends BasePage {
             .toEqual([true, true]);
     }
 
-    /** Drop files on the page: the first upload's answer (the page is not waited for). */
-    async dropOnPage(files) {
-        const drag = await this.dragOver(files);
+    /** Drop a file on the page: the upload's answer (the page is not waited for). Two files: `dropTogether()`. */
+    async dropOnPage(/** @type {string} */ file) {
+        const drag = await this.dragOver(file);
         const at = await this.pagePoint();
         return this.uploadDuring(() => drag.drop(at));
+    }
+
+    /**
+     * Drop two files on the page together and have the server take `taken`
+     * before the other: the two answers, `taken`'s first. The page sends both
+     * at once on two connections, so left alone the server takes either
+     * first, and the page shows the stored file only when that one was first
+     * in the drop (Rule 4b; flake diagnosis 2027-01-01, u48s13). The other
+     * request waits for `taken`'s answer and goes out unchanged.
+     *
+     * @param {[string, string]} files absolute paths; the browser hands them over in this order
+     * @param {string} taken the one of them the server takes first
+     */
+    async dropTogether(files, taken) {
+        const other = files.find((f) => f !== taken);
+        /** Each upload's file, read where its body can be: at the route. @type {Map<import('@playwright/test').Request, string | undefined>} */
+        const fileOf = new Map();
+        /** @type {() => void} */
+        let letGo = () => {};
+        const answered = new Promise((resolve) => {
+            letGo = () => resolve(undefined);
+        });
+        const hold = async (/** @type {import('@playwright/test').Route} */ route) => {
+            const request = route.request();
+            if (request.method() === 'POST') {
+                const body = request.postDataBuffer()?.toString('latin1') ?? '';
+                const file = files.find((f) => body.includes(path.basename(f)));
+                fileOf.set(request, file);
+                if (file !== taken) await answered;
+            }
+            // fallback(), not continue(): the harness's own levers hold requests too.
+            await route.fallback().catch(() => {});
+        };
+        const answerTo = (/** @type {string | undefined} */ file) => {
+            const response = this.page.waitForResponse((r) => fileOf.has(r.request()) && fileOf.get(r.request()) === file, {timeout: T});
+            response.catch(() => {}); // awaited below; a drop that fails says why first
+            return response;
+        };
+        const jatsUrl = (/** @type {URL} */ url) => isJatsCall(url.href);
+        await this.page.route(jatsUrl, hold);
+        try {
+            const first = answerTo(taken);
+            const second = answerTo(other);
+            const drag = await this.dragOver(files);
+            await drag.drop(await this.pagePoint());
+            const taking = await first;
+            letGo();
+            return [taking, await second];
+        } finally {
+            letGo();
+            await this.page.unroute(jatsUrl, hold);
+        }
     }
 
     /**
