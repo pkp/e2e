@@ -13,3 +13,4 @@ Facts only, the same quarantine as everywhere else (nothing
 security-shaped, no credentials).
 
 ## Entries
+2027-01-01 · U20 · claim checker ccI0101 · about 4 calls: the incidentals row and the 3.5 register both said "34 of the 38 translations name OJS, not 33", a count that took English for a translation, so a right figure on `main` had to be proved again in 39 languages · in a row or note that gives a count, the command that counted it, and whether English is in it

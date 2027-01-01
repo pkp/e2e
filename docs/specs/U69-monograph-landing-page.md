@@ -453,6 +453,12 @@ link, not a button. A journal's page puts the instructions under
       (Settings bullet 6), a visitor who presses a free file's link gets
       the Login page first, and once signed in there the file's view
       page.
+    - 13d. **A file whose format was deleted.** Once a book's publication
+      format is deleted ([Publication formats & proof
+      terms](U73-publication-formats-proof-terms.md), its Rule 20), an
+      address of its files kept from before, in a bookmark or a search
+      engine, shows an empty server error page instead of "404 Not
+      Found" ⚠ [A32](#a32). <sup>td30</sup>
 14. **Buying a file for sale.** A "Direct Sales" file's link, on a press
     whose payment method is set up (Settings bullet 9): <sup>k</sup> <sup>td14</sup>
     - pressed by a visitor, leads to the Login page, which says nothing
@@ -1287,6 +1293,9 @@ Left out of the scenarios above, by reason:
     right and its two columns in their English places (Fields, the
     book's page); waits for a way to install a language on the test
     install's site for one test [incidental 2026-12-09]
+  - the guard for A32 (Rule 13d): the old view and download addresses of
+    a deleted format's file answering "404 Not Found"; waits for the fix
+    [incidental 2027-01-01]
 - **Nothing new to test**:
   - an unassigned Series editor or assistant role opening the preview
     (Actors row 2)
@@ -1366,6 +1375,7 @@ Left out of the scenarios above, by reason:
     the HTML view page; scenario 3 passes it)
   - A31 (no sign of the keyboard focus on "More Citation Formats"; Rule
     19c)
+  - A32 (the old address of a deleted format's file; Rule 13d)
   - Article landing page & reading's
     [A19](U13-article-landing-page-and-reading.md#a19) (the PDF and HTML
     view pages laid out left to right in Arabic; Fields, the two view
@@ -1441,6 +1451,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A29](#a29) | An item published on the 1st of a month, or dated in a later month, shows an empty "Downloads" chart | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [A30](#a30) | On a press, opening a book's HTML file writes a PHP deprecation notice to the server's error log while the site has no Site Name | 🐞 | low | — |
 | [A31](#a31) | On a book's or chapter's page, "More Citation Formats" shows no sign that it has the keyboard focus | 🐞 | minor | — |
+| [A32](#a32) | An old link to a book's file whose publication format was deleted opens an empty server error page, not "404 Not Found" | 🐞 | low · crash: server | — |
 | [A11](#a11) | A buyer who pays by hand never gets the file | ❓ | user-visible | — |
 | [A2](#a2) | A book published only as an Author's Original has no page | ❓ | minor | — |
 | [A21](#a21) | On a preview, "How to Cite" works only for the roles assigned to the book | ❓ | minor | — |
@@ -1882,6 +1893,19 @@ outline. On an article's page and a preprint's, the button
 and the list's entries turn grey.
 Basis: probe, 2026-12-29. <sup>f-a31</sup>
 
+<a id="a32"></a>
+**A32 — An old link to a book's file whose publication format was deleted opens an empty server error page, not "404 Not Found"** · 🐞 · low · crash: server.
+A Press manager deletes a publication format of a published book. A
+reader who then follows an old link to one of its files, to view it or
+to download it, expects "404 Not Found". The server fails, and the reader
+gets an empty error page. Search engines hold such links, since the
+press's sitemap and the book page's tags gave them out while the format
+was there; the sitemap drops them once it is gone.
+Any file address whose format is a number no format has fails the same
+way. One that names the format by a word no format has, or an unknown
+file of a format that exists, answers "404 Not Found".
+Since: 2022-04-06 (four years, by the code's history) · Basis: probe, 2027-01-01. <sup>f-a32</sup>
+
 ### Retired
 
 <a id="a3"></a>
@@ -1986,10 +2010,13 @@ Basis: probe, 2026-12-29. <sup>f-a31</sup>
 **td12** — Live-probed 2026-09-28 (Rule 12): one block, for "Paperback", with the visible heading "Paperback" and the screen-reader heading "Details about the available publication format: Paperback", the labels "ISBN-13 (15)" and "Publication date (01)", "Physical Dimensions" "130mm x 200mm" ("150mm x 230mm x 20mm" with a thickness); "PDF" (approved, nothing else) no block; a single available format "Details about this monograph". "Paperback" set "Awaiting Approval": its block gone, its and a remote format's links still listed.
 
 <a id="fn-j"></a>
-**j** — `CatalogBookHandler::view()` calls `download(…, true)`. `download()` answers not found for a format that is missing, not available or remote, a publication not published or not the format's, a file not of the format or with a null `directSalesPrice`; a dependent file of an HTML file and a publication's media file are served early. For a free file (`directSalesPrice === '0'`) or one the user has paid (`OMPCompletedPaymentDAO::hasPaidPurchaseFile()`): a signed-out user on a press with `restrictMonographAccess` is sent to Login (`Validation::redirectLogin()`); `view` offers the file to `CatalogBookHandler::view` (pdfJsViewer takes `application/pdf`, htmlMonographFile `text/html`); then `CatalogBookHandler::download` (htmlMonographFile serves `text/html`; pdfJsViewer only sets `inline`); otherwise it fires the `UsageEvent` with `publication: $publication`, the local variable, and serves the file through `app()->get('file')->download()`, `inline` when `?inline=1`, as an attachment under its name otherwise. Before omp `8c807c919` (pkp/pkp-lib#13444, 2026-10-05) the event read the typed property `$this->publication`, which `download()` never sets, so every such download threw "Typed property APP\pages\catalog\CatalogBookHandler::$publication must not be accessed before initialization" (A9, retired). `restrictMonographAccess` is OMP `UserAccessForm`'s `manager.setup.restrictMonographAccess` "Users must be registered and log in to view open access content." (OMP `locale/en/manager.po`). Before that fix (seed-facts, 2026-09-28, U73 claim check K3, K4; U54 claim check K1, K4): every `catalog/download/…` answered 500, the view page logged "PDFJS is not defined"; U47 claim check K2 (2026-09-24): with "HTML Monograph File" off an HTML file answered 500 with a blank page. Live-probed 2026-09-28 and 2026-10-05: see td13.
+**j** — `CatalogBookHandler::view()` calls `download(…, true)`. `download()` answers not found for a format that is not available or remote, or named by a word that is no format's `urlPath` (a number no format has, a deleted format's included, throws instead, A32), a publication not published or not the format's, a file not of the format or with a null `directSalesPrice`; a dependent file of an HTML file and a publication's media file are served early. For a free file (`directSalesPrice === '0'`) or one the user has paid (`OMPCompletedPaymentDAO::hasPaidPurchaseFile()`): a signed-out user on a press with `restrictMonographAccess` is sent to Login (`Validation::redirectLogin()`); `view` offers the file to `CatalogBookHandler::view` (pdfJsViewer takes `application/pdf`, htmlMonographFile `text/html`); then `CatalogBookHandler::download` (htmlMonographFile serves `text/html`; pdfJsViewer only sets `inline`); otherwise it fires the `UsageEvent` with `publication: $publication`, the local variable, and serves the file through `app()->get('file')->download()`, `inline` when `?inline=1`, as an attachment under its name otherwise. Before omp `8c807c919` (pkp/pkp-lib#13444, 2026-10-05) the event read the typed property `$this->publication`, which `download()` never sets, so every such download threw "Typed property APP\pages\catalog\CatalogBookHandler::$publication must not be accessed before initialization" (A9, retired). `restrictMonographAccess` is OMP `UserAccessForm`'s `manager.setup.restrictMonographAccess` "Users must be registered and log in to view open access content." (OMP `locale/en/manager.po`). Before that fix (seed-facts, 2026-09-28, U73 claim check K3, K4; U54 claim check K1, K4): every `catalog/download/…` answered 500, the view page logged "PDFJS is not defined"; U47 claim check K2 (2026-09-24): with "HTML Monograph File" off an HTML file answered 500 with a blank page. Live-probed 2026-09-28 and 2026-10-05: see td13.
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-09-28, before omp `8c807c919` (Actors row 3; Rule 13; A9): signed out, "PDF" opened the PDF view page, "HTML" the HTML view page, an EPUB or a "notes.md" file's link a blank page (500); with "PDF.js PDF Viewer" or "HTML Monograph File" switched off by the Press manager, their links answered 500 with a blank page; the same on a chapter page's file link and for a signed-in Reader. On a press with "…view open access content." ticked, "PDF" sent a visitor to `login?source=/index.php/{press}/catalog/view/…`, and signing in there as a Reader landed on the PDF view page. An older version's file carried "This is an outdated version published on 2026-09-28. …" on both view pages, whose link opened the current page, while the book's date line read "September 28, 2026"; a changed short date format was not tried on the view pages. Re-driven 2026-10-05 on OMP `main` at omp `8c807c919` (Actors row 3; Rule 13; two runs; a visitor, a Reader and the Press manager): "PDF" and a supplementary "Appendix" PDF opened the PDF view page (tab "SuppPdf view of the file replacement.pdf" for the second); "HTML" the HTML view page; notes.md (a Book Manuscript file and an "Appendix" file) and the .epub answered 200 `attachment;filename=…` and were saved under their names (98 and 954 bytes), the browser staying on the book's page; with "PDF.js PDF Viewer" off article.pdf (243 bytes), and with "HTML Monograph File" off article.html (282 bytes), downloaded the same way. An older version's PDF, HTML and other file opened or downloaded; no `catalog/view` or `catalog/download` address answered 500. On the press with "…view open access content." ticked, a visitor's "PDF" landed on `login?source=%2Findex.php%2F{press}%2Fcatalog%2Fview%2F…`, and signing in there as the Reader landed on the PDF view page with the PDF shown.
+
+<a id="fn-td30"></a>
+**td30** — Live-probed 2027-01-01 (Rule 13d; A32), OMP, three runs, signed out, on a published book with the formats "PDF", "HTML" and "Kept": before, the "PDF" and "HTML" files' view addresses opened their view pages and the PDF's download address saved article.pdf. The Press manager deleted "PDF" and "HTML" ("Publication Format removed."): at the next load the sitemap listed the "Kept" file alone; `catalog/view/{book}/{format}/{file}` of both and `catalog/download/…` of the PDF answered 500 with an empty page, and the "Kept" file's view page still opened. Before and after, a format number that never existed answered 500 on `view` and `download`; the format `no-such`, and file 99999 of "Kept", answered "404 Not Found". Kept check `shared/playwright/checks/U20/I0101/i0101.js`, part `missing`.
 
 <a id="fn-k"></a>
 **k** — Fall-through of `CatalogBookHandler::download()` for a priced, unpaid file: no user → redirect to Login with `source` the file's `view` address; `OMPPaymentManager::isConfigured()` (the chosen plugin's `isConfigured()`, the manual plugin needing `manualInstructions`, PayPal `accountName`, and the context's `currency`) false → redirect to `catalog`; otherwise `createQueuedPayment(PAYMENT_TYPE_PURCHASE_FILE, …)` with `setRequestUrl()` `catalog/view/{submissionId}/{formatId}/{fileId}`, `queuePayment()` and the plugin's payment form. `paymentsEnabled` is read by no OMP code but the form's `showWhen`. Manual plugin (`plugins/paymethod/manual`): `paymentForm.tpl` ("Manual Fee Payment", "Title" `getPaymentName()` = the file's name, "Fee" `%.2f` with the currency code, `plugins.paymethod.manual.sendNotificationOfPayment`); `handle()` op `notify` sends `ManualPaymentNotify` and shows `message.tpl` with "Payment Notification", "Payment notification sent" and `common.continue` to the queued payment's request URL. `OMPPaymentManager::fulfillQueuedPayment()` writes the completed payment that `hasPaidPurchaseFile()` reads, reached from PayPal's return through `pages/payment/PaymentHandler::plugin()`; OMP has no `pages/payments`, and nothing in OMP completes a manual payment (Payments & APCs, its note b). The settings form: `PKPPaymentSettingsForm`. Live-probed 2026-09-28: see td14, td15. With "Paypal Fee Payment" and only "Account Name" saved ("Client ID" and "Secret" empty), a Reader's priced link opened a page with the tab "| {press name}", no heading and "A transaction error occurred. Please contact the press manager for details.", and the browser made no outside request; being sent on to PayPal, and a paid file opening free afterwards, need a live PayPal account a test install does not reach. The "Payments" tab on a new press showed "Enable" alone. The Press manager, a Series editor, a Copyeditor, a Reviewer, an Author, a Reader and the Site Administrator each got "Manual Fee Payment" from the priced link.
@@ -2258,6 +2285,9 @@ Issue report: [pkp-e2e#1134](https://github.com/pkp/e2e/issues/1134) ([docs/issu
 <a id="fn-f-a31"></a>
 **f-a31** — The plugin's stylesheet sets `outline: 0` on `.citation_formats_button:focus` and on the focused links of `.citation_formats_styles`; OJS's and OPS's Default Theme give both a grey background on focus (`article_details.less`, `preprint_details.less`), OMP's has no rule for the block. Live-probed 2026-12-29 (two runs, each app), each control reached with Tab, its look with and without the focus compared: on a book's and a chapter's page the button's picture was the same to the pixel, and a format and a download went from rgb(0, 103, 152) to rgb(0, 68, 101) in text colour alone; on an article's and a preprint's page the button and the entries took the background rgb(221, 221, 221); the first link of the content took an outline on all three apps.
 
+<a id="fn-f-a32"></a>
+**f-a32** — Note j: `CatalogBookHandler::download()` looks the format up with `PublicationFormatDAO::getByBestId()`, ready for none; for a number that is no `url_path` it returns `getById()`, whose declared return type `PublicationFormat` allows no null, so a missing row throws: "Return value must be of type APP\publicationFormat\PublicationFormat, null returned". The return type came with omp 67b260cc8 (2022-04-06, pkp/pkp-lib#7126; code, no older version driven). Live-probed 2027-01-01, OMP, three runs: note td30.
+
 ## Reference — entry points & surfaces
 
 | Entry | Path | Atom |
@@ -2279,7 +2309,7 @@ Issue report: [pkp-e2e#1134](https://github.com/pkp/e2e/issues/1134) ([docs/issu
 
 - Handler: OMP `pages/catalog/CatalogBookHandler.php` (`book()`, `view()`, `download()`, `setChapter()`, `setChapterPublicationIds()`, `getSourceChapter()`, `getChaptersFirstPublishedDate()`); `classes/security/authorization/OmpPublishedSubmissionAccessPolicy.php`, `OmpPublishedSubmissionRequiredPolicy.php`; lib/pkp `classes/submission/Repository.php` (`canPreview()`, `getStatusByPublications()`, `getCurrentPublicationIdByPublications()`); lib/pkp `classes/core/PKPPageRouter.php` (`handleAuthorizationFailure()`).
 - Templates: OMP `templates/frontend/pages/book.tpl`, `templates/frontend/objects/monograph_full.tpl`, `templates/frontend/objects/chapter.tpl`, `templates/frontend/components/authors.tpl`, `publicationFormats.tpl`, `downloadLink.tpl`; lib/pkp `templates/frontend/components/headerHead.tpl`.
-- Models: OMP `classes/publication/Publication.php` (`getLocalizedCoverImageThumbnailUrl()`), `classes/monograph/Chapter.php` (`isPageEnabled()`, `getAuthorNamesAsString()`), `classes/publicationFormat/PublicationFormat.php` (`getDimensions()`), `IdentificationCode.php`, `PublicationDate.php`; lib/pkp `classes/publication/PKPPublication.php` (`getAuthorString()`).
+- Models: OMP `classes/publication/Publication.php` (`getLocalizedCoverImageThumbnailUrl()`), `classes/monograph/Chapter.php` (`isPageEnabled()`, `getAuthorNamesAsString()`), `classes/publicationFormat/PublicationFormat.php` (`getDimensions()`), `PublicationFormatDAO.php` (`getByBestId()`, `getById()`), `IdentificationCode.php`, `PublicationDate.php`; lib/pkp `classes/publication/PKPPublication.php` (`getAuthorString()`).
 - Viewers: OMP `plugins/generic/pdfJsViewer/PdfJsViewerPlugin.php`, `templates/display.tpl`; `plugins/generic/htmlMonographFile/HtmlMonographFilePlugin.php`, `templates/display.tpl`, `classes/HtmlGalleyHelper.php`.
 - Citation: `plugins/generic/citationStyleLanguage/CitationStyleLanguagePlugin.php` (`getTemplateData()`, `getCitation()`, `setBookAuthors()`, `setBookChapterAuthors()`, `addSeriesInformation()`), `pages/CitationStyleLanguageHandler.php`, `templates/citation-block.blade`, `templates/citation-styles/ris.blade`.
 - Payments: OMP `classes/payment/omp/OMPPaymentManager.php`, `classes/payment/omp/OMPCompletedPaymentDAO.php`, `pages/payment/PaymentHandler.php`, `plugins/paymethod/manual/ManualPaymentPlugin.php`, `templates/paymentForm.tpl`, `mailables/ManualPaymentNotify.php`, `plugins/paymethod/paypal/PaypalPaymentPlugin.php`; lib/pkp `classes/payment/PaymentManager.php`, `classes/components/forms/context/PKPPaymentSettingsForm.php`; OMP `classes/components/forms/context/UserAccessForm.php` (`restrictMonographAccess`).

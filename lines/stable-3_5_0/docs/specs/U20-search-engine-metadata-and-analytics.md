@@ -1504,10 +1504,9 @@ carried into the shared plugin in 2016.
 
 The plugin ships with all three apps and is listed under "Generic
 Plugins" on every install, disabled by default, so every manager who
-sets it up reads both texts. Most translations repeat them: 34 of the
+sets it up reads both texts. Most translations repeat them: 33 of the
 38 name OJS in the description (read from the code).
 Basis: probe, 2026-12-28. <sup>f-a2</sup>
-Report: refresh owed — the 3.5 count of 2026-12-28 finds 34 of the 38 translations naming OJS in the description, where the Summary and the bullet "Translations" say 33 (`plugins/generic/googleAnalytics/locale/*/locale.po`; only ar, fa, pt and tr do not); the texts, the Cause and the fix are not touched (2026-12-28)
 
 <a id="a3"></a>
 **A3 — The site's Google Analytics box does nothing** · ❓ · minor.
@@ -1904,7 +1903,7 @@ Gallery's failure, *Plugins management*'s, not this feature's.
 Issue report: [docs/issues/U20-A1-home-page-description-cut-at-quote-mark.md](../../../../docs/issues/U20-A1-home-page-description-cut-at-quote-mark.md), filed as [pkp-e2e#663](https://github.com/pkp/e2e/issues/663).
 
 <a id="fn-f-a2"></a>
-**f-a2** — The count was read from the code, no screen shows it: of the 38 `locale.po` files with the description, all but ar, fa, pt and tr name OJS (2026-12-28). Notes a, d: `plugins.generic.googleAnalytics.description` and `…manager.settings.description` in `plugins/generic/googleAnalytics/locale/en/locale.po`, identical in the three apps (a shared plugin tree); no code or template offers a "Check Status" action. The `…authorAccount*` strings of the same file are read by no code. Live-probed 2026-09-26, all three apps: notes q1, q20, q22 (the two texts as quoted). Live-probed 2026-12-28 on this version, three apps, two runs: the same.
+**f-a2** — The count was read from the code, no screen shows it: of the plugin's 38 translations, all but ar, az, fa, pt and tr name OJS, az having no such text (2026-12-28, recounted 2027-01-01). Notes a, d: `plugins.generic.googleAnalytics.description` and `…manager.settings.description` in `plugins/generic/googleAnalytics/locale/en/locale.po`, identical in the three apps (a shared plugin tree); no code or template offers a "Check Status" action. The `…authorAccount*` strings of the same file are read by no code. Live-probed 2026-09-26, all three apps: notes q1, q20, q22 (the two texts as quoted). Live-probed 2026-12-28 on this version, three apps, two runs: the same.
 Issue report: [docs/issues/U20-A2-analytics-plugin-texts-name-ojs-and-check-status.md](../../../../docs/issues/U20-A2-analytics-plugin-texts-name-ojs-and-check-status.md), filed as [pkp-e2e#667](https://github.com/pkp/e2e/issues/667).
 
 <a id="fn-f-a3"></a>

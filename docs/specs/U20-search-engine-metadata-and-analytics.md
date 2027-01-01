@@ -22,7 +22,7 @@ Manager adds by hand to every public page of the journal, and, on each
 published article's page, the bibliographic tags that "Google Scholar Indexing Plugin" and
 "Dublin Core Indexing Plugin" write. **Analytics** is Google's tracking
 script: with "Google Analytics Plugin" enabled and an "Account number"
-saved, every public page of the journal loads it. The Journal Manager
+saved, the journal's public pages load it (Rule 19). The Journal Manager
 sets this up on Settings › Distribution › "Search Indexing" and in the
 three plugins; the Site Administrator can fill the same "Search
 Indexing" form from the journal's Settings Wizard. Readers see none of
@@ -143,7 +143,7 @@ with "This format will be available at a separate website" ticked.
 | "Contact" | always (Rule 3) | OJS OMP OPS <sup>q5</sup> |
 | each "Custom Page" item's page | always (Rule 3) | OJS OMP OPS <sup>q5</sup> |
 | "Search" | always; a press lists no Search page ⚠ [A4](#a4) | OJS OPS <sup>q2</sup> |
-| "Current" and "Archive" | once an issue is published, unless "Publishing Mode" says the journal does not publish online (Rule 2b) | OJS <sup>q4</sup> <sup>q26</sup> |
+| "Current" and "Archive" | while the journal has a published issue, unless "Publishing Mode" says the journal does not publish online (Rule 2b) | OJS <sup>q4</sup> <sup>q26</sup> |
 | each published issue's page | the same (Rule 2b) | OJS <sup>q2</sup> |
 | each published article's page, followed by its galleys: a PDF galley at its download address, any other at its view address; a remote galley's view address leads on to the website typed in "URL of remotely-hosted content" | while the article is published, in a published issue or with "Don't Assign To An Issue" (Rule 2a), unless "Publishing Mode" says the journal does not publish online (Rule 2b) | OJS <sup>q3</sup> <sup>q4</sup> <sup>q26</sup> <sup>q32</sup> |
 | "Catalog", then each published book's page, followed by its chapters' pages and its files: a PDF file at its download address, any other at its view address | always; a chapter while "Show this chapter on its own page…" is ticked for it, or while it has a DOI (Settings bullet 15), at the address the book's page links to (Rule 2c); a file while its format is approved and available and the file is open access or priced, its address leading a signed-out visitor to Login in the two cases of Rule 12b (a file for sale, or sign-in required for open access content); no entry for a remote format | OMP <sup>q2</sup> <sup>q26</sup> <sup>q32</sup> <sup>q35</sup> |
@@ -237,11 +237,15 @@ in. <sup>i</sup> <sup>q14</sup>
      with "Don't Assign To An Issue", each followed by its galleys; an
      article scheduled in an issue that is not yet published, or
      unpublished, is not. <sup>q3</sup> <sup>q26</sup>
-   - 2b. {OJS} "Current" and "Archive" are listed once the journal has a
-     published issue. With "Publishing Mode" set to "OJS will not be
-     used to publish the journal's contents online." the sitemap lists
-     no "Current", "Archive" or issue page, and no article or galley
-     either. <sup>q4</sup> <sup>q26</sup>
+   - 2b. {OJS} "Current" and "Archive" are both listed while the
+     journal has a published issue, even when no issue is the current
+     one: "Current" then opens a page headed "No Current Issue".
+     Unpublishing the current issue leaves a journal so, and so does
+     unpublishing an older one ⚠ [→ Issues A2](U50-issues.md#a2). With
+     "Publishing Mode" set to "OJS will not be used to publish the
+     journal's contents online." the sitemap lists no "Current",
+     "Archive" or issue page, and no article or galley either.
+     <sup>q4</sup> <sup>q26</sup> <sup>q36</sup>
    - 2c. {OMP} A chapter page is listed at the address the book's page
      links to, which stays the same in every version of the book: after
      "Create New Version", and once the new version is published, the
@@ -264,25 +268,38 @@ in. <sup>i</sup> <sup>q14</sup>
    - Every "Custom Page" item of the journal's Navigation is listed,
      whether or not a menu shows it.
 4. **The addresses.** An item's entry, and its galleys', chapters' and
-   files', use its "URL Path" when one is set, as do a galley's, a
-   format's and a file's own (a file's "Publisher ID"). A PDF is listed
-   at the download address its page's "citation_pdf_url" names (Rule
-   12), which carries no language and leads on to the file in the
-   visit's language or, on a press, sends a signed-out visitor to Login
-   in the two cases of Rule 12b (a file for sale, or sign-in required
-   for open access content). On a journal with two or more interface
-   languages, every other address carries the language the sitemap was
-   read in (such as "/en/" after the journal's address), and no other
+   files', use its "URL Path" when one is set, as do a galley's and a
+   format's own. On a journal with two or more interface languages,
+   every address but a PDF's carries the language the sitemap was read
+   in (such as "/en/" after the journal's address), and no other
    language's addresses are listed; the sitemap's own address with no
    language leads on to the sitemap in the visit's language.
    <sup>e</sup> <sup>q6</sup> <sup>q26</sup> <sup>q32</sup>
+   <sup>q36</sup>
+   - A PDF is listed at the download address its page's
+     "citation_pdf_url" names (Rule 12). That address carries no
+     language, so on a journal with two or more interface languages it
+     lies outside the sitemap's own folder ⚠ [A10](#a10). It leads on to
+     the file in the visit's language or, on a press, sends a signed-out
+     visitor to Login in the two cases of Rule 12b (a file for sale, or
+     sign-in required for open access content).
+   - An issue {OJS} is listed by its number even when it has a "URL
+     Path"; both addresses open it ⚠ [OJS4](#ojs4).
+   - A press's file {OMP} is named by its number: the "Publisher ID"
+     typed for it is never kept
+     ⚠ [→ Identifiers OMP5](U44-identifiers.md#omp5).
 5. **The site's index.** The site's own address {site address}/index/sitemap
    (`{site address}` being the part before the journal's path, such as
    `https://example.org/index.php`) lists the sitemap address of every
    journal enabled publicly on the site, one entry each; a journal not
    enabled is left out. A journal that requires visitors to register and
    log in stays in the index, although its own sitemap sends a
-   signed-out reader to Login (Rule 6). <sup>e</sup> <sup>q7</sup>
+   signed-out reader to Login (Rule 6). The entry of a journal with two
+   or more interface languages carries the language the index was read in
+   (such as "…/en/sitemap"); a one-language journal's carries none. On a
+   site in two or more languages, the index's own address with no
+   language leads on to the index in the visit's language. <sup>e</sup>
+   <sup>q7</sup> <sup>q36</sup>
 6. **A journal closed to visitors.** On a journal whose "Site Access
    Options" require visitors to register and log in, or that is not
    enabled publicly, a signed-out visitor or search engine asking for
@@ -294,8 +311,11 @@ in. <sup>i</sup> <sup>q14</sup>
 7. **The software's name.** Every page, public and editorial, the
    site's own pages included, carries a "generator" tag naming the
    software and its version, such as "Open Journal Systems 3.6.0.0"
-   ("Open Monograph Press …", "Open Preprint Systems …"). <sup>g</sup>
-   <sup>q9</sup>
+   ("Open Monograph Press …", "Open Preprint Systems …"). The "404 Not
+   Found" page, a journal's or the site's, is the exception: it carries
+   none of the tags of Rules 7 to 11 and no analytics script, and "every
+   public page" in the rules below does not count it. <sup>g</sup>
+   <sup>q9</sup> <sup>q37</sup>
 8. **Other languages of a page.** On a journal with two or more
    interface languages, every public page carries one "alternate" link
    per language, each pointing to the same page in that language without
@@ -306,27 +326,32 @@ in. <sup>i</sup> <sup>q14</sup>
    languages. <sup>g</sup> <sup>q10</sup>
 9. **"Description".** The journal's home page, and no other page,
    carries a "description" tag holding the "Description" in the
-   interface language the page is read in, or the primary language's
-   text when that language's box is empty. With "Description" empty in
-   every language there is no such tag. A description holding a double
-   quote mark is cut at that mark, and one holding markup such as `<b>`
-   ends the tag at the first ">" and shows the rest as text above the
-   home page's header ⚠ [A1](#a1). <sup>g</sup> <sup>q11</sup>
+   interface language the page is read in. When that language's box is
+   empty, the tag holds the primary language's text, and with that one
+   empty too, the text of another language that has one: a "Description"
+   typed in French alone reaches the English home page in French. With
+   "Description" empty in every language there is no such tag. A
+   description holding a double quote mark is cut at that mark, and one
+   holding markup such as `<b>` ends the tag at the first ">" and shows
+   the rest as text above the home page's header ⚠ [A1](#a1).
+   <sup>g</sup> <sup>q11</sup> <sup>q37</sup>
 10. **"Custom Tags".** Whatever is typed in "Custom Tags" is written,
     exactly as typed, into the hidden header of every public page of the
-    journal, in the interface language's box or the primary language's
-    as for Rule 9. The editorial pages and the site's own pages never
-    carry it. Text that is not a tag is not hidden: a browser shows it
-    as a line of text at the top of every public page of the journal,
-    above the header. Every line after that text in the hidden header,
-    the alternate-language links of Rule 8 and the theme's style sheets
-    among them, then belongs to the page itself instead of its hidden
-    header (the browser's element inspector shows them in the page's
-    body). <sup>g</sup> <sup>q12</sup>
+    journal, the language's box chosen as in Rule 9: tags typed in
+    French alone are written into the English pages too. The editorial
+    pages and the site's own pages never carry it. Text that is not a
+    tag is not hidden: a browser shows it as a line of text at the top
+    of every public page of the journal, above the header. Every line
+    after that text in the hidden header, the alternate-language links
+    of Rule 8 and the theme's style sheets among them, then belongs to
+    the page itself instead of its hidden header (the browser's element
+    inspector shows them in the page's body). <sup>g</sup>
+    <sup>q12</sup> <sup>q37</sup>
 11. **A journal not enabled publicly.** While a journal is not enabled
-    publicly, every page of it, public and editorial, carries a "robots"
-    tag reading "noindex,nofollow", which asks search engines to leave
-    it out. <sup>g</sup> <sup>q13</sup>
+    publicly, every page of it, public and editorial, but the "404 Not
+    Found" page (Rule 7), carries a "robots" tag reading
+    "noindex,nofollow", which asks search engines to leave it out.
+    <sup>g</sup> <sup>q13</sup> <sup>q37</sup>
 
 ### Tags on a published item's page
 
@@ -494,24 +519,34 @@ in. <sup>i</sup> <sup>q14</sup>
     <sup>a</sup> <sup>q20</sup>
 19. **On, with an account number.** While the plugin is enabled and an
     "Account number" is saved, every public page of the journal carries
-    Google's tracking script with that number; the "404 Not Found" page
-    of an article or a preprint that does not exist {OJS OPS} is the
-    exception. The page source holds
-    "https://www.googletagmanager.com/gtag/js?id=" and the number. A
-    visitor sees nothing different; the browser requests that address,
-    and Google's script, once loaded, reports the visit with a request
-    to google-analytics.com carrying the number. The editorial
-    pages and the site's own pages never carry it. Enabled
-    with no number saved, no page carries it. <sup>k</sup> <sup>q21</sup>
+    Google's tracking script with that number, but for the "404 Not
+    Found" page (Rule 7) and {OJS} the page that shows an article's HTML
+    galley, whose visits Google never counts ⚠ [OJS3](#ojs3). The page
+    source holds "https://www.googletagmanager.com/gtag/js?id=" and the
+    number. A visitor sees nothing different; the browser requests that
+    address, and Google's script, once loaded, reports the visit with a
+    request to google-analytics.com carrying the number. The editorial
+    pages and the site's own pages never carry it. Enabled with no
+    number saved, no page carries it. <sup>k</sup> <sup>q21</sup>
+    <sup>q38</sup>
 20. **The settings window.** "Settings" is offered only while the plugin
     is enabled. "OK" with a number saves it and closes the window with
     no message; "OK" on an empty box, or on one holding only spaces, is
-    refused (Fields). "Cancel" closes the window without a question and
-    saves nothing. With a change typed, the window's close button first
-    asks "The data on this form has changed. Do you wish to continue
-    without saving?", and leaving the page raises the browser's own
-    leave-page question; either way nothing is saved. <sup>d</sup>
-    <sup>q22</sup>
+    refused (Fields). Every other way out saves nothing:
+    <sup>d</sup> <sup>q22</sup> <sup>q38</sup>
+    - "Cancel" closes the window at once, without a question.
+    - The back arrow at the window's top ("Close"), Escape and a press on
+      the page beside the window close it at once when nothing is
+      changed. After a change they first ask "The data on this form has
+      changed. Do you wish to continue without saving?": "Cancel" keeps
+      the window and the number typed, "OK" closes it.
+    - While the caret is still in the box, only the back arrow asks.
+      Escape and a press beside the window close the window at once, and
+      the number typed is lost
+      ⚠ [→ Custom pages & blocks A21](U09-custom-pages-and-blocks.md#a21).
+    - Leaving or reloading the page after a change raises the browser's
+      own leave question once the box has been left, and none while the
+      caret is still in it.
 21. **Disabled again.** Disabling the plugin (with the question of Rule
     15) takes the script off every page at the next load and takes
     "Settings" from its row; the number is kept, and the window shows
@@ -626,10 +661,13 @@ in. <sup>i</sup> <sup>q14</sup>
     [Subscriptions & open access control](U51-subscriptions.md) owns it.
     <sup>e</sup> <sup>q4</sup>
 14. **The journal's interface languages** (Settings › Website › "Setup"
-    › "Languages"; one on a new journal, two on the seeded one). Two or
-    more: the sitemap's addresses carry the language (Rule 4) and every
-    public page carries the alternate links (Rule 8). [Languages &
-    locales](U57-languages-and-locales.md) owns them. <sup>e</sup> <sup>g</sup>
+    › "Languages"; a new journal has the languages ticked when it was
+    created, one or more, none being ticked beforehand). Two or more: the
+    sitemap's addresses carry the language (Rule 4), so does the
+    journal's entry in the site's index (Rule 5), and every public page
+    carries the alternate links (Rule 8). [Languages &
+    locales](U57-languages-and-locales.md) owns them. <sup>e</sup>
+    <sup>g</sup> <sup>q36</sup>
 15. **"Show this chapter on its own page and link to that page from the
     book's table of contents."** {OMP} (a chapter's window on the
     workflow's "Chapters" page; default unticked). Ticked: the chapter's
@@ -668,7 +706,8 @@ in. <sup>i</sup> <sup>q14</sup>
   Plugins" list, enabling and disabling, and the plugin rows' actions
   (Rules 15, 18, 21).
 - [Identifiers](U44-identifiers.md) owns the URN a page's
-  "DC.Identifier.URN" and "citation_urn" tags carry.
+  "DC.Identifier.URN" and "citation_urn" tags carry, and the "Publisher
+  ID" of a press's file (Rule 4).
 - [Article landing page & reading](U13-article-landing-page-and-reading.md)
   owns the article and preprint pages the tags ride on, and the
   addresses of a preprint with a "URL Path" (OPS1); [Monograph landing
@@ -683,7 +722,7 @@ in. <sup>i</sup> <sup>q14</sup>
 - [Publish, schedule & versions](U49-publish-schedule-and-versions.md)
   owns publishing and versions, which put an item in the sitemap and
   decide its current version (Rules 2, 12, 13); [Issues](U50-issues.md)
-  owns issues and what they show (Rule 2a).
+  owns issues, what they show and which one is current (Rules 2a, 2b).
 - [Web feeds](U18-web-feeds.md), [Announcements](U12-announcements.md)
   and [Archiving & preservation](U67-archiving-preservation.md) reuse the "Description" (Side effects).
 - [Search](U15-search.md) owns the Search page the sitemap lists; this
@@ -696,7 +735,7 @@ in. <sup>i</sup> <sup>q14</sup>
   services read the journal's metadata; nothing is shared with the tags
   or the sitemap.
 - [Languages & locales](U57-languages-and-locales.md) owns the interface
-  languages (Rules 4, 8).
+  languages (Rules 4, 5, 8).
 
 ## Canonical scenarios
 
@@ -1193,7 +1232,12 @@ Left out of the scenarios above, by reason:
   - {OMP} an earlier version's chapter page: the chapter gets its DOI before "Create New Version", and the new version is published. The visitor opens the first version by its link under "Versions" on the book's page, then the chapter by its link in that version's table of contents: the page's source carries a "robots" tag reading "noindex" and a "canonical" link to the book's page, and no "citation_" or "DC." tag; scenario 7 (Rule 13) [sweep 2026-12-31]
   - {OMP} a chapter with a DOI, its "Show this chapter on its own page…" box unticked and saved: its page and its sitemap entry stay, and the reopened window shows the box ticked (Settings bullet 15) [sweep 2026-12-31]
   - {OMP} "Users must be registered and log in to view open access content." ticked: the addresses in the book page's "citation_pdf_url" and "citation_fulltext_html_url" lead a visitor to Login, and a signed-in Reader gets the PDF file (Rule 12b; Settings bullet 16) [sweep 2026-12-31]
-  - {OJS OPS} the "404 Not Found" page of an article or a preprint that does not exist, such as {journal address}/article/view/99999999 ({journal address}/preprint/view/99999999 on a preprint server), with a number saved: no "googletagmanager" in its source; scenario 8's "Pages without it" (Rule 19) [sweep 2026-12-31]
+  - the "404 Not Found" page, at an address that names no page, such as {journal address}/no-such-page, with a number saved: no "googletagmanager" in its source; scenario 8's "Pages without it" (Rules 7, 19) [sweep 2026-12-31]
+  - the "404 Not Found" page of the seeded journal, at {journal address}/en/no-such-page: no "generator" tag and no "alternate" link in its source; scenario 4 (Rule 7) [incidental 2027-01-01]
+  - the site's index in each language: read at {site address}/index/en/sitemap it names the seeded journal's sitemap as {journal address}/en/sitemap, at {site address}/index/fr_CA/sitemap as {journal address}/fr_CA/sitemap, and the one-language scratch journal's with no language both times; scenario 4 (Rule 5; Settings bullet 14) [incidental 2027-01-01]
+  - {OJS} the current one of two published issues unpublished: its page and its article's leave the sitemap, "Current", "Archive" and the other issue's page stay, and "Current" opens a page headed "No Current Issue" (Rule 2b) [incidental 2027-01-01]
+  - "Description" and "Custom Tags" typed in French alone on a journal whose primary language is English: the English home page carries both French texts (Rules 9, 10) [incidental 2027-01-01]
+  - OJS3 {OJS} (the page of an article's HTML galley, with a number saved: its source holds the script's address with the number; Rule 19); waits for the fix [incidental 2027-01-01]
 - **Rarely met**:
   - "User Registration" set to "The Journal Manager will register all
     user accounts. …", which takes "Register" out of the sitemap
@@ -1211,7 +1255,8 @@ Left out of the scenarios above, by reason:
     sitemap by it (Rule 4)
   - a version's other languages in the Dublin Core tags (Rule 14)
   - "Description" and "Custom Tags" in a second form language, and a
-    page read in a language whose box is empty (Fields; Rules 9, 10)
+    page read in a language whose box is empty while the primary
+    language's is filled (Fields; Rules 9, 10)
   - {OJS OPS} a galley's view page, which carries no plugin tag (Rule
     13)
   - the alternate links of a search results page, and of the site's own
@@ -1220,8 +1265,9 @@ Left out of the scenarios above, by reason:
     (Settings bullet 11; Rule 3)
   - a "Custom Page" item, which adds its page to the sitemap (Settings
     bullet 12; Rule 3)
-  - the Google Analytics window's close button, and leaving the page,
-    with a change typed (Rule 20)
+  - the Google Analytics window's back arrow, Escape, a press beside the
+    window and leaving the page, with a number typed and its box left
+    (Rule 20)
   - a box of spaces, or a value with no number in it, in "Account
     number" (Fields)
   - the Editor and the Production Editor on the "Search Indexing" tab
@@ -1241,13 +1287,23 @@ Left out of the scenarios above, by reason:
     12; Fields, the date rows)
   - A9 (a contributor with a "Preferred Public Name": the author tags
     carry the given and family names; Fields, "citation_author")
+  - A10 (the sitemap's PDF addresses on a journal in two languages; Rule
+    4)
   - OJS1 {OJS} ("DC.Source.URI"; Fields)
+  - OJS3 {OJS} (the page of an article's HTML galley, without the
+    analytics script; Rule 19)
+  - OJS4 {OJS} (an issue with a "URL Path", listed by its number; Rule 4)
   - OMP7 {OMP} (a URN assigned to a book file: its view page's
     "DC.Identifier.URN"; Rule 17)
   - OMP8 {OMP} (a chapter with a "License URL" of its own: "DC.Rights" on
     its page; Rule 16)
   - OPS1 {OPS} (a preprint with a "URL Path": the HTML full-text tag;
     Fields, "citation_fulltext_html_url")
+  - *[Custom pages & blocks](U09-custom-pages-and-blocks.md#a21)* A21 (a
+    number typed in the Google Analytics window, lost on Escape or a
+    press beside it while the caret is still in the box; Rule 20)
+  - *[Identifiers](U44-identifiers.md#omp5)* OMP5 {OMP} (a press file's
+    "Publisher ID", never kept and so never in the sitemap; Rule 4)
 - **No seed**:
   - the tags of "Pages", "Coverage" and "Type", and the license address
     in "DC.Rights" (Fields, the two tag tables)
@@ -1299,6 +1355,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A6](#a6) | An author submitting in a language their account has no name in is published under the given name alone | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A7](#a7) | Reference managers and indexes get an abstract's "&" and "<" as "&amp;" and "&lt;" | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [OJS1](#ojs1) | An article page tells indexers its journal lives at an address that answers "404 Not Found" | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
+| [OJS3](#ojs3) | Google Analytics never counts a visit to an article's HTML galley | 🐞 | low | — |
 | [OMP3](#omp3) | A press's chapter pages tell indexes they are books, and whole-book file pages that they are chapters | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP5](#omp5) | A press's book file view page names the book's page as its address in Dublin Core tags | 🐞 | low | issues (claude), 2026-10-03 — re-verified |
 | [OMP7](#omp7) | A press's book file view page never names the URN assigned to the file in its Dublin Core tags | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
@@ -1308,6 +1365,8 @@ an entry notes otherwise; the team settles them on spec review.
 | [A4](#a4) | The three apps' sitemaps list different kinds of listing pages: only a press lists its categories, and a press omits its Search page | ❓ | minor | — |
 | [A8](#a8) | After a later version is published, the search-engine tags date the item by that version's day while its page dates it from its first publication | ❓ | minor | — |
 | [A9](#a9) | A contributor the item's page names by their "Preferred Public Name" reaches Google Scholar and Dublin Core indexes under their given and family names | ❓ | minor | — |
+| [A10](#a10) | On a journal in two or more languages, the sitemap lists its PDFs at addresses outside the sitemap's own folder | ❓ | minor | — |
+| [OJS4](#ojs4) | The sitemap lists an issue by its number even when the issue has a "URL Path" | ❓ | minor | — |
 
 ### All apps
 
@@ -1462,6 +1521,21 @@ field asked how a person preferred to be addressed, so this needs a
 ruling rather than a fix.
 Basis: probe, 2026-12-21. <sup>f-a9</sup>
 
+<a id="a10"></a>
+**A10 — On a journal in two or more languages, the sitemap lists its PDFs at addresses outside the sitemap's own folder** · ❓ · minor.
+The sitemap of such a journal sits under a language, at {journal
+address}/en/sitemap, while the PDFs it lists carry none, such as
+{journal address}/article/download/12/34 (Rule 4). The sitemap standard
+tells search engines to drop an address outside the sitemap's own
+folder. Google makes an exception for a sitemap the journal has
+submitted to it. Whether any search engine drops the PDFs was not seen.
+Question: should every address a sitemap lists sit under the sitemap's
+own? Lean: yes, by giving the sitemap an address with no language, since
+the PDFs' addresses carry none on purpose. How much it matters would be
+settled by a search engine's own report on a live journal in two
+languages whose sitemap was never submitted.
+Basis: probe, 2027-01-01. <sup>f-a10</sup>
+
 ### OJS
 
 <a id="ojs1"></a>
@@ -1477,6 +1551,29 @@ journal with the "Dublin Core Indexing Plugin" on carries it, and the
 plugin is on for a new journal.
 A press's tag gives its home page correctly.
 Since: 2024-04-16 · Basis: probe, 2026-12-07. <sup>f-ojs1</sup>
+
+<a id="ojs3"></a>
+**OJS3 — Google Analytics never counts a visit to an article's HTML galley** · 🐞 · low.
+A journal with "Google Analytics Plugin" on and an "Account number" saved
+expects Google to count the visits to all its public pages. The page
+that shows an article's HTML galley, an earlier version's too, opens
+without Google's script, whoever opens it, so none of its visits is
+reported. The article's own page and the page that shows its PDF galley
+are counted, and so is the page that shows a book's HTML file on a press.
+Nothing tells the journal that its HTML readers are missing from Google's
+figures.
+Basis: probe, 2027-01-01. <sup>f-ojs3</sup>
+
+<a id="ojs4"></a>
+**OJS4 — The sitemap lists an issue by its number even when the issue has a "URL Path"** · ❓ · minor.
+An issue with the "URL Path" "spring-issue" is listed by its number,
+while "Archives" and "Current" lead to it by its "URL Path". Both
+addresses show the issue, and the number does not lead on to the "URL
+Path", so search engines meet one issue at two addresses. An article
+with a "URL Path" is listed by it.
+Question: should the sitemap list an issue by its "URL Path"? Lean: yes,
+so that search engines get the address the journal's own pages use.
+Basis: probe, 2027-01-01. <sup>f-ojs4</sup>
 
 ### OMP
 
@@ -1597,10 +1694,10 @@ OMP's own code.
 **d** — `GoogleAnalyticsPlugin::getActions()` adds the `settings` `LinkAction` (`manager.plugins.settings` "Settings", `AjaxModal` titled `getDisplayName()`) only while `getEnabled()`. `manage()` with `verb=settings` builds `GoogleAnalyticsSettingsForm($this, $context->getId())`, with `$context = $request->getContext()`; on the site's Plugins tab no "Settings" was offered at all (A3, note f-a3). The form: `settingsForm.tpl` with `plugins.generic.googleAnalytics.manager.settings.description` (two paragraphs, the second on the "'Check Status' function"), `fbvElement type="text" id="googleAnalyticsSiteId"` labelled `…settings.googleAnalyticsSiteId` "Account number" with no `required` flag (the box carries the class `required`, which the page's own form check reads: an empty box is refused in the browser with "This field is required." and nothing is sent, while a box of spaces passes it and meets the server's check), `{fbvFormButtons}` ("OK", "Cancel") and `common.requiredField`; checks `FormValidator` required (`…googleAnalyticsSiteIdRequired` "Please enter an account number."), `FormValidatorPost`, `FormValidatorCSRF`; `execute()` tidies the value before storing it (note q22), and a value left with nothing is stored empty, which `registerScript()` treats as no number. On success `manage()` returns `JSONMessage(true)` with no `createTrivialNotification()`, unlike the Web Feed plugin's window. Live-probed 2026-09-26 (Actors rows 5, 6; the window; Rules 20, 21; Setting 6): notes q22, q23.
 
 <a id="fn-e"></a>
-**e** — `PKP\pages\sitemap\PKPSitemapHandler::index()` (no `authorize()` override, so `PKPHandler::authorize()` applies the site-access checks, and `PKPPageRouter::route()` those for a context that is not enabled, Rule 6): with no context `_createSitemapIndex()` lists `$request->url($context->getPath(), 'sitemap')` for `getContextDAO()->getAll(true)` (enabled contexts); with a context `_createContextSitemap()`, served `application/xml`, `Content-Disposition: inline; filename=sitemap.xml`, each entry `_createUrlTree()` with `loc` only. Shared entries in order: context home; `user/register` unless `disableUserReg`; `login`; `announcement` and `announcement/view/{id}` for every announcement of the context (`Announcement::withContextIds`, no date filter) when `enableAnnouncements`; `about` when `about` is not empty; `about/submissions`; `about/contact` when `mailingAddress` or `contactName`; `{path}` for each `NavigationMenuItem::NMI_TYPE_CUSTOM` item. Subclasses (`APP\pages\sitemap\SitemapHandler`, each overriding `_createContextSitemap()` and calling the parent first): OJS adds `search`, and unless `publishingMode == PUBLISHING_MODE_NONE`, once `filterByPublished(true)` finds an issue, `issue/current` and `issue/archive`, then per published issue (`ORDERBY_PUBLISHED_ISSUES`) `issue/view/{id}`, then every submission with `filterByCurrentPublicationStatus([STATUS_PUBLISHED])` (the collector's `getBestIds()`, its own query selecting the current publication's `url_path`, walked in batches of `SUBMISSIONS_PER_BATCH` 1000, each with one galley-collector `getBestIds()` query joined to `files` for the mimetype) as `article/view/{bestId}` followed by each current-publication galley, `article/download/{bestId}/{bestGalleyId}` built with `urlLocaleForPage: ''` for `application/pdf`, else `article/view/{bestId}/{bestGalleyId}`, then hook `SitemapHandler::createJournalSitemap` (3.5: the submissions per issue, `filterByIssueIds()` + `filterByStatus([STATUS_PUBLISHED])`); OMP adds `catalog`, each book with `filterByCurrentPublicationStatus([STATUS_PUBLISHED])` (3.5: `filterByStatus`), in the same batches, `catalog/book/{bestId}`, the current publication's chapters whose `isPageEnabled` setting or DOI is set (`ChapterDAO::getSourceChapterIdsWithPage()`) as `catalog/book/{bestId}/chapter/{sourceChapterId ?: chapterId}` (the id `CatalogBookHandler::setChapter()` looks up with `getBySourceChapterId()`), files of approved and available formats (`PublicationFormatDAO::getAvailableBestIds()`) with a direct sales price not null (OMP's own submission-file `Collector::filterByHasDirectSalesPrice()`, read with `getBestIds()`), `catalog/download/{bestId}/{formatBestId}/{fileBestId}` (`urlLocaleForPage: ''`) for `application/pdf`, else `catalog/view/…`, the file's best id its `pub-id::publisher-id` when the schema has it, then `catalog/newReleases`, each series `catalog/series/{path}` and each category `catalog/category/{path}`, hook `…createPressSitemap`; OPS adds `search` and each preprint with `filterByCurrentPublicationStatus([STATUS_PUBLISHED])` (3.5: `filterByStatus`), as OJS does its articles, `preprint/view/{bestId}` and its galleys, hook `…createServerSitemap`. pkp-lib `PKPSitemapHandler` adds `about/editorialMasthead` after `about/submissions`. The sitemap as of pkp/pkp-lib#13789 (main pkp-lib#13796, ojs#6077, omp#2577, ops#1508; 3.5 pkp-lib#13802, ojs#6078, omp#2578, ops#1509), read at the PR heads before their merge. `$request->url()` leaves `urlLocaleForPage` null, so `PKPPageRouter::url()` inserts the request's locale for a context with more than one locale (`_getLocaleForUrl()`). Chapter box `publication.chapter.hasLandingPage`. Registration labels `manager.setup.userRegistration`, `…enableUserRegistration`, `…disableUserRegistration` (app locale files). Live-probed 2026-09-26 (Rules 1–6): notes q2–q8.
+**e** — `PKP\pages\sitemap\PKPSitemapHandler::index()` (no `authorize()` override, so `PKPHandler::authorize()` applies the site-access checks, and `PKPPageRouter::route()` those for a context that is not enabled, Rule 6): with no context `_createSitemapIndex()` lists `$request->url($context->getPath(), 'sitemap')` for `getContextDAO()->getAll(true)` (enabled contexts); with a context `_createContextSitemap()`, served `application/xml`, `Content-Disposition: inline; filename=sitemap.xml`, each entry `_createUrlTree()` with `loc` only. Shared entries in order: context home; `user/register` unless `disableUserReg`; `login`; `announcement` and `announcement/view/{id}` for every announcement of the context (`Announcement::withContextIds`, no date filter) when `enableAnnouncements`; `about` when `about` is not empty; `about/submissions`; `about/contact` when `mailingAddress` or `contactName`; `{path}` for each `NavigationMenuItem::NMI_TYPE_CUSTOM` item. Subclasses (`APP\pages\sitemap\SitemapHandler`, each overriding `_createContextSitemap()` and calling the parent first): OJS adds `search`, and unless `publishingMode == PUBLISHING_MODE_NONE`, once `filterByPublished(true)` finds an issue, `issue/current` and `issue/archive`, then per published issue (`ORDERBY_PUBLISHED_ISSUES`) `issue/view/{id}`, then every submission with `filterByCurrentPublicationStatus([STATUS_PUBLISHED])` (the collector's `getBestIds()`, its own query selecting the current publication's `url_path`, walked in batches of `SUBMISSIONS_PER_BATCH` 1000, each with one galley-collector `getBestIds()` query joined to `files` for the mimetype) as `article/view/{bestId}` followed by each current-publication galley, `article/download/{bestId}/{bestGalleyId}` built with `urlLocaleForPage: ''` for `application/pdf`, else `article/view/{bestId}/{bestGalleyId}`, then hook `SitemapHandler::createJournalSitemap` (3.5: the submissions per issue, `filterByIssueIds()` + `filterByStatus([STATUS_PUBLISHED])`); OMP adds `catalog`, each book with `filterByCurrentPublicationStatus([STATUS_PUBLISHED])` (3.5: `filterByStatus`), in the same batches, `catalog/book/{bestId}`, the current publication's chapters whose `isPageEnabled` setting or DOI is set (`ChapterDAO::getSourceChapterIdsWithPage()`) as `catalog/book/{bestId}/chapter/{sourceChapterId ?: chapterId}` (the id `CatalogBookHandler::setChapter()` looks up with `getBySourceChapterId()`), files of approved and available formats (`PublicationFormatDAO::getAvailableBestIds()`) with a direct sales price not null (OMP's own submission-file `Collector::filterByHasDirectSalesPrice()`, read with `getBestIds()`), `catalog/download/{bestId}/{formatBestId}/{fileBestId}` (`urlLocaleForPage: ''`) for `application/pdf`, else `catalog/view/…`, the file's best id its `pub-id::publisher-id` when one is stored, else its number (the file window's "Identifiers" tab stores none: [Identifiers](U44-identifiers.md#omp5) OMP5), then `catalog/newReleases`, each series `catalog/series/{path}` and each category `catalog/category/{path}`, hook `…createPressSitemap`; OPS adds `search` and each preprint with `filterByCurrentPublicationStatus([STATUS_PUBLISHED])` (3.5: `filterByStatus`), as OJS does its articles, `preprint/view/{bestId}` and its galleys, hook `…createServerSitemap`. pkp-lib `PKPSitemapHandler` adds `about/editorialMasthead` after `about/submissions`. The sitemap as of pkp/pkp-lib#13789 (main pkp-lib#13796, ojs#6077, omp#2577, ops#1508; 3.5 pkp-lib#13802, ojs#6078, omp#2578, ops#1509), read at the PR heads before their merge. `$request->url()` leaves `urlLocaleForPage` null, so `PKPPageRouter::url()` inserts the request's locale for a context with more than one locale (`_getLocaleForUrl()`). Chapter box `publication.chapter.hasLandingPage`. Registration labels `manager.setup.userRegistration`, `…enableUserRegistration`, `…disableUserRegistration` (app locale files). Live-probed 2026-09-26 (Rules 1–6): notes q2–q8; 2027-01-01 (Rules 2b, 4, 5): note q36.
 
 <a id="fn-g"></a>
-**g** — `PKPTemplateManager::initialize()` (`Application::isInstalled()`): `addHeader('searchDescription', '<meta name="description" content="' . $currentContext->getLocalizedData('searchDescription') . '" />')` when the requested page is `''` or `index` and the text is not empty, with no escaping (A1); `addHeader('generator', …)` with contexts `frontend` and `backend`, `__($application->getNameKey())` ("Open Journal Systems", "Open Monograph Press", "Open Preprint Systems") and `getCurrentVersion()->getVersionString(false)` (3.6.0.0 at these tips); `addHeader('customHeaders', $currentContext->getLocalizedData('customHeaders'))` when a context is set; with more than one of the context's (else the site's) supported locales, `language-{locale}` `<link rel='alternate' hreflang='…'>` per locale and `language-xdefault` (`urlLocaleForPage: ''`); with a context that is not enabled, `noindex` `<meta name="robots" content="noindex,nofollow" />` for `frontend` and `backend`. `addHeader()` defaults to the `frontend` context; `frontend/components/headerHead.tpl` prints `{load_header context="frontend"}`, `layouts/backend.tpl` `{load_header context="backend"}`. `getLocalizedData()` falls back through `getBestLocalizedData()` (the requested locale, then the primary one, then the first). Live-probed 2026-09-26 (Rules 7–11): notes q9–q13.
+**g** — `PKPTemplateManager::initialize()` (`Application::isInstalled()`): `addHeader('searchDescription', '<meta name="description" content="' . $currentContext->getLocalizedData('searchDescription') . '" />')` when the requested page is `''` or `index` and the text is not empty, with no escaping (A1); `addHeader('generator', …)` with contexts `frontend` and `backend`, `__($application->getNameKey())` ("Open Journal Systems", "Open Monograph Press", "Open Preprint Systems") and `getCurrentVersion()->getVersionString(false)` (3.6.0.0 at these tips); `addHeader('customHeaders', $currentContext->getLocalizedData('customHeaders'))` when a context is set; with more than one of the context's (else the site's) supported locales, `language-{locale}` `<link rel='alternate' hreflang='…'>` per locale and `language-xdefault` (`urlLocaleForPage: ''`); with a context that is not enabled, `noindex` `<meta name="robots" content="noindex,nofollow" />` for `frontend` and `backend`. `addHeader()` defaults to the `frontend` context; `frontend/components/headerHead.tpl` prints `{load_header context="frontend"}`, `layouts/backend.tpl` `{load_header context="backend"}`. `getLocalizedData()` falls back through `getBestLocalizedData()` (the requested locale, then the primary one, then the first). The "404 Not Found" page runs none of this: `PKPApplication::execute()` catches `NotFoundHttpException` and prints `<h1>404 Not Found</h1>` alone. Live-probed 2026-09-26 (Rules 7–11): notes q9–q13; 2027-01-01: note q37.
 
 <a id="fn-h"></a>
 **h** — Google Scholar: OJS and OPS `GoogleScholarPlugin::submissionView()` on `ArticleHandler::view` and `PreprintHandler::view` (the landing page only, with no galley), returning early when the second request argument is `version`; tags as the Fields table, from `$submission->getCurrentPublication()` and its `locale`: `citation_journal_title`, `citation_journal_abbrev` (`abbreviation`, else `acronym`, primary locale), `citation_issn` (`onlineIssn`, `printIssn`, `issn`) for `ojs2`; `citation_publisher` for `ops`; `citation_author` / `citation_author_institution` per `getAffiliations()` name; `citation_title` `getLocalizedFullTitle($publicationLocale)`; `citation_language`; OJS `citation_date` (`Y/m/d` of `datePublished` unless the issue's year differs, else the issue year, else the issue's date), `citation_volume` / `citation_issue` by `getShowVolume()` / `getShowNumber()`, `citation_firstpage` / `citation_lastpage` from `getStartingPage()` / `getEndingPage()` when `pages`, else `articleNumber` as first page (OJS only); OPS `citation_online_date`; `citation_doi`; `citation_{pubIdType}` per `pubIdPlugins`; `citation_abstract_html_url` (`$submission->getBestId()`, `urlLocaleForPage: ''`); `citation_abstract`; `citation_keywords` for `subjects` then `keywords` of the publication locale; per galley file `citation_pdf_url` (`application/pdf`, `…/download/{id}/{galley}`) or `citation_fulltext_html_url` (`text/html`, `…/view/{id}/{galley}`); `citation_reference` per `citations` (hook `GoogleScholarPlugin::references`). OMP `GoogleScholarPlugin::monographView()` on `CatalogBookHandler::book` (book and chapter pages), skipping any request whose arguments contain `version`: `citation_title` (chapter's on a chapter page), `citation_language`, `citation_publication_date` (`Y-m-d`; the chapter's date when `getEnableChapterPublicationDates()`), authors (`chapterAuthors` on a chapter page) with institutions, `citation_abstract`, `citation_doi` (the publication's), keywords, then for each of `availableFiles` matched to its format: on the book page files with no chapter, `citation_isbn` per identification code `02`/`15`, and `_setFileUrl()`; on a chapter page that chapter's files; then `citation_publisher`, `citation_issn` (series online ISSN), `citation_reference`. `_setFileUrl()` builds `catalog/download/{submission bestId}/{format bestId}/{file bestId}` (`urlLocaleForPage: ''`) and switches on the mimetype: `application/pdf` writes `citation_pdf_url`, `text/xml` and `text/html` `citation_fulltext_html_url`, any other none; it takes `$i` by reference, so each file gets a header name of its own (googleScholar pkp/googleScholar#42, omp#2577, as of pkp/pkp-lib#13789; before it, `case 'text/xml' or 'text/html'` read as `case true` and `$i` by value let one file of a kind win). `availableFiles` comes from the submission file `Collector`, ordered by `created_at` descending, so the last written is the file uploaded first; files sharing a `created_at` come in the database's order. `CatalogBookHandler::book()` puts every format file with a direct-sales price set ("Open Access" or "Direct Sales") in `availableFiles`, so a priced file takes part like a free one. OMP writes no `citation_{pubIdType}` tag (the Identifiers spec, "citation_urn" absent on a book page). Live-probed 2026-09-26 (Rules 12, 14, 16; the Google Scholar table): notes q14, q16, q18.
@@ -1612,7 +1709,7 @@ OMP's own code.
 **j** — Versions: OJS `ArticleHandler::view()` and OPS `PreprintHandler::view()`, on the landing branch, add `noindex` `<meta name="robots" content="noindex">` and `canonical` `<link rel="canonical" href="{current page}">` when the requested publication is not the current one, before the plugins' hook; on the galley branch they add `noindex` alone. OMP `CatalogBookHandler::book()` does the same for an earlier version. The plugins' own `version` check returns before writing any tag. Live-probed 2026-09-26 (Rule 13): note q15.
 
 <a id="fn-k"></a>
-**k** — `GoogleAnalyticsPlugin::register()` hooks `TemplateManager::display` (not under maintenance); `registerScript()` returns with no context, a router other than the page router, or an empty `googleAnalyticsSiteId`; otherwise `addJavaScript('googleanalytics', …)`, whose default context is `frontend`: a loader that inserts `https://www.googletagmanager.com/gtag/js?id=` + the stored number and calls `gtag('config', …)`. The site's pages have no context, so they never carry it. Live-probed 2026-09-26 (Rules 19, 22; Side effects): notes q21, q24.
+**k** — `GoogleAnalyticsPlugin::register()` hooks `TemplateManager::display` (not under maintenance); `registerScript()` returns with no context, a router other than the page router, or an empty `googleAnalyticsSiteId`; otherwise `addJavaScript('googleanalytics', …)`, whose default context is `frontend`: a loader that inserts `https://www.googletagmanager.com/gtag/js?id=` + the stored number and calls `gtag('config', …)`. The site's pages have no context, so they never carry it. Live-probed 2026-09-26 (Rules 19, 22; Side effects): notes q21, q24; 2027-01-01 (Rule 19): note q38.
 
 <a id="fn-q1"></a>
 **q1** — Live-probed 2026-09-26 (Purpose, the absence paragraph; the plugins table), all three apps, on a new scratch context of each, as its manager: under "Generic Plugins" OJS and OMP listed "Dublin Core Indexing Plugin" ticked (OJS "…in article views…", OMP "…in monograph views…"); every app listed "Google Scholar Indexing Plugin" ticked and "Google Analytics Plugin" unticked, with the descriptions the table quotes; OPS listed no Dublin Core row. Signed out, a posted preprint's page source held no "DC." tag and no Dublin Core schema link, and seven "citation_" tags; an OJS article page held 17 "DC." tags, an OMP book page 13.
@@ -1719,6 +1816,15 @@ OMP's own code.
 <a id="fn-q35"></a>
 **q35** — Live-probed 2026-12-31 (Rules 12b, 16, 17; Settings bullets 15, 16; the rows "citation_isbn", "citation_pdf_url", "citation_fulltext_html_url", "DC.Date.created", "DC.Identifier.DOI", "DC.Rights"; OMP8), OMP, two runs, signed out. An edited volume "Tide Volume" with no license, on a press giving DOIs to books alone: the book's page named its "PDF" and "HTML" files; "Licensed Tides", on its own page, named its own HTML file, gave the book's DOI in "citation_doi" and no "DC.Identifier.DOI", and showed its own CC Attribution 4.0 license while "DC.Rights", there and on its file's view page, read "Copyright (c) 2026 Volume Tides" alone; the "Second PDF" of "Pageless Tides", a chapter without its own page, was linked on the book's page and named by no "citation_" tag. In a book with a license, chapters with none of their own gave the book's address in "DC.Rights" on their pages and a file's view page. A second PDF file uploaded into the format with ISBN 9780306406157 made two equal "citation_isbn" tags and two "citation_pdf_url". A chapter's file view page carried the chapter's abstract, and its date 2025-04-01 while the book gave chapters dates, the book's 2025-03-15 once that was off; its subjects the book's. With DOIs for books and chapters, a chapter's file gave the chapter's DOI; with files too, its own. A chapter with a DOI, its "Show this chapter on its own page…" box unticked and saved, kept its page, tags and sitemap entry, and the box was ticked when the window was reopened. On a press with "Users must be registered and log in to view open access content." ticked, the book's page kept its tags; the PDF and the HTML address they named, and both files' own links, led to Login; on another such press its Reader, signed in, got article.pdf from the PDF address. Kept checks `shared/playwright/checks/U20/SW1231/sw1231.js`, parts `chapfile`, `press`, `filedoi` and `chapdoi`, and `shared/playwright/checks/U20/K3/k3.js`.
 
+<a id="fn-q36"></a>
+**q36** — Live-probed 2027-01-01 (Rules 2b, 4, 5; Settings bullet 14; A10, OJS4, OPS1), OJS, OMP and OPS, two runs, signed out, on scratch contexts in English and French and in English alone. Rule 2b (OJS), three published issues: after "Unpublish Issue" on a back issue, and then on the one that had been current until that first step, the sitemap still listed `issue/current` and `issue/archive`, the first answering 200 with the heading "No Current Issue"; with the last issue unpublished both were gone. Rule 4, issues (OJS): with "URL Path" `spring-issue` on a back issue and `autumn-issue` on the current one, both entries stayed `issue/view/{number}`; "Archives" linked the "URL Path" and `issue/current` led on to `issue/view/autumn-issue`; the number and the "URL Path" each answered 200 with the same page. Rule 4, files (OMP): `my-pdf` and `my-html` typed in "Publisher ID" and saved, the window closed, the box was empty when reopened and both entries kept the file's number. Rule 4, languages: of the entries of `{journal address}/en/sitemap` (16 on OJS and OMP, 13 on OPS) and of `/fr_CA/sitemap`, the two PDFs' alone carried no language, each leading on (302) to the file in the visit's language; on the one-language context none lay outside the sitemap's folder. Rule 4, OPS: the HTML galley's entry of a preprint with a "URL Path" ended at `preprint/download/sea-study`, "404 Not Found", on both contexts, that of a preprint without one saved the file (f-ops1). Rule 5, on a site in English and French: `/index/sitemap` led on to `/index/en/sitemap`, in a French browser to `/index/fr_CA/sitemap`; the two-language context's entry read `…/en/sitemap` in the first and `…/fr_CA/sitemap` in the second, the one-language context's `…/sitemap` in both. Settings bullet 14: "Create Journal" ("Create Press", "Create Server") arrived with neither of the site's two languages ticked and no primary one, and "Save" was refused with "This field is required." under both; made with both ticked, the context had its sitemap at `…/en/sitemap` and three alternate links at once, made with English alone neither. Kept check `shared/playwright/checks/U20/I0101/i0101.js`, parts `address`, `issues`, `pressfile`, `create`.
+
+<a id="fn-q37"></a>
+**q37** — Live-probed 2027-01-01 (Rules 7–11), OJS, OMP and OPS, two runs, on a context in English and French with "Description", "Custom Tags" and the analytics number set: the "404 Not Found" page (a page that does not exist, an unknown About page or announcement, on OJS and OPS an unknown article, preprint or galley, an editorial address that does not exist; signed out and as the manager) and the site's own held the one heading and no "generator", "alternate", custom, "description" or "robots" tag and no analytics script; on a context not enabled publicly its manager's "404 Not Found" page had no "robots" tag, while its home page and Dashboard read "noindex,nofollow". An unknown book (OMP) and an unknown issue (OJS) led a visitor to Login, which carries the tags. "Description" and "Custom Tags" typed on the tab and read on five pages in each language, primary English: French alone, the French text in both languages; both, each its own; English alone, the English in both; "Description" in English with "Custom Tags" in French, the English description and the French tags in both; primary French with English alone, the English in both; nothing, no tag. "Description" showed on the home page alone. Same kept check, part `tags`.
+
+<a id="fn-q38"></a>
+**q38** — Live-probed 2027-01-01 (Rules 19, 20; OJS3), OJS, OMP and OPS, two runs, Google's requests recorded and stopped in the browser. Rule 19, with `G-TEST12345` saved: every sitemap entry, every link of the home page, the item's page, an announcement, a "Custom Page", search results, "Reset Password" and every page showing a file (OJS: an article's PDF and XML galleys, an earlier version's PDF galley, an issue's PDF; OMP: a book's PDF and HTML files; OPS: a PDF galley) carried the script and asked for it. The page of an article's HTML galley (OJS), the current and an earlier version's, did neither, signed out and as a Reader, the Author, the Journal Manager and the Site Administrator; nor did the "404 Not Found" page (three apps). Rule 20, by the manager, the same from the Settings Wizard, with `G-TEST12345` saved and another number typed: "Cancel" closed the window with no question; the back arrow asked, caret in the box or out; Escape and a press beside the window closed it with no question while the caret was in the box and asked once it was out; opening another address and reloading raised the browser's question only with the caret out. Refused, the question kept the window and the number typed; nothing was ever saved, no notice showed, and the window reopened with the saved number. With nothing changed, "Cancel", the back arrow, Escape and the press beside the window closed it at once. Same kept check, parts `analytics`, `window`.
+
 <a id="fn-s"></a>
 **s** — Seeding for the scenarios. Scenarios 1 to 8 run on OJS, OMP and OPS and scenario 9 on OMP alone, each on scratch contexts of its own from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 1, 2 and 5 to 8, an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and in scenario 3 a `reader` and a `manager`; the Site Administrator of scenario 5 is the installer's `admin` (password `admin`), whom every scratch context enrols as a manager; the visitor is a second browser context, signed out. Items come from `POST scenarios/submission` by the `author`, `published: true`. No scenario passes `plugins`: every context has its plugins as a new context has them (`docs/process/seed-facts.md`: the two indexing plugins ticked, no Dublin Core row on a preprint server, "Google Analytics Plugin" unticked), and scenarios 6 and 8 change them on screen; "Description", "Custom Tags" and the Google Analytics window are typed on their own screens. Scenario 1: the context alone (a scratch context's "About the Journal" text is empty and its principal contact is "Site Admin", seed-facts). Scenario 2: `enableAnnouncements: true` with `announcements: [{title: "Call for Papers"}]`; "Tidal Patterns" published and "Draft Study" `submitted: true`; on OJS `issues: [{volume: 1, number: 1, year: 2024, published: true}, {volume: 1, number: 2, year: 2026}]`, "Tidal Patterns" with `issue` Vol. 1 No. 1, and "Future Tides" `published: true` with `issue` Vol. 1 No. 2, which leaves it scheduled; on OMP `categories: [{path: "cat-one", title: "Cat One"}]`, `series: [{path: "sea-series", title: "Sea Series"}]` and, on "Tidal Patterns", `publicationFormats: [{name: "PDF", file: "article.pdf"}]`, which the key builds approved and available with its file open access, and `chapters: [{title: "Chapter One Tides", page: true}, {title: "Chapter Two Calm"}]`; a second context with "Elsewhere" published (on OJS into its own `issues: [{volume: 1, number: 1, year: 2024, published: true}]`); the unpublish and the second publish are the screens'. Scenario 3: three contexts, `name` "Open Waters", "Members Only" with `restrictSiteAccess: true` and the `reader`, and "Hidden Bay" with `context.enabled: false` and the `manager`. Scenario 4: `publicknowledge`, read signed out (English and French are its interface languages, seed-facts), and a scratch context with its primary language alone. Scenario 5: a scratch context with its primary language alone and "Tidal Patterns" published. Scenario 6: `context` `name` "Sea Letters", `acronym` "SL"; "Tidal Patterns" with `abstract` "Tides follow the moon.", `citationsRaw` of two lines and `datePublished` `2024-03-05`, in the context's own first section ("Articles" on a journal); on OJS and OPS `keywords: ["tides"]` and `galleys: [{label: "PDF", file: "article.pdf"}]` (OPS `preprint.pdf`), on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`; on OMP `publicationFormats: [{name: "PDF", file: "article.pdf"}]` (a press refuses `keywords`), and a second book "Sale Tides" with `publicationFormats: [{name: "PDF", file: "article.pdf", price: "25"}]`, the file's terms "Direct Sales", and a third book "Tide Tables" with `publicationFormats: [{name: "PDF", file: "article.pdf"}, {name: "PDF Two", file: "replacement.pdf"}, {name: "HTML", file: "article.html"}, {name: "Notes", file: "notes.md"}]` (no ISBN: the key leaves a format's other boxes empty) and `mediaFiles: [{file: "figure.png"}]`, the image `article.html` names. Scenario 7: "Tidal Patterns" published with `datePublished` `2024-03-05`, on OJS with no `issue` (a seed without one publishes at once, `docs/process/scenarios.md`), on OMP with the "PDF" format of scenario 6 and `chapters: [{title: "Chapter One Tides", page: true}]`; no key makes a second version, so the new version is the screens' ("Create New Version"). Scenario 8: "Tidal Patterns" published. Scenario 9: no `manager`; `series: [{path: "print-series", title: "Print Series", printIssn: "0317-8471"}, {path: "online-series", title: "Online Series", onlineIssn: "1234-5679"}]` (`series[]` in `docs/process/scenarios.md`); "Tidal Patterns" with `series` "print-series", `urlPath` "sea-study", `abstract` "Tides follow the moon.", `contributors: [{givenName: "Ben", familyName: "Writer", email: …}]`, `publicationFormats: [{name: "PDF", file: "article.pdf", urlPath: "pdf"}, {name: "Chapter PDF", file: "article.pdf"}]` (`publicationFormats[]`, the same file) and `chapters: [{title: "Chapter One Tides", abstract: "Tides turn twice a day.", page: true, authors: [the `author`'s username], files: ["publicationFormats.1"]}]`; "Coastal Notes" with `series` "online-series" and the "PDF" format. The mail catcher is not read: nothing is emailed (Side effects).
 
@@ -1754,8 +1860,17 @@ Issue report: [docs/issues/U20-A7-abstract-symbols-reach-search-tags-as-codes.md
 <a id="fn-f-a9"></a>
 **f-a9** — Notes h, i: both plugins call `getFullName(false, false, $publicationLocale)`, whose first argument leaves the preferred public name out (`Identity::getFullName()`), while the item's page calls `getFullName()`, which returns the preferred public name of the page's language when there is one. The tags have left it out since ojs `7b1707e232` "do not use preferred name in third-party services/interfaces" (2018-05-10), which made the same change in the Crossref, DataCite, DOAJ, mEDRA, Dublin Core (OAI) and MARC exports and the web feeds; the field's help text then read "How do you prefer to be addressed? Salutations, middle names and suffixes can be added here if you would like." (pkp-lib `379545ed6d`, 2018-05-09), and now reads as the window quotes it (note q29; the Contributors & affiliations spec's Fields). Live-probed 2026-12-21, all three apps (Dublin Core on OJS and OMP), two runs: note q29.
 
+<a id="fn-f-a10"></a>
+**f-a10** — Note e: the PDF entries are built with `urlLocaleForPage: ''`, so that each equals the page's "citation_pdf_url" (pkp/pkp-lib#13789), while `{journal address}/sitemap` only leads on (302) to `/en/sitemap` or `/fr_CA/sitemap`. Live-probed 2027-01-01, three apps, two runs: note q36. `robots.txt` of the three apps names no sitemap. The rule, read 2027-01-01: sitemaps.org/protocol.html, "Sitemap file location" ("The location of a Sitemap file determines the set of URLs that can be included in that Sitemap"; "URLs that are not considered valid are dropped from further consideration."); Google's "Build and submit a sitemap" exempts one submitted through Search Console and otherwise says "a sitemap affects only descendants of the parent directory".
+
 <a id="fn-f-ojs1"></a>
 **f-ojs1** — Note i: OJS `DublinCoreMetaPlugin` builds `DC.Source.URI` with `$request->getDispatcher()->url($request, ROUTE_PAGE, null, $journal->getPath(), urlLocaleForPage: '')`, the journal's path in the handler slot, so the address is `{journal address}/{journal path}`. Before commit `2c65b53000` "Show locale in url in multilingual contexts" (2024-04-16) it was `$request->url($journal->getPath())`, the home page; OMP's copy passes the path as the context. Live-probed 2026-09-26: the tag read `…/index.php/{path}/{path}` and answered 404; OMP's named the press's home page, 200 (note q14). Issue report: [pkp-e2e#1157](https://github.com/pkp/e2e/issues/1157) ([docs/issues/2026-09-26-ojs-dc-source-uri-404.md](../issues/2026-09-26-ojs-dc-source-uri-404.md)).
+
+<a id="fn-f-ojs3"></a>
+**f-ojs3** — Note k: `plugins/generic/htmlArticleGalley/templates/display.tpl` (OJS) includes `frontend/components/headerHead.tpl` and never calls `{load_script context="frontend"}`, which prints the script on every other frontend page. Live-probed 2027-01-01, two runs: note q38.
+
+<a id="fn-f-ojs4"></a>
+**f-ojs4** — OJS `SitemapHandler::_createContextSitemap()` passes `$issue->getId()`; `issue_summary.tpl` links `getBestIssueId()`. Live-probed 2027-01-01, two runs: note q36.
 
 <a id="fn-f-omp3"></a>
 **f-omp3** — Note i: `monographFileView()` always adds `DC.Type` `Text.Chapter`, while `monographView()` adds `Text.Book` on the book's page and on a chapter's page alike (it reads `isChapterRequest` for the other chapter tags). Live-probed 2026-09-26: notes q18, q19. Walked 2026-10-03, OMP `main` and `stable-3_5_0`, on PKP's default test dataset (`shared/playwright/checks/issues/book-file-page-type-chapter/walk.js`): book 14's chapter 1 page (`…/catalog/book/14/chapter/54`) carried "DC.Title" "Chapter 1: Mind Control—Internal or External?" and "DC.Type" "Text.Book"; the whole-book file's view page (`…/catalog/view/14/3/108`) carried the book's title and authors and "DC.Type" "Text.Chapter"; the book's page read "Text.Book" and the chapter file's view page "Text.Chapter".
@@ -1777,7 +1892,7 @@ Issue report: [pkp-e2e#1050](https://github.com/pkp/e2e/issues/1050) ([docs/issu
 **f-omp8** — Note i: OMP `DublinCoreMetaPlugin::monographView()` and `monographFileView()` read `licenseUrl` from the publication, on a chapter's page too, while `CatalogBookHandler::book()` and `chapter.tpl` show the chapter's own `licenseUrl` when it has one. Live-probed 2026-12-31, OMP, two runs: note q35 (the edited volume "Tide Volume"). A chapter with its own license in a book that has another one was not driven on `main`: by the code its "DC.Rights" gives the book's address, as OMP 3.5 showed on 2026-12-28.
 
 <a id="fn-f-ops1"></a>
-**f-ops1** — Note h: OPS `citation_fulltext_html_url` names `preprint/view/{bestId}/{galleyBestId}`; with a "URL Path" set, the redirect to the download address drops the galley. Live-probed 2026-09-26: note q14.
+**f-ops1** — Note h: OPS `citation_fulltext_html_url` names `preprint/view/{bestId}/{galleyBestId}`; with a "URL Path" set, the redirect to the download address drops the galley. The sitemap's entry is the same address (`SitemapHandler::_addSubmissionUrls()`), with the visit's language in it on a server with two. Live-probed 2026-09-26: note q14. Live-probed 2027-01-01, OPS, two runs, on a one-language and a two-language server: the tag's address, the page's "HTML" link and the sitemap's entry each ended on "404 Not Found" for a preprint with a "URL Path", and each saved the file for one without.
 Issue report: [pkp-e2e#203](https://github.com/pkp/e2e/issues/203) ([docs/issues/U13-OPS2-OPS3-ops-number-address-url-path.md](../issues/U13-OPS2-OPS3-ops-number-address-url-path.md)).
 
 ## Reference — entry points & surfaces
