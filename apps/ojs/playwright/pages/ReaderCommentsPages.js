@@ -71,6 +71,7 @@ const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {waitForJQueryIdle} = require('../../../../shared/playwright/support/legacy.js');
 const {motionEnded} = require('../../../../shared/playwright/support/motion.js');
+const {whileHeld} = require('../../../../shared/playwright/support/held-request.js');
 const {EmailUserWindow} = require('../../../../shared/playwright/pages/UsersManagementPages.js');
 
 /** The comment box's placeholder (its only name). */
@@ -652,24 +653,27 @@ exports.CommentsSettingsTab = class CommentsSettingsTab extends BasePage {
      * Press "Save": the form's POST answers OK and the whole Website
      * Settings page reloads (a `load` event on the same address) and lands
      * on Appearance › Theme (Rule 2a, A5's marked sentence). Never waits
-     * for "Saved". Returns whether "Saving" was seen on the way.
+     * for "Saved". With `readSaving`, the POST is held until "Saving" has
+     * been read beside the button.
+     *
+     * @param {{readSaving?: boolean}} [options]
      */
-    async save() {
-        const saving = this.savingStatus()
-            .waitFor({state: 'attached', timeout: 10_000})
-            .then(() => true)
-            .catch(() => false);
+    async save({readSaving = false} = {}) {
         const posted = this.page.waitForResponse(
             (r) => r.url().includes('/api/v1/contexts/') && isWrite(r) && r.ok(),
             {timeout: 30_000}
         );
         const reloaded = this.page.waitForEvent('load', {timeout: 30_000});
-        await this.saveButton().click();
+        const press = () => this.saveButton().click();
+        if (readSaving) {
+            await whileHeld(this.page, /\/api\/v1\/contexts\//, press, () => expect(this.savingStatus()).toBeVisible());
+        } else {
+            await press();
+        }
         await posted;
         await reloaded;
         await expect(this.appearanceTab()).toHaveAttribute('aria-selected', 'true', {timeout: 30_000});
         await expect(this.themeSideTab()).toHaveAttribute('aria-selected', 'true', {timeout: 30_000});
-        return saving;
     }
 };
 

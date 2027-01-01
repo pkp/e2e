@@ -402,9 +402,10 @@ wait on `animationend`, and a true 0 can mean the event never fires.
   locator assertions look a few times in the first quarter second, then
   only every 500 ms or so, so a "Searching" or "Loading" that stands
   100 ms can come and go between two looks, however early the wait is
-  armed. A page object holds the request at `page.route`, reads the state,
-  then lets the request go, as
-  `ComposerPage.searchTemplatesReadingNotice()` does.
+  armed. `whileHeld()` (`support/held-request.js`) holds the request while
+  the state is read, only in the call whose test asserts it. A wait armed
+  beside the press with its miss swallowed costs its whole timeout, and
+  a notice, which leaves after five seconds, is gone by then.
 - **An editor's upload is inserted after its answer, and a ProseMirror
   `img` is not always content.** The Body Text editor inserts a figure
   only after reading the upload's answer, and the next press ("Save",

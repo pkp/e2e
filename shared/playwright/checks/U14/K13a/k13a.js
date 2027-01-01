@@ -201,7 +201,8 @@ async function walk(app, page, P, step, R) {
         await tab.goto();
         record('k13a-w1-tab', await screen(page));
         await tab.box().check();
-        return {sawSaving: await tab.save()};
+        await tab.save({readSaving: true});
+        return {sawSaving: true};
     });
     R.enabledAfter = sql(app, `SELECT setting_value FROM journal_settings WHERE setting_name = 'enablePublicComments'`);
 
@@ -430,7 +431,8 @@ async function nb(app, page, P, step, R) {
         const tab = new P.CommentsSettingsTab(page, app.contextPath);
         await tab.goto();
         await tab.box().uncheck();
-        return {sawSaving: await tab.save()};
+        await tab.save({readSaving: true});
+        return {sawSaving: true};
     });
     R.enabledAtEnd = sql(app, `SELECT setting_value FROM journal_settings WHERE setting_name = 'enablePublicComments'`);
     await step('n12ZzArticleOff', async () => {

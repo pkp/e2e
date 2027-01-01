@@ -693,9 +693,7 @@ test.describe('Catalog management', () => {
         const metadataLines0 = metadataLines(await activityLogLines(workflow));
         await entry.seriesSelect().selectOption({label: 'History'});
         await entry.seriesPositionBox().fill('Book 2');
-        const saved = await entry.save();
-        expect(saved.response.status()).toBe(200);
-        expect(saved.sawSaving, '"Saving" showed beside the button').toBe(true);
+        expect((await entry.save({readSaving: true})).response.status()).toBe(200);
         await entry.reload();
         await expect(entry.seriesSelect().locator('option:checked')).toHaveText('History');
         await expect(entry.seriesPositionBox()).toHaveValue('Book 2');
@@ -758,8 +756,9 @@ test.describe('Catalog management', () => {
             await entry.urlPathBox().fill(value);
             const refused = await entry.save();
             expect(refused.response.status(), `"${value}" is refused`).toBe(400);
-            await expect(entry.group('Access')).toContainText(message);
+            // The notice first: it leaves after five seconds, the message stays.
             await expect(entry.notices().getByText(FORM_REFUSED)).toBeVisible();
+            await expect(entry.group('Access')).toContainText(message);
         }
         await entry.reload();
         await expect(entry.urlPathBox()).toHaveValue('');

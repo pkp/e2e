@@ -217,8 +217,7 @@ test.describe('reader comments & moderation', () => {
         // Switching off: "Saving", the reload onto Appearance › Theme, no
         // "Saved" (A5's marked sentence); the box unticked on reopening.
         await settings.box().uncheck();
-        const saving = await settings.save();
-        expect(saving, '"Saving" showed for a moment').toBe(true);
+        await settings.save({readSaving: true});
         await expect(settings.savedStatus()).toHaveCount(0);
         await settings.openCommentsTab();
         await expect(settings.box()).not.toBeChecked();

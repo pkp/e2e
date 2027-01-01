@@ -60,6 +60,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('../../../../shared/playwright/pages/BasePage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {whileHeld} = require('../../../../shared/playwright/support/held-request.js');
 const {EditorialSideMenu} = require('./ReaderCommentsPages.js');
 
 const T = 30_000;
@@ -633,26 +634,26 @@ class CatalogEntryPage extends BasePage {
 
     /**
      * Press "Save" and wait for the publication's write; resolves with the
-     * answer and whether "Saving" was seen. On a 200 it also waits for
-     * "Saved".
+     * answer, at once on a refusal, whose notice leaves after five seconds.
+     * On a 200 it also waits for "Saved". With `readSaving`, the write is
+     * held until "Saving" has been read beside the button.
+     *
+     * @param {{readSaving?: boolean}} [options]
      */
-    async save() {
-        const written = this.page.waitForResponse(
-            (r) => /\/submissions\/\d+\/publications\/\d+(\?|$)/.test(r.url()) && r.request().method() === 'POST',
-            {timeout: T}
-        );
-        const saving = this.status('Saving')
-            .first()
-            .waitFor({state: 'visible', timeout: 10_000})
-            .then(() => true)
-            .catch(() => false);
-        await this.saveButton().click();
+    async save({readSaving = false} = {}) {
+        const write = /\/submissions\/\d+\/publications\/\d+(\?|$)/;
+        const written = this.page.waitForResponse((r) => write.test(r.url()) && r.request().method() === 'POST', {timeout: T});
+        const press = () => this.saveButton().click();
+        if (readSaving) {
+            await whileHeld(this.page, write, press, () => expect(this.status('Saving').first()).toBeVisible());
+        } else {
+            await press();
+        }
         const response = await written;
-        const sawSaving = await saving;
         if (response.status() === 200) {
             await expect(this.status('Saved').first()).toBeVisible({timeout: T});
         }
-        return {response, sawSaving};
+        return {response};
     }
 
     /** The top-right notice area a refused save writes into. */
