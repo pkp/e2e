@@ -65,7 +65,7 @@ language too, where the journal's own primary language is expected
 | "Principal Contact Email address" | yes | An email address: "This is not a valid email address."; empty: "This field is required." Some installs label it "Principal Contact Email" ([Contributors & affiliations](U41-contributors-and-affiliations.md#a19), A19) <sup>q2</sup> |
 | "Country" | carries no mark, yet refused empty ⚠ [A1](#a1) | A list of 249 countries by name, none selected when the window opens and no way back to none once one is picked; a name with an accented letter sorts after its plain neighbours ("Czechia" then "Côte d'Ivoire", "Åland Islands" last). It stands under "Select the country where this journal is located, or the country of the mailing address for the journal or publisher." ("press", "server"). Empty: "This is not a valid string." and "This is not a valid country." |
 | "Journal description" ("Press description", "Server description") | no, per language | Formatted text. Readers see it as the journal's summary (Rules 9, 20) |
-| "Path" | yes | The site's base address and "/" stand in front of the box ⚠ [A3](#a3). Letters, digits, "_" and "-" only, beginning and ending with a letter or digit, otherwise "The path can only include letters, numbers and the characters _ and -. It must begin and end with a letter or number."; a path another journal has: "The path you provided is already in use by another journal." ("The selected path is already in use by another press.", "The path you provided is already in use by another server."); the path "0": "A path is required." [OPS1](#ops1); the path "00" draws the same refusal, as if no path had been typed ⚠ [A11](#a11) <sup>td3</sup> |
+| "Path" | yes | The site's base address and "/" stand in front of the box ⚠ [A3](#a3). Letters and digits, with single "_" and "-" between them, otherwise "The path can only include letters, numbers and the characters _ and -. It must begin and end with a letter or number."; two side by side ("my--journal") draw it too, though the message does not say so. At most 32 characters: with more, the save fails and no message names the path ⚠ [A16](#a16). The path "index" is accepted, and the journal then cannot be opened ⚠ [A17](#a17). A path another journal has: "The path you provided is already in use by another journal." ("The selected path is already in use by another press.", "The path you provided is already in use by another server."); the path "0": "A path is required." [OPS1](#ops1); the path "00" draws the same refusal, as if no path had been typed ⚠ [A11](#a11) <sup>td3</sup> |
 | "Languages" | yes; "Create Journal" only | One box per language the site offers, none ticked when the window opens. Empty: "This field is required." What the ticked ones become for the journal: [Languages & locales](U57-languages-and-locales.md#journal-languages), Rule 8 |
 | "Primary locale" | yes; "Create Journal" only | One choice per language the site offers, none picked when the window opens. Empty: "This field is required." A choice not ticked under "Languages": "The primary locale must be one of the journal's supported locales." ("press's", "server's") |
 | "Enable" | no | One box, "Enable this journal to appear publicly on the site" ("Enable this press to appear publicly on the site", "Enable this preprint server to appear publicly on the site"). Unticked when "Create Journal" opens (Rule 11) |
@@ -90,10 +90,11 @@ language too, where the journal's own primary language is expected
    <sup>b</sup> <sup>td2</sup>
 2. **A row.** "Name" shows the journal's name in the language the Site
    Administrator reads the page in, or in the journal's primary language
-   where it has none in that one. "Path" shows the journal's path, the
-   part of each of its addresses that follows the site's. The arrow at
-   the start of a row shows "Edit" (Rule 8), "Remove" (Rule 14) and
-   "Settings wizard" (Rule 16) under it. <sup>b</sup>
+   where it has none in that one, or else in whichever language it has
+   one. "Path" shows the journal's path, the part of each of its
+   addresses that follows the site's. The arrow at the start of a row
+   shows "Edit" (Rule 8), "Remove" (Rule 14) and "Settings wizard"
+   (Rule 16) under it. <sup>b</sup>
 
 **Creating a journal**
 
@@ -168,16 +169,17 @@ language too, where the journal's own primary language is expected
    ([Languages & locales](U57-languages-and-locales.md#form-languages)).
    On a journal whose primary language is not the site's, the form
    treats the site's as the journal's: it shows the boxes in the site's
-   language first and asks for those alone, and when the site's language
-   is not among the journal's "Forms" languages it shows none of the
-   per-language fields ⚠ [A14](#a14).
+   language first and asks for the title and initials in it, and when the
+   site's language is not among the journal's "Forms" languages it shows
+   none of the per-language fields ⚠ [A14](#a14).
    An accepted "Save" shows "Saved" beside the button, and the window
    closes by itself a moment later. The row keeps the old name and path
    until the page is reloaded ⚠ [A2](#a2). A journal whose "Country" was
    never set, the seeded journal among them, cannot be saved until one
    is picked ([A1](#a1)). A refused save behaves as in Rule 4. Closing
-   the window ("Close") with a change unsaved asks nothing: the change
-   is dropped, and the window opens again with the saved values.
+   the window ("Close", the Escape key or a click outside it) or
+   reloading the page with a change unsaved asks nothing: the change is
+   dropped, and the window opens again with the saved values.
    Closing this window, or the "Create Journal" one, right after it
    opens makes the page's script fail, though the window closes and
    nothing shows ⚠ [A7](#a7). <sup>f</sup> <sup>td5</sup>
@@ -198,17 +200,32 @@ language too, where the journal's own primary language is expected
    (Rules 7–10); the site's list of Rule 20 is this spec's.
 10. **Changing "Path".** Once a new path is saved, every journal address
     carries it, and the old address answers "404 Not Found".
-    {OJS OMP} The default "For Readers" and "For Authors" texts keep
-    linking to the old address ⚠ [A5](#a5). On the Settings Wizard,
-    until a reload, a further save shows an error notice and keeps
-    nothing; a box pressed in the "Languages" tab's "Website Languages"
-    list or "Installed Plugins" list does not change; "Users" › "Add
-    User" opens an "Error" window ⚠ [A4](#a4). <sup>h</sup> <sup>td7</sup>
+    <sup>h</sup> <sup>td7</sup>
+
+    These links in the journal's default texts keep the old address, and
+    nothing on "Path" warns of it ⚠ [A5](#a5): <sup>q10</sup>
+    - {OJS OMP} the links in "For Readers" and "For Authors";
+    - the "Author Guidelines" link in the "Submission Preparation
+      Checklist" on About › "Submissions";
+    - the "Submission Guidelines" and "Author Guidelines" links on the
+      page where an author starts a submission.
+
+    The journal's "Signature" (Settings › Workflow › "Emails") keeps the
+    old address too
+    ([Emails management](U56-emails-management.md#a13), A13).
+    <sup>q10</sup>
+
+    On the Settings Wizard, until a reload, a further save shows an error
+    notice and keeps nothing; a box pressed in the "Languages" tab's
+    "Website Languages" list or "Installed Plugins" list does not change;
+    "Users" › "Add User" opens an "Error" window ⚠ [A4](#a4).
+    <sup>h</sup> <sup>td7</sup>
 11. <a id="enabled-publicly"></a>**Enabled publicly.** While "Enable
     this journal to appear publicly on the site" is ticked and saved,
     the site's home page lists the journal (Rule 20). Unticked and
     saved: <sup>i</sup> <sup>td8</sup>
-    - the site's home page leaves it out;
+    - the site's home page and the list of journals on the site-level
+      Register page leave it out;
     - a signed-out visitor who opens any of its pages (its home, About,
       article and file pages; {OJS} an issue; {OMP} a book's version or
       chapter) lands on its Login page
@@ -256,26 +273,38 @@ language too, where the journal's own primary language is expected
     the journal then answers "404 Not Found". Nothing brings it back.
     <sup>k</sup> <sup>td10</sup>
 
-    {OJS} A journal that has an article with a galley file is not
-    removed: "OK" makes the app fail, and the "Confirm" window stays open
-    with no message, its "OK" and "Cancel" greyed out, until the page is
-    reloaded. The journal is then still listed, and its home page still
-    opens for anyone, but everyone has lost their roles in it, its
-    articles have lost their contributors, and its navigation menus and
-    uploaded files are gone. A second "Remove" fails the same way
-    ⚠ [A15](#a15). A journal whose articles have no galley file is
-    removed, and so is a press or a preprint server holding an item with
-    a file. <sup>q4</sup>
+    {OJS} A journal that has an article with a galley file, published or
+    not, is not removed: "OK" makes the app fail, and the "Confirm"
+    window stays open with no message, its "OK" and "Cancel" greyed out,
+    until Escape closes the window or the page is reloaded. A second
+    "Remove" fails the same way ⚠ [A15](#a15). The journal is then still
+    listed, half deleted: <sup>q4</sup>
+    - everyone has lost their roles in it. Its former Journal Manager,
+      author and reader can still sign in, and land on its home page;
+    - its home page still opens for anyone, without the navigation menus;
+    - a published article still opens, without contributors, and its
+      galley file answers "404 Not Found";
+    - the Site Administrator still opens its Settings, its "Edit" and its
+      "Settings wizard", where "Users" lists nobody.
+
+    A journal whose articles have no galley file is removed, and so is a
+    press or a preprint server holding an item with a file. <sup>q4</sup>
 
     {OMP OPS} A press (preprint server) that holds an institution is not
     removed: "OK" makes the app fail, and the "Confirm" window stays open
-    with no message, its "OK" and "Cancel" greyed out, until the page is
-    reloaded. The row stays. The press is left with no roles: its
-    Settings pages
-    answer "The current role does not have access to this operation." even
-    to the Site Administrator, while its home page still opens for anyone
-    and its row's "Settings wizard" still opens. A second "Remove" fails
-    the same way ⚠ [A10](#a10). <sup>td10</sup> <sup>q5</sup>
+    with no message, its "OK" and "Cancel" greyed out, until Escape
+    closes the window or the page is reloaded. A second "Remove" fails
+    the same way ⚠ [A10](#a10). The press is then still listed, half
+    deleted: <sup>td10</sup> <sup>q5</sup>
+    - it has no roles left, and its Settings pages answer "The current
+      role does not have access to this operation." even to the Site
+      Administrator, while its row's "Settings wizard" still opens;
+    - its home page still opens for anyone, but its items have lost their
+      contributors;
+    - {OMP} a published book's page makes the app fail, and so does the
+      book's file;
+    - {OPS} a published preprint's page opens without contributors, and
+      its file makes the app fail.
 15. **The accounts stay.** Removing a journal deletes no account. Its
     users lose their roles in it and keep the rest. An account whose
     only roles were in the removed journal still signs in and lands on
@@ -303,13 +332,21 @@ language too, where the journal's own primary language is expected
     | "Users" | — | [Users management](U53-users-management.md), Rule 19 |
 
     "Installed Plugins" lists the journal's plugins, each with its
-    "Enabled" box, and the "Settings" windows of those that have one open
-    from there. <sup>q6</sup>
+    "Enabled" box. For a Site Administrator who holds a manager role in
+    the journal, a box switches the plugin, and the "Settings" windows of
+    the plugins that have one open from there. Without that role,
+    "Settings" is missing and a pressed box changes nothing: a browser
+    alert reads "##user.authorization.pluginLevel##" (on a press "You do
+    not have sufficient privileges to manage this plugin."), and on a
+    ticked box the "Disable" window stays open after "OK"
+    ([Plugins management](U62-plugins-management.md#a6), A6 and
+    [A9](U62-plugins-management.md#a9)). <sup>q6</sup>
 
 17. **The "Journal" tab.** It holds the "Edit" window's form (Rule 8;
-    ⚠ [A14](#a14)) with "Save"; an accepted save shows "Saved" beside the button and the
-    page stays. A change not saved is still there after opening another
-    tab and coming back; leaving the page asks nothing and drops it.
+    ⚠ [A14](#a14)) with "Save"; an accepted save shows "Saved" beside the
+    button and the page stays. A change not saved is still there after
+    opening another tab and coming back; leaving the page asks nothing
+    and drops it.
     <sup>l</sup> <sup>td11</sup>
 18. **The wizard's addresses.** The wizard's address is the site's
     address with "admin/wizard/" and the journal's number after it, and
@@ -320,25 +357,35 @@ language too, where the journal's own primary language is expected
     reload opens the same tab again on the "Journal Settings" side tabs,
     on "Plugins" and on "Users"; after "Installed Plugins" or "Plugin
     Gallery" is pressed it opens "Journal Settings" › "Journal" instead
-    ([Plugins management](U62-plugins-management.md), Rule 3). A number
-    no journal has opens "404 Not Found". <sup>l</sup> <sup>td12</sup>
+    ([Plugins management](U62-plugins-management.md), Rule 3). The
+    browser's own Back and Forward step through the tabs pressed but
+    change only the key in the address; the tab that is open stays open.
+    A number no journal has opens "404 Not Found". <sup>l</sup>
+    <sup>td12</sup>
 
 **The site's home page**
 
-19. **When the list shows.** The site's address opens the site's home
-    page only while no "Journal redirect" is chosen and two or more
-    journals are enabled publicly; with exactly one it opens that
-    journal instead
+19. **When the list shows.** While two or more journals are enabled
+    publicly, the site's address opens the site's home page with its
+    list, or the journal a "Journal redirect" names
     ([Site settings](U60-site-settings.md#journal-redirect), Rule 8).
-    <sup>n</sup>
+    With exactly one enabled publicly it opens that journal, whatever
+    "Journal redirect" names. <sup>n</sup>
 
-    With none enabled publicly, a visitor who opens the site's address
-    gets the site's home page, and the Site Administrator lands on Hosted
-    Journals instead. In the list's place the home page then reads "There
-    are no journals available." ("There are no presses available.",
-    "There are no servers available."); these words are read from the
-    code, since the test installs always keep the seeded journal enabled
-    publicly. <sup>o</sup> <sup>q8</sup>
+    With none enabled publicly and no redirect chosen, the site's address
+    opens the site's home page, signed out and for a Reader or a Journal
+    Manager, while the Site Administrator lands on Hosted Journals. Under
+    the heading "Journals" ("Presses", "Servers") the home page then
+    reads "There are no journals available." ("There are no presses
+    available.", "There are no servers available."). <sup>o</sup>
+    <sup>q8</sup>
+
+    With none enabled publicly and a "Journal redirect" still chosen, a
+    signed-out visitor lands on that journal's Login page instead, and a
+    Reader or a Journal Manager on its home page ⚠ [A18](#a18); the Site
+    Administrator still lands on Hosted Journals. Site Settings shows no
+    "Journal redirect" field until a journal is enabled publicly again.
+    <sup>q8</sup>
 20. **The list.** Below "About the Site" and the announcements
     ([Site settings](U60-site-settings.md), Rule 13), the heading
     "Journals" ("Presses", "Servers") tops one entry per journal enabled
@@ -357,6 +404,10 @@ language too, where the journal's own primary language is expected
       shown also for a journal with none, where it opens the page headed
       "No Current Issue".
 
+    The name and the description show in the language the page is read in,
+    or, where the journal has none in that one, in a language it has.
+    <sup>td13</sup>
+
     The page's browser title and heading are the site's "Site Name"
     ([Site settings](U60-site-settings.md), Rule 7, and its
     [A1](U60-site-settings.md#a1)). <sup>m</sup>
@@ -368,7 +419,10 @@ language too, where the journal's own primary language is expected
   Administrator ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
   Rule 29) and the "Bulk Emails" list of Site Settings
   ([Site settings](U60-site-settings.md), Rule 16), and the site's home
-  page once enabled publicly. <sup>e</sup>
+  page once enabled publicly. The switcher and the "Bulk Emails" list
+  show each journal's name in the journal's own primary language,
+  whatever language the page is read in; a journal with no name in that
+  language shows none there ⚠ [A19](#a19). <sup>e</sup>
 - **Enabling or disabling** (Rule 11): the journal's published items
   come back to, or leave, the site-wide harvesting address, where each
   one reads as a deleted record while it is out
@@ -414,8 +468,9 @@ describe, and the ones below change what this spec's screens do.
    list (Rule 20). Exactly one: the site's address opens that journal
    (Rule 19). None: Rule 19's "none" end.
 5. **"Journal redirect"** (Administration › Site Settings › "Site
-   Setup" › "Settings"; blank). A journal chosen: the site's address
-   opens it and the list cannot be reached (Rule 19).
+   Setup" › "Settings"; blank). A journal chosen: while two or more are
+   enabled publicly, the site's address opens it and the list cannot be
+   reached; with one or none, Rule 19.
 6. **"Journal thumbnail"** (Settings › Website › "Appearance";
    *Appearance & theming*; none). Set: the thumbnail tops the journal's
    entry in the site's list (Rule 20).
@@ -463,6 +518,9 @@ describe, and the ones below change what this spec's screens do.
 - [Login & sessions](U01-login-and-sessions.md) owns the Login page
   and where a sign-in lands (its Rules 3–4); Rule 11 says what a journal
   not enabled publicly changes there.
+- [Emails management](U56-emails-management.md) owns the journal's
+  "Signature", whose link keeps the old address after a "Path" change
+  (Rule 10).
 - [Institutions](U66-institutions.md) owns a journal's institutions; its
   [A8](U66-institutions.md#a8) records, from its side, the press that
   cannot be removed while it holds one (Rule 14).
@@ -513,9 +571,11 @@ journals, or that needs one more language on the site, runs alone.
 2. **Creating a journal**
 
    Given: Site Administrator, on a site offering English and French and
-   hosting a scratch journal "Tide Journal", named in English alone and
-   enabled publicly, so that the site's home page lists the journals,
-   with a visitor signed out in a second browser.
+   hosting three scratch journals enabled publicly, so that the site's
+   home page lists the journals: "Tide Journal", named in English alone,
+   and two whose primary language is French, "Quay Notes", named "Notes
+   du quai" in French, and "Salt Review", named in English alone; with a
+   visitor signed out in a second browser.
 
    - **The window**: open Administration › "Hosted Journals" and press
      "Create Journal" ("Create Press", "Create Server"): a window headed
@@ -528,22 +588,22 @@ journals, or that needs one more language on the site, runs alone.
    - **The "Country" list**: open the "Country" list without choosing:
      it names 249 countries, "Czechia" followed by "Côte d'Ivoire", and
      "Åland Islands" last (Fields).
-   - **Closed unsaved**: type Draft Journal in "Journal Title" ("Press
-     Name", "Server Title") and close the window: nothing is asked. Press
+   - **Closed unsaved**: type Draft Journal in "Journal title" ("Press
+     Name", "Server title") and close the window: nothing is asked. Press
      "Create Journal" again: the window opens empty (Rule 3).
    - **Refused empty**: press "Save": "This field is required." shows
-     under "Journal Title", "Journal Initials" ("Press Initials", "Server
-     Initials"), "Principal Contact Name", "Principal Contact Email
+     under "Journal title", "Journal initials" ("Press Initials", "Server
+     initials"), "Principal Contact Name", "Principal Contact Email
      address", "Path", "Languages" and "Primary locale"; beside "Save"
      stand the line "Please correct 7 errors." and the link "Jump to next
      error" ⚠ [A6](#a6); "Save" is disabled (Fields; Rule 4).
    - **The email address refused**: type Harbour Review in the English
-     "Journal Title" and HR in the English "Journal Initials": the
+     "Journal title" and HR in the English "Journal initials": the
      messages under those two boxes go; those under "Principal Contact
      Name", "Principal Contact Email address", "Path", "Languages" and
      "Primary locale" stand and "Save" stays disabled. Type Revue du
-     Port in the French "Journal Title" and RP in the French "Journal
-     Initials", Ana Pereira in "Principal Contact Name" and x in
+     Port in the French "Journal title" and RP in the French "Journal
+     initials", Ana Pereira in "Principal Contact Name" and x in
      "Principal Contact Email address", choose "Canada" under "Country",
      type harbourreview in "Path", tick English and French under
      "Languages" and choose English under "Primary locale": "Save" is
@@ -556,14 +616,15 @@ journals, or that needs one more language on the site, runs alone.
    - **"Path" refused**: type ana.pereira@mail.test as the email address
      and a b in "Path", and press "Save": "The path can only include
      letters, numbers and the characters _ and -. It must begin and end
-     with a letter or number." shows under "Path". Type publicknowledge,
-     the seeded journal's path, and press "Save": "The path you provided
+     with a letter or number." shows under "Path". Type my--journal and
+     press "Save": the same message shows. Type publicknowledge, the
+     seeded journal's path, and press "Save": "The path you provided
      is already in use by another journal." ("The selected path is
      already in use by another press.", "The path you provided is already
      in use by another server.") (Fields; Rule 4).
    - **The site's language still required**: type harbourreview in
      "Path", choose French under "Primary locale", clear the English
-     "Journal Title" and "Journal Initials", and press "Save": "This field
+     "Journal title" and "Journal initials", and press "Save": "This field
      is required." shows under both English boxes, although "Primary
      locale" is French and the French boxes are filled (Fields).
    - **"Primary locale" refused**: type Harbour Review and HR in the
@@ -575,7 +636,7 @@ journals, or that needs one more language on the site, runs alone.
      again under "Languages", leave "Enable this journal to appear
      publicly on the site" unticked and press "Save": the browser leaves
      Hosted Journals for the page headed "Settings Wizard", whose
-     "Journal" tab reads Harbour Review in "Journal Title" and offers the
+     "Journal" tab reads Harbour Review in "Journal title" and offers the
      English boxes alone, with no French ones (Rules 3, 5, 17).
    - **The new row**: open Administration › "Hosted Journals": the last
      row reads Harbour Review under "Name" and harbourreview under "Path"
@@ -584,9 +645,9 @@ journals, or that needs one more language on the site, runs alone.
      Administrator's signed-in browser, send the install's programming
      interface, at the site's address, the add "Create Journal" sends
      (the address and the body in the footnote <sup>s</sup>), with the
-     English "Journal Title", "Principal Contact Name", "Principal Contact Email
+     English "Journal title", "Principal Contact Name", "Principal Contact Email
      address" and "Path" sent empty, HR in the English "Journal
-     Initials", "Canada" under "Country", and English under "Languages"
+     initials", "Canada" under "Country", and English under "Languages"
      and "Primary locale": the answer refuses the add, with an error on
      each of those four fields. Reload Hosted Journals: the last row
      still reads Harbour Review under "Name" and harbourreview under
@@ -595,7 +656,14 @@ journals, or that needs one more language on the site, runs alone.
      "français" under "Change Language"
      ([Languages & locales](U57-languages-and-locales.md)): Harbour
      Review's row reads Revue du Port, and Tide Journal's row keeps its
-     English name. Choose "English" again (Rules 2, 3).
+     English name. Salt Review's row reads Salt Review, although French
+     is its primary language too: it has no name in French. Choose
+     "English" again (Rules 2, 3).
+   - **A French journal on the English page**: Quay Notes' row reads Quay
+     Notes, its English name. Open the journals switcher of the editorial
+     header: it lists the same journal as Notes du quai, its name in its
+     own primary language (Rule 2; Side effects). Salt Review has no name
+     in the switcher ⚠ [A19](#a19); leave its line alone.
    - **What the journal starts with**: choose Harbour Review in the
      journals switcher of the editorial header, which now offers it, and
      open its Settings › Users & Roles: the Site Administrator holds the
@@ -607,15 +675,15 @@ journals, or that needs one more language on the site, runs alone.
      ("Preprints" on a preprint server); on a press "Series" lists none
      (Rule 6; Side effects).
    - **Site Settings**: open Administration › "Site Settings" › "Site
-     Setup" › "Bulk Emails": the list has a box for Harbour Review (Side
-     effects).
+     Setup" › "Bulk Emails": the list has a box for Harbour Review, and
+     Quay Notes' box reads Notes du quai (Side effects).
    - **Not enabled publicly**: the visitor opens the site's home page: it
      has no entry for Harbour Review. The visitor opens Harbour Review's
      home page, its address carrying harbourreview: the Login page opens
      (Rules 5, 11).
    - **Enabled on "Create Journal"**: back on Hosted Journals, press
-     "Create Journal", type Harbour Notes in the English "Journal Title",
-     HN in the English "Journal Initials", Ana Pereira in "Principal
+     "Create Journal", type Harbour Notes in the English "Journal title",
+     HN in the English "Journal initials", Ana Pereira in "Principal
      Contact Name" and ana.pereira@mail.test in "Principal Contact Email
      address", choose "Canada" under "Country", type harbournotes in
      "Path", tick English under "Languages", choose English under
@@ -636,21 +704,21 @@ journals, or that needs one more language on the site, runs alone.
    - **The "Edit" window**: open Administration › "Hosted Journals",
      press the arrow at the start of Sea Letters' row and choose "Edit":
      a window headed "Edit" holds the journal form filled in with the
-     journal's values, Sea Letters in "Journal Title" ("Press Name",
-     "Server Title") and SL in "Journal Initials" ("Press Initials",
-     "Server Initials"), with neither "Languages" nor "Primary locale"
+     journal's values, Sea Letters in "Journal title" ("Press Name",
+     "Server title") and SL in "Journal initials" ("Press Initials",
+     "Server initials"), with neither "Languages" nor "Primary locale"
      (Rule 8).
-   - **Saved**: type Sea Letters Quarterly in "Journal Title", Lena Ortiz
+   - **Saved**: type Sea Letters Quarterly in "Journal title", Lena Ortiz
      in "Principal Contact Name" and Letters from the coast. in "Journal
      description", and press "Save": "Saved" shows beside the button, and
      the window closes by itself a moment later. Reload the page: the row
      reads Sea Letters Quarterly under "Name" ⚠ [A2](#a2) (Rule 8).
    - **The wizard's "Journal" tab**: choose "Settings wizard" on the
-     row: on "Journal Settings" › "Journal", "Journal Title" reads Sea
+     row: on "Journal Settings" › "Journal", "Journal title" reads Sea
      Letters Quarterly, "Principal Contact Name" Lena Ortiz and "Journal
      description" Letters from the coast. (Rule 9).
    - **The Journal Manager's Settings**: the Journal Manager opens
-     Settings › Journal › "Masthead": "Journal Title" reads Sea Letters
+     Settings › Journal › "Masthead": "Journal title" reads Sea Letters
      Quarterly and "Journal Summary" Letters from the coast. On "Contact",
      the "Principal Contact" "Name" reads Lena Ortiz (Rule 9; Actors row
      4).
@@ -663,18 +731,29 @@ journals, or that needs one more language on the site, runs alone.
      under "Path" ⚠ [A2](#a2). The visitor opens Sea Letters' home page,
      its address carrying sealettersq: it opens. The same address
      carrying sealetters answers "404 Not Found" (Rule 10).
+   - **Left unsaved**: open "Edit" again, type Unsaved Title in "Journal
+     title" and press the Escape key: the window closes and nothing is
+     asked. Open "Edit" again: "Journal title" reads Sea Letters
+     Quarterly. Type Unsaved Title there again and click outside the
+     window: it closes and nothing is asked. Open "Edit" again: "Journal
+     title" reads Sea Letters Quarterly. Type Unsaved Title once more and
+     reload the page: nothing is asked. Open "Edit" again: "Journal
+     title" reads Sea Letters Quarterly (Rule 8).
    - **Control**: open "Edit" again, type Unsaved Title in "Journal
-     Title" and press "Close": nothing is asked. Open "Edit" again:
-     "Journal Title" reads Sea Letters Quarterly (Rule 8). <sup>s</sup>
+     title" and press "Close": nothing is asked. Open "Edit" again:
+     "Journal title" reads Sea Letters Quarterly (Rule 8). <sup>s</sup>
 
 4. **The site's list of journals, and a journal taken off it**
 
-   Given: a visitor, signed out, on a site hosting two scratch journals
-   enabled publicly, "River Review" and then "Hill Notes" in the site's
-   order, River Review with a country chosen, {OJS} a published issue,
-   Vol. 1 No. 1, and the "Journal description" "Letters from the river.",
-   Hill Notes with none of these; the Site Administrator in a second
-   browser.
+   Given: a visitor, signed out, on a site offering English and French
+   and hosting three scratch journals enabled publicly, "River Review",
+   "Hill Notes" and "Lake Papers" in the site's order; the Site
+   Administrator in a second browser. River Review has a country chosen,
+   {OJS} a published issue, Vol. 1 No. 1, the "Journal description"
+   "Letters from the river.", the French name "Revue de la rivière" and
+   the French description "Lettres de la rivière."; Hill Notes has none of
+   these; Lake Papers has the "Journal description" "Papers from the
+   lake.", and neither a name nor a description in French.
 
    - **The list**: the visitor opens the site's address: the site's home
      page opens, where the heading "Journals" ("Presses", "Servers") tops
@@ -682,20 +761,28 @@ journals, or that needs one more language on the site, runs alone.
      entry reads, top to bottom: "River Review" as a link, "Letters from
      the river.", the link "View Journal" ("View Press Website" on a
      press, "View Server" on a preprint server) and, {OJS}, the link
-     "Current Issue". Hill Notes' entry has no text between its name and its links
-     (Rules 13, 19, 20; Settings bullets 2, 4).
+     "Current Issue". Hill Notes' entry has no text between its name and
+     its links (Rules 13, 19, 20; Settings bullets 2, 4).
    - **The links**: press "River Review": the journal's home page opens.
      Back on the list, press River Review's "View Journal": the same page
      opens (Rule 20).
    - **"Current Issue"** {OJS}: press River Review's "Current Issue": the
      page of Vol. 1 No. 1 opens. Back on the list, press Hill Notes'
      "Current Issue": the page headed "No Current Issue" opens (Rule 20).
+   - **The list read in French**: the visitor opens the site's home page
+     with "/fr_CA" in place of "/en" in its address: River Review's entry
+     reads "Revue de la rivière" and "Lettres de la rivière."; Lake
+     Papers' entry, which has no French, reads "Lake Papers" and "Papers
+     from the lake." (Rule 20; Settings bullet 2). The visitor puts "/en"
+     back in the address.
    - **Taken off the site**: the Site Administrator opens Administration
      › "Hosted Journals", then River Review's "Edit", unticks "Enable
      this journal to appear publicly on the site" ("Enable this press…",
      "Enable this preprint server…") and presses "Save": "Saved". The
      visitor reloads the site's home page: River Review has no entry,
-     and Hill Notes' entry is still there. The visitor opens River
+     and Hill Notes' entry is still there. The visitor presses "Register"
+     on the site's home page: among the journals the page offers stands
+     Hill Notes, and River Review does not. The visitor opens River
      Review's home page again: the Login page opens (Rule 11; Settings
      bullet 1).
    - **Still on Hosted Journals**: the Site Administrator reloads Hosted
@@ -747,9 +834,14 @@ journals, or that needs one more language on the site, runs alone.
    enabled publicly, "Old Pier Review" and "New Pier Review", with two
    throwaway accounts signed out in a second browser: Rui Tanaka, an
    Author of Old Pier Review alone, and Nova Reyes, an Author of both,
-   whose submission in Old Pier Review carries a discussion she takes
-   part in, so her Tasks panel holds its "Discussion added." row
-   ([Tasks & discussions](U37-tasks-and-discussions.md)).
+   whose submission in Old Pier Review carries a discussion "Pier
+   Discussion" that the journal's Journal Manager opened with her, so her
+   Tasks panel holds the row "{the Journal Manager's full name} started a
+   discussion: Pier Discussion: {message}"
+   ([Tasks & discussions](U37-tasks-and-discussions.md)). Old Pier Review
+   holds no galley file and no institution, since {OJS} the one
+   ⚠ [A15](#a15) and {OMP OPS} the other ⚠ [A10](#a10) would stop the
+   removal.
 
    - **"Remove", cancelled**: open Administration › "Hosted Journals",
      note Old Pier Review's path under "Path", press the arrow at the
@@ -771,8 +863,8 @@ journals, or that needs one more language on the site, runs alone.
      15).
    - **Nova**: signs in and opens her Profile: "Roles" lists her Author
      role in New Pier Review and none in Old Pier Review, and the Tasks
-     panel of the editorial header no longer holds the "Discussion
-     added." row (Rule 15; Side effects).
+     panel of the editorial header no longer holds the "Pier Discussion"
+     row (Rule 15; Side effects).
    - **No email**: the mail catcher has received no email since "OK" was
      pressed (Side effects).
    - **Control**: New Pier Review's row is still on Hosted Journals, and
@@ -780,9 +872,10 @@ journals, or that needs one more language on the site, runs alone.
 
 7. **The Settings Wizard**
 
-   Given: Site Administrator, on a site hosting two scratch journals,
-   "Bay Letters" (initials BL) and "Cape Letters" (initials CL), each
-   with a country chosen.
+   Given: Site Administrator, holding the Journal Manager role in two
+   scratch journals, "Bay Letters" (initials BL) and "Cape Letters"
+   (initials CL), each with a country chosen and "Google Analytics
+   Plugin" not enabled.
 
    - **The page**: open Administration › "Hosted Journals", press the
      arrow at the start of Bay Letters' row and choose "Settings wizard":
@@ -794,25 +887,34 @@ journals, or that needs one more language on the site, runs alone.
      Indexing" and "Restrict Bulk Emails"; "Plugins", with "Installed
      Plugins" and "Plugin Gallery"; and "Users" (Rule 16).
    - **The "Journal" tab**: "Journal Settings" › "Journal" holds the
-     journal form, Bay Letters in "Journal Title" ("Press Name", "Server
-     Title"). Type BLQ in "Journal Initials" ("Press Initials", "Server
-     Initials") and press "Save": "Saved" shows beside the button, and
+     journal form, Bay Letters in "Journal title" ("Press Name", "Server
+     Title"). Type BLQ in "Journal initials" ("Press Initials", "Server
+     initials") and press "Save": "Saved" shows beside the button, and
      the page stays (Rule 17).
    - **A change not saved**: type Mara Voss in "Principal Contact Name",
      open "Users", then "Journal Settings" › "Journal" again: "Principal
      Contact Name" still reads Mara Voss. Press "Hosted Journals" in the
      trail: nothing is asked. Open Bay Letters' "Settings wizard" again:
      "Principal Contact Name" no longer reads Mara Voss, and "Journal
-     Initials" reads BLQ (Rule 17).
+     initials" reads BLQ (Rule 17).
    - **The addresses**: open "Search Indexing": the page's address ends
      "#indexing"; reload the page: "Search Indexing" opens again. Open
      "Users": the address ends "#users"; reload: "Users" opens again.
      Open "Plugins": the address ends "#plugins"; reload: "Plugins" opens
      again. Press "Installed Plugins" and reload: "Journal Settings" ›
      "Journal" opens (Rule 18).
+   - **The browser's Back and Forward**: open "Appearance", then "Users".
+     Press the browser's Back: the address ends "#appearance", and
+     "Users" stays open. Press Forward: the address ends "#users", and
+     "Users" is still open (Rule 18).
+   - **A plugin's box**: open "Plugins": "Installed Plugins" lists the
+     journal's plugins, each with its "Enabled" box. Press the empty box
+     of "Google Analytics Plugin": it is ticked. Reload the page:
+     "Plugins" opens again, and the box is still ticked (Rules 16, 18).
    - **Control**: open Cape Letters' "Settings wizard": "Journal
-     Initials" reads CL, the save having changed Bay Letters alone (Rule
-     16). <sup>s</sup>
+     initials" reads CL, and on "Plugins" the box of "Google Analytics
+     Plugin" is empty, the save and the tick having changed Bay Letters
+     alone (Rule 16). <sup>s</sup>
 
 8. **Creating a journal with Serbian (Latin) as its primary language**
 
@@ -827,11 +929,11 @@ journals, or that needs one more language on the site, runs alone.
      none picked. Serbian (Latin) reads plain "Serbian", the site having
      no other Serbian (Fields; Settings bullet 3;
      [Languages & locales](U57-languages-and-locales.md), Fields).
-   - **Accepted**: type Lagoon Review in the English "Journal Title"
-     ("Press Name", "Server Title") and LR in the English "Journal
-     Initials" ("Press Initials", "Server Initials"), Pregled lagune in
-     the Serbian "Journal Title" and PL in the Serbian "Journal
-     Initials", Ana Pereira in "Principal Contact Name" and
+   - **Accepted**: type Lagoon Review in the English "Journal title"
+     ("Press Name", "Server title") and LR in the English "Journal
+     initials" ("Press Initials", "Server initials"), Pregled lagune in
+     the Serbian "Journal title" and PL in the Serbian "Journal
+     initials", Ana Pereira in "Principal Contact Name" and
      ana.pereira@mail.test in "Principal Contact Email address", choose
      "Canada" under "Country", type lagoonreview in "Path", tick English
      and Serbian under "Languages", choose Serbian under "Primary locale"
@@ -839,13 +941,13 @@ journals, or that needs one more language on the site, runs alone.
      headed "Settings Wizard" (Fields; Rule 5).
    - **The wizard's "Journal" tab**: the form offers no English boxes and
      no button for another language (Rules 3, 17). The Serbian boxes,
-     with Pregled lagune in "Journal Title" and PL in "Journal Initials",
-     should show and do not: the form starts at "Principal Contact Name"
-     ⚠ [A14](#a14).
+     with Pregled lagune in "Journal title" and PL in "Journal initials",
+     belong here and are missing ⚠ [A14](#a14); read the journal's name
+     on Hosted Journals instead, in the next step.
    - **The new row**: open Administration › "Hosted Journals": the last
      row reads Lagoon Review, the English name, under "Name" and
      lagoonreview under "Path" (Rules 2, 3, 5).
-   - **Control**: open Cove Letters' "Settings wizard": "Journal Title"
+   - **Control**: open Cove Letters' "Settings wizard": "Journal title"
      reads Cove Letters, and the form offers the English boxes alone,
      with no Serbian ones (Rules 8, 17). <sup>s</sup>
 
@@ -855,9 +957,10 @@ Left out of the scenarios above, by reason:
 
 - **Rarely met**:
   - exactly one journal enabled publicly, where the site's address opens
-    that journal instead of the list (Rule 19; Settings bullet 4): a
-    site hosting one public journal is met before a second one is
-    enabled, not in an ordinary week of running a journal
+    that journal instead of the list, even while "Journal redirect" names
+    another (Rule 19; Settings bullets 4, 5): a site hosting one public
+    journal is met before a second one is enabled, not in an ordinary
+    week of running a journal
   - "Order" absent while the site has one journal (Rule 1): the same
     one-journal site
 - **Nothing new to test**:
@@ -879,8 +982,8 @@ Left out of the scenarios above, by reason:
   - A3 (the address in front of "Path"; Fields)
   - A4 (the Settings Wizard's saves and list actions failing after a
     path change; Rule 10)
-  - A5 ({OJS OMP} the default "For Readers" and "For Authors" texts
-    linking to the old path; Rule 10)
+  - A5 (the links in the journal's default texts keeping the old path;
+    Rule 10)
   - A6 ("Jump to next error" stuck on the first refused field; Rule 4;
     scenario 2 marks it)
   - A7 (the page's script failing when the "Edit" or "Create Journal"
@@ -889,7 +992,7 @@ Left out of the scenarios above, by reason:
     publicly not leading on to the page asked for; Rule 11)
   - A9 ("Register" and "Home" reloading that Login page; Rule 11)
   - A10 ({OMP OPS} "Remove" failing on a press or preprint server that
-    holds an institution; Rule 14)
+    holds an institution; Rule 14; scenario 6 marks it)
   - A11 (the path "00" refused with "A path is required."; Fields)
   - A12 (a journal added through the API with "Path" left out failing
     with a server error, or stored with no title or principal contact;
@@ -900,11 +1003,29 @@ Left out of the scenarios above, by reason:
   - A14 ("Edit" and the Settings Wizard taking the site's primary
     language for the journal's, with the name boxes missing; Fields;
     Rules 3, 8, 17; scenario 8 marks it)
+  - A15 ({OJS} "Remove" failing on a journal that has an article with a
+    galley file; Rule 14; scenario 6 marks it)
+  - A16 (a path of more than 32 characters making the save fail; Fields)
+  - A17 (the path "index" accepted, and the journal then out of reach;
+    Fields)
+  - A18 (no journal enabled publicly and a "Journal redirect" still
+    chosen; Rule 19)
+  - A19 (a journal with no name in its primary language, nameless in the
+    journals switcher and the "Bulk Emails" list; Side effects;
+    scenario 2 marks it)
   - OPS1 (the path "0" refused with a raw code on a preprint server;
     Fields)
+  - the journal's "Signature" keeping the old address after a "Path"
+    change (Rule 10; [Emails management](U56-emails-management.md#a13),
+    A13)
+  - a box in the wizard's "Installed Plugins" pressed by a Site
+    Administrator with no manager role in the journal (Rule 16;
+    [Plugins management](U62-plugins-management.md#a6), A6 and
+    [A9](U62-plugins-management.md#a9))
 - **No seed**:
-  - no journal enabled publicly: "There are no journals available." in
-    the list's place and the Site Administrator sent to Hosted Journals
+  - no journal enabled publicly and no redirect chosen: "There are no
+    journals available." in the list's place for a visitor, a Reader and
+    a Journal Manager, and the Site Administrator sent to Hosted Journals
     (Rule 19; Settings bullet 4), since every test install keeps the
     seeded journal enabled publicly
 - **Owned by another feature**:
@@ -915,9 +1036,6 @@ Left out of the scenarios above, by reason:
     scenario 1, on the Administration page)
   - the notice of a newer release on Hosted Journals (Rule 1;
     *[System administration & jobs](U61-system-administration.md)*)
-  - the re-authentication window set: the Confirm Access gate before
-    these pages (Settings bullet 8;
-    *[Login & sessions](U01-login-and-sessions.md)*, Rule 16)
   - "Create Journal" on a site offering one language (Rule 7; Settings
     bullet 3; *[Languages & locales](U57-languages-and-locales.md)*, its
     A7)
@@ -969,15 +1087,19 @@ review.
 | [A6](#a6) | "Jump to next error" on a refused form always scrolls to the first refused field, never on to the next | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A7](#a7) | Hosted Journals: closing the "Edit" or "Create Journal" window right after it opens makes the page's script fail | 🐞 | low · crash: script | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | Signing in at a journal not enabled publicly leads to the Dashboard or home page, not the page asked for | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A10](#a10) | A press or preprint server that holds an institution cannot be removed and is left half deleted {OMP OPS} | 🐞 | medium · crash: server | issues (claude), 2026-10-02 — re-verified |
+| [A10](#a10) | A press or preprint server that holds an institution cannot be removed and is left half deleted {OMP OPS} | 🐞 | medium · crash: both | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | Journal form: a path of zeros such as "00" is refused with "A path is required." | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A12](#a12) | A program adding a journal through the API without required fields gets a server error, or a journal whose submissions fail | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A13](#a13) | A new journal or press now and then gives the Site Administrator who created it "Production editor" instead of its manager role {OJS OMP} | 🐞 | minor | — |
 | [A14](#a14) | Hosted Journals' Settings Wizard and "Edit" use the site's language as the journal's, hiding its name boxes | 🐞 | medium | — |
 | [A15](#a15) | A journal that has an article with a galley file cannot be removed and is left half deleted {OJS} | 🐞 | user-visible · crash: server | — |
+| [A16](#a16) | Journal form: a path of more than 32 characters makes the save fail, and nothing says the path is too long | 🐞 | minor · crash: server | — |
+| [A17](#a17) | Hosted Journals: a journal saved with the path "index" cannot be opened, nor given another path | 🐞 | medium | — |
+| [A19](#a19) | A journal named in the site's language alone has no name in the journals switcher or the "Bulk Emails" list | 🐞 | minor | — |
 | [OPS1](#ops1) | Hosted Servers: a path of zeros ("0", "00") on a preprint server is refused with a raw code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A5](#a5) | A changed path leaves the default "For Readers" and "For Authors" texts linking to the old address {OJS OMP} | ❓ | minor | — |
+| [A5](#a5) | A changed path leaves old links in the journal's default texts | ❓ | minor | — |
 | [A9](#a9) | On the Login page of a journal not enabled publicly, "Register" and "Home" load the Login page again | ❓ | minor | — |
+| [A18](#a18) | With no journal enabled publicly, a "Journal redirect" still chosen sends visitors to that journal's Login page | ❓ | minor | — |
 
 ### All apps
 
@@ -1034,10 +1156,10 @@ Basis: probe, 2026-10-02. <sup>f-a3</sup>
 **A4 — Settings Wizard: after a saved "Path" change, further saves and list actions fail until a reload** · 🐞 · medium.
 The Site Administrator changes "Path" on the Settings Wizard's "Journal"
 tab and sees "Saved". Every later action on that page then fails. A
-second save on the "Journal" tab, or a save on "Appearance" or "Search
-Indexing", shows "Saving" and then the notice "An unexpected error has
-occurred. Please reload the page and try again.", and the change is not
-kept.
+second save on the "Journal" tab, or a save on "Appearance", "Search
+Indexing" or "Restrict Bulk Emails", shows "Saving" and then the notice
+"An unexpected error has occurred. Please reload the page and try
+again.", and the change is not kept.
 
 The lists on the page fail too. A box pressed in the "Website
 Languages" list does not change, and no message shows. The same goes
@@ -1045,20 +1167,25 @@ for an "Enabled" box in the "Installed Plugins" list. "Users" › "Add
 User" opens an "Error" window with the notice's sentence.
 
 The path change itself is stored, and after a reload of the page every
-action works. No setting narrows this: any install shows it.
-Basis: probe, 2026-10-02. <sup>f-a4</sup>
+action works; a plugin's box does so only for a Site Administrator who
+holds a manager role in the journal (Rule 16). No setting narrows this:
+any install shows it.
+Basis: probe, 2027-01-01. <sup>f-a4</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) saw "Restrict Bulk Emails" fail like the other tabs, which the report has as read in the code, and limits its "after a reload of the page every action works": a Site Administrator with no manager role in the journal still cannot switch a plugin there, from another cause (Plugins management A6); `AdminHandler::wizard()`, its Cause, is not touched (2027-01-01)
 
 <a id="a5"></a>
-**A5 — A changed path leaves old links in the default texts** · ❓ · minor.
-{OJS OMP} A new journal's default "For Readers" and "For Authors" texts
-carry links to its Register, About and Author Guidelines pages written
-with the path of the day it was created. After "Path" is changed, those
-links lead to "404 Not Found" until a manager edits the texts, and
-nothing on the form warns of it.
+**A5 — A changed path leaves old links in the journal's default texts** · ❓ · minor.
+A new journal's default texts carry links written with the path of the
+day it was created. After "Path" is changed, those links lead to "404 Not
+Found", and nothing on the form warns of it. They stand in three places:
+the "For Readers" and "For Authors" pages {OJS OMP}, until a manager edits
+the texts; the "Submission Preparation Checklist" on About ›
+"Submissions"; and the page where an author starts a submission
+(Rule 10).
 Question: should a path change update, or warn about, the texts that name
 the old address? Lean: warn in the "Path" field's description; rewriting
 texts a manager may have edited is riskier than the dead links.
-Basis: probe. <sup>f-a5</sup> <sup>q10</sup>
+Basis: probe, 2027-01-01. <sup>f-a5</sup> <sup>q10</sup>
 
 <a id="a6"></a>
 **A6 — "Jump to next error" on a refused form always scrolls to the first refused field, never on to the next** · 🐞 · low.
@@ -1120,19 +1247,23 @@ link that reloads the page it is on explains nothing.
 Basis: probe. <sup>f-a9</sup> <sup>q11</sup>
 
 <a id="a10"></a>
-**A10 — A press or preprint server that holds an institution cannot be removed** · 🐞 · medium · crash: server.
+**A10 — A press or preprint server that holds an institution cannot be removed** · 🐞 · medium · crash: both.
 {OMP OPS} The Site Administrator presses "Remove" and then "OK" on
 Hosted Presses (Hosted Servers) for a press that holds an institution
 and expects it deleted, as a journal with institutions and a press
 without one are. The app fails on the server instead: the "Confirm"
 window stays open with no message, its "OK" and "Cancel" greyed out until
-the page is reloaded, every new try fails the same way, the press stays
-listed, and it is left half deleted, with no roles and its Settings
-pages closed even to the Site Administrator (Rule 14). The Institutions
-spec's
-[A8](U66-institutions.md#a8) records the same failure from the
-institutions' side.
-Basis: probe, 2026-10-02. <sup>f-a10</sup> <sup>q5</sup>
+Escape closes the window or the page is reloaded. Every new try fails the
+same way.
+
+The press stays listed and is left half deleted (Rule 14). It has no
+roles, and its Settings pages are closed even to the Site Administrator.
+Readers still open its home page, but not its published files: {OMP} a
+book's page and its file make the app fail, {OPS} a preprint's file
+does. The Institutions spec's [A8](U66-institutions.md#a8) records the
+same failure from the institutions' side.
+Basis: probe, 2027-01-01. <sup>f-a10</sup> <sup>q5</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OMP, OPS) adds what readers lose on the half-deleted press or server: its items have no contributors left, a book's page and its files answer a server error, and so does a preprint's file, with a script error in the PDF viewer, where the report's Summary says "still listed and public" and its Crash line "server" alone; and Escape closes the "Confirm" window on 3.5, where its step 5 has a reload as the only way; its Cause (`PKP\institution\DAO::delete()`, `PKPContextService::delete()`) is not touched (2027-01-01)
 
 <a id="a11"></a>
 **A11 — Journal form: a path of zeros such as "00" is refused with "A path is required."** · 🐞 · low.
@@ -1202,27 +1333,44 @@ Administration › "Hosted Journals". When the journal's primary language
 is not the site's (a French journal on an English site), these forms
 treat the site's language as the journal's. If the journal has both
 under "Forms", the form shows the English boxes, with the French ones
-behind a "French" button, and "Save" asks for the English values alone:
-it says "Saved" without asking for initials the journal lacks in French.
-<sup>q7</sup>
+behind a "French" button. "Save" asks for the English title and initials
+and for the French title ("You must complete this field in French."), but
+not for the French initials: it says "Saved" without them. <sup>q7</sup>
 
 If the site's language is not among the journal's "Forms" languages, the
-wizard's "Journal" tab and the "Edit" window show no "Journal title",
-"Journal initials", "Journal Abbreviation" or "Journal description" in
-any language, and no button that brings them back. The wizard's "Search
-Indexing" tab shows none of its fields, and its "Save" says "Saved" all
-the same. Nothing says why. Every journal
-created with a "Primary locale" other than the site's starts this way
-(Rule 3), so the Site Administrator who has just created one lands on a
-"Journal" tab without its name. Where the journal has no title or
-initials stored in the site's language, "Save" on "Journal" and on "Edit"
-is refused over boxes the form does not show. <sup>q7</sup>
+wizard's "Journal" tab and the "Edit" window, read in English, show no
+"Journal title", "Journal initials", "Journal Abbreviation" or "Journal
+description" in any language, and no button that brings them back. The
+wizard's "Search Indexing" tab shows none of its fields, and its "Save"
+says "Saved" all the same. Nothing says why. Every journal created with a
+"Primary locale" other than the site's starts this way (Rule 3), so the
+Site Administrator who has just created one lands on a "Journal" tab
+without its name. <sup>q7</sup>
 
-No save from these forms blanks or overwrites a stored value, and the
-journal's own Settings pages show its language and every box.
+On such a journal, "Save" on "Journal" and in "Edit" works only while an
+English title, English initials and a French title are all stored.
+Otherwise every "Save", changed or not, is refused over boxes the form
+does not show, and "Save" stays greyed: <sup>q7</sup>
+- with no English title or initials: "Please correct 2 errors.", for
+  "Journal title" and "Journal initials" ("Press Name" and "Press
+  Initials", "Server title" and "Server initials"). No message shows
+  beside a field and no notice at the top;
+- with no French title, as on a journal just created with French alone
+  and named in English alone, all "Create Journal" asks for: "Please
+  correct one error." and the notice "The form was not saved because 1
+  error(s) were encountered. Please correct these errors and try again.".
 
-Since: 2019-01-09 (pkp/pkp-lib#3594) · Basis: test run, 2026-12-22. <sup>f-a14</sup>
-Report: refresh owed — walk the case the report leaves out: on a journal with no stored title or initials in the site's language, is every save of the wizard's "Journal" tab and of "Edit" refused over boxes the form does not show? Read in the code (`Form.vue` `validateRequired()`), not driven (2026-12-22)
+Read in French, the wizard does show the French title, initials and
+description boxes and the "Search Indexing" fields, and its "Save" works
+where the English title and initials are stored and the French title is
+filled in. Without the English ones it is still refused, and they have no
+box there either.
+
+The journal's own Settings pages show its language and every box. No save
+from these forms blanks or overwrites a stored value.
+
+Since: 2019-01-09 (pkp/pkp-lib#3594) · Basis: probe, 2027-01-01. <sup>f-a14</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) walked the case the report leaves out and answers it yes for both forms: with no English title or initials stored, every save of the wizard's "Journal" tab and of "Edit" is refused over boxes the form does not show (`Form.vue` `validateRequired()`). It adds three more: a journal created with French alone and named in English alone is refused the same way over its French title, now seen, which the report has from the code under pkp/pkp-lib#10908; with both languages under "Forms" an emptied French title is refused, where the Summary says "Save" checks the site's language only; and the wizard read in French shows the French boxes, where the report says nothing of the page's language. Its Cause (`FormComponent::getConfig()`, `Locale::getPrimaryLocale()`) is not touched (2027-01-01)
 
 <a id="a15"></a>
 **A15 — A journal that has an article with a galley file cannot be removed, and is left half deleted** · 🐞 · user-visible · crash: server.
@@ -1231,14 +1379,75 @@ Journals for a journal that has an article with a galley file, as a
 journal that publishes has, and expects it deleted with its contents, as
 one without such a file is. The app fails on the server instead: the
 "Confirm" window stays open with no message, its "OK" and "Cancel" greyed
-out until the page is reloaded. The journal is still listed and still
-open to readers, but half deleted (Rule 14): nobody has a role there any
-more, and no screen gives the roles, the contributors, the menus or the
-files back. Every new try fails the same way. <sup>q4</sup>
+out until Escape closes the window or the page is reloaded. The journal
+is still listed and still open to readers, but half deleted (Rule 14):
+nobody has a role there any more, and no screen gives the roles, the
+contributors, the menus or the files back. Every new try fails the same
+way. <sup>q4</sup>
 
 At the site-wide harvesting address the journal's published articles then
 stand twice, live and deleted ([OAI-PMH](U19-oai-pmh.md), Side effects).
-Basis: probe, 2026-12-28. <sup>f-a15</sup>
+Basis: probe, 2027-01-01. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — Journal form: a path of more than 32 characters makes the save fail, and nothing says the path is too long** · 🐞 · minor · crash: server.
+The Site Administrator types a path of 33 letters and digits in "Path" on
+"Create Journal", in a row's "Edit" or on the Settings Wizard's "Journal"
+tab and presses "Save". They expect it saved, or a message under "Path"
+naming the limit. The app fails instead: "An unexpected error has
+occurred. Please reload the page and try again." shows, no message stands
+under "Path", "Save" stays enabled and nothing is stored. A path of 32
+characters saves.
+Basis: probe, 2027-01-01. <sup>f-a16</sup>
+
+<a id="a17"></a>
+**A17 — Hosted Journals: a journal saved with the path "index" cannot be opened, nor given another path** · 🐞 · medium.
+The Site Administrator types "index" in a journal's "Path", on "Create
+Journal" or on the journal's "Edit" in "Hosted Journals", and the save
+goes through. "index" is the address of the site itself, so the journal
+can no longer be opened: its address shows the site's home page. When it
+is the site's only enabled journal, the site's home page fails too,
+redirecting to itself without end. A press and a preprint server behave
+the same.
+
+The Settings Wizard that opens after "Create Journal" shows browser
+alerts: "No journal was found that matched your request." ("No press was
+found that matched your request.", "No server in context!") and
+"undefined".
+
+The path cannot be changed back on screen. Once it is "index", "Edit"
+and the Settings Wizard refuse every save of that journal with an error
+notice. The journal can still be deleted: a new one is removed and
+created again, but one with content stays offline until someone corrects
+its path in the database.
+Basis: probe, 2027-01-01. <sup>f-a17</sup>
+
+<a id="a18"></a>
+**A18 — With no journal enabled publicly, a "Journal redirect" still chosen sends visitors to that journal's Login page** · ❓ · minor.
+The Site Administrator has chosen a journal under "Journal redirect" and
+then takes every journal off the site. A signed-out visitor who opens the
+site's address lands on the chosen journal's Login page, where "Register"
+and "Home" lead nowhere ([A9](#a9)). With no redirect chosen they get the
+site's home page, which says that no journals are available (Rule 19).
+The choice cannot be cleared meanwhile: Site Settings shows no "Journal
+redirect" field until a journal is enabled publicly again.
+Question: should the site's address follow a redirect to a journal that
+is not enabled publicly? Lean: no, show the site's home page, as it does
+with no redirect chosen.
+Basis: probe, 2027-01-01. <sup>f-a18</sup>
+
+<a id="a19"></a>
+**A19 — A journal named in the site's language alone has no name in the journals switcher or the "Bulk Emails" list** · 🐞 · minor.
+On an English site the Site Administrator creates a journal with French
+as "Primary locale" and names it in English alone, all "Create Journal"
+asks for. They expect to find it by that name, as on Hosted Journals, the
+site's home page and the journal's own pages. Instead it is an empty line
+in the journals switcher, and a box with no label under "Bulk Emails" in
+Site Settings. The journal's "Masthead" opens with "Journal title"
+("Press Name", "Server title") empty. The wizard's "Journal" tab, where
+the Site Administrator lands, cannot be saved for the same missing title
+([A14](#a14)).
+Basis: probe, 2027-01-01. <sup>f-a19</sup>
 
 ### OPS
 
@@ -1265,8 +1474,18 @@ Code in these notes is read on `stable-3_5_0` on 2027-01-01: OJS
 which differ in nothing these notes cite. A probe or test run dated before
 2027-01-01 was made on the apps' development line, unless its note names
 `stable-3_5_0`; it is kept where the code it passed through reads the same
-here. The walks for the issue reports cited under the findings were made
-on `stable-3_5_0` too, at the commits each report names.
+here. The drive of 2027-01-01 was made on `stable-3_5_0` at those commits,
+on all three apps, two runs each unless a note says otherwise, on scratch
+journals, with the site-wide states (one or no journal enabled publicly,
+one or three languages, a French site, the path "index") on private copies
+of the install. Its scripts are `K1/k1.js` (Actors, Fields, Rules 1–7,
+creating, A1, A3, A6, A11–A13, A16, A17, A19, OPS1), `K2/k2.js` (Rules
+8–15, the other side effects, A2, A5, A7–A10, A15) and `K3/k3.js` (Rules
+16–20, Settings bullets 2 and 4–7, A4, A14, A18) in
+`lines/stable-3_5_0/shared/playwright/checks/U59-stable-3_5_0/`; a note
+names the script's `PART` it rests on. The walks for the issue reports
+cited under the findings were made on `stable-3_5_0` too, at the commits
+each report names.
 No app overrides `PKP\controllers\grid\admin\context\ContextGridHandler`,
 `ContextGridRow`, `PKP\pages\admin\AdminHandler`,
 `templates/admin/contexts.tpl`, `editContext.tpl`, `contextSettings.tpl`
@@ -1283,8 +1502,8 @@ signed out, on scratch journals with the seeded journal only read, and
 each block below names what the probe saw. Every Settings Wizard and
 Site Settings load answered a server error for the plugin gallery's list
 (the Plugins management spec's A1), as every wizard load did on
-`stable-3_5_0` on 2026-12-31 (the Users management spec's note k); no
-other request failed, and no page
+`stable-3_5_0` on 2026-12-31 (the Users management spec's note k) and on
+2027-01-01; on the development line no other request failed, and no page
 script error was seen beyond the Languages & locales spec's A7 (note c).
 The suites' traced test runs of 2026-09-28 then caught this spec's own
 A7 on the three apps (note f-a7).
@@ -1323,6 +1542,11 @@ Manager's Settings › Journal held "Masthead", "Contact", "Sections"
 ("Series" on a press) and "Categories", with no "Path", "Enable" or
 removal. The site's home page listed the same journals signed out and as
 a Reader.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `gate`; Actors rows 1–5),
+three apps, two runs: the same for every level above, a scratch journal's
+own manager and, on OJS, a Subscription Manager included. With no role in
+a journal the Site Administrator opened its wizard and saved the "Journal"
+tab ("Saved", stored).
 
 <a id="fn-c"></a>
 **c** — `ContextGridHandler::createContext()` calls `editContext()` with no
@@ -1375,6 +1599,9 @@ disabled on the site, the create form showed neither "Languages" nor
 spec's A7 script error ("Cannot read properties of undefined (reading
 'includes')") six times, and the save went through. Closing the window
 with values typed, and leaving the page by its address: note td3.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `form`, `create`, `own`),
+three apps, two runs: the same; with one language on the site, filling the
+form raised that script error 11 times and the save went through.
 
 <a id="fn-d"></a>
 **d** — `PKPContextService::validate()`: the schema's required props
@@ -1410,7 +1637,10 @@ Live-probed 2026-09-27 (Fields; Rule 4): note td3.
 The title and initials labels are "Journal title" / "Journal initials"
 and "Server title" / "Server initials" in OJS's and OPS's
 `locale/en/manager.po`, and "Press Name" / "Press Initials" in OMP's: note
-q2.
+q2. The path's regex takes one separator at a time, so "my--journal" is
+refused with the sentence of `admin.contexts.form.pathAlphaNumeric`. The
+schema has no rule for the path's length (note f-a16) nor for the word
+"index" (note f-a17).
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-27 (Fields; Rules 3–4), three apps, the
@@ -1442,8 +1672,8 @@ and `Form.vue`'s `removeError()` drops only the changed field's.
 "Primary locale" once `supportedLocales` includes `primaryLocale`. With
 nothing ticked the posted "Languages" is `''`, and a radio without a value
 is posted as `null` (`FormComponent` and `Field::getConfig()` give it no
-value of its own), so `''.includes(null)` does not hold: by the code the
-message stands until a choice is made under "Primary locale" (note q3).
+value of its own), so `''.includes(null)` does not hold, and the message
+stands until a choice is made under "Primary locale" (driven, note q3).
 With "Primary locale" French and only the French title and initials
 typed, "This field is required." stood under both English boxes and
 nothing was sent; the same with the page read in French ("Ce champ est
@@ -1454,6 +1684,14 @@ Islands" last). Closing the window with values typed asked nothing and it
 reopened empty; leaving by the address bar raised no browser question.
 The sighting of 2026-09-04 (a refused create with no message) did not
 recur.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `refuse`, `form`), three
+apps, two runs: the same refusals, messages and "Country" list. Also
+refused with the character message: "my--journal" and "my-_journal". The
+window left by "Close", Escape, a press outside it, Back, a reload and
+another address asked nothing and reopened empty. On a site whose primary
+language is French the French title and initials were the required ones
+(`own`). Sent by the programming interface, each required field empty was
+refused and nothing stored, the initials apart (`api`).
 
 <a id="fn-g"></a>
 **g** — Shared values: `PKPMastheadForm` (Settings › Journal ›
@@ -1505,6 +1743,8 @@ and `wizard` (`grid.action.wizard` "Settings wizard", a
 row's arrow and its screen-reader name come from: the Users management
 spec, Rule 20, and the Appearance & theming spec, Rule 34, describe the
 same legacy row. Live-probed 2026-09-27 (Rules 1–2): note td2.
+Where a journal has neither the page's language nor its own primary one,
+`DataObject::getBestLocalizedData()` takes whichever value is there.
 
 <a id="fn-td2"></a>
 **td2** — Live-probed 2026-09-27 (Rules 1–2), three apps. Trail
@@ -1524,6 +1764,10 @@ on 2026-09-26 did not recur on that probe's "Close"s; the test runs of
 2026-09-28 raised it on "Close"s pressed right after the window's form
 showed, and a timed walk of 2026-10-02 put the limit at about 0.4 s
 (A7, note f-a7).
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `list`, `noname`, `own`),
+three apps, two runs: the same, with 138 to 148 rows and no paging. Read
+in French, a journal whose primary language is French and whose name is in
+English alone showed the English name (Rule 2).
 
 <a id="fn-e"></a>
 **e** — `PKPContextService::add()`: fills `primaryLocale` and
@@ -1562,6 +1806,12 @@ Live-probed 2026-09-27 (Rules 5–6; Side effects, creating): note td4;
 a journal created on screen joined the Site Administrator's journals
 switcher and Site Settings' "Bulk Emails" list at once, and the site's
 home page once "Enable…" was ticked and saved.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `create`, `noname`), three
+apps, two runs: the same. On an English page, a journal whose primary
+language is French stood by its French name in the switcher and the "Bulk
+Emails" list, and by its English name on Hosted Journals: both lists read
+`PKPContextQueryBuilder::getManySummary()`, which joins the name in the
+journal's `primary_locale` alone (A19, note f-a19).
 
 <a id="fn-td4"></a>
 **td4** — Live-probed 2026-09-27 (Rules 5–6), three apps. A journal
@@ -1578,6 +1828,9 @@ and "Series" read "No Items" (OMP). On OJS and OMP "For Readers" and "For
 Authors" linked to `…/index.php/{path}/user/register`, `…/{path}/about`
 and `…/{path}/about/submissions#authorGuidelines`; on OPS those pages
 answered "404 Not Found".
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `create`, `own`), three
+apps, two runs: the same. The new journal stood last also after an
+"Order" and "Done".
 
 <a id="fn-f"></a>
 **f** — `ContextGridRow`'s `edit` opens `editContext` with the `rowId`:
@@ -1613,6 +1866,11 @@ journals seeded with a country saved at once; the seeded journal's
 Rule 4 recurred on "Edit", OPS's raw code for "0" included. "Close" with
 a change typed asked nothing, and the window reopened with the saved
 values.
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `edit`), three apps, two
+runs: the same, "Saved" 0.3–0.7 s after the click and the window gone at
+1.2–1.9 s. Escape and a click outside the window, with the caret in the
+box or out of it, and a reload of the page each dropped the typed change
+with no question, and the window reopened with the saved values.
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-09-27 (Rule 9; Actors row 4), three apps.
@@ -1622,6 +1880,9 @@ for the journal's own Journal Manager, on "Masthead" (the description as
 "Journal Summary", "Press Summary", "Server Summary") and "Contact". A
 "Journal Summary" saved on "Masthead" showed as "Journal description" in
 the wizard and in "Edit" the next time each opened.
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `values`), three apps, two
+runs: each value of Rule 9 saved in "Edit", on the journal's Settings and
+on the wizard showed in the other two at their next opening.
 
 <a id="fn-h"></a>
 **h** — The journal's address segment is its `urlPath`, looked up by
@@ -1657,6 +1918,13 @@ answered 404 with no message, and "Add User" (`user-grid/add-user`) the
 "Error" dialog. After a reload every one went to the new path and was
 stored ("Locale settings saved.", "The plugin "Browse Block" has been
 enabled.", the "Add User" window).
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `path`, `wizard`; K3,
+`sitebulk`), three apps, two runs: the same, on a seeded journal and on
+one made on "Create Journal"; the old links: note q10. After the reload an
+"Installed Plugins" box still changed nothing for the Site Administrator
+with no manager role in the journal, and switched the plugin with one
+(note q6). "Restrict Bulk Emails" was driven on a journal ticked under
+"Bulk Emails".
 
 <a id="fn-i"></a>
 **i** — `enabled` is read by `ContextDAO::getAll(true)` (the site's home
@@ -1697,6 +1965,11 @@ the Monograph landing page spec's A9 records. On the first Login page
 opened "Reset Password"; on the control's, "Register" opened "Register |
 {journal}" and "Home" the Login page with `source` set. The seeded
 journal's About opened signed out.
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `public`), three apps, two
+runs: the same. The site-level Register page listed the journal while the
+box was ticked and not while it was unticked. Sign-ins from an item's
+address: Journal Manager and Section Editor on the Dashboard, Author on
+"My Submissions", Reader on the journal's home page.
 
 <a id="fn-j"></a>
 **j** — `OrderGridItemsFeature` (over `OrderItemsFeature`): the grid
@@ -1723,6 +1996,8 @@ site-level Register page (the site's address followed by
 order, the switcher listing every journal in the site's order, not by
 name. "Cancel ordering" put the rows back with their arrows; a drag
 followed by a reload returned the kept order.
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `order`), three apps, two
+runs: the same.
 
 <a id="fn-k"></a>
 **k** — `ContextGridRow`'s `delete` is a `RemoteActionConfirmationModal`
@@ -1776,8 +2051,8 @@ notice or browser dialog; the row stayed, on the page and after a reload.
 On that line the window's "Cancel" still closed it. On `stable-3_5_0`
 `Dialog.vue`'s `fireCallback` marks the window as loading and greys "OK"
 and "Cancel" until the request's callback ends, which it does not on a
-failure: the two stayed greyed until a reload in the walk for the issue
-report (note f-a10). The database kept the press (server) and
+failure: the two stay greyed, and Escape closes the window (note q5). The
+database kept the press (server) and
 its institution with no user groups. As the Site Administrator its
 Settings › Press (Server), Institutions and Users & Roles addresses
 answered the access-denied page; its home page opened (200, its name as
@@ -1787,6 +2062,15 @@ Gallery's list failing as the Plugins management spec's A1 records). A
 second "Remove" › "OK" answered 500 again, with the same open window and
 the row kept. The control without an institution was removed (200,
 "404 Not Found" afterwards).
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `remove`), two runs: the
+same for "Remove", "Cancel", "OK" and the accounts (the accounts on OPS in
+one run, the other having lost its browser before that step). Removed
+journals that had held a submission with a file, components, an
+announcement, a highlight, an edited email template, plugin settings,
+roles, {OJS OMP} review forms, {OJS} an issue, an institution and a
+subscription, {OMP} a series left no row that names them, no file folder
+and no task in the Tasks panel. Navigation menus: the default ones alone.
+The failures: notes q4 and q5.
 
 <a id="fn-l"></a>
 **l** — `AdminHandler::wizard()`: `$args[0]` must be digits and name an
@@ -1829,6 +2113,10 @@ initials" saved showed "Saving", then "Saved", the address stayed and the
 value was stored. A typed "Search Indexing" description was still there
 after a visit to "Users"; leaving for Hosted Journals asked nothing and
 dropped it.
+Live-probed 2027-01-01 on `stable-3_5_0` (K3, `wizardW`, `wizardN`,
+`journal`), three apps, two runs: the same. After saves on "Journal",
+"Search Indexing" and "Appearance", a "Website Languages" box and a plugin
+box, another scratch journal and the seeded one kept every stored value.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-27 (Rule 18), three apps. Each tab's
@@ -1837,6 +2125,10 @@ side tab, "Plugins" and "Users", and after "Installed Plugins" or "Plugin
 Gallery" it opened "Journal Settings" › "Journal"; a typed address ending
 in "#indexing" or "#users" opened that tab. The address with 999999, with
 "abc" or with no number opened "404 Not Found".
+Live-probed 2027-01-01 on `stable-3_5_0` (K3, `addr`, `typed`), three
+apps, two runs: the same. With "Appearance" and then "Users" pressed, the
+browser's Back put "#appearance" in the address and left "Users" open;
+Forward did the same the other way round.
 
 <a id="fn-n"></a>
 **n** — `PKPHandler::getTargetContext()` at the site's address counts
@@ -1851,18 +2143,23 @@ site's home page. "Journal redirect" ("Press redirect", "Server
 redirect") set to one journal sent every one of those addresses there,
 signed out and as the Site Administrator; blank again, the home page
 returned.
+Live-probed 2027-01-01 on `stable-3_5_0` (K3, `sitehome`, `sitecount`),
+three apps, two runs, from four forms of the site's address, signed out,
+as a Reader, a Journal Manager and the Site Administrator: the same. With
+one journal enabled and the redirect still naming another, no longer
+enabled, every one of them opened the enabled one.
 
 <a id="fn-o"></a>
-**o** — Read from the code: with no journal enabled publicly,
-`getTargetContext()` sets `$hasNoContexts` and `IndexHandler::index()`
-redirects a site administrator to `admin/contexts`; the empty list's text
-is `site.noJournals` / `site.noPresses` / `site.noServers`. Reaching it
-needs the seeded journal disabled, which the checks never do on the shared
+**o** — With no journal enabled publicly, `getTargetContext()` sets
+`$hasNoContexts` and `IndexHandler::index()` redirects a site
+administrator to `admin/contexts`; the empty list's text is
+`site.noJournals` / `site.noPresses` / `site.noServers`. Reaching it needs
+the seeded journal disabled, which the checks never do on the shared
 installs. Driven 2026-12-30 on a private copy of each app's install, every
 journal hidden in the database: the visitor got the site's home page with
-the highlights' carousel, the Site Administrator "Hosted Journals"; the
-list's words were not noted (kept script
-`shared/playwright/checks/U11/I1230/i1230.js`, `PART=site`).
+the highlights' carousel, the Site Administrator "Hosted Journals" (kept
+script `shared/playwright/checks/U11/I1230/i1230.js`, `PART=site`). Driven
+again on 2027-01-01, the list's words read: note q8.
 
 <a id="fn-td13"></a>
 **td13** — Live-probed 2026-09-27 (Rule 20; Settings bullets 2, 6),
@@ -1882,6 +2179,11 @@ neither, the list stood alone. The list was the same signed out, as a
 Reader, as a Journal Manager and as the Site Administrator. With no Site
 Name the browser title and heading were empty; with one saved, both read
 it.
+Live-probed 2027-01-01 on `stable-3_5_0` (K3, `list`, `listset`,
+`sitehome`), three apps, two runs: the same. Read in French, a journal
+with both languages showed its French name and description, one with
+English alone the English ones; one with French alone showed the French
+ones on the English page too (`DataObject::getBestLocalizedData()`).
 
 <a id="fn-td14"></a>
 **td14** — Live-probed 2026-09-27 (Side effects), three apps. From
@@ -1892,6 +2194,10 @@ positive control, the site's "Forgot your password?" for a scratch
 account, arrived at once ("Password Reset Confirmation"). The mail
 catcher was read by time rather than emptied, since another check was
 reading it.
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `mail`), three apps, two
+runs: no email to anyone of the journals created, renamed, disabled,
+enabled, moved, reordered and removed, and no new task; the control
+arrived.
 
 <a id="fn-p"></a>
 **p** — No handler, policy or setting of this version asks a signed-in
@@ -1901,96 +2207,137 @@ authorize by role alone (note a), and `config.TEMPLATE.inc.php`'s
 Rule 16).
 
 <a id="fn-q1"></a>
-**q1** — to drive: as the Site Administrator, three apps, press
-Administration › "Hosted Journals" right after signing in, then a row's
-"Settings wizard"; repeat both at the end of the run, and press "Create
-Journal", "Edit" and "Remove" (then "Cancel") too. Record whether any
-page or window asks for the password.
+**q1** — Live-probed 2027-01-01 on `stable-3_5_0` (K1, `gate`, `reauth`),
+three apps, two runs: as the Site Administrator, Administration › "Hosted
+Journals" pressed right after signing in, and again at the end of the run,
+then "Create Journal", a row's "Edit", "Remove" (then "Cancel") and
+"Settings wizard": no page and no window asked for the password.
 
 <a id="fn-q2"></a>
-**q2** — to drive: as the Site Administrator, three apps, read every
-field label in "Create Journal", in a row's "Edit" and on the wizard's
-"Journal" tab, and on the journal's Settings › "Masthead" and "Contact".
-Record the exact words and capitals of the title, the initials and the
-abbreviation, whether the email box reads "Principal Contact Email
-address" or "Principal Contact Email", and the "Go to {field}" wording
-after an empty "Save".
+**q2** — Live-probed 2027-01-01 on `stable-3_5_0` (K1, `form`, `refuse`),
+three apps, two runs. "Create Journal", "Edit" and the wizard's "Journal"
+tab read alike: "Journal title", "Journal initials", "Journal
+Abbreviation" (OJS); "Press Name", "Press Initials" (OMP); "Server title",
+"Server initials", "Server Abbreviation" (OPS); "Principal Contact Name"
+and "Principal Contact Email address" on all three. Settings › "Masthead"
+has the same title, initials and abbreviation labels, "Contact" has "Name"
+and "Email address". After an empty "Save" the screen-reader buttons read
+"Go to Journal title: This field is required." and so on.
 
 <a id="fn-q3"></a>
-**q3** — to drive: as the Site Administrator, three apps, on "Create
-Journal" press "Save" with everything empty; type the title, then the
-initials, then each other box, leaving "Languages" and "Primary locale"
-for last. After each, record which messages remain, the count beside
-"Save" and whether "Save" is enabled. Then tick "English" under
-"Languages" alone and record the "Primary locale" message; then choose
-"English" under "Primary locale". In a second window, choose "French" as
-primary with "English" alone ticked, press "Save", then tick "French" and
-record whether the message goes.
+**q3** — Live-probed 2027-01-01 on `stable-3_5_0` (K1, `refuse`), three
+apps, two runs. After an empty "Save" on "Create Journal" the count went
+from "Please correct 7 errors." down by one for each refused field filled
+in, to "Please correct one error."; picking a country changed nothing, and
+"Save" stayed disabled until the last message went. With "English" alone
+ticked under "Languages" the "Primary locale" message stayed; choosing
+"English" there removed it. With "French" refused as not ticked, ticking
+"French" removed the message, and so did choosing "English".
 
 <a id="fn-q4"></a>
-**q4** — to drive: as the Site Administrator, press "Remove" › "OK" on
-scratch journals (OJS) whose one article has (1) a published PDF galley,
-(2) a PDF galley on an unpublished article, (3) a remote-address galley
-with no file, (4) no galley; and on a press and a preprint server whose
-item has a file. For each record the window ("OK" and "Cancel" greyed or
-not, any message, whether Escape closes it), the row before and after a
-reload, and a second "Remove". For a journal that stays, record signed
-out its home page, menus, article page (contributors) and galley file;
-as the Site Administrator its Settings, Users & Roles and "Settings
-wizard"; and as its former Journal Manager what signing in shows.
+**q4** — Live-probed 2027-01-01 on `stable-3_5_0` (K2, `remove`), two runs.
+OJS, one article each. A PDF galley, on a published and on an unpublished
+article: "OK" answered 500 (note f-a15), the "Confirm" window stayed with
+no message and its two buttons disabled, a press on "Cancel" did nothing,
+Escape closed it, the row was there before and after a reload, and a
+second "Remove" went the same way. Removed: a journal whose published
+article had a remote-address galley, one with an unpublished article and
+no galley, and an empty one; on OMP and OPS, one whose published item had
+a file. On the journals that stayed, signed out: the home page opened with
+no menus, the published article with no contributors, and its galley file
+answered "404 Not Found". Their Journal Manager, author and reader signed
+in on the journal's Login page and landed on its home page; the manager's
+Settings address gave the access-denied page. The Site Administrator
+opened the Settings, "Edit" and the wizard, whose "Users" read "No Items".
 
 <a id="fn-q5"></a>
-**q5** — to drive: as the Site Administrator, OMP and OPS, press
-"Remove" › "OK" on a scratch press (preprint server) holding one
-institution, and on one holding none. Record whether "OK" and "Cancel"
-are greyed and for how long, whether Escape closes the window, any
-message, the row after a reload, a second try, and what the Site
-Administrator gets at its Settings and its home page; on OJS, that a
-journal holding an institution and no galley file is removed.
+**q5** — Live-probed 2027-01-01 on `stable-3_5_0` (K2, `remove`), OMP and OPS,
+two runs, on a press (preprint server) holding one institution and a
+published item with a file: "OK" answered 500, the window stayed with no
+message and its two buttons disabled, Escape closed it, the row was there
+after a reload, and a second try failed the same way. Afterwards its
+Settings pages answered the access-denied page to the Site Administrator;
+its home and About pages opened signed out. OMP: the book's page answered
+500, and so did its file; OPS: the preprint's page opened with no
+contributors, and its file answered 500 (note f-a10). One holding no
+institution was removed, and so was, on OJS, a journal holding an
+institution and no galley file.
 
 <a id="fn-q6"></a>
-**q6** — to drive: as the Site Administrator, three apps, open a row's
-"Settings wizard" on a journal where they hold a manager role and on one
-where they hold none. Record every tab and side tab, that "Plugin
-Gallery" is there and what it shows, whether "Installed Plugins" lists
-plugins with "Enabled" boxes, whether a box can be changed in each of the
-two journals, and that a plugin's "Settings" under its row's arrow opens
-a window.
+**q6** — Live-probed 2027-01-01 on `stable-3_5_0` (K3, `wizardW` with a manager
+role in the journal, `wizardN` with none), three apps, two runs. Every tab
+and side tab of Rule 16's table showed in both; "Plugin Gallery" stayed at
+"Loading", the test installs having no network. "Installed Plugins" held
+47 rows on OJS, 27 on OMP and 18 on OPS, each with a box, 17, 9 and 6 of
+them greyed. With the role a box switched the plugin, the change was there
+after a reload, and "Settings" under "Web Feed Plugin" opened its window.
+Without it that row had "Delete" and "Upgrade" and no "Settings" (read on
+that plugin alone), and a pressed box raised the alert Rule 16 quotes and
+was unchanged after a reload; on a ticked box "Disable" asked first and
+stayed open after "OK". The cause is the plugins feature's (Plugins
+management, A6 and A9).
 
 <a id="fn-q7"></a>
-**q7** — to drive: as the Site Administrator with English as the site's
-primary language, three apps, on a journal with French as its primary and
-only form language, no English title or initials: on the wizard's
-"Journal" tab and in "Edit" record the boxes shown, press "Save" and
-record "Saved" or the refusal and the "Go to" wording; on "Search
-Indexing" record the boxes and what "Save" says. Repeat on a journal that
-has an English title and initials stored.
+**q7** — Live-probed 2027-01-01 on `stable-3_5_0` (K3, `langAB`, `langCE`,
+`langFG`; K2, `edit`), three apps, two runs, English the site's primary
+language, on journals whose primary language is French. French alone under
+"Forms", nothing stored in English: the wizard's "Journal" tab and "Edit"
+showed the two contact fields, "Country", "Path" and "Enable"; "Save",
+untouched or with the contact changed, was refused in the browser
+("Please correct 2 errors.") and sent nothing. The same with an English
+title and initials stored: "Saved", the contact alone changed. Made on
+"Create Journal" with French alone and named in English alone: 400, one
+error, the screen-reader button reading "Go to Journal title: Ce champ est
+requis." on the English page. Made there with both languages and both
+names: "Saved". On all of them "Search Indexing" showed no field and said
+"Saved". Both languages under "Forms", no French initials: "Saved"; with
+the French title emptied on the wizard, 400 and "You must complete this
+field in French." (not tried in "Edit"). "Edit" refused and saved as the
+wizard did wherever it was tried; on OMP one of its two runs on the
+journal named in both languages was not read. The wizard read in French
+showed the French boxes (note f-a14); "Edit" was not opened in French. No
+stored value changed but the one typed.
 
 <a id="fn-q8"></a>
-**q8** — to drive: on a private copy of each app's install, as the Site
-Administrator untick "Enable…" in "Edit" on every journal, then open the
-site's address signed out and as the Site Administrator. Record the page
-each lands on and the sentence in the list's place.
+**q8** — Live-probed 2027-01-01 on `stable-3_5_0` (K3, `sitecount`), three
+apps, two runs, on a private copy of each install, every journal's
+"Enable…" unticked. No redirect chosen: a signed-out visitor, a Reader and
+a Journal Manager got the site's home page, with "There are no journals
+available." ("There are no presses available.", "There are no servers
+available.") under the heading, and the Site Administrator Hosted
+Journals. A redirect still chosen: note f-a18. Read in French, a press
+site shows a raw code in the sentence's place, its French text being
+missing: the translators' work, no finding.
 
 <a id="fn-q9"></a>
-**q9** — to drive: as the Site Administrator, three apps, after every
-journal, press or server created on "Create Journal" during the run, open
-its Users & Roles and record which role the Site Administrator holds
-there, and the start date.
+**q9** — Live-probed 2027-01-01 on `stable-3_5_0` (K1, `create`), three apps,
+two runs, three journals a run made on "Create Journal": the Site
+Administrator held "Journal manager" ("Press manager", "Preprint Server
+manager") on Users & Roles, with no start date. None of that day's 369
+scratch journals gave another role (note f-a13).
 
 <a id="fn-q10"></a>
-**q10** — to drive: as the Site Administrator, OJS and OMP, on a scratch
-journal created on "Create Journal" change "Path" in "Edit" and save;
-signed out, open "For Readers" and "For Authors" at the new path and
-record where each link leads and what "Register" answers; record the same
-pages before the change. On OPS record what the two addresses answer.
+**q10** — Live-probed 2027-01-01 on `stable-3_5_0` (K2, `path`), three apps,
+on a seeded journal and on one made on "Create Journal", "Path" changed in
+"Edit". Pressed signed out, and each landing on "404 Not Found": on OJS
+and OMP "Register" and "Privacy Statement" in "For Readers" and "About the
+Journal" ("About the Press"), "Author Guidelines" and "register" in "For
+Authors"; on all three "Author Guidelines" on About › "Submissions". Read
+and not pressed, with the same old address: "Submission Guidelines" and
+"Author Guidelines" on the page where an author starts a submission, and
+the link in the "Signature" box, from which no email was sent. A manager's
+edit of "For Readers" or "For Authors" ended its old links; the other
+texts were not edited. On OPS the two Information addresses answered "404
+Not Found" before and after the change.
 
 <a id="fn-q11"></a>
-**q11** — to drive: signed out, three apps, open the home page of a
-journal not enabled publicly; on the Login page press "Register" in the
-header, "Register" under the form, "Home" in the trail and "Forgot your
-password?". Record the page each opens; repeat on a journal enabled
-publicly.
+**q11** — Live-probed 2027-01-01 on `stable-3_5_0` (K2, `public`), three apps,
+two runs. On the Login page of a journal not enabled publicly, "Register"
+in the header, "Register" under the form and "Home" each loaded the Login
+page again with no message; "Forgot your password?" opened "Reset
+Password", its email arrived and the link in it opened the form for a new
+password. On a journal enabled publicly "Register" opened the form and
+"Home" the home page.
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. Every scenario runs on OJS, OMP and OPS, the
@@ -2031,7 +2378,11 @@ emptied, and pair the silence with a positive control taken the same
 way: a "Forgot your password?" request for a throwaway account arrives
 (PRINCIPLES A8), as in the probe of note td14. Scenario 1: `dunereview`
 with a `manager`, `marshreview` with `enabled: false`. Scenario 2:
-`tide` enabled, with an English name only; French is the fleets' second
+`tide` enabled, with an English name only; `quaynotes` and `saltreview`
+with `primaryLocale: 'fr_CA'` and `supportedLocales: ['en', 'fr_CA']`,
+`name` a map, `{en, fr_CA}` on the first and `{en}` alone on the second,
+whose nameless line in the switcher and under "Bulk Emails" (A19) the
+suites neither read nor count; French is the fleets' second
 site language (`fr_CA`), its boxes behind the form's "French" button
 (note td3); the typed paths `harbourreview` and `harbournotes`, and the
 in-use refusal on `publicknowledge`, read only; its add through the
@@ -2044,17 +2395,27 @@ site's base URL, from Hosted Journals' own session as `admin`, header
 `primaryLocale` `en`; the refusal is a 400 answer with errors under
 `name`, `contactName`, `contactEmail` and `urlPath`. Scenario 3: `sealetters`
 with `acronym: 'SL'`, `country` and a `manager`. Scenario 4:
-`riverreview` created first, with `description`, `country` and {OJS}
+`riverreview` created first, with `country`, `acronym`, `supportedLocales` and
+`supportedFormLocales` both `['en', 'fr_CA']`, `name` and `description`
+as `{en, fr_CA}` maps and {OJS}
 `issues: [{volume: 1, number: 1, year: <this year>, published: true}]`;
-`hillnotes` second, with none. Scenario 5: `northpapers` then
+`hillnotes` second, with none; `lakepapers` third, with a `description`
+in English and no language key. The list in French is
+`index.php/index/fr_CA`. Scenario 5: `northpapers` then
 `southpapers`. Scenario 6: `oldpierreview` with Rui Tanaka and Nova
-Reyes as `author`s and a `manager`; `newpierreview` naming Nova again
+Reyes as `author`s and a `manager`, with no `galleys` on the submission
+(A15) and no `institutions` (A10); `newpierreview` naming Nova again
 with `roles: ['author']` (the account exists, so the role is added);
 `POST scenarios/submission` in `oldpierreview` with Nova as `submitter`
 and one `tasks[]` discussion created by the manager, `participants` the
-manager and Nova, which gives Nova her "Discussion added." row; her
-Tasks panel is read by that row, never by count. Scenario 7: `bayletters`
-and `capeletters` with `acronym` `BL` and `CL` and a `country` each.
+manager and Nova, titled "Pier Discussion", which gives Nova the Tasks
+row the Tasks & discussions spec words (the notification "Discussion
+added."); her Tasks panel is read by that row, never by count.
+Scenario 7: `bayletters` and `capeletters` with `acronym` `BL` and `CL`
+and a `country` each; `POST scenarios/context` gives `admin` the manager
+role in both, without which the boxes of "Installed Plugins" change
+nothing (note q6), and "Google Analytics Plugin" is off on a new journal,
+press and preprint server.
 Scenario 8: `coveletters` with an English name and no language key, so
 English is its primary language and its one form language; Serbian (Latin)
 is `sr_Latn`, which no harness key installs, so the test installs it
@@ -2080,12 +2441,17 @@ Live-probed 2026-09-27, three apps: refused on "Create Journal", on
 "Journal" tab, each with the two messages; the seeded journal's "Edit"
 opened with "Country" blank. The journal's own "Masthead" shows "Country"
 with the Required mark (`PKPMastheadForm` sets `isRequired`).
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `refuse`, `create`; K2,
+`edit`), three apps, two runs: refused the same way on "Create Journal",
+"Edit" and the wizard, and nothing stored.
 Issue report: [pkp-e2e#496](https://github.com/pkp/e2e/issues/496) ([docs/issues/U59-A1-journal-form-country-unmarked-refused.md](../../../../docs/issues/U59-A1-journal-form-country-unmarked-refused.md)).
 
 <a id="fn-f-a2"></a>
 **f-a2** — Note f: the modal closes on the form's success event and
 nothing sends the grid a data-changed event. Live-probed 2026-09-27,
 three apps: note td5; the "Path" column kept the old path the same way.
+Live-probed 2027-01-01 on `stable-3_5_0` (K2, `edit`), three apps, two
+runs: the same, the old title in the "Remove" question included.
 Issue report: [pkp-e2e#497](https://github.com/pkp/e2e/issues/497) ([docs/issues/U59-A2-hosted-journals-list-keeps-old-name-after-edit.md](../../../../docs/issues/U59-A2-hosted-journals-list-keeps-old-name-after-edit.md)).
 
 <a id="fn-f-a3"></a>
@@ -2096,6 +2462,10 @@ set `restful_urls = Off`, under which every journal address is
 `{base}/index.php/{path}/…`. Live-probed 2026-09-27, three apps: the
 prefix read `http://127.0.0.1:8650/` (8750, 8850) while the seeded
 journal's home was `http://127.0.0.1:8650/index.php/publicknowledge/en`.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `form`), three apps, two
+runs: the box showed `http://127.0.0.1:9050/` (9150, 9250), the journal's
+address carried "index.php/", and the shown address opened the journal on
+the test server.
 Issue report: [pkp-e2e#498](https://github.com/pkp/e2e/issues/498) ([docs/issues/U59-A3-path-box-address-without-index-php.md](../../../../docs/issues/U59-A3-path-box-address-without-index-php.md)).
 
 <a id="fn-f-a4"></a>
@@ -2111,6 +2481,10 @@ there a pressed "Forms" box stayed ticked, while the "Enabled" box of
 the "Developed By" block on "Installed Plugins" stayed unticked; both
 requests answered 404 at the old path, and "Add User" opened the
 "Error" window.
+Live-probed 2027-01-01 on `stable-3_5_0`, three apps, two runs: note td7.
+"Restrict Bulk Emails" (K3, `sitebulk`), on a journal ticked under "Bulk
+Emails": 404 at the old path, the stored value unchanged, "Saved" after a
+reload.
 Issue report: [pkp-e2e#499](https://github.com/pkp/e2e/issues/499) ([docs/issues/U59-A4-wizard-saves-fail-after-path-change.md](../../../../docs/issues/U59-A4-wizard-saves-fail-after-path-change.md)).
 
 <a id="fn-f-a5"></a>
@@ -2118,8 +2492,12 @@ Issue report: [pkp-e2e#499](https://github.com/pkp/e2e/issues/499) ([docs/issues
 filled once, at creation, from the `forReaders` / `forAuthors` default
 texts of each app's `locale/<lang>/default.po` with `{$indexUrl}/{$contextPath}`
 links; nothing rewrites them on a path change. OPS stores them too, but
-no page of a preprint server shows them. Live-probed 2026-09-27 on OJS
-and OMP: note td7.
+no page of a preprint server shows them. `submissionChecklist`
+(`default.contextSettings.checklist`) and `beginSubmissionHelp`
+(`default.submission.step.beforeYouBegin`) are filled the same way, with
+`{$submissionGuidelinesUrl}`, in the three apps, and so is
+`emailSignature`, with `{$contextUrl}`. Live-probed 2026-09-27 on OJS and
+OMP: note td7; 2027-01-01 on `stable-3_5_0`, three apps: note q10.
 
 <a id="fn-f-a6"></a>
 **f-a6** — `lib/ui-library/src/components/Form/FormErrors.vue`:
@@ -2132,6 +2510,9 @@ correct 7 errors."), each of five presses left "Journal title" at the top
 of the window and the focus on the link.
 Walked for the issue report on `stable-3_5_0` too, three apps, with the
 same result.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `refuse`), three apps, two
+runs: five presses each left the first refused field at the top; with the
+title and initials filled in, that was "Principal Contact Name".
 Issue report: [pkp-e2e#500](https://github.com/pkp/e2e/issues/500) ([docs/issues/U59-A6-jump-to-next-error-stays-on-first-field.md](../../../../docs/issues/U59-A6-jump-to-next-error-stays-on-first-field.md)).
 
 <a id="fn-f-a7"></a>
@@ -2148,8 +2529,10 @@ about 0.4 s, after the form shows raises the error. Timed 2026-10-02 on
 `shared/playwright/checks/issues/journal-form-quick-close-script-error/walk.js`):
 a "Close" on "Edit" 182–283 ms after the "Path" box showed raised it,
 one 381 ms or later (up to 692 ms) did not. The same walk on
-`stable-3_5_0`, three apps, raised the error and was not timed; the 700 ms
-and the 300 ms read the same there.
+`stable-3_5_0`, three apps, raised the error. Timed there on 2027-01-01
+(K2, `edit`), three apps, 48 closes in each of two runs, on "Edit" and on
+"Create Journal": a "Close" up to 0.32 s after the form showed raised it,
+one 0.37 s or later never did.
 The field is shared by the three apps' forms. Test runs 2026-09-28,
 traced (OJS two serial runs; OMP and OPS one serial and one solo run
 each; all green), read from the traces' page errors: "TypeError: Cannot
@@ -2179,6 +2562,7 @@ feeds spec's note td12, the Search engine metadata spec's note q8) and on
 2026-09-28 on the LOCKSS and CLOCKSS pages (the Archiving & preservation
 spec's note k) and on a book's pages (OMP). Live-probed 2026-09-29, three
 apps, two runs each: note td8.
+Live-probed 2027-01-01 on `stable-3_5_0`, three apps, two runs: note td8.
 Issue report: [pkp-e2e#502](https://github.com/pkp/e2e/issues/502) ([docs/issues/U59-A8-login-from-journal-not-public-forgets-page.md](../../../../docs/issues/U59-A8-login-from-journal-not-public-forgets-page.md)).
 
 <a id="fn-f-a9"></a>
@@ -2188,23 +2572,30 @@ requests at the same context, so the gate of note f-a8 sends each back
 to `login`; "Forgot your password?" (`login/lostPassword`) passes because
 the `login` page is exempt. Live-probed 2026-09-29, three apps, two runs
 each: note td8.
+Live-probed 2027-01-01 on `stable-3_5_0`, three apps, two runs: note q11.
 
 <a id="fn-f-a10"></a>
 **f-a10** — `PKPContextService::delete()` deletes the context's user
 groups and genres before its institutions; on OMP and OPS the
 institutions' delete fails (the Institutions spec's note f-a8 traces
 it), so the request dies after the roles are gone and before the context
-is. First seen 2026-09-28 (the Institutions spec's A8). Live-probed
+is. The contributors go with the roles, by cascade
+(`authors.user_group_id`). First seen 2026-09-28 (the Institutions spec's A8). Live-probed
 2026-09-29, three apps, two runs each: note td10. Walked for the issue
 report on `stable-3_5_0`, OMP and OPS: the same failure, "OK" and "Cancel"
 staying greyed until the page was reloaded.
+Live-probed 2027-01-01 on `stable-3_5_0`, OMP and OPS, two runs: note q5.
+After the failed removal, signed out, 500 answered
+`GET {press}/catalog/book/{id}` and `{press}/catalog/download/…` (OMP) and
+`{server}/preprint/download/…` (OPS); the page with the PDF viewer opened
+and its script failed with "ResponseException", the file not coming.
 Issue report: [pkp-e2e#1](https://github.com/pkp/e2e/issues/1) ([docs/issues/U66-A3-A8-omp-ops-institution-delete-fails.md](../../../../docs/issues/U66-A3-A8-omp-ops-institution-delete-fails.md)).
 
 <a id="fn-f-a11"></a>
 **f-a11** — `PKPContextService::validate()` refuses the path with
 `admin.contexts.form.pathRequired` when `$props['urlPath'] == '0'`, a
-loose comparison: PHP holds "00", and by the code also "000" and "0e5",
-equal to "0" as numbers, and each passes the path's pattern (note d).
+loose comparison: PHP holds "00", "000" and "0e5" equal to "0" as
+numbers, and each passes the path's pattern (note d).
 The check came with pkp/pkp-lib@118d293e75 (2021-01-28), which stops
 the path "0" that breaks the router. Walked 2026-10-02 on `main`, OJS
 and OPS, for the OPS1 issue report (the `reach` mode of
@@ -2212,10 +2603,13 @@ and OPS, for the OPS1 issue report (the `reach` mode of
 "Create Journal" with "00" in "Path" was refused, OJS showing "A path
 is required." and OPS "##admin.contexts.form.pathRequired##" under
 "Path"; with "Path" left empty the browser refused the save with "This
-field is required." and sent nothing. OMP was read in the code only:
-the check is lib/pkp's, and OMP defines the key with OJS's sentence.
+field is required." and sent nothing.
 Walked again 2026-10-20 for this entry's own report, on `stable-3_5_0`
 too, three apps: every app refused the zeros with 400.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `refuse`, `create`), three
+apps, two runs: "0", "00" and "000" on "Create Journal", "Edit" and the
+wizard, and "0e5" on "Create Journal", drew "A path is required." on OJS
+and OMP and the raw code on OPS, and nothing was stored.
 Issue report: [pkp-e2e#1057](https://github.com/pkp/e2e/issues/1057) ([docs/issues/U59-A11-journal-path-zeros-refused-as-empty.md](../../../../docs/issues/U59-A11-journal-path-zeros-refused-as-empty.md)).
 
 <a id="fn-f-a12"></a>
@@ -2253,6 +2647,13 @@ without `name` 200 and "Untitled"; without `contactName` and
 schema's `required` list (note d); live-probed 2026-10-30, the three
 apps: an add with `acronym` `{"en": ""}` and the other required fields
 empty was refused with errors on those fields and none on `acronym`.
+Live-probed 2027-01-01 on `stable-3_5_0` (K1, `api`), three apps, two
+runs: the same, the failing "Submit" included
+(`POST {path}/api/v1/submissions/{id}/submit`, 500), and after the manager
+had saved a principal contact a new submission went through with its
+emails. An add that left out `country` was stored with none (A1's state),
+one that left out `acronym` with no initials, and one that left out both
+language fields with the site's languages, each answering 200.
 Issue report: [pkp-e2e#1118](https://github.com/pkp/e2e/issues/1118) ([docs/issues/U59-A12-api-journal-add-without-required-fields.md](../../../../docs/issues/U59-A12-api-journal-add-without-required-fields.md)).
 
 <a id="fn-f-a13"></a>
@@ -2291,11 +2692,17 @@ CI sightings: the same cell read "Production editor" on OMP
 (2026-11-19, run 44479869721) and on OJS (2026-12-08, run
 48163555265), both green on the retry. No request failed and no page
 error was seen.
+Not met on 2027-01-01 on `stable-3_5_0`: none of the 168 scratch contexts
+of K1's runs, nor of the 201 others on the three installs where `admin`
+holds a role, had it in another role than the manager's. The unordered
+read is in this version's `PKPContextService::add()`.
 
 <a id="fn-f-a14"></a>
 **f-a14** — `FormComponent::getConfig()` sets a form's `primaryLocale`,
 and the first of its `visibleLocales`, from `Locale::getPrimaryLocale()`:
-the request's journal's, or the site's when the request has none.
+the request's journal's, or the site's when the request has none. The
+language the page is read in is the second of its `visibleLocales`, which
+is why a page read in French shows the French boxes.
 `AdminHandler::wizard()` and `ContextGridHandler::editContext()` run at
 the site's address, so `PKPContextForm` and `PKPSearchIndexingForm` get
 the journal's form languages with the site's primary one. `Form.vue`
@@ -2325,6 +2732,11 @@ Live-probed 2026-12-28 on `stable-3_5_0` (the Search engine metadata
 spec's note q30), on a French-primary context: with French alone under
 "Forms", "Search Indexing" showed no box, and "Save" said "Saved" and
 changed nothing stored.
+Live-probed 2027-01-01 on `stable-3_5_0`, three apps, two runs: note q7.
+The French title is asked for by the server:
+`ValidatorFactory::required()` refuses a required field sent empty in the
+journal's primary language, and `acronym` is not in the schema's
+`required` list (note d).
 Issue report: [pkp-e2e#1244](https://github.com/pkp/e2e/issues/1244) ([docs/issues/pkp-lib-12537-wizard-forms-site-primary-language.md](../../../../docs/issues/pkp-lib-12537-wizard-forms-site-primary-language.md)).
 
 <a id="fn-f-a15"></a>
@@ -2339,8 +2751,8 @@ journal through its submissions to `submission_files` meets that
 reference and fails; `afterDeleteContext`, which deletes the submissions,
 runs only afterwards. Nothing rolls back what went before. The roles take
 with them, by cascade, the contributors (`authors.user_group_id`) and the
-stage assignments. By the code any galley with a file does it, its
-article published or not. OPS's `OPSMigration.php` declares the same
+stage assignments. Any galley with a file does it, its article published
+or not. OPS's `OPSMigration.php` declares the same
 reference to be emptied when the file goes, and OMP's tables hold no such
 one.
 Live-probed 2026-12-28 on `stable-3_5_0`, PostgreSQL
@@ -2352,9 +2764,64 @@ the window stayed with its two buttons greyed, a spinner and no message;
 after a reload the journal was listed and its home page opened; its 18
 user groups were 0; the article stood at the site-wide harvesting address
 twice, live and deleted. With no galley the journal was removed, and so
-were a press and a preprint server whose item had a file. The
-contributors, menus and files are read from the code. MySQL and MariaDB
-were not tried.
+were a press and a preprint server whose item had a file. MySQL and
+MariaDB were not tried.
+Live-probed 2027-01-01 on `stable-3_5_0`, OJS, two runs: note q4. The same
+500, on a published and on an unpublished article's PDF galley; the
+contributors, menus and files were gone.
+
+<a id="fn-f-a16"></a>
+**f-a16** — The `path` column of `journals`, `presses` and `servers` holds
+32 characters (`string('path', 32)` in each app's install migration:
+`JournalsMigration.php`, `PressMigration.php`, `ServersMigration.php`),
+while `schemas/context.json` checks the path's pattern and not its length,
+so a longer one reaches the database and the request fails there.
+Live-probed 2027-01-01 on `stable-3_5_0`, PostgreSQL (K1, `refuse`,
+`create`, `longpath`), three apps, two runs: 33 characters answered 500 on
+`POST index/api/v1/contexts` ("Create Journal") and on
+`POST {path}/api/v1/contexts/{id}` ("Edit" and the wizard), with nothing
+stored; 32 were saved in all three places. MySQL and MariaDB were not
+tried.
+
+<a id="fn-f-a17"></a>
+**f-a17** — The router keeps "index" for the site
+(`Application::SITE_CONTEXT_PATH`), and `PKPContextService::validate()`
+has no check for it. Live-probed 2027-01-01 on `stable-3_5_0` (K1, `own`),
+three apps, two runs, on a private copy of the install with other journals
+enabled: "Create Journal" saved the path "index", the wizard it landed on
+showed each alert four times, and the journal's address opened the site's
+home page. The refusal of every later save ("You can not edit this journal
+from the site-wide API.", on OMP the raw code
+`##api.contexts.403.requiresContext##`), the endless redirect on a site
+with no other enabled journal and the removal are from the walk for the
+issue report, 2026-12-29, on `stable-3_5_0` too, three apps, at the
+commits above.
+Issue report: [pkp-e2e#1332](https://github.com/pkp/e2e/issues/1332) ([docs/issues/pkp-lib-10241-journal-path-index-shadowed-by-site.md](../../../../docs/issues/pkp-lib-10241-journal-path-index-shadowed-by-site.md)).
+
+<a id="fn-f-a18"></a>
+**f-a18** — With no journal enabled, `PKPHandler::getTargetContext()`
+returns none, and `IndexHandler::index()` then redirects to the journal of
+`$site->getRedirect()` whatever its `enabled` holds; a signed-out request
+there goes on to its Login page (note f-a8). `PKPSiteConfigForm` adds the
+"Journal redirect" field only while a journal is enabled. Live-probed
+2027-01-01 on `stable-3_5_0` (K3, `sitecount`), three apps, two runs, on a
+private copy of the install, from four forms of the site's address: signed
+out, `{path}/login`; as a Reader and as a Journal Manager, neither with a
+role in it, the chosen journal's home page; as the Site Administrator,
+`index/en/admin/contexts`. Site Settings showed "Site Name", "Minimum
+password length (characters)" and "Reviewer statistics" and no redirect
+field.
+
+<a id="fn-f-a19"></a>
+**f-a19** — `PKPContextQueryBuilder::getManySummary()`, which both lists
+read, joins the journal's name in its `primary_locale` alone, while
+"Create Journal" requires the name in the site's primary language (note
+d). Live-probed 2027-01-01 on `stable-3_5_0` (K1, `noname`), three apps,
+two runs: a journal made with French as "Primary locale" and an English
+title and initials alone had an empty entry in the switcher and an
+unlabelled box under "Bulk Emails"; Hosted Journals, the site's home page
+and the journal's own pages, read in English and in French, showed the
+English name; the title box on its "Masthead" was empty.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — `PKPContextService::validate()` adds
@@ -2364,6 +2831,8 @@ do not, and a missing key prints as `##key##`. Live-probed 2026-09-27: on
 "Create Journal" and on "Edit", OPS showed
 "##admin.contexts.form.pathRequired##" under "Path", OJS and OMP "A path
 is required."
+Live-probed 2027-01-01 on `stable-3_5_0`, three apps, two runs: note
+f-a11.
 Issue report: [pkp-e2e#503](https://github.com/pkp/e2e/issues/503) ([docs/issues/U59-OPS1-preprint-server-path-zero-raw-code.md](../../../../docs/issues/U59-OPS1-preprint-server-path-zero-raw-code.md)).
 
 ## Reference — entry points & surfaces
