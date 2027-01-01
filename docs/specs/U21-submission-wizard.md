@@ -40,8 +40,8 @@ gets the Login page.
 | Action | Who may — and when |
 |--------|--------------------|
 | **Open the Make a Submission start screen** | • any signed-in user, whatever their roles. The screen itself then decides whether they may proceed (Rule 3) <sup>c</sup> |
-| **Start a submission** (press "Begin Submission") | • Author: with their existing role<br>• Journal Manager: with their existing role. On a journal or press only while an author-role group allows self-registration (Rule 3) [A25](#a25); a Preprint Server Manager either way<br>• {OJS OMP} an Editor with no other role: with that role, whatever the author roles allow<br>• {OJS OMP} a Production Editor with no other role: with that role, only while an author-role group allows self-registration (Rule 3) [A25](#a25)<br>• a user whose only role is another author role ("Translator"; on a press also "Volume editor" or "Chapter Author"): with that role; "Chapter Author" only while an author-role group allows self-registration (Rule 3) [A25](#a25)<br>• an Editor who is also an Author: under the role they pick in "Submit As" (Rule 4a). On a preprint server a Preprint Server Manager who is also an Author picks the same way [OPS1](#ops1)<br>• a Section Editor, a Guest Editor {OJS} or a Funding Coordinator {OJS OMP} who is also an Author: only as Author. "Submit As" also offers their other role, but "Begin Submission" refuses it ⚠ [A14](#a14). A user who is both Section Editor and Funding Coordinator, with no manager or author role, cannot start a submission (Rule 4a). On a preprint server a Moderator who is also an Author is not offered the Moderator role and submits as Author<br>• a Section Editor, a Guest Editor {OJS} or a Funding Coordinator {OJS OMP} with no other role: admitted, but silently enrolled in an author-role group (Rule 3a), and their submission is made under that new role instead of their own ⚠ [A9](#a9). The same happens on a journal or press to a Site Administrator with no manager or author role there. On a preprint server such a Site Administrator, and a Moderator with no other role, are enrolled on merely opening the start screen [OPS2](#ops2)<br>• any other signed-in user: admitted while an author-role group allows self-registration (Rule 3), and enrolled on "Begin Submission" in an author-role group, not always "Author" (Rule 3a) [A23](#a23). Otherwise they get the "Not Allowed" page. On a preprint server the enrolment happens on merely opening the start screen, so that page shows only on their first visit ⚠ [OPS2](#ops2) <sup>c</sup> |
-| **Open a draft's wizard** (fill, autosave, change settings, save for later, submit) | • the submitting author: their own draft. On a press, a submission made in the "Chapter Author" role opens, but of what they enter only the "Cover Note to Editor" is saved (Rule 9b) [OMP4](#omp4)<br>• Journal Manager; Editor and Production Editor {OJS OMP}; Site Administrator: any draft in the journal<br>• assigned Section Editor: drafts a Journal Manager has assigned them to as a participant, through the Participants panel on the draft's workflow screen (see *Stage participants*) <sup>f</sup> |
+| **Start a submission** (press "Begin Submission") | • Author: with their existing role<br>• Journal Manager: with their existing role. On a journal or press only while an author-role group allows self-registration (Rule 3) [A25](#a25); a Preprint Server Manager either way<br>• {OJS OMP} an Editor with no other role: with that role, whatever the author roles allow<br>• {OJS OMP} a Production Editor with no other role: with that role, only while an author-role group allows self-registration (Rule 3) [A25](#a25); the submission cannot then be sent (Rule 9b) [A43](#a43)<br>• a user whose only role is another author role ("Translator"; on a press also "Volume editor" or "Chapter Author"): with that role; "Chapter Author" only while an author-role group allows self-registration (Rule 3) [A25](#a25)<br>• an Editor who is also an Author: under the role they pick in "Submit As" (Rule 4a). On a preprint server a Preprint Server Manager who is also an Author picks the same way [OPS1](#ops1)<br>• a Section Editor, a Guest Editor {OJS} or a Funding Coordinator {OJS OMP} who is also an Author: only as Author. "Submit As" also offers their other role, but "Begin Submission" refuses it ⚠ [A14](#a14). A user who is both Section Editor and Funding Coordinator, with no manager or author role, cannot start a submission (Rule 4a). On a preprint server a Moderator who is also an Author is not offered the Moderator role and submits as Author<br>• a Section Editor, a Guest Editor {OJS} or a Funding Coordinator {OJS OMP} with no other role: admitted, but silently enrolled in an author-role group (Rule 3a), and their submission is made under that new role instead of their own ⚠ [A9](#a9). The same happens on a journal or press to a Site Administrator with no manager or author role there. On a preprint server such a Site Administrator, and a Moderator with no other role, are enrolled on merely opening the start screen [OPS2](#ops2)<br>• any other signed-in user: admitted while an author-role group allows self-registration (Rule 3), and enrolled on "Begin Submission" in an author-role group, not always "Author" (Rule 3a) [A23](#a23). Otherwise they get the "Not Allowed" page. On a preprint server the enrolment happens on merely opening the start screen, so that page shows only on their first visit ⚠ [OPS2](#ops2) <sup>c</sup> |
+| **Open a draft's wizard** (fill, autosave, change settings, save for later, submit) | • the submitting author: their own draft. On a press, a submission made in the "Chapter Author" role opens, but of what they enter only the "Cover Note to Editor" is saved (Rule 9b) [OMP4](#omp4). On a journal or press, one made in the "Production editor" role opens and keeps what is typed, but the types of its files cannot be set (Rule 9b) [A43](#a43). One made in an author role created with no stage ticked does not open (Rule 5c) [A44](#a44)<br>• Journal Manager; Editor and Production Editor {OJS OMP}; Site Administrator: any draft in the journal<br>• assigned Section Editor: drafts a Journal Manager has assigned them to as a participant, through the Participants panel on the draft's workflow screen (see *Stage participants*) <sup>f</sup> |
 | **Cancel a draft** (the footer "Cancel" control, Rule 16) | • the submitting author; Journal Manager; Editor and Production Editor {OJS OMP}; Site Administrator. Only they are shown the control. Behind the scenes the deletion is refused for anyone else; that is a safeguard, not a testable step, because no other role has a control to press. On a preprint server the author's own cancel is refused too ⚠ [OPS3](#ops3) <sup>o</sup> |
 | **See the Saved for Later / Submission complete / Submission cancelled screens** | • whoever may open the underlying submission. The cancelled screen names no submission and shows for anyone signed in <sup>n</sup> |
 | **Reach the wizard from the reader site** ("Make a Submission" block, {OJS OMP}) | • any visitor, once a Journal Manager has enabled the block (Rule 1). It links to the journal's submissions information page, which in turn leads to the wizard <sup>a</sup> |
@@ -127,19 +127,28 @@ itself enforces before submission is Rule 13.
     "Translator" and "Volume editor" on a press), and the submission is
     made in it. No rule decides which one. On PostgreSQL (other databases
     untested):
-    - While the Author role has never been edited, it is "Author".
+    - While the Author role has never been edited and no author role has
+      been created (Rule 5c), it is "Author".
     - Once a Journal Manager has saved a change to the Author role
       (Settings › Users & Roles › "Roles", "Edit", "OK"), even one saved
       back in a second "Edit", it can be another author role:
       "Translator" on a journal; "Chapter Author", "Volume editor" or
-      "Translator" on a press. In most journals and presses tried the
-      same steps still gave "Author" ⚠ [A23](#a23). A submission made as
-      "Chapter Author" cannot be completed (Rule 9b) [OMP4](#omp4).
+      "Translator" on a press; the created one on a preprint server that
+      has one. In most journals, presses and preprint servers tried the
+      same steps still gave "Author" ⚠ [A23](#a23).
+    - Once an author role has been created, it can be that role even if
+      the Author role was never edited. That is rarer: it was met on one
+      journal and one preprint server, and on no press [A23](#a23).
 
-    A preprint server has one author-role group, "Author". Merely
-    opening the start screen enrolls in it every user who holds no
-    manager or author role there, a Moderator and a Site Administrator
-    included, self-registration or not ⚠ [OPS2](#ops2).
+    A submission made as "Chapter Author" cannot be completed (Rule 9b)
+    [OMP4](#omp4), nor can one made in a created role with no stage
+    ticked (Rule 5c) [A44](#a44).
+
+    A preprint server as installed has one author-role group, "Author".
+    Merely opening the start screen enrolls in it, or in a created one as
+    above, every user who holds no manager or author role there, a
+    Moderator and a Site Administrator included, self-registration or not
+    ⚠ [OPS2](#ops2).
     <sup>c</sup>
 4. **The start form.** The screen is headed "Make a Submission" and carries
    the start form (fields above), ending in the primary button
@@ -163,6 +172,10 @@ itself enforces before submission is Rule 13.
       gets no choice and submits as Author. A preprint server's manager role has it: a Preprint
       Server Manager who is also an Author is offered "Author" and
       "Preprint Server manager" [OPS1](#ops1).
+    - An author role a manager created is offered on a journal or press
+      only with "Submission" ticked for it. A preprint server offers it
+      whatever is ticked, and with no stage ticked it leads only to an
+      "Error" page (Rule 5c) [A44](#a44).
     - "Section editor" ("Series editor" on a press), "Guest editor"
       {OJS} and "Funding coordinator" {OJS OMP} are offered beside
       "Author", and "Section editor" beside "Journal editor" too, but
@@ -234,6 +247,20 @@ itself enforces before submission is Rule 13.
     - Pressed again once the import is over, the button opens the wizard
       on a further draft.
     <sup>[fn-a32](#fn-a32)</sup>
+5c. **"Begin Submission" in a created author role.** A Journal Manager can
+    create further roles with the "Author" permission level
+    ([Roles configuration](U54-roles-configuration.md)). What "Begin
+    Submission" does for a submission made in one depends on the stages
+    ticked for the role:
+    - *No stage*: it ends on a page headed "Error", "The current role does
+      not have access to this operation.". A draft without a title is left
+      on My Submissions, and its "Complete submission" ends on the same
+      page ⚠ [A44](#a44).
+    - *A later stage only, such as "Production"* {OJS OMP}: the wizard
+      opens, but the title typed on the start form is lost [A44](#a44).
+    - *"Submission"* ("Production" on a preprint server): the wizard opens
+      as it does for an Author.
+    <sup>[fn-a44](#fn-a44)</sup>
 6. **A draft persists until submitted or cancelled.** The draft appears on
    the author's My Submissions list as an incomplete submission, with
    "Complete submission" in its row (see *My Submissions*). On a preprint
@@ -457,6 +484,15 @@ itself enforces before submission is Rule 13.
     the wizard hangs as in Rule 9c and the change is lost, although
     nothing the author typed is wrong ⚠ [A19](#a19).
     <sup>[fn-a19](#fn-a19)</sup>
+
+    On a submission made in the "Production editor" role {OJS OMP} every
+    step's save goes through, but a file's type and its removal are
+    refused. The file uploads. Pressing "Article Text" ("Book Manuscript"
+    on a press) under "What kind of file is this?" then changes nothing
+    and shows no message, and "Remove", then "Yes", leaves the window open
+    and the file in place. "Review" goes on asking for an "Article Text"
+    ("Book Manuscript") file, and "Submit" stays disabled ⚠ [A43](#a43).
+    The wizard does not hang. <sup>[fn-a43](#fn-a43)</sup>
 9c. **After a refused save.** Whatever field was refused, the wizard
     hangs ⚠ [A19](#a19), unless another change is waiting to be sent (the
     end of this rule):
@@ -1548,6 +1584,7 @@ Left out of the scenarios above, by reason:
   - scenario 11's automatic assignment on a journal, press or server other than the install's first, its configured editor assigned and emailed and no needs-an-editor alert (A8; the guard its issue report names) [report 2026-10-01]
   - the wizard's heading outline in order on a press's "Details" and a preprint server's "Upload Files", each list's heading one level below its section's {OMP} {OPS} (A31; the guard its issue report names) [report 2026-12-09]
   - an author's plain language summary over the section's word limit saved on "Details" and reported on "Review", with "Submit" disabled until it is shortened (A16; the guard its issue report names) [report 2026-10-01]
+  - a Production Editor with no other role, and a Journal Manager who stays one, each sending a submission of their own {OJS OMP} (A43; the guard its issue report names; it waits for the fix) [report 2027-01-01]
 - **Rarely met**:
   - a save on which the application itself fails: "Reconnecting" in the footer, the change resent and saved (Rule 9a)
   - a lost connection ("Reconnecting", the disabled "Save for Later" and "Submit", the retry, the "Unsaved Changes" dialog; Rule 9a): a dropped connection is an accident, not a state an author meets in an ordinary week of submitting
@@ -1583,7 +1620,7 @@ Left out of the scenarios above, by reason:
   - A19 (the wizard hung on "Saving" after any save the server refuses, or that a web server in front of a busy or restarting application answers, "Disconnected" after such a "Save for Later", the refused value dropped when another box waits, and the reload's "Unsaved Changes")
   - A21 (the order of the "Submit As" roles, and so the role preselected, before and after a role is saved)
   - A22 (the start screen's "Title" box at phone width)
-  - A23 (a user with no submitting role starting a submission after the Author role was edited, and "OK" with nothing changed leaving "Author" in place)
+  - A23 (a user with no submitting role starting a submission after the Author role was edited or another author role created, and "OK" with nothing changed leaving "Author" in place; Rule 3a)
   - A24 (a reload, or a bookmark taken from the address bar, opening a saved draft on "Upload Files", and "Save for Later" pressed there)
   - A25 (a Journal Manager, a Production Editor or a press's Chapter Author with no other role opening "Make a Submission" with self-registration off on every author-role group, and a start form a manager loaded earlier)
   - A26 (a draft's submission date, read in the statistics reports before and after "Submit")
@@ -1602,8 +1639,10 @@ Left out of the scenarios above, by reason:
   - A40 (the words of "Save for Later" in the page's level-1 heading; Rule 7a)
   - A41 ("Show all steps" under the current step's name at phone width; Rule 8a)
   - A42 ("Word Count" at 0 under an abstract saved earlier, on a slow computer {OJS OPS}; Rule 7, *Details*; scenario 12 reads the count after typing)
+  - A43 (the type and the removal of a file on a submission a Production Editor started {OJS OMP}; Rule 9b; scenario 9 starts one and adds no file)
+  - A44 ("Begin Submission" in a created author role with no stage, or only a later one, ticked; Rule 5c)
   - OMP2 (a second copy address on a press)
-  - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang; with it, a Production Editor with no other role submitting, and a Journal Manager submitting and staying a manager {OJS OMP})
+  - OMP4 (a submission made as "Chapter Author" on a press, its refused saves and the hang; Rule 9b)
   - OMP5 (the picked series missing from "Review"'s "For the Editors" panel; Rule 12)
   - OPS2 (a Moderator, or a Site Administrator, with no manager or author role opening the start screen on a preprint server)
   - OPS4 (a manager reading another author's completion screen)
@@ -1640,7 +1679,7 @@ Left out of the scenarios above, by reason:
 ## Findings register
 
 Verdicts are the author's judgment (claude, 2026-08-25; additions
-2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22, 2026-12-23, 2026-12-24 and 2026-12-29), unreviewed unless an entry notes otherwise; the team settles
+2026-08-26, 2026-09-07, 2026-09-28, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-19, 2026-10-21, 2026-11-13, 2026-11-23, 2026-11-27, 2026-12-09, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-29 and 2027-01-01), unreviewed unless an entry notes otherwise; the team settles
 them on spec review. The summary is sorted 🐞 → ❓ → ✅ and the entries below
 are the source; badges, Impact and Basis:
 [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1659,7 +1698,7 @@ are the source; badges, Impact and Basis:
 | [A19](#a19) | After the server refuses one save, the submission wizard hangs on "Saving" and the author cannot submit | 🐞 | medium · crash: script | issues (claude), 2026-12-25 — re-verified |
 | [A21](#a21) | "Submit As" can preselect another role for an editor who is also an author once their editorial role is saved | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A22](#a22) | On a phone, "Make a Submission" squeezes the "Title" box to nothing, so no submission can be started | 🐞 | medium | issues (claude), 2026-10-15 — re-verified |
-| [A23](#a23) | Once a manager edits the Author role, a user with no role who starts a submission can be made "Translator" on a journal, "Chapter Author" or "Volume editor" on a press | 🐞 | minor | — |
+| [A23](#a23) | Once a manager edits the Author role or creates another author role, a user with no role who starts a submission can be given a role other than "Author" | 🐞 | minor | — |
 | [A24](#a24) | Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached | 🐞 | low | issues (claude), 2026-11-16 — re-verified |
 | [A25](#a25) | A journal or press manager is turned away from "Make a Submission" once no author role allows self-registration | 🐞 | medium | issues (claude), 2026-11-23 — re-verified |
 | [A27](#a27) | After signing in again in another tab, the submission wizard keeps resending a refused save behind "An unexpected error" | 🐞 | low | issues (claude), 2026-12-01 — re-verified |
@@ -1676,6 +1715,8 @@ are the source; badges, Impact and Basis:
 | [A40](#a40) | A screen reader reads the button "Save for Later" into the title of every wizard step | 🐞 | minor | — |
 | [A41](#a41) | On a phone, the wizard's "Show all steps" button is hidden under the current step's name | 🐞 | minor | — |
 | [A42](#a42) | On a slow computer, "Details" shows "Word Count: 0" under an abstract saved earlier until its text is changed | 🐞 | minor | — |
+| [A43](#a43) | A Production editor who starts a submission can't set the type of its file, so can't submit it | 🐞 | medium | issues (claude), 2026-12-28 — re-verified |
+| [A44](#a44) | "Begin Submission" in an author role created with no stage ticked ends on an "Error" page and leaves a draft that cannot be opened | 🐞 | minor | — |
 | [OMP2](#omp2) | A press refuses the comma-separated "Notify Anyone" list its own help text asks for | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP4](#omp4) | On a press, a submission made as "Chapter Author" cannot be completed: its title, files and contributors are refused and the wizard hangs | 🐞 | medium · crash: script | issues (claude), 2026-12-28 — re-verified |
 | [OPS3](#ops3) | A preprint author cannot delete their own draft: the wizard's "Cancel" does nothing and My Submissions refuses it | 🐞 | medium | issues (claude), 2026-10-04 — re-verified |
@@ -2066,27 +2107,33 @@ the screen opens, so they get the side menu and the empty box too.
 Basis: probe, 2026-10-15. <sup>[fn-a22](#fn-a22)</sup>
 
 <a id="a23"></a>
-**A23 — Once a manager edits the Author role, a user with no role who starts a submission can be made "Translator" on a journal, "Chapter Author" or "Volume editor" on a press** · 🐞 · minor.
-A user with no submitting role who presses "Begin Submission" should
-become an author of the journal, and on a journal or press whose Author
-role has never been edited they become "Author" (Rule 3a). Once a
+**A23 — Once a manager edits the Author role or creates another author role, a user with no role who starts a submission can be given a role other than "Author"** · 🐞 · minor.
+A user with no submitting role who starts a submission should become
+"Author", as they do while that role has never been edited and no other
+author role has been created (Rule 3a). Once a
 Journal Manager has saved a change to the Author role, even ticking
 "Consider role in masthead list", "OK", then unticking it, "OK", the
 same press of "Begin Submission" can make them "Translator" on a
 journal, a role the journal does not open to self-registration, and
-"Chapter Author", "Volume editor" or "Translator" on a press. In most
-journals and presses tried the same steps still gave "Author". Pressing
+"Chapter Author", "Volume editor" or "Translator" on a press. On a
+preprint server where a manager has created a second author role, opening
+"Make a Submission" can give them that one. In most journals, presses and
+servers tried the same steps still gave "Author". Pressing
 "OK" in the role's "Edit" window without changing anything does not do
-it. Nothing on screen tells the user; the new role shows in the user's
+it. A created author role can also be given though "Author" was never
+edited: on one journal every user who started a submission after its
+creation got it, and on one preprint server one did; no press showed it.
+Nothing on screen tells the user; the new role shows in the user's
 row on Settings › Users & Roles › "Users".
 The submission goes ahead under the new role, except under "Chapter
-Author", where it cannot be completed [OMP4](#omp4).
+Author" [OMP4](#omp4) and a created role with no stage ticked
+[A44](#a44), where it cannot be completed.
 As with [A21](#a21), no app decides the order: the user gets whichever
 author-role group the database returns first (PostgreSQL, the only
-database tried). A preprint server has a single author-role group, so it
-is not affected.
-Basis: probe, 2026-10-19, 2026-11-23 and 2026-12-24. <sup>[fn-a23](#fn-a23)</sup>
-Report: paused — before it goes out a refresh is owed: the fold of 2026-12-24 (two runs, four new contexts each) saw the role change in 1 of 8 presses ("Volume editor") and in none of 8 journals after the same saves, so "is made" is "can be made", and the saved role had moved to the end of the table every time, so the storage order alone does not decide; written 2026-10-21, held until a related item is settled before it is published (2026-10-21)
+database tried). A preprint server as installed has a single author-role
+group, so nothing changes there until a second is created.
+Basis: probe, 2026-10-19, 2026-11-23, 2026-12-24 and 2027-01-01. <sup>[fn-a23](#fn-a23)</sup>
+Report: paused — before it goes out a refresh is owed: the fold of 2026-12-24 (two runs, four new contexts each) saw the role change in 1 of 8 presses ("Volume editor") and in none of 8 journals after the same saves, so "is made" is "can be made", and the saved role had moved to the end of the table every time, so the storage order alone does not decide; written 2026-10-21, held until a related item is settled before it is published (2026-10-21); the fold of 2027-01-01 adds to what it owes: a preprint server with a second author role is reached too (the created role given on 9 of 23 servers after "Author" was saved), and a created role can be given before any save of "Author" (one journal; one of 132 servers)
 
 <a id="a24"></a>
 **A24 — Submission wizard: a reload opens a draft on its first step with the later steps locked, and "Save for Later" there forgets the step reached** · 🐞 · low.
@@ -2391,6 +2438,45 @@ Abstract" page has stayed at 0 too
 ([→ Publication metadata](U40-publication-metadata.md), Rule 5 there).
 Basis: probe, 2026-12-29. <sup>[fn-a42](#fn-a42)</sup>
 
+<a id="a43"></a>
+**A43 — A Production editor who starts a submission can't set the type of its file, so can't submit it** · 🐞 · medium.
+On a journal or press a Production Editor can start a submission and add
+a file, but the wizard then accepts no answer to "What kind of file is
+this?". Pressing "Article Text" ("Book Manuscript" on a press) does
+nothing and shows no message. "Review" goes on asking for an "Article
+Text" ("Book Manuscript") file and keeps "Submit" disabled, so the
+submission can't be sent.
+
+An Editor can submit, until they are given the "Production editor" role
+as well: then they are stopped the same way. A Production Editor who is
+also a Copyeditor can't even add the file.
+
+It happens as long as the role has only the stages it is installed with,
+Copyediting and Production. The user can tick "Author" on Profile ›
+"Roles", save and start a new submission, which goes through; nothing on
+screen says so, and the first one stays stuck. The same cause stops a
+press's "Chapter Author" ([OMP4](#omp4)) and an author role created
+without the Submission stage ([A44](#a44)).
+Basis: probe, 2026-12-28 and 2027-01-01. <sup>[fn-a43](#fn-a43)</sup>
+Report: refresh owed — the fold of 2027-01-01 (two runs per app) found a third role the cause reaches, an "Author"-level role a manager creates: with no stage ticked, "Begin Submission" ends on the access-denied page and leaves an untitled draft (OJS, OMP, OPS); with only "Production" ticked the wizard opens and the start form's title is refused (OJS, OMP). The Reach's "A preprint server has no such group" is true only as installed, the Who names no such user, and the proposed condition in `PKPSubmissionController::add()` is skipped on OPS. An observation, no class or method changed (2027-01-01)
+
+<a id="a44"></a>
+**A44 — "Begin Submission" in an author role created with no stage ticked ends on an "Error" page and leaves a draft that cannot be opened** · 🐞 · minor.
+A Journal Manager can create a role with the "Author" permission level
+and tick no stage for it. A user may hold that role, may pick it in
+"Submit As" on a preprint server, or may be given it on starting a
+submission ([A23](#a23)). "Begin Submission" in it should open the wizard,
+or be refused before anything is made. Instead it ends on a page headed
+"Error", "The current role does not have access to this operation.", and
+leaves a draft without a title. "Complete submission" for that draft on My
+Submissions ends on the same page.
+
+With only "Production" ticked {OJS OMP} the wizard opens, but without the
+title typed on the start form. A user stopped this way can tick "Author"
+on Profile › "Roles" and start a new submission as "Author". The cause is
+the one behind [A43](#a43).
+Basis: probe, 2027-01-01. <sup>[fn-a44](#fn-a44)</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2441,7 +2527,8 @@ their own profile and starting a new one works.
 Two users can end up in that role: a user with no submitting role, by
 chance, once a manager has edited the Author role ([A23](#a23)), and a user
 whose only author-role group on the press is "Chapter Author". A press's
-"Author" and "Translator" are not affected.
+"Author" and "Translator" are not affected. The cause is the one behind
+[A43](#a43).
 Basis: probe, 2026-10-19, 2026-12-24 and 2026-12-28. <sup>[fn-omp4](#fn-omp4)</sup>
 
 <a id="omp5"></a>
@@ -2482,7 +2569,8 @@ On a journal or press, a roleless signed-in user is enrolled in an
 author-role group (Rule 3a) only when their submission is created, and
 opening the start screen changes nobody's roles. On a preprint server a
 user who holds no manager or author role there (a user with no role, a
-Moderator or a Site Administrator) is enrolled as Author on opening the
+Moderator or a Site Administrator) is enrolled as Author, or in an author
+role the server created [A23](#a23), on opening the
 "Make a Submission" screen, self-registration or not, even when that visit
 shows "Not Allowed" (Rule 3). Backing out
 leaves the Author role on their account.
@@ -4017,8 +4105,9 @@ self-registration off. On OMP, the same change and change-back on
 "Volume editor" (0,20), already stored last in the dataset, never
 picked. OJS saves under "Translator" answered 200 and the title was
 stored; OJS's run records hold no crash, dialog or response of 400 or
-more. OPS not driven: its `getSubmitUserGroups()` override and the
-fallback pick from a server's one author-role group (code read).
+more. OPS not driven then: its `getSubmitUserGroups()` override and the
+fallback pick from the server's author-role groups, one as installed
+(code read).
 `stable-3_5_0` not driven: the two `first()` calls are the same there
 (code read, `PKPSubmissionController::add()`,
 `PKPSubmissionHandler::getSubmitUserGroups()`). MySQL and MariaDB not
@@ -4043,6 +4132,27 @@ run), from the first save on, also after "Chapter Author" was saved twice.
 the drives of 2026-10-19 and 2026-11-23. The saved role had moved to the
 end of the stored list in every context, so the storage order alone does not
 decide. OPS: always "Author".
+Live-probed 2027-01-01 (Rules 3a, 4a; A23, OPS2) on `main` (ojs
+8de502dab7, omp 767166696, ops 824447c283, lib/pkp df3295ba5e),
+PostgreSQL, scratch contexts with a created "Author"-level role
+("Nostage", or "Lateonly" with the last stage ticked), kept script
+`shared/playwright/checks/U21/I0101/i0101.js`, parts `enrol` and `many`.
+OPS, after "Author" was saved with a change: a Reader was given the
+created role on 9 of 23 servers in six runs, at least one in every run,
+each with many servers made after it; a second save back never undid it;
+on 10 servers with nothing made after them, none. OPS with no role saved:
+1 of 132 servers seeded in the six runs. OJS, one run of two: a manager
+created "Nostage" on screen; the Reader who had begun before it became
+"Author", and the three Readers and the Section Editor who began after it,
+before and after saves of "Author", became "Nostage". After a save of
+"Author" a journal also gave "Translator" and a press "Volume editor";
+a press never gave the created role. Read in SQL beside the screens
+(`ctid` of the `user_groups` rows), all six OPS runs fit one reading: the
+query returns the rows by where they lie; a saved "Author" keeps its
+place while its table page has room and moves behind the other roles once
+the page is full, and in both cases with no role saved the created role's
+row lay before "Author"'s, in room freed earlier. By that reading the
+swap grows likelier on an install with many contexts; not measured.
 
 <a id="fn-a24"></a>
 **fn-a24** — `SubmissionWizardPage.vue` `created()` opens the step
@@ -4518,6 +4628,48 @@ when the value changes; an editor that has not loaded its text by then
 counts 0. The "Title & Abstract" page: *Publication metadata*, note d. A
 press passes no limit (note g). The plain language summary's count, the
 same component, was not driven.
+
+<a id="fn-a43"></a>
+**fn-a43** — Rule 9b, A43. `PKPSubmissionController::add()` assigns the
+submitter in any manager or author group they hold (note fn-omp4's
+commented-out stage filter), and "Production editor" works in no
+Submission stage (`registry/userGroups.xml`). Setting a file's type,
+editing and removing it go through `SubmissionFileAccessPolicy` on the
+Submission stage and are refused; the upload is let in. Walked 2026-12-28
+on OJS and OMP, `main` and `stable-3_5_0` (kept script
+`shared/playwright/checks/issues/production-editor-wizard-file-type-refused/walk.js`),
+the editor with both roles, the Copyeditor beside it and the way round
+included. Live-probed 2027-01-01, two runs each on OJS and OMP `main`
+(tips as note fn-a23), scratch contexts, a Production editor with no other
+role (kept script `shared/playwright/checks/U21/I0101/i0101.js`, part
+`pe`): the upload `POST …/files` 200; "Article Text" / "Book Manuscript"
+`PUT …/files/{id}?stageId=1` 401 `user.authorization.roleBasedAccessDenied`,
+no dialog, the row still asking "What kind of file is this?"; "Remove" ›
+"Yes" `DELETE` 401, the window still open, the file listed after a reload;
+"Review" "There are one or more problems that need to be fixed before you
+can submit. …", "You must upload at least one Article Text file." ("… Book
+Manuscript file."), "Submit" disabled. Not driven again: "Other" › "Save",
+the editor with both roles, the Copyeditor beside it.
+Issue report: [pkp-e2e#1324](https://github.com/pkp/e2e/issues/1324) ([docs/issues/pkp-lib-10929-production-editor-wizard-file-refused.md](../issues/pkp-lib-10929-production-editor-wizard-file-refused.md)).
+
+<a id="fn-a44"></a>
+**fn-a44** — Rules 4a, 5c, A44. Live-probed 2027-01-01, two runs per app on
+`main` (tips as note fn-a23), scratch contexts (kept script
+`shared/playwright/checks/U21/I0101/i0101.js`, part `holder`; the role
+given instead of held: parts `enrol`, `many`). A user whose only role is a
+created "Author"-level one with no stage: "Begin Submission" landed on
+`user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`,
+the title's `PUT …/publications/{id}` 401, the draft stored in that role;
+My Submissions listed it without a title, and "Complete submission" landed
+on the same page. With "Author" beside it: on OPS "Submit As" offered both
+and the created one ended the same way; on OJS and OMP no "Submit As", and
+the submission was made as "Author". Only "Production" ticked (OJS, OMP):
+the wizard opened, the title's `PUT` 401; the later steps were not driven.
+"Submission" ticked (OJS, OMP), "Production" ticked (OPS): the wizard
+opened and the title was kept. The way round, on all three apps: "Author"
+ticked on the own profile's "Roles", then a new submission (OPS: "Author"
+chosen in "Submit As"), which opened the wizard as "Author"; the first
+draft stayed stuck. Mechanism: notes fn-omp4 and fn-a43.
 
 <a id="fn-omp1"></a>
 **fn-omp1** — OMP divergence points: `StartSubmission` (OMP) adds

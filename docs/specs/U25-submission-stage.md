@@ -52,7 +52,7 @@ a reduced author view (Rule 10). <sup>a</sup>
 | **Accept and skip review** | • Deciding editors: "Accept and Skip Review" (Rule 3) <sup>e</sup> |
 | **Decline the submission** | • Deciding editors: "Decline Submission", while the submission is queued (Rule 4) <sup>e</sup> |
 | **Revert a decline** | • Deciding editors: "Revert Decline", only while the submission stands declined (Rule 5) <sup>e</sup> |
-| **Delete the submission** | • Journal Manager; Editor; Site Administrator (who holds a journal role on this install): the "Delete" button, only while the submission stands declined (Rule 6). No other role is offered the button; an assigned Section Editor is not. Behind that, the system also refuses the delete operation itself for anyone who is not a Manager, Editor or Administrator <sup>f</sup> |
+| **Delete the submission** | • Journal Manager; Editor; Production Editor; Site Administrator (who holds a journal role on this install): the "Delete" button, only while the submission stands declined (Rule 6)<br>• Journal Manager assigned to the submission as its Section Editor, or who is its Author ([→ a manager who is the Author](U24-workflow-screen-and-stage-access.md#author-manager)): "Revert Decline" without "Delete", like an assigned Section Editor<br>• No other role is offered the button. Behind that, the system also refuses the delete operation itself for anyone who is not a manager-level role or Site Administrator ([→ what "Confirm" then shows](U24-workflow-screen-and-stage-access.md#delete-dialog)) <sup>f</sup> |
 | **Jump to the publication (Schedule For Publication)** | • Every role the editorial view admits, on a journal. The author's own view never shows it (Rule 10). The "Schedule For Publication" shortcut at the top of the screen is not tied to decision rights, so assigned assistants and recommend-only editors see it too. It opens the publication's Title & Abstract. A press does not show it (Rule 7) <sup>g</sup> |
 
 ## Fields & validation
@@ -99,9 +99,10 @@ of *Editorial decision recording*, the file panel's upload wizard belongs to
    decision button offered is "Revert Decline". It returns the submission to
    the queued state and restores the onward buttons of Rules 2–3. <sup>e</sup>
 6. <a id="delete"></a> **Delete.** While the submission stands declined, a
-   Journal Manager, Editor or Site Administrator (who holds a journal role
-   on this install) also sees a "Delete" button. The button is offered only
-   in the declined state and only to those roles (Actors).
+   Journal Manager, Editor, Production Editor or Site Administrator (who
+   holds a journal role on this install) also sees a "Delete" button. The
+   button is offered only in the declined state and only to the people
+   Actors names.
    The dialog and what confirming does are
    [→ the Delete dialog](U24-workflow-screen-and-stage-access.md#delete-dialog).
    After the delete, the submission's dashboard address (a stale bookmark
@@ -414,7 +415,7 @@ Left out of the scenarios above, by reason:
   - the panels for an assigned Section Editor, Guest Editor or Site
     Administrator (Actors row 1): the three panels scenario 1 reads as the
     Editor and scenario 10 as the Funding Coordinator
-  - an Editor's or a Site Administrator's "Delete" on a declined submission
+  - an Editor's, a Production Editor's or a Site Administrator's "Delete" on a declined submission
     (Actors row 7, Rule 6): the button scenario 6 presses as the Journal
     Manager
 - **Register carries it**:
@@ -425,8 +426,6 @@ Left out of the scenarios above, by reason:
   - A3 (the empty workflow shell behind the "Invalid submission." error
     after a delete; Rule 6)
 - **No seed**:
-  - the delete refused behind the button for a role never shown it (Actors
-    row 7)
   - the "Schedule For Publication" shortcut for a recommend-only editor
     (Actors row 8, Rule 7): no seed sets an assignment's recommend-only
     flag
@@ -724,7 +723,12 @@ and as the Author, `{context}/workflow/access/{id}` and
 `{context}/authorDashboard/submission/{id}` answered HTTP 404 with the bare
 body "404 Not Found" and no title, and `{context}/workflow/index/{id}/{stage}`
 (stage 1 on OJS and OMP, 5 on OPS) answered HTTP 500 with an empty document
-(U24 A5's crash), on every app and run.
+(U24 A5's crash), on every app and run. Live-probed 2027-01-01 (Actors;
+OJS, OMP, OPS, two runs, scratch contexts; kept script
+`shared/playwright/checks/U21/I0101/i0101.js`, part `delete`): on a declined
+submission a Production editor (OJS, OMP), not assigned, was offered
+"Delete"; a manager assigned as Section editor (Series editor, Moderator),
+and a manager who is its Author (OJS one run), "Revert Decline" without it.
 
 <a id="fn-a3"></a>
 **f-a3** — Live-observed 2026-08-02 (OJS and OMP, identical terminal state;

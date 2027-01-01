@@ -10,7 +10,7 @@
   - 3.3: OJS, OMP (code)
 - **Introduced** `pkp/pkp-lib#12064` for `pkp/pkp-lib#12002`, undoing the earlier fix `pkp/pkp-lib#11435` on purpose, because with it managers submitted as "Author" and lost the editor's view · [af8f0d8d2f](https://github.com/pkp/pkp-lib/commit/af8f0d8d2f63453f156058bd94901da341ea21aa) (3.5: [a7d5850761](https://github.com/pkp/pkp-lib/commit/a7d58507613d9edb20bd946645a33fa4908660f8)) · 2025-12-09 · Jarda Kotěšovec (jardakotesovec)
 - **Upstream** pkp/pkp-lib#10929 (open), this report's origin; its fix pkp/pkp-lib#11435 (3.5: pkp/pkp-lib#11075) was merged and later undone for pkp/pkp-lib#12002; the fix proposed here was tried against what both ask for
-- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#10929`; spec U21 [OMP4](https://github.com/pkp/e2e/blob/main/docs/specs/U21-submission-wizard.md#omp4) (the same cause, met by a press's "Chapter Author")
+- **Tracked in** [docs/tracking/pkp-lib-triage.md](https://github.com/pkp/e2e/blob/main/docs/tracking/pkp-lib-triage.md), row `#10929`; spec U21 [A43](https://github.com/pkp/e2e/blob/main/docs/specs/U21-submission-wizard.md#a43), and [OMP4](https://github.com/pkp/e2e/blob/main/docs/specs/U21-submission-wizard.md#omp4) (the same cause, met by a press's "Chapter Author")
 - **Checked** 2026-12-28, each branch's tip (the commits in Evidence)
 - **Model** claude-opus-5-6
 

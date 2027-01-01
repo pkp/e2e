@@ -191,7 +191,7 @@ language, each marked with its language. <sup>f</sup>
 | Resource Identifier | the article page's address (not on a journal that does not publish online, Rule 11a); the version's DOI when it has one; a "Publisher ID" is not written | the book page's address; the format's identifiers and DOI | the preprint page's address; the version's DOI <sup>f</sup> <sup>q13</sup> |
 | Source | per language, "{journal name}; {issue}; {pages}", the issue as "Vol. 1 No. 2 (2026)", and no third part when the version has no "Pages"; then the online and print ISSN, and the issue's DOI | "{press name}; " per language ⚠ [A8](#a8) | none <sup>td8</sup> <sup>f</sup> <sup>q13</sup> |
 | Language | the submission's language code, such as "en", and each galley's, as its locale code, such as "fr_CA" ⚠ [A14](#a14) | the submission's language as three letters, such as "eng" | as on a journal <sup>f</sup> <sup>q13</sup> |
-| Relation | each galley's address (not on a journal that does not publish online) and each galley's DOI | each format file's download address, the book's DOI | as on a journal <sup>td7</sup> <sup>f</sup> <sup>q13</sup> |
+| Relation | each galley's address (not on a journal that does not publish online) and each galley's DOI | each format file's download address, the book's DOI and URN | as on a journal <sup>td7</sup> <sup>f</sup> <sup>q13</sup> |
 | Coverage | the version's "Coverage", per language | the same | the same <sup>f</sup> <sup>q13</sup> |
 | Rights Management | the copyright line, in English "Copyright (c) {year} {copyright holder}" (Rule 19), then the license's address when the version has one | the format's sales rights alone; no row when it has none ⚠ [OMP13](#omp13) | as on a journal <sup>f</sup> <sup>q13</sup> |
 

@@ -360,10 +360,12 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
 20. **Switching the plugin off hides, and keeps.** With the "URN" plugin
     disabled, a journal loses the galley window's URN area, the reader
     blocks and the "Identifiers" page. A press keeps listing the
-    "Identifiers" page, with no "URN" box or "Save"; its
-    book page keeps showing each format's stored URN, and the format's
-    "Identifiers" tab keeps it with "Clear", which takes it off the book
-    page [OMP7](#omp7). The stored URNs
+    "Identifiers" page while "Monographs" is ticked in the saved settings,
+    with no "URN" box or "Save", and its book page keeps showing each
+    format's stored URN. The "Identifiers" tabs of a chapter, format and
+    file stay as well: a chapter's and a format's show the stored URN with
+    "Clear", which takes a format's off the book page, and a file's shows
+    it as if not yet assigned [OMP7](#omp7). The stored URNs
     are kept and return when the plugin is enabled again. <sup>b</sup> <sup>q13</sup>
 21. **What readers see.** A published article's page shows a "URN"
     heading with a link whose text and target are the resolver address
@@ -1423,10 +1425,13 @@ Basis: probe, 2026-10-02. <sup>f-omp6</sup>
 **OMP7 — With the URN plugin switched off, a press's book page still shows format URNs** · 🐞 · medium.
 A press that switches the "URN" plugin off still shows each format's
 stored URN on its book page, and keeps listing an "Identifiers" page
-with no "URN" box; a journal hides both. "Clear" on the format's
-"Identifiers" tab, still there, takes the URN off the book page. The full entry is the workflow screen's
+with no "URN" box; a journal hides both. The "Identifiers" tabs of a
+chapter, format and file stay too. "Clear" on a format's takes the URN
+off the book page. Ticking "Assign the URN to this file" and saving, or
+a chapter's or format's box after "Clear", assigns nothing: the reopened
+tab offers it again. The full entry is the workflow screen's
 ([→ Workflow screen & stage access, OMP3](U24-workflow-screen-and-stage-access.md#omp3)).
-Basis: probe, 2026-10-02. <sup>f-omp7</sup>
+Basis: probe, 2026-10-02 and 2027-01-01. <sup>f-omp7</sup>
 
 <a id="omp8"></a>
 **OMP8 — A press's URN settings give a pattern example with "%r", which stays in every URN made from it** · 🐞 · medium.
@@ -2325,7 +2330,11 @@ signed-out book page still showed the URN under the format, as
 lazy-loaded as enabled, so `PluginRegistry::loadCategory('pubIds', true)`,
 which `CatalogBookHandler` hands to `monograph_full.tpl`, still holds
 the URN plugin; the same list keeps the workflow's "Identifiers" page
-listed (note q13). Issue report, tracked by the workflow screen's spec:
+listed (note q13). Live-probed 2027-01-01 (Rule 20; OMP, two runs, OJS
+the control; kept script `shared/playwright/checks/U21/I0101/i0101.js`, part
+`urn`): the chapter's, format's and file's tabs and their boxes as the rule
+and the entry say; the page listed only while "Monographs" was ticked.
+Issue report, tracked by the workflow screen's spec:
 [pkp-e2e#576](https://github.com/pkp/e2e/issues/576) ([docs/issues/U24-OMP3-press-identifiers-page-stays-after-plugin-off.md](../issues/U24-OMP3-press-identifiers-page-stays-after-plugin-off.md)).
 
 <a id="fn-f-omp8"></a>
