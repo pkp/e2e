@@ -639,3 +639,11 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   "Metadata" again, then read (U58's spec, Rule 11b).
 - **A language ticked on "Create Journal"** is ticked under "UI" alone: the forms have no boxes for it until "Forms" is ticked on "Languages".
 - **There is no address for a context's components** (`/api/v1/genres` answers 404 to everyone): read them on the "Components" tab (U58's spec, Rule 28).
+- **The journal form's labels** read "Journal title" and "Journal initials" ("Server title", "Server initials" on a preprint server; a press has
+  "Press Name", "Press Initials"), in Hosted Journals, the Settings wizard and "Masthead" alike (U59's spec, Fields).
+- **The "Confirm" window of Hosted Journals' "Remove"** holds its question as bare text, with no paragraph; after a removal that failed its
+  buttons stay greyed and Escape closes it (U59's spec, Rule 14).
+- **The Settings wizard's "Installed Plugins"** answers a Site Administrator with no manager role in that journal with a browser alert at each
+  box, and nothing changes; a scratch context enrols `admin` as a manager, so the box works there.
+- **A journal's path** holds 32 characters at most; a longer one fails on the server with no message under "Path" (U59's spec, A16): keep a
+  tag that becomes a path short.
