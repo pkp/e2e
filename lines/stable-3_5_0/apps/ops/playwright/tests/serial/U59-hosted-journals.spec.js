@@ -1,11 +1,12 @@
 // @ts-check
 /**
- * @file playwright/tests/serial/U59-hosted-journals.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/serial/U59-hosted-journals.spec.js
  *
- * Hosted journals (site admin) — OPS suite: scenarios 1–8 (all common;
- * scenario 4's {OJS} "Current Issue" steps do not run on a preprint
- * server, whose list entries carry "View Server" alone, which S4 reads).
- * Spec: docs/specs/U59-hosted-journals.md
+ * Hosted journals (site admin) — OPS suite of stable-3_5_0: scenarios 1–8
+ * (all common; scenario 4's {OJS} "Current Issue" steps do not run on a
+ * preprint server, whose list entries carry "View Server" alone, which S4
+ * reads).
+ * Spec: lines/stable-3_5_0/docs/specs/U59-hosted-journals.md
  *
  * Serial project (PRINCIPLES A7, A9; spec footnote s): every scenario
  * creates, changes or removes preprint servers that join or leave the
@@ -19,18 +20,15 @@
  * language, so S8 installs Serbian (Latin) through "Install Locale"; each
  * site change re-saves every server, hence its long ceiling.
  *
- * Not asserted here, by register ID: A1, A3, A4, A5, A12, OPS1 (the
- * register carries them, the spec's Coverage section); A2 and A6 are
- * passed by S3 and S2, which read the row after a reload and never press
- * "Jump to next error".
+ * Not covered, by register ID: A1–A19, OPS1.
  *
  * Seeding (footnote s): scratch servers from `POST scenarios/context`
- * (`enabled`, `country`, `acronym`, `description`, throwaway `users[]`
- * with the username twice as password and `<username>@mail.test`); a
- * server a test edits is seeded with a country. Every path and name a
- * test seeds or types carries the test's tag, the fleet keeping every
- * server a run leaves, and every list read is scoped to the test's own
- * rows. The seeded server is only read. The
+ * (`enabled`, `country`, `acronym`, `description`, the language keys,
+ * throwaway `users[]` with the username twice as password and
+ * `<username>@mail.test`); a server a test edits is seeded with a country.
+ * Every path and name a test seeds or types carries the test's tag, the
+ * fleet keeping every server a run leaves, and every list read is scoped
+ * to the test's own rows. The seeded server is only read. The
  * Site Administrator is `admin`; every signed-in actor is opened through
  * `asUser`, a signed-out visitor is a browser context with an empty
  * storage state (patterns.md "Fixture selection", parallel lesson 8). The
@@ -49,6 +47,7 @@ const {EditorialChrome} = require('../../../../../shared/playwright/pages/Naviga
 const {LanguageMenu, SiteLanguagesList, SITE_CHANGE} = require('../../../../../shared/playwright/pages/LanguagesPages.js');
 const {UsersListPage} = require('../../../../../shared/playwright/pages/UsersManagementPages.js');
 const {SectionsTab, expectNoticeTopRight} = require('../../../../../shared/playwright/pages/SectionsPages.js');
+const {PluginsList} = require('../../../../../shared/playwright/pages/PluginsPages.js');
 const {TasksPanel, DISCUSSION_TASK} = require('../../../../../shared/playwright/pages/NotificationsPages.js');
 const {
     HostedJournalsPage,
@@ -77,6 +76,8 @@ const PATH_TAKEN = 'The path you provided is already in use by another server.';
 const PRIMARY_NOT_SUPPORTED = "The primary locale must be one of the server's supported locales.";
 const NOT_SAVED_ONE = 'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 const NOT_FOUND = '404 Not Found';
+const BOTH_LANGUAGES = {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']};
+const ANALYTICS = 'googleanalyticsplugin';
 const SEEDED_JOURNAL = 'publicknowledge';
 const SEEDED_JOURNAL_NAME = 'Public Knowledge Preprint Server';
 
@@ -114,7 +115,6 @@ function user(username, givenName, familyName, roles) {
 async function signedIn(asUser, username) {
     return (await asUser(username)).newPage();
 }
-
 
 /** An address that opens a journal's home page. */
 const journalHome = (path) => new RegExp(`/index\\.php/${path}(/[a-z]{2}(_[A-Z]{2})?)?(/index)?/?$`);
@@ -263,6 +263,9 @@ test.describe('hosted journals', () => {
         const tide = {path: `tide${tag}`, name: `Tide Journal ${tag}`};
         const harbour = {path: `harbourreview${tag}`, name: `Harbour Review ${tag}`, fr: `Revue du Port ${tag}`};
         const notes = {path: `harbournotes${tag}`, name: `Harbour Notes ${tag}`};
+        const quay = {path: `quaynotes${tag}`, name: `Quay Notes ${tag}`, fr: `Notes du quai ${tag}`};
+        const salt = {path: `saltreview${tag}`, name: `Salt Review ${tag}`};
+        const seeded = [tide.path, quay.path, salt.path];
         const contact = {name: 'Ana Pereira', email: `ana.pereira.${tag}@mail.test`};
         const control = `ctl${tag}`;
         await opsApi.createContext({
@@ -270,6 +273,9 @@ test.describe('hosted journals', () => {
             context: {name: {en: tide.name}},
             users: [user(control, 'Cal', 'Control', ['author'])],
         });
+        const french = {primaryLocale: 'fr_CA', supportedLocales: ['en', 'fr_CA']};
+        await opsApi.createContext({tag: quay.path, context: {...french, name: {en: quay.name, fr_CA: quay.fr}}});
+        await opsApi.createContext({tag: salt.path, context: {...french, name: {en: salt.name}}});
         const ap = await signedIn(asUser, 'admin');
         const vp = await newVisitor();
         const hosted = new HostedJournalsPage(ap, LABELS);
@@ -356,9 +362,14 @@ test.describe('hosted journals', () => {
         await expect(win.errorSummary).toContainText('Please correct one error.');
         await expect(win.saveButton).toBeDisabled();
 
-        // "Path" refused: its characters, then a path in use (Fields; Rule 4).
+        // "Path" refused: its characters, two hyphens in a row among them,
+        // then a path in use (Fields; Rule 4).
         await win.type(win.contactEmail, contact.email);
         await win.type(win.path, 'a b');
+        expect((await win.pressSave()).status()).toBe(400);
+        await expect(win.error('urlPath')).toHaveText(PATH_CHARS);
+        await win.type(win.path, 'my--journal');
+        await expect(win.error('urlPath')).toHaveCount(0);
         expect((await win.pressSave()).status()).toBe(400);
         await expect(win.error('urlPath')).toHaveText(PATH_CHARS);
         await win.type(win.path, SEEDED_JOURNAL);
@@ -404,7 +415,7 @@ test.describe('hosted journals', () => {
         await hosted.goto();
         await expect.poll(() => hosted.rowName(harbour.path)).toBe(harbour.name);
         await expect(hosted.pathCell(harbour.path)).toHaveText(harbour.path);
-        await expect.poll(() => hosted.orderOf([tide.path, harbour.path])).toEqual([tide.path, harbour.path]);
+        await expect.poll(() => hosted.orderOf([...seeded, harbour.path])).toEqual([...seeded, harbour.path]);
 
         // Refused through the programming interface: the add "Create
         // Journal" sends, posted from this page's own session with its CSRF
@@ -445,28 +456,37 @@ test.describe('hosted journals', () => {
         await hosted.reload();
         await expect.poll(() => hosted.rowName(harbour.path)).toBe(harbour.name);
         await expect(hosted.pathCell(harbour.path)).toHaveText(harbour.path);
-        await expect.poll(() => hosted.orderOf([tide.path, harbour.path])).toEqual([tide.path, harbour.path]);
+        await expect.poll(() => hosted.orderOf([...seeded, harbour.path])).toEqual([...seeded, harbour.path]);
         const pathsAfter = await hosted.paths();
         expect(pathsAfter, 'the list read holds the new row').toContain(harbour.path);
         expect(pathsAfter, 'no row with an empty path').not.toContain('');
 
         // Read in French: Harbour Review's French name, Tide Journal's
-        // English one; English again (Rules 2, 3).
+        // English one, and Salt Review's, which has no French name though
+        // French is its primary language; English again (Rules 2, 3).
         const language = new LanguageMenu(ap);
         await language.choose('français', 'fr_CA');
         await hosted.expectOpen();
         await expect.poll(() => hosted.rowName(harbour.path)).toBe(harbour.fr);
         await expect.poll(() => hosted.rowName(tide.path)).toBe(tide.name);
+        await expect.poll(() => hosted.rowName(salt.path)).toBe(salt.name);
         await language.choose('English', 'en');
         await hosted.expectOpen();
         await expect.poll(() => hosted.rowName(harbour.path)).toBe(harbour.name);
+
+        // A French journal on the English page: Quay Notes by its English
+        // name in the table, by its French one in the switcher (Rule 2;
+        // Side effects). Salt Review's line there is left alone (A19).
+        await expect.poll(() => hosted.rowName(quay.path)).toBe(quay.name);
+        const chrome = new EditorialChrome(ap);
+        await chrome.openSwitcher();
+        await expect(chrome.switcherLink(quay.fr)).toHaveCount(1);
+        await expect(chrome.switcherLink(quay.name)).toHaveCount(0);
 
         // What the journal starts with: the switcher offers it; the Site
         // Administrator its Journal Manager with no "Start Date"; the typed
         // principal contact and no technical support contact; one section
         // "Preprints" (Rule 6; Side effects).
-        const chrome = new EditorialChrome(ap);
-        await chrome.openSwitcher();
         await expect(chrome.switcherLink(harbour.name)).toHaveCount(1);
         await chrome.switcherLink(harbour.name).click();
         await ap.waitForURL(new RegExp(`/index\\.php/${harbour.path}/`), {timeout: T, waitUntil: 'commit'});
@@ -487,12 +507,15 @@ test.describe('hosted journals', () => {
         await sections.goto();
         await expect(sections.titleCells()).toHaveText([FIRST_SECTION]);
 
-        // Site Settings' "Bulk Emails" has a box for it (Side effects).
+        // Site Settings' "Bulk Emails" has a box for it, and Quay Notes' box
+        // reads its French name (Side effects).
         const site = new SiteSettingsPage(ap);
         await site.goto();
         const bulk = await site.bulkEmails();
         await expect(bulk.box(harbour.name)).toHaveCount(1);
         await expect(bulk.box(tide.name)).toHaveCount(1);
+        await expect(bulk.box(quay.fr)).toHaveCount(1);
+        await expect(bulk.box(quay.name)).toHaveCount(0);
 
         // Not enabled publicly: off the site's home page, its home page the
         // Login page (Rules 5, 11).
@@ -603,6 +626,27 @@ test.describe('hosted journals', () => {
         await expectJournalHome(vp, renamed);
         await expectNotFound(vp, `/index.php/${sea.path}`);
 
+        // Left unsaved: the Escape key, a click outside the window and a
+        // reload each drop the change and ask nothing (Rule 8).
+        for (const way of ['the Escape key', 'a click outside the window', 'a reload']) {
+            win = await hosted.openEdit(renamed.path);
+            await expect(win.title('en')).toHaveValue(renamed.name);
+            await win.title('en').click();
+            await win.type(win.title('en'), `Unsaved Title ${tag}`);
+            await expect(win.title('en')).toHaveValue(`Unsaved Title ${tag}`);
+            const asked =
+                way === 'the Escape key'
+                    ? await win.closeByEscape()
+                    : way === 'a click outside the window'
+                      ? await win.closeByShade()
+                      : await hosted.reloadAsking();
+            expect(asked, `${way} asks nothing`).toEqual([]);
+            await expect(ap.getByRole('dialog')).toHaveCount(0);
+            win = await hosted.openEdit(renamed.path);
+            await expect(win.title('en'), `${way} drops the change`).toHaveValue(renamed.name);
+            expect(await win.close()).toEqual([]);
+        }
+
         // Control: a change closed unsaved is dropped, nothing asked (Rule 8).
         win = await hosted.openEdit(renamed.path);
         await win.type(win.title('en'), `Unsaved Title ${tag}`);
@@ -622,17 +666,28 @@ test.describe('hosted journals', () => {
     test('S4: the site’s list of journals, and a journal taken off it', async ({asUser, opsApi, newVisitor}, testInfo) => {
         test.setTimeout(4 * 60_000);
         const tag = makeTag(4, testInfo);
-        const river = {path: `riverreview${tag}`, name: `River Review ${tag}`};
+        const river = {path: `riverreview${tag}`, name: `River Review ${tag}`, fr: `Revue de la rivière ${tag}`};
         const hill = {path: `hillnotes${tag}`, name: `Hill Notes ${tag}`};
+        const lake = {path: `lakepapers${tag}`, name: `Lake Papers ${tag}`};
         const RIVER_TEXT = 'Letters from the river.';
+        const RIVER_TEXT_FR = 'Lettres de la rivière.';
+        const LAKE_TEXT = 'Papers from the lake.';
         await opsApi.createContext({
             tag: river.path,
-            context: {name: river.name, acronym: 'RR', country: 'CA', description: RIVER_TEXT},
+            context: {
+                ...BOTH_LANGUAGES,
+                name: {en: river.name, fr_CA: river.fr},
+                acronym: 'RR',
+                country: 'CA',
+                description: {en: RIVER_TEXT, fr_CA: RIVER_TEXT_FR},
+            },
         });
         await opsApi.createContext({tag: hill.path, context: {name: hill.name}});
+        await opsApi.createContext({tag: lake.path, context: {name: lake.name, description: LAKE_TEXT}});
         const ap = await signedIn(asUser, 'admin');
         const vp = await newVisitor();
         const home = new SiteJournalsList(vp, LABELS);
+        const names = [river.name, hill.name];
 
         // The list: "Servers", River Review above Hill Notes; River
         // Review's name, text and its one link "View Server" (the {OJS}
@@ -660,9 +715,29 @@ test.describe('hosted journals', () => {
         await expectJournalHome(vp, river);
         expect(vp.url()).toBe(riverHome);
 
+        // The list read in French: River Review's French name and text,
+        // Lake Papers' English ones, having no French (Rule 20; Settings
+        // bullet 2). "/en" back in the address: the English list.
+        await home.goto('fr_CA');
+        await expect(vp).toHaveURL(/\/index\.php\/index\/fr_CA(\/index)?\/?$/);
+        await expect(home.entry(river.fr)).toHaveCount(1);
+        await expect(home.description(river.fr)).toHaveText(RIVER_TEXT_FR);
+        await expect(home.entry(river.name)).toHaveCount(0);
+        await expect(home.entry(lake.name)).toHaveCount(1);
+        await expect(home.description(lake.name)).toHaveText(LAKE_TEXT);
+        await home.goto('en');
+        await expect(home.entry(river.name)).toHaveCount(1);
+        await expect(home.description(river.name)).toHaveText(RIVER_TEXT);
+        await expect(home.entry(river.fr)).toHaveCount(0);
+
+        // (the Register read's positive side: it offers River Review now)
+        await home.registerLink.click();
+        await vp.waitForURL(/\/user\/register/, {timeout: T});
+        expect((await home.registerNames()).filter((n) => names.includes(n))).toEqual(names);
+
         // Taken off the site: unticked on "Edit", River Review leaves the
-        // list, Hill Notes stays; its home page is the Login page (Rule 11;
-        // Settings bullet 1).
+        // list and the site's Register page, Hill Notes stays on both; its
+        // home page is the Login page (Rule 11; Settings bullet 1).
         const hosted = new HostedJournalsPage(ap, LABELS);
         await hosted.gotoFromAdministration();
         let win = await hosted.openEdit(river.path);
@@ -674,6 +749,9 @@ test.describe('hosted journals', () => {
         await home.goto();
         await expect(home.entry(hill.name)).toHaveCount(1);
         await expect(home.entry(river.name)).toHaveCount(0);
+        await home.registerLink.click();
+        await vp.waitForURL(/\/user\/register/, {timeout: T});
+        expect((await home.registerNames()).filter((n) => names.includes(n))).toEqual([hill.name]);
         await vp.goto(`/index.php/${river.path}`);
         await expectLoginPage(vp);
 
@@ -803,7 +881,7 @@ test.describe('hosted journals', () => {
         const manager = `jm${tag}`;
         const control = `ctl${tag}`;
         const title = `Pier Submission ${tag}`;
-        // The "Discussion added." row as the panel words it (U37).
+        // The discussion's row as the Tasks panel words it (U37).
         const discussionRow = DISCUSSION_TASK({
             creatorName: 'Pia Piermanager',
             name: `Pier Discussion ${tag}`,
@@ -893,7 +971,7 @@ test.describe('hosted journals', () => {
         await expect(ruiProfile.contextSection(old.name)).toHaveCount(0);
 
         // Nova: her Author role in New Pier Review, none in Old Pier Review;
-        // her Tasks panel no longer holds the "Discussion added." row
+        // her Tasks panel no longer holds the "Pier Discussion" row
         // (Rule 15; Side effects).
         const np = await newVisitor();
         await new LoginPage(np).goto();
@@ -993,12 +1071,46 @@ test.describe('hosted journals', () => {
         await expect(wizard.topTab(WIZARD.settings)).toHaveAttribute('aria-selected', 'true');
         await expect(wizard.sideTab(WIZARD.settings, WIZARD.journal)).toHaveAttribute('aria-selected', 'true');
 
-        // Control: Cape Letters' initials unchanged (Rule 16).
+        // The browser's Back and Forward: the address follows, the open tab
+        // stays "Users" (Rule 18).
+        await wizard.openSide(WIZARD.settings, 'Appearance');
+        await expect(ap).toHaveURL(/#appearance$/);
+        await wizard.openTop('Users');
+        await expect(ap).toHaveURL(/#users$/);
+        for (const [way, key] of /** @type {Array<['back'|'forward', string]>} */ ([['back', 'appearance'], ['forward', 'users']])) {
+            await wizard.stepHistory(way, key);
+            await expect(wizard.topTab('Users')).toHaveAttribute('aria-selected', 'true');
+            await expect(wizard.topTab(WIZARD.settings)).toHaveAttribute('aria-selected', 'false');
+            await expect(wizard.topPanel('Users')).toBeVisible();
+        }
+
+        // A plugin's box: every listed plugin has one; "Google Analytics
+        // Plugin" ticked, and still ticked after a reload, which opens
+        // "Plugins" again (Rules 16, 18).
+        await wizard.openTop('Plugins');
+        const plugins = new PluginsList(ap);
+        await plugins.ready();
+        await expect(plugins.rowName(ANALYTICS)).toHaveText('Google Analytics Plugin');
+        const listed = (await plugins.read()).flatMap((c) => c.rows);
+        expect(listed.length).toBeGreaterThan(1);
+        expect(listed.filter((row) => row.ticked === null)).toEqual([]);
+        expect((await plugins.tick(ANALYTICS)).status()).toBe(200);
+        await expect(plugins.box(ANALYTICS)).toBeChecked();
+        await wizard.reload();
+        await expect(wizard.topTab('Plugins')).toHaveAttribute('aria-selected', 'true');
+        await plugins.ready();
+        await expect(plugins.box(ANALYTICS)).toBeChecked();
+
+        // Control: Cape Letters' initials and its plugin's box unchanged
+        // (Rule 16).
         await hosted.goto();
         wizard = await hosted.openWizard(cape.path, WIZARD);
         form = await wizard.journalForm();
         await expect(form.initials('en')).toHaveValue('CL');
         await expect(form.title('en')).toHaveValue(cape.name);
+        await wizard.openTop('Plugins');
+        await plugins.ready();
+        await expect(plugins.box(ANALYTICS)).not.toBeChecked();
     });
 
     test('S8: creating a journal with Serbian (Latin) as its primary language @solo', async ({asUser, opsApi}, testInfo) => {
