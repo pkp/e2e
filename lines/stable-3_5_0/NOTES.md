@@ -633,3 +633,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   server's, none on German in any app (U57's spec, Rule 6).
 - **A preprint server created with French** stores French "For Readers", "For Authors" and "For Librarians" texts, but has no tab and no public
   page that shows them.
+- **The "Components" list** (Settings › Workflow › "Submission") shows only as many rows as "Items per page", 25 on a new journal, and says nothing of
+  the rest (U58's spec, A16). Added components share first place with the main one: name the `genre` of a galley or a file in a seed, or it can take one.
+- **A press's "Metadata" tab right after "Save"** shows items as ticked that are saved unticked, while "Enable subject metadata" is unticked: reload, press
+  "Metadata" again, then read (U58's spec, Rule 11b).
+- **A language ticked on "Create Journal"** is ticked under "UI" alone: the forms have no boxes for it until "Forms" is ticked on "Languages".
+- **There is no address for a context's components** (`/api/v1/genres` answers 404 to everyone): read them on the "Components" tab (U58's spec, Rule 28).
