@@ -3,7 +3,7 @@
  * @file shared/playwright/pages/HostedJournalsPages.js
  *
  * Page objects for U59 "Hosted journals (site admin)"
- * (docs/specs/U59-hosted-journals.md), shared by the OJS, OMP and OPS
+ * (lines/stable-3_5_0/docs/specs/U59-hosted-journals.md), shared by the OJS, OMP and OPS
  * suites. App-neutral (PRINCIPLES M2): every word that differs per app
  * ("Hosted Journals" / "Hosted Presses" / "Hosted Servers", "Journals" /
  * "Presses" / "Servers", "Create Journal" / "Create Press" / "Create
@@ -23,18 +23,24 @@
  *   journal form's boxes, the "French" button, "Languages", "Primary
  *   locale", "Enable…", the red reasons (`#context-{field}-error[-{locale}]`),
  *   the error line, "Save" (bounded by the contexts request, or counting
- *   none when the browser refuses), "Saved", "Close".
+ *   none when the browser refuses), "Saved"; the three ways out, each
+ *   returning the questions asked: "Close" (`close`), the Escape key
+ *   (`closeByEscape`) and the page beside the window (`closeByShade`).
  * - SettingsWizardPage — `index/admin/wizard/{id}`: the heading, the trail,
- *   the top and side tabs, the address's key after "#", the "Journal"
- *   tab's form (`journalForm`, U07's SettingsForm).
+ *   the top and side tabs, the address's key after "#", the browser's
+ *   Back and Forward (`stepHistory`), the "Journal" tab's form
+ *   (`journalForm`, U07's SettingsForm). "Plugins" › "Installed Plugins" is
+ *   U62's `PluginsList` (PluginsPages.js).
  * - SiteJournalsList — the site's home page (`index/index`): the list's
  *   heading, one entry per journal (thumbnail, name, description, links),
+ *   the list in another language (`goto('fr_CA')`),
  *   the entries' order; the site-level Register page's journals
  *   (`registerNames`).
  *
  * DOM facts the locators rely on (U59 claim check, 2026-09-27/28, three
- * apps; `.reports/U59/screen-notes.md`, the kept scripts under
- * shared/playwright/checks/U59/), confirmed while the OJS suite was built:
+ * apps, and on this version 2027-01-01, the kept scripts under
+ * shared/playwright/checks/U59-stable-3_5_0/), confirmed while the OJS
+ * suite was built:
  * - the grid is `#contextGridContainer`; rows `tr.gridRow` whose id ends
  *   `-row-{contextId}`, cells "Name" (the arrow `a.show_extras`, named
  *   "Settings", then the name) and "Path"; a row's links live in the next
@@ -51,7 +57,8 @@
  *   `name=supportedLocales` / `name=primaryLocale`;
  * - while ordering, the rows are jQuery UI sortable (a real mouse press,
  *   stepped moves and a release), "Done" posts `…/save-sequence`;
- * - "Remove" asks in a dialog named "Confirm", "OK" posts
+ * - "Remove" asks in a dialog named "Confirm", the question bare text in
+ *   its `.modal-content`, "OK" posts
  *   `…/delete-context`, and the row drops without a reload;
  * - the wizard's tabs carry `#{key}-button` ids and panels named like the
  *   tab; a pressed tab writes its key after "#" about 100 ms later;
@@ -62,6 +69,7 @@
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {SettingsForm} = require('./ContextIdentityPages.js');
+const {pressShade} = require('./CustomContentPages.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 
 const T = 30_000;
@@ -89,6 +97,28 @@ function isContextSave(response) {
 /** Wait out the 450 ms slot a closed window keeps (patterns.md, pitfall 4). */
 async function pastCloseWindow(page) {
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
+}
+
+/**
+ * Run `action` and return the questions the browser asks meanwhile, each
+ * answered with its "OK" so that the action goes through. The action's own
+ * wait is the bound on "nothing asked".
+ *
+ * @returns {Promise<string[]>}
+ */
+async function askedDuring(page, action) {
+    const asked = [];
+    const onDialog = (dialog) => {
+        asked.push(dialog.message());
+        dialog.accept().catch(() => {});
+    };
+    page.on('dialog', onDialog);
+    try {
+        await action();
+    } finally {
+        page.off('dialog', onDialog);
+    }
+    return asked;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,6 +185,19 @@ class HostedJournalsPage extends BasePage {
     async reload() {
         await this.page.reload();
         await this.expectOpen();
+    }
+
+    /**
+     * Reload with a window open over the list; waits for the rows, the
+     * window gone.
+     *
+     * @returns {Promise<string[]>} the browser's questions (none expected)
+     */
+    async reloadAsking() {
+        return askedDuring(this.page, async () => {
+            await this.reload();
+            await expect(this.page.getByRole('dialog')).toHaveCount(0, {timeout: T});
+        });
     }
 
     /** The row whose "Path" cell reads `path`. */
@@ -350,7 +393,8 @@ class RemoveDialog extends BasePage {
     constructor(page) {
         super(page);
         this.root = page.getByRole('dialog', {name: 'Confirm', exact: true});
-        this.question = this.root.getByRole('paragraph');
+        // The question is bare text in the window, no paragraph.
+        this.question = this.root.locator('.modal-content');
     }
 
     button(name) {
@@ -407,12 +451,12 @@ class ContextFormWindow extends SettingsForm {
         await super.ready();
     }
 
-    /** "Journal Title" ("Press Name", "Server Title") in a language. */
+    /** "Journal title" ("Press Name", "Server title") in a language. */
     title(locale = 'en') {
         return this.form.locator(`[id="context-name-control-${locale}"]`);
     }
 
-    /** "Journal Initials" ("Press Initials", "Server Initials") in a language. */
+    /** "Journal initials" ("Press Initials", "Server initials") in a language. */
     initials(locale = 'en') {
         return this.form.locator(`[id="context-acronym-control-${locale}"]`);
     }
@@ -537,6 +581,32 @@ class ContextFormWindow extends SettingsForm {
         }
         return asked;
     }
+
+    /**
+     * The Escape key; waits for the window to go.
+     *
+     * @returns {Promise<string[]>} the browser's questions (none expected)
+     */
+    async closeByEscape() {
+        return this._leave(() => this.page.keyboard.press('Escape')); // lint-ok: escape the scenario presses it on the window itself
+    }
+
+    /**
+     * A press on the page beside the window; waits for the window to go.
+     *
+     * @returns {Promise<string[]>} the browser's questions (none expected)
+     */
+    async closeByShade() {
+        return this._leave(() => pressShade(this.page));
+    }
+
+    async _leave(action) {
+        return askedDuring(this.page, async () => {
+            await action();
+            await expect(this.root).toHaveCount(0, {timeout: T});
+            await pastCloseWindow(this.page);
+        });
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -630,6 +700,21 @@ class SettingsWizardPage extends BasePage {
         await this._awaitHash(tab);
     }
 
+    /**
+     * The browser's Back or Forward between two tabs' addresses: waits for
+     * the address to end in `#{key}` and for what the page does on an
+     * address change to be over (a tab's own address write is debounced by
+     * 100 ms), so the open tab can be read.
+     *
+     * @param {'back'|'forward'} way
+     * @param {string} key
+     */
+    async stepHistory(way, key) {
+        await (way === 'back' ? this.page.goBack() : this.page.goForward());
+        await expect(this.page).toHaveURL(new RegExp(`#${esc(key)}$`), {timeout: T});
+        await pastCloseWindow(this.page);
+    }
+
     /** "Journal Settings" › "Journal": its form ready. */
     async journalForm() {
         await this.openSide(this.labels.settings, this.labels.journal);
@@ -688,9 +773,13 @@ class SiteJournalsList extends BasePage {
         this.registerLink = page.getByRole('navigation', {name: 'Site Navigation'}).getByRole('link', {name: 'Register', exact: true});
     }
 
-    /** The site's address (it opens the list while two or more journals are enabled publicly). */
-    async goto() {
-        await this.page.goto(this.siteUrl(''));
+    /**
+     * The site's address (it opens the list while two or more journals are
+     * enabled publicly), or its address in a language (`fr_CA`), which the
+     * visitor's later pages keep until an address names another.
+     */
+    async goto(locale = '') {
+        await this.page.goto(this.siteUrl(locale ? `/${locale}` : ''));
         await expect(this.heading).toBeVisible({timeout: T});
     }
 
