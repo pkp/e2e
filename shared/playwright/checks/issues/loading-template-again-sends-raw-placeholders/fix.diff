@@ -1,0 +1,13 @@
+--- a/lib/ui-library/src/components/Composer/Composer.vue
++++ b/lib/ui-library/src/components/Composer/Composer.vue
+@@ -984,7 +984,9 @@
+ 		 * @param {String} value The new body value
+ 		 */
+ 		setBody(value) {
+-			this.emitChange({body: value});
++			this.emitChange({
++				body: this.renderPreparedContent(value, this.compiledVariables),
++			});
+ 		},
+ 
+ 		/**
