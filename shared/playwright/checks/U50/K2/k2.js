@@ -34,8 +34,7 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
-const {runJobs} = require('../../../support/jobs.js');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, drainJobs} = require('../../../probe');
 
 const REPO = path.resolve(__dirname, '../../../../..');
 const FIX = (f) => path.join(REPO, 'apps/ojs/playwright/fixtures/files', f);
@@ -367,11 +366,9 @@ forEachApp(async (app) => {
             for (const x of users) { const l = await mailList(x); out[x] = Array.isArray(l) ? l.length : l; }
             return out;
         }
-        function drain() {
-            process.env.PKP_CONFIG_FILE = app.configFile;
-            process.env.TEST_API_KEY = app.testApiKey;
-            process.env.PLAYWRIGHT_BASE_PORT = String(app.port);
-            try { return flat(runJobs({appRoot: path.resolve(REPO, app.root)}).split('\n').slice(-6).join(' / '), 600); } catch (e) { return `runJobs error ${flat(e.message, 300)}`; }
+        async function drain() {
+            const {passes, counts, output} = await drainJobs(app);
+            return `${passes} passes, left ${JSON.stringify(counts)}: ${flat(output.split('\n').slice(-6).join(' / '), 600)}`;
         }
         async function tasksPanel(ctx, name) {
             const bell = page.getByRole('button', {name: /^Tasks/}).first();
@@ -657,7 +654,7 @@ forEachApp(async (app) => {
             out.dbAfter = {issues: dbIssues(P), current: dbCurrent(P), A: dbPub(S.subs.A.id), E: dbPub(S.subs.E.id)};
             // before the queue runs
             out.beforeJobs = {mails: await mailCounts(everyone), notifications: psql(`select u.username, count(*) from notifications n join users u on u.user_id=n.user_id where n.context_id=${P.id} and n.type=${NOTIF_ISSUE} group by 1 order by 1`), mailsBefore};
-            out.jobs = drain();
+            out.jobs = await drain();
             out.afterJobs = {mails: await mailCounts(everyone), notifications: psql(`select u.username, count(*) from notifications n join users u on u.user_id=n.user_id where n.context_id=${P.id} and n.type=${NOTIF_ISSUE} group by 1 order by 1`),
                 adminNotified: psql(`select count(*) from notifications n join users u on u.user_id=n.user_id where n.context_id=${P.id} and n.type=${NOTIF_ISSUE} and u.username='admin'`)};
             out.lists = {};
@@ -696,7 +693,7 @@ forEachApp(async (app) => {
             await snap('p-back-issues-after-p4', {grid: out.p4Back});
             out.p4Db = {issues: dbIssues(P), current: dbCurrent(P)};
             out.p4Current = await visit(u(P.path, '/issue/current'), 'p-current-after-p4');
-            out.p4Jobs = drain();
+            out.p4Jobs = await drain();
             out.p4Mails = await mailCounts(everyone);
             S.published = true; save();
             fact('publish', out);
@@ -761,7 +758,7 @@ forEachApp(async (app) => {
             await ra.ctl.getByRole('link', {name: 'Remove', exact: true}).click();
             out.remove = await confirm('OK', /remove-article|removeArticle/);
             out.R = dbPub(S.subs.R.id);
-            out.jobs = drain();
+            out.jobs = await drain();
             out.mails = {before: mails0, after: await mailCounts(everyone)};
             out.logR = await activityLog(P.path, S.subs.R, 'c-log-r');
             S.currentDone = true; save();
@@ -864,7 +861,7 @@ forEachApp(async (app) => {
             out.pageB = await visit(u(P.path, `/article/view/${S.subs.B.id}`), 'u-article-b');
             out.wfB = await wfReadout(P.path, S.subs.B, 'u-wf-b');
             out.logB = await activityLog(P.path, S.subs.B, 'u-log-b');
-            out.jobs = drain();
+            out.jobs = await drain();
             out.mails = {before: mails0, after: await mailCounts(everyone)};
             // published again: B back, the date kept
             out.republish = await publishRow(P.path, p1, {email: false});
@@ -984,7 +981,7 @@ forEachApp(async (app) => {
             out.backEmpty = await readGrid(await gotoIssues(D.path, 'Back Issues'));
             await snap('d-back-empty', {grid: out.backEmpty});
             out.currentNone = await visit(u(D.path, '/issue/current'), 'd-current-none');
-            out.jobs = drain();
+            out.jobs = await drain();
             out.mails = {before: mails0, after: await mailCounts([D.mg, D.au])};
             S.delDone = true; save();
             fact('del', out);
@@ -1181,7 +1178,7 @@ forEachApp(async (app) => {
             const N = S.N;
             await as(N.mg, N.path);
             out.publish = await publishRow(N.path, issueName(1, 1, 2026), {email: true, snapName: 'n-publish-window'});
-            out.jobs = drain();
+            out.jobs = await drain();
             out.mails = await mailCounts([N.mg, N.rd]);
             out.notifications = psql(`select u.username, count(*) from notifications n join users u on u.user_id=n.user_id where n.context_id=${N.id} and n.type=${NOTIF_ISSUE} group by 1`);
             // the template

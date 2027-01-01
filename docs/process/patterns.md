@@ -945,7 +945,8 @@ it has a folder under `lines/`).
   snapshots normalise punctuation; `text.dialog`, the innerText of the
   last visible dialog (null when none is open), because the workflow page
   is itself a dialog and `text.main` reads the list behind it; and
-  `notices`, the page notices shown since the page's last `screen()`.
+  `notices` and `browserDialogs`, the page notices and the browser's own
+  dialogs (an alert, a confirm) shown since the page's last `screen()`.
   `text` follows CSS `text-transform`, so an upper-cased heading there is
   not the source text.
 - `axExposure(page, selector)`: what Chromium's accessibility tree
@@ -981,7 +982,8 @@ it has a folder under `lines/`).
   translated page, in text, `<option>`s and attributes, with where each
   sits and whether it is rendered.
 - `record(name, data)`: writes JSON as `<name>-<app>`, so a script on two
-  apps never overwrites one app's snapshot. `{merge: true}` folds the
+  apps never overwrites one app's snapshot. A name that already ends in
+  `-ojs`, `-omp` or `-ops` loses that ending. `{merge: true}` folds the
   object into the file's earlier one, for a script run in phases. The
   names are the agent folder's, not the script's: two scripts of one
   agent take different names or a `PROBE_RUN`.
@@ -1030,6 +1032,11 @@ it has a folder under `lines/`).
   `{code, stdout, stderr}`; a tool may print an exception and exit 0, so
   read `stderr` too.
 
+- `node bin/compare-runs.js <feature>/<agent> [r1 r2]`: what differs
+  between two runs' record files, with tags, ids, ports and dates masked
+  (`--name <text>` picks files, `--sets` ignores the order of lists), so
+  nobody compares two runs by hand or writes the script again.
+
 ### The run record
 
 `run[-<PROBE_RUN>]-<app>-<HHMMSS>.json`, one per process, keeps URL, method, status and
@@ -1057,7 +1064,8 @@ defaults"), counted apart.
   Playwright does, so a screen that may ask (a tab switch with unsaved
   changes, a refused upload) needs `page.on('dialog', …)` before the
   action, or the script silently takes the Cancel branch. The run
-  record's `dialogs` shows what asked.
+  record's `dialogs` and the next `screen()`'s `browserDialogs` show what
+  asked.
 - **Page-leave questions.** The kit accepts a `beforeunload` while its
   listener is the page's only one (dismissing it would abort the next
   `goto()`); a script's own dialog listener decides alone, so it accepts
@@ -1107,6 +1115,28 @@ defaults"), counted apart.
 - **An OAI-PMH answer** is compared by its sorted lines without the
   dates, the raw answer kept beside: a press gives a field's languages
   in no fixed order.
+- **The site's own Register page** carries one hidden privacy box per
+  journal, each of which counts as visible: leave `privacyConsent[…]`
+  alone while no journal's role is ticked. The site-level profile sends
+  an account with one journal back to that journal, so walk it with an
+  account in two.
+- **Text the page cuts** with "…" reads whole in every text read: look
+  at one screenshot of each list, or compare `scrollWidth` with
+  `clientWidth`. Text only a screen reader hears (`-screenReader`,
+  `pkp_screen_reader`) also reads as visible and can keep its size: tell
+  it by its clip, as `CategoryPage.listHeadingDrawn()` does.
+- **A refused request can leave a window** standing with its buttons
+  disabled or a spinner turning, which its text does not tell: read
+  `isDisabled()` on the buttons too.
+- **Objects read from the API** are compared with their keys sorted: the
+  languages of a template come back in no fixed order.
+- **The browser window's height.** The kit drives at 1280×900, the
+  suites at 1280×720, and a legacy form's refused save shows its message
+  at the window's top or as a page notice by that height: a scenario
+  about such a message is checked at the suites' size
+  (`page.setViewportSize`).
+- **A 3.5 search box** listens for key presses, so `fill()` is never
+  heard there: `pressSequentially()`.
 - **A dataset fleet's submission form** wants a "Submission Language"
   ("English") before "Begin Submission". `fleetMail` keeps only
   messages that name the fleet's address, which a decision's email need

@@ -106,7 +106,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **"Add discussion"** is a link, not a button.
 - **An option of a settings form** is found by `fieldset.pkpFormField`; a
   plain `fieldset` filter matches the outer group and presses its first
-  option.
+  option. The unnamed outer `fieldset` also counts as one `group` by role,
+  and a field's own group has no accessible name: find it as
+  `fieldset.pkpFormGroup` by its `.pkpFormGroup__legend` text.
 - **`main`'s kept scripts can end with exit 0 and no facts** past the seed
   (U24's `I29`, two phases of `SW19`): read the facts file, not the exit
   code. Those that name a dataset need a dataset fleet.
@@ -114,7 +116,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **Publishing on the screens.** A journal's publish button reads "Schedule
   For Publication", but "Publish" on a version beside a published one. With
   no issue on the version it opens "Select an issue to schedule for
-  publication" first; with one it opens the confirmation window at once, as
+  publication" first (that window still lies over the confirmation window
+  for a moment, and `pressPublishAndPickIssue()` of
+  `PublishSchedulePages.js` waits it out); with one it opens the confirmation window at once, as
   a press and a preprint server do. There is no "Review Publishing Details".
   An issue just picked counts only once the confirmation window has closed
   and the workflow has read the version again: a test that presses the button

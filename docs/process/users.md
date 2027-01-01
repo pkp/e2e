@@ -14,7 +14,9 @@ default principal contact name). Emails are
    `lib/pkp/classes/security/Role.php`). This is what the backend checks.
 2. **Scenario role keys** (`users[].roles` in scenario POSTs). The seeder
    (`UserSeeder::resolveUserGroup()`) matches them against the app's default
-   user groups.
+   user groups. A `users` key that equals a role key (`pr`) is read as that
+   role, so a scratch user's key is never one; a username takes at most 32
+   characters (a longer one fails as a raw database 500).
 3. **Roster labels** (the "Role" column below). Informal names for the
    seeded accounts.
 
@@ -59,7 +61,8 @@ Traps:
   through the kit's `sql()` and deletes it afterwards, with `date_start`
   back-dated (`now() - interval '1 day'`): the app compares it with its
   own clock in whole seconds, so a role dated the same second is not yet
-  in force for the next request.
+  in force for the next request. On OMP and OPS that account also needs
+  `manager` in the context to open its Settings.
 - **Screens show the app's own label.** `sectionEditor` appears as "Section
   editor" in OJS, "Series editor" in OMP and "Moderator" in OPS.
 

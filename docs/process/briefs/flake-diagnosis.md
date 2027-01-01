@@ -32,6 +32,6 @@ Task:
 
 On the fleets at the same time: {{concurrent}}.
 
-Leave the fix uncommitted in the working tree. Do NOT edit specs, `docs/process/**`, `docs/tracking/ci-triage.md`, PROGRESS.md or app-changes.md, or anything under `checkouts/`. Commit nothing. If a `.reports/` write is refused, use a shell heredoc. If anything in this task cost you calls, time or retries that a better brief, doc, kit, seed or fixture would have saved, append one line to `docs/tracking/friction.md` in its shape before you return.
+Leave the fix uncommitted in the working tree; when your line's rules forbid editing another line's copy that has the same fault, hand that part over as a patch file in `{{out_dir}}`, and the session applies it. Do NOT edit specs, `docs/process/**`, `docs/tracking/ci-triage.md`, PROGRESS.md or app-changes.md, or anything under `checkouts/`. Commit nothing. If a `.reports/` write is refused, use a shell heredoc. If anything in this task cost you calls, time or retries that a better brief, doc, kit, seed or fixture would have saved, append one line to `docs/tracking/friction.md` in its shape before you return.
 
 Return (short): the diagnosis path; the mechanism's class (race / interference / order / harness / app bug) in one line; deterministic red before and green after (counts); the files changed; the other callers fixed (count); a finding returned (yes/no); a proposed patterns.md rule (yes/no).

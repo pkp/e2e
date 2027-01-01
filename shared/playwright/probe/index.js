@@ -525,6 +525,7 @@ async function forEachApp(fn) {
 
 const openBrowsers = new Set(); // the close() of every launch() not closed yet
 const pageNotices = new WeakMap(); // page → notice texts screen() has not returned yet
+const pageDialogs = new WeakMap(); // page → browser dialogs screen() has not returned yet
 
 /**
  * Init script: report each page notice (a toast in `.app__notifications`,
@@ -715,6 +716,7 @@ async function launch(app, {storageState, headless = true, record: keepRecord = 
             if (keepRecord && record.dialogs.length < CONSOLE_CAP) {
                 record.dialogs.push({at: new Date().toISOString(), type: dialog.type(), message: dialog.message().slice(0, 300), url: page.url()});
             }
+            pageDialogs.set(page, [...(pageDialogs.get(page) || []), {type: dialog.type(), message: dialog.message()}]);
             if (page.listenerCount('dialog') > 1) {
                 return;
             }
@@ -902,7 +904,15 @@ async function screen(page) {
             dialog: lastDialog ? await innerTextOf(lastDialog) : null,
         },
         notices: takeNotices(page),
+        browserDialogs: takeDialogs(page),
     };
+}
+
+/** The browser's own dialogs (alert, confirm, page-leave question) opened on the page since the last call, oldest first. */
+function takeDialogs(page) {
+    const dialogs = pageDialogs.get(page) || [];
+    pageDialogs.delete(page);
+    return dialogs;
 }
 
 /** The notice texts shown on the page since the last call, oldest first. */

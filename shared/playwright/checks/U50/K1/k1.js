@@ -8,8 +8,7 @@
 //   facts go to k1-facts-<app>.json.
 const fs = require('fs');
 const path = require('path');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir} = require('../../../probe');
-const {runJobs} = require('../../../support/jobs');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outDir, drainJobs} = require('../../../probe');
 
 const REPO = path.resolve(__dirname, '../../../../..');
 const T = 30_000;
@@ -1424,8 +1423,7 @@ forEachApp(async (app) => {
         await snap('ml-02-back-after-publish', {back: out.backAfter});
         }
         out.already = already;
-        process.env.PKP_CONFIG_FILE = app.configFile;
-        try { out.jobs = runJobs({appRoot: app.root, timeoutMs: 60_000}).split('\n').filter((l) => l.trim()).slice(-8).join('\n'); } catch (e) { out.jobs = String(e.message).slice(0, 200); }
+        try { out.jobs = (await drainJobs(app, {timeoutMs: 60_000})).output.split('\n').filter((l) => l.trim()).slice(-8).join('\n'); } catch (e) { out.jobs = String(e.message).slice(0, 200); }
         await sleep(1500);
         out.mail = {};
         for (const k of ['r1', 'r2', 'r3', 'mg', 'au']) {
@@ -1481,8 +1479,7 @@ forEachApp(async (app) => {
         const rp = await posted;
         out.publishStatus = rp ? rp.status() : null;
         await idle(page); await sleep(1000);
-        process.env.PKP_CONFIG_FILE = app.configFile;
-        try { out.jobs = runJobs({appRoot: app.root, timeoutMs: 90_000}).split('\n').filter((l) => l.trim()).slice(-6).join('\n'); } catch (e) { out.jobs = String(e.message).slice(0, 200); }
+        try { out.jobs = (await drainJobs(app, {timeoutMs: 90_000})).output.split('\n').filter((l) => l.trim()).slice(-6).join('\n'); } catch (e) { out.jobs = String(e.message).slice(0, 200); }
         await sleep(1500);
         out.second = await mailsFor(p, ['r1', 'r2', 'r3', 'mg', 'au'], 'Vol. 12 No. 1 (2032)');
         await visitor();

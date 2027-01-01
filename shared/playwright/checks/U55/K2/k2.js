@@ -21,11 +21,11 @@ const {dbName} = require('../../../../../bin/apps.js'); // the slot's and line's
 //   L  bulkEmails on; manager, 50 authors, 1 reader (groups of 50).
 //
 // Phases, in order: wiz restrict send copy groups kept access site entry tasks.
-// The script drains the shared job queue (runJobs) in "send", "copy" and "groups".
+// The script drains the shared job queue (the kit's drainJobs) in "send", "copy" and "groups".
 const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
-const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag} = require('../../../probe');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, drainJobs} = require('../../../probe');
 
 const T = 20_000;
 const ALL = ['wiz', 'restrict', 'send', 'copy', 'groups', 'kept', 'access', 'site', 'entry', 'tasks'];
@@ -216,21 +216,9 @@ async function sendNotify(page, panel, prefix) {
 function jobsWithMarker(app, marker) {
     return psql(app, `select count(*) from jobs where payload like '%${marker}%'`);
 }
-function drain(app) {
-    const {runJobs} = require('../../../support/jobs');
-    const prev = {port: process.env.PLAYWRIGHT_BASE_PORT, key: process.env.TEST_API_KEY, cfg: process.env.PKP_CONFIG_FILE};
-    process.env.PLAYWRIGHT_BASE_PORT = String(app.port); // the probe server answers the count
-    process.env.TEST_API_KEY = app.testApiKey;
-    process.env.PKP_CONFIG_FILE = app.configFile;
-    try {
-        return flat(runJobs({appRoot: path.resolve(process.cwd(), app.root), timeoutMs: 120_000}), 600);
-    } catch (e) {
-        return `drain error: ${flat(e.message, 300)}`;
-    } finally {
-        process.env.PLAYWRIGHT_BASE_PORT = prev.port;
-        if (prev.key === undefined) delete process.env.TEST_API_KEY; else process.env.TEST_API_KEY = prev.key;
-        if (prev.cfg === undefined) delete process.env.PKP_CONFIG_FILE; else process.env.PKP_CONFIG_FILE = prev.cfg;
-    }
+async function drain(app) {
+    const {passes, counts, output} = await drainJobs(app, {timeoutMs: 120_000});
+    return flat(`${passes} passes, left ${JSON.stringify(counts)}: ${output}`, 600);
 }
 async function mp(pathname, params = {}) {
     const q = new URLSearchParams(params).toString();
@@ -512,7 +500,7 @@ forEachApp(async (app) => {
             await sleep(800);
             await snap(page, 's05-a6-address-changed', {edited: o.a6Edited});
             o.jobsBeforeDrain = jobsWithMarker(app, subject);
-            o.drain = drain(app);
+            o.drain = await drain(app);
             await sleep(1500);
             const who = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'r1', 'm', 'se', 'as', 'rv'];
             o.counts = {};
@@ -533,7 +521,7 @@ forEachApp(async (app) => {
             const n = await openNotify(mpage, app, S.A);
             await fillNotify(mpage, n.panel, {roles: [V.mgr], subject, body: 'Copy check text.', copy: true});
             o.send = await sendNotify(mpage, n.panel, 'c01-A-copy-send');
-            o.drain = drain(app);
+            o.drain = await drain(app);
             await sleep(1500);
             o.mgr = (await mailTo(E('m'), subject)).length;
             // "Send another email"
@@ -549,13 +537,13 @@ forEachApp(async (app) => {
             await fillNotify(mpage, n.panel, {roles: ['Author'], subject: s50, body: 'Fifty.'});
             o.send50 = await sendNotify(mpage, n.panel, 'g01-L-send50');
             o.jobs50 = jobsWithMarker(app, s50);
-            o.drain50 = drain(app);
+            o.drain50 = await drain(app);
             const s51 = `Groups fiftyone ${t}`;
             n = await openNotify(mpage, app, S.L);
             await fillNotify(mpage, n.panel, {roles: ['Author', 'Reader'], subject: s51, body: 'Fifty-one.'});
             o.send51 = await sendNotify(mpage, n.panel, 'g02-L-send51');
             o.jobs51 = jobsWithMarker(app, s51);
-            o.drain51 = drain(app);
+            o.drain51 = await drain(app);
             await sleep(2000);
             const q = async (s) => (await mp('/api/v1/search', {query: `subject:"${s}"`, limit: '1'})).messages_count;
             o.mail50 = await q(s50);

@@ -1313,7 +1313,8 @@ negative number or text in the number are 400s.
 
 ### `itemsPerPage`
 
-`itemsPerPage` (a whole number of 1 or more): the "Items per page" box of
+`itemsPerPage` (a whole number of 1 or more; a top-level key, beside
+`context` and `users`): the "Items per page" box of
 Settings › Website › Setup › the "Lists" tab, saved as that form saves (one
 form-encoded POST to `contexts/{id}`, PUT override, carrying both boxes,
 `itemsPerPage=3&numPageLinks=10`; stored as the number). Every fresh context

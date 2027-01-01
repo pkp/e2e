@@ -105,7 +105,7 @@ async function start(app, {config = []}, {token, outFile}) {
     const configFile = outFile(`own-config-${port}.inc.php`);
     const cache = outFile(`own-cache-${port}.d`);
     const files = outFile(`own-files-${port}.d`);
-    const logFile = outFile('own-server.log');
+    const logFile = outFile(`own-server-${port}.log`);
     let child = null;
     const stop = () => process.exit(1); // runs the exit listener
     const close = () => {

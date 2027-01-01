@@ -415,10 +415,13 @@ prepared), and its `fleet.json` is checked before the first walk: without
 one, `bin/probe.js` runs the walk on the campaign fleet and says nothing. The run list is made from two
 reads, not from memory: every folder under `checks/<feature>/`, and
 every script a footnote of the spec names, another feature's report
-walk among them. One fresh checker
+walk among them. One fresh checker,
+started when these runs are in, so its drives do not queue behind them
 (`briefs/claim-check.md`, `{{rerun}}` naming the outputs, the walks
 and the suites) judges the snapshots against the spec lines each
-chunk owns, drives what the checks no longer reach, and reads each
+chunk owns, drives what the checks no longer reach (first the feature's open
+rows in `incidentals.md`, and the lines its 3.5 copy states
+otherwise, both named in the brief), and reads each
 suite against the scenarios for a bullet no test asserts.
 Drift folds as "Fix stale artifacts as you go" says, the tests with it; a bullet without its
 assertion becomes a **Planned** item for "Write the coverage". The

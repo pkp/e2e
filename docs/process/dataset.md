@@ -30,7 +30,8 @@ what the team's installs hold (harness.md "Dataset fleets").
   editor or manager lands on the dashboard's "Assigned to me" (empty for
   `rvaca`; "Active submissions" lists every one), the one context leaves
   out the Site Settings tabs a second context brings ("Appearance",
-  "Plugins", "Navigation" among them), and DOIs are on for the first kind
+  "Plugins", "Navigation" among them; a walk about them makes a second
+  context on screen first), and DOIs are on for the first kind
   with no prefix and no agency, so the DOIs "Setup" form refuses a save
   until a prefix is set (U09, U19, U45, U54, U57, U63 issue walks);
   "Enable announcements" is unticked in all three apps, so an
@@ -109,7 +110,11 @@ the role it was assigned in (a stage's windows offer only the roles
 that stage has, so a Copyeditor is not offered at Production); a
 press's series carry their path; reviewer states are the assignment's
 (`not responded`: neither accepted nor declined; `submitted`: not yet
-confirmed by an editor).
+confirmed by an editor). Where the tables say "recommendations
+completed", the recommending editor's buttons stand behind "Change
+decision". A version whose publish panel was confirmed once opens the
+last window straight away from then on, so each choice in that panel
+needs a submission of its own until the next reset.
 The dataset's titles hold no tags or entities: "Hansen & Pinto: Reason
 Reclaimed" is stored with a bare "&", so a walk about a title's HTML
 saves its own from a "Title" box. PKP rebuilds the dumps from the app

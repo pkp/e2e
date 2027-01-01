@@ -309,7 +309,11 @@ sandbox's (slot 0: 23000, the probe server 23050).
 - Known gaps on 3.4 and 3.3: no scenario keys, so every state a walk
   needs beyond a context and its users is built through the screens; the
   validation variant (+90) and the reauth variant (+91) are served, but
-  nothing was driven through them;
+  nothing was driven through them; 3.4's addresses answer 404 with the
+  `/en/` that `main` and 3.5 take, and its "Attach Files" and "Review
+  Files" windows carry no accessible name (the `IS34` branch of
+  `checks/issues/shared-reviewer-file-not-on-author-page/lib.js` is a
+  click path to copy);
   `drainJobs()` and the other kit calls that go through `app.api` do not
   work; no mailbox checks were made (the SMTP settings are the generator's,
   untested there).
@@ -574,7 +578,10 @@ npm run dataset-facts -- --write                         # regenerate dataset.md
   the dataset's dump alone. To upgrade what a walk made on 3.3, copy that
   fleet under the newer code with `carry.js` of
   `checks/issues/unfinished-submission-refuses-its-author/` (its header
-  has the command). Drive the 3.3 code from one walk at a time: it keeps
+  has the command; the source line is fixed in it, so a 3.4 start needs a
+  copy). An install that began on OJS 2 is built with `old.sh`, `ojs2.js`
+  and `carry.js` of `checks/issues/upgraded-from-ojs2-review-complete-raw-codes/`,
+  in about a minute; OMP 1.1 to 3.2 stops on PostgreSQL. Drive the 3.3 code from one walk at a time: it keeps
   plugin settings in the checkout's own `cache/fc-pluginSettings-*`,
   whichever install it serves. An upgrade from any line, its middle steps
   included, on copies of the code and databases and ports of its own (so
@@ -1231,7 +1238,11 @@ files dir it must carry:
   error occurred": read what an export or a deposit would carry with a
   read-only CLI call that builds the XML with validation off, as
   `checks/sync/pkp-lib-13460/deposit-lists.php --xml` does on OJS, and
-  say in a report's Steps that the file came from that read. Do not remove
+  say in a report's Steps that the file came from that read. A 3.5 walk
+  that needs the export itself lets the schema hosts alone through, with
+  `schemaProxy()` of
+  `checks/issues/crossref-timestamp-milliseconds-always-zero/lib.js`,
+  never by clearing the proxy. Do not remove
   it, and re-add it by hand on new machines. There is no OS-level firewall
   and no DTD mirror.
 - `[database] persistent = On`. The fleet's `php -S` servers keep their

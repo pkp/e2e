@@ -662,7 +662,10 @@ validation-variant server (harness.md) covers the config-file settings.
   on the admin's own Users & Roles › Edit page ("Remove Role"), and sign in
   again. The context then treats the account as its remaining role; with
   Reader left, every editorial page it opens shows an "Error" window
-  (`_submissions/viewsCount` answers 401).
+  (`_submissions/viewsCount` answers 401), on each visit and over the page,
+  so a walk presses its "OK" after every `goto()`. An account's last role
+  has no "Remove Role" that takes it: no role at all needs a second
+  administrator (`users.md` section 2).
 
 ### Email and notifications
 
