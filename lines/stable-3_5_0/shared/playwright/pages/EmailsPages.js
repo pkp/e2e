@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/EmailsPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/EmailsPages.js
  *
- * Page objects for U56 "Emails management"
- * (docs/specs/U56-emails-management.md), shared by the OJS, OMP and OPS
- * suites, and for the U34 decision suites, which set a template or the
+ * Page objects of stable-3_5_0 for U56 "Emails management"
+ * (lines/stable-3_5_0/docs/specs/U56-emails-management.md), shared by the
+ * OJS, OMP and OPS suites, and for the U34 decision suites, which set a template or the
  * "Notify All Authors" choice before their first step (the OJS and OMP
  * `DecisionSettingsPages.js` re-export both classes). App-neutral
  * (PRINCIPLES M2): the words the three apps share (one lib/pkp and
@@ -15,31 +15,36 @@
  * - WorkflowEmailsSettingsPage — Settings › Workflow › "Emails": the tab's
  *   panel, its radios by setting name and value, "Notify Anyone", the
  *   journal's "Signature" (a TinyMCE box), "Save" with its "Saved" status
- *   and error line, the "Add and edit templates" link, the page's other
- *   tabs.
+ *   and error line, the notice of a refused save, the "Add and edit
+ *   templates" link, the page's other tabs.
  * - ManageEmailsPage — "Manage Emails": the headings, the search box with
  *   its "×", "Reset All" and its confirmation, the list's rows, the
  *   "Filters" panel (its blocks, buttons, marked state and "×"), an email's
- *   "Edit"; an email's window (the "Templates" rows with their "Default"
- *   badge and "Edit" / "Reset" / "Remove", "Add Template", the "Reset
- *   Template" and "Remove Template" confirmations); the "Edit Template"
- *   window (its boxes per language, the body editor, each field's message
- *   and language count, the language button, "Insert Content" and its
- *   rows, "Save" with "Saved" and the error line, the back arrow).
+ *   "Edit" and the full-screen spinner it shows; an email's window (the
+ *   "Templates" rows with their "Default" badge and "Edit" / "Reset" /
+ *   "Remove", "Add Template", the "Reset Template" and "Remove Template"
+ *   confirmations and the ways out of them); the "Edit Template" window
+ *   (its boxes per language, the body editor, each field's message and
+ *   language count, the language button, "Insert Content" and its rows,
+ *   "Save" with "Saved", the error line and the notice of a refused save;
+ *   the back arrow, Escape and a press beside the window).
  *
- * DOM facts the locators rely on (U56 claim check, 2026-09-26, three apps;
- * `.reports/U56/screen-notes.md`, the kept scripts under
- * `shared/playwright/checks/U56/`; U34 ccK1–K4 for the first methods):
+ * DOM facts the locators rely on (U56 claim check on stable-3_5_0,
+ * 2026-12-31, three apps; `.reports/U56-stable-3_5_0/screen-notes.md`, the
+ * kept scripts under `shared/playwright/checks/U56-stable-3_5_0/`):
  * - the tab's panel is `#emails` (the tab `#emails-button`); its radios are
  *   `input[name=<setting>]`, "Notify Anyone" `input[name=copySubmissionAckAddress]`,
  *   the signature the TinyMCE editor `emailSetup-emailSignature-control`;
  *   the Save answers PUT `contexts/{id}` and shows `[role=status]` "Saved";
- *   a save of an emptied signature takes the whole field off the tab
- *   until a reload (register A14, U56 ccI1215), so `reload()` follows it;
+ *   a save of an emptied signature takes the whole field off the tab for
+ *   good, a reload included (register A14): nothing types a signature
+ *   after it, and the tab is opened with `{signature: false}`;
  * - the list is `.manageEmails__listPanel`, a row `.listPanel__item` with
  *   the name in `.listPanel__itemTitle` and the description in
  *   `.listPanel__itemSubtitle`; a row's "Edit" is named "Edit {name}" for
- *   screen readers; a filter is `.pkpFilter` with its button
+ *   screen readers ("Modifier {name}" on French screens); the search box
+ *   listens for key presses, so a bare `fill()` never narrows the list:
+ *   `typeSearch()` types key by key; a filter is `.pkpFilter` with its button
  *   `.pkpFilter__label` (class `-isActive` when marked) and, when marked,
  *   the "×" named "Clear filter: {label}";
  * - an email that takes several templates answers GET `mailables/{KEY}`
@@ -52,6 +57,9 @@
  *   `editEmailTemplate-body-control-{locale}`; its window closes itself
  *   about a second after a save (`templateSaved()`'s timer), so "Saved" is
  *   caught by a mutation watch armed before the click;
+ * - a confirmation's `role=dialog` fills the screen and its visible box is
+ *   the `.DialogContent` inside it; a side window's `role=dialog` is the
+ *   visible window itself: `pressBeside()` finds the page beside either;
  * - a closed side window keeps the modal store's slot for 450 ms, and an
  *   opener pressed inside it opens nothing (patterns.md pitfall 4):
  *   `pastSideModalCloseWindow()` waits it out.
@@ -138,6 +146,18 @@ async function pastSideModalCloseWindow(page) {
 }
 exports.pastSideModalCloseWindow = pastSideModalCloseWindow;
 
+/**
+ * The notice at the page's top right after a refused save, with its number
+ * of errors. It stays about five seconds: read it right after the save.
+ */
+function notSavedNotice(page, errors) {
+    return page
+        .locator('.app__notifications .pkpNotification')
+        .filter({
+            hasText: `The form was not saved because ${errors} error(s) were encountered. Please correct these errors and try again.`,
+        });
+}
+
 exports.WorkflowEmailsSettingsPage = class WorkflowEmailsSettingsPage extends BasePage {
     /**
      * @param {import('@playwright/test').Page} page
@@ -157,16 +177,24 @@ exports.WorkflowEmailsSettingsPage = class WorkflowEmailsSettingsPage extends Ba
         return this.contextUrl(this.contextPath, '/management/settings/workflow#emails');
     }
 
-    /** Open Settings › Workflow on its "Emails" tab. */
-    async goto() {
+    /** Open Settings › Workflow on its "Emails" tab; `signature: false` as for `openTab()`. */
+    async goto({signature = true} = {}) {
         await this.page.goto(this.contextUrl(this.contextPath, '/management/settings/workflow'));
-        await this.openTab();
+        await this.openTab({signature});
     }
 
-    /** Press the "Emails" tab of the page already open and wait for its form and signature editor. */
-    async openTab() {
+    /**
+     * Press the "Emails" tab of the page already open and wait for its form
+     * and signature editor. `signature: false` after an emptied signature
+     * was saved: the tab no longer has the field (U56 A14), so only the
+     * form is waited for.
+     */
+    async openTab({signature = true} = {}) {
         await this.tabButton.click();
         await expect(this.panel.locator('input[name="submissionAcknowledgement"]').first()).toBeVisible({timeout: 30_000});
+        if (!signature) {
+            return;
+        }
         await waitEditor(this.page, this.signatureId);
         await expect(this.panel.getByRole('button', {name: 'Insert Content'}).first()).toBeVisible({timeout: 30_000});
     }
@@ -245,6 +273,11 @@ exports.WorkflowEmailsSettingsPage = class WorkflowEmailsSettingsPage extends Ba
         return this.panel.locator('.pkpFormPage__footer, .pkpForm__footer').last();
     }
 
+    /** The notice at the page's top right after a refused save. */
+    notSavedNotice(errors) {
+        return notSavedNotice(this.page, errors);
+    }
+
     savedStatus() {
         return this.panel.locator('[role="status"]').filter({hasText: 'Saved'});
     }
@@ -303,13 +336,11 @@ exports.WorkflowEmailsSettingsPage = class WorkflowEmailsSettingsPage extends Ba
 
     /**
      * Reload the page and open the "Emails" tab again, settled on its form
-     * and signature editor. After an emptied signature's save the field is
-     * gone until a reload (U56 A14), so a read of it after such a save
-     * comes through here.
+     * and signature editor; `signature: false` as for `openTab()`.
      */
-    async reload() {
+    async reload({signature = true} = {}) {
         await this.page.reload();
-        await this.openTab();
+        await this.openTab({signature});
     }
 
     manageEmailsLink() {
@@ -414,9 +445,9 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
         return this.list.getByText('No items found.', {exact: true});
     }
 
-    /** An email's "Edit" in the list. */
-    editButton(name) {
-        return this.list.getByRole('button', {name: `Edit ${name}`, exact: true});
+    /** An email's "Edit" in the list; `verb` is the word a screen reader hears ("Modifier" on French screens). */
+    editButton(name, {verb = 'Edit'} = {}) {
+        return this.list.getByRole('button', {name: `${verb} ${name}`, exact: true});
     }
 
     // ── Search ───────────────────────────────────────────────────────────
@@ -429,15 +460,59 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
         return this.list.getByRole('button', {name: /Clear search/});
     }
 
-    /** Type into the search box without committing it. */
-    async typeSearch(text) {
-        await this.searchBox().fill(text);
+    /** Empty the search box with the keyboard and wait until the search has ended (its "×" gone). */
+    async emptySearch() {
+        await this.searchBox().click();
+        await this.page.keyboard.press(SELECT_ALL);
+        await this.page.keyboard.press('Delete');
+        await expect(this.searchBox()).toHaveValue('');
+        await expect(this.list.locator('.pkpSearch button')).toHaveCount(0);
     }
 
-    /** Type into the search box and press Enter. */
+    /**
+     * Replace the search box's text key by key and press nothing after the
+     * last one: the box listens for key presses, and the list narrows by
+     * itself a moment later (`expectSearched()` waits for it).
+     */
+    async typeSearch(text) {
+        await this.emptySearch();
+        await this.searchBox().pressSequentially(text);
+        await expect(this.searchBox()).toHaveValue(text);
+    }
+
+    /**
+     * The list has narrowed to `text`: the search is on (its "×" shows) and
+     * every row left holds the text in its name or description. A list
+     * still narrowed to the text's opening holds every row of the whole
+     * text's, so once no other row is left the two are the same list, the
+     * empty one included.
+     */
+    async expectSearched(text) {
+        const phrase = text.replace(/\s+/g, ' ').trim().toLowerCase();
+        await expect(this.list.locator('.pkpSearch button')).toBeVisible();
+        await expect
+            .poll(
+                () =>
+                    this.rows().evaluateAll(
+                        (items, wanted) =>
+                            items
+                                .map((i) =>
+                                    ['.listPanel__itemTitle', '.listPanel__itemSubtitle']
+                                        .map((s) => ((i.querySelector(s) || {}).textContent || '').replace(/\s+/g, ' ').trim())
+                                )
+                                .filter((parts) => !parts.some((t) => t.toLowerCase().includes(wanted)))
+                                .map(([name]) => name),
+                        phrase
+                    ),
+                {message: `rows that do not hold "${text}"`}
+            )
+            .toEqual([]);
+    }
+
+    /** Search the list by typing, and return once it has narrowed. */
     async search(text) {
-        await this.searchBox().fill(text);
-        await this.searchBox().press('Enter');
+        await this.typeSearch(text);
+        await this.expectSearched(text);
     }
 
     resetAllButton() {
@@ -512,18 +587,49 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
         return this.mailableWindow(name);
     }
 
+    /** The full-screen spinner that stands while a pressed "Edit" is answered. */
+    fullScreenSpinner() {
+        return this.page.locator('.fixed.inset-0.bg-opacity-75');
+    }
+
     /**
      * Press an email's "Edit" (searching it first unless `search` is
      * false) and wait for the window it opens: `kind` "several" (the
      * email's window) or "one" ("Edit Template" straight away, its body
-     * editor initialized). Returns `{kind, window}`.
+     * editor initialized). Returns `{kind, window}`. `spinner: true` also
+     * asserts the full-screen spinner, with the request held while it is
+     * read, and that it has gone; `verb` as for `editButton()`.
      */
-    async openEmail(name, {search = true} = {}) {
+    async openEmail(name, {search = true, spinner = false, verb = 'Edit'} = {}) {
         if (search) {
             await this.search(name);
         }
-        const button = this.editButton(name);
+        const button = this.editButton(name, {verb});
         await expect(button).toBeVisible({timeout: 30_000});
+        if (spinner) {
+            const asked = /\/api\/v1\/(mailables|emailTemplates)\/[^/?]+/;
+            let release = () => {};
+            const held = new Promise((resolve) => {
+                release = () => resolve(undefined);
+            });
+            await this.page.route(asked, async (route) => {
+                await held;
+                await route.continue();
+            });
+            try {
+                await expect(this.fullScreenSpinner()).toHaveCount(0);
+                const opened = this.openEmail(name, {search: false, verb});
+                opened.catch(() => {}); // awaited below, once the spinner is read
+                await expect(this.fullScreenSpinner()).toBeVisible();
+                release();
+                const result = await opened;
+                await expect(this.fullScreenSpinner()).toHaveCount(0);
+                return result;
+            } finally {
+                release();
+                await this.page.unroute(asked);
+            }
+        }
         const answered = this.page.waitForResponse(
             (r) => /\/api\/v1\/(mailables|emailTemplates)\/[^/?]+/.test(r.url()) && r.request().method() === 'GET',
             {timeout: 30_000}
@@ -591,6 +697,11 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
         );
     }
 
+    /** The template rows are exactly `rows` ({name, badges, buttons}), in order, once the list has settled. */
+    async expectTemplateRows(win, rows) {
+        await expect.poll(() => this.templateRowsRead(win)).toEqual(rows);
+    }
+
     rowButton(row, label) {
         return row.getByRole('button', {name: label, exact: true});
     }
@@ -625,9 +736,82 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
         return this.confirmation(title).getByRole('button', {name: label, exact: true});
     }
 
-    /** A window's back arrow (read "Close" by a screen reader). */
+    /** Open a confirmation with a template row's "Reset" or "Remove" and return it, showing. */
+    async openRowConfirmation(win, rowName, label) {
+        await this.pastSideModalCloseWindow();
+        await this.rowButton(this.templateRow(win, rowName), label).click();
+        const confirmation = this.confirmation(`${label} Template`);
+        await expect(confirmation).toBeVisible();
+        return confirmation;
+    }
+
+    /** Open the "Reset All" confirmation and return it, showing. */
+    async openResetAll() {
+        await this.pastSideModalCloseWindow();
+        await this.resetAllButton().click();
+        const confirmation = this.confirmation('Reset All');
+        await expect(confirmation).toBeVisible();
+        return confirmation;
+    }
+
+    /**
+     * Leave an open confirmation without confirming, by `way`: "cancel"
+     * (its button), "escape", or "beside" (a press on the page beside it).
+     */
+    async leaveConfirmation(title, way) {
+        const confirmation = this.confirmation(title);
+        if (way === 'cancel') {
+            await this.confirmationButton(title, 'Cancel').click();
+        } else if (way === 'escape') {
+            // lint-ok: escape U56 Rule 16 claims the key; the confirmation is the top layer and closes alone
+            await this.page.keyboard.press('Escape');
+        } else {
+            await this.pressBeside(confirmation);
+        }
+        await expect(confirmation).toBeHidden({timeout: 30_000});
+        await this.pastSideModalCloseWindow();
+    }
+
+    /** Confirm "Reset Template" or "Remove Template" and wait for the confirmation to go. */
+    async confirmRowAction(title) {
+        const confirmation = this.confirmation(title);
+        await this.confirmationButton(title, title).click();
+        await expect(confirmation).toBeHidden({timeout: 30_000});
+        await this.pastSideModalCloseWindow();
+    }
+
+    /** A window's back arrow (read "Close" by a screen reader, "Fermer" on French screens). */
     closeButton(win) {
-        return win.getByRole('button', {name: 'Close', exact: true}).first();
+        return win.getByRole('button', {name: /^(Close|Fermer)$/}).first();
+    }
+
+    /**
+     * Press the page beside a window or a confirmation, halfway between the
+     * screen's left edge and the window's own, once it stands still. Does
+     * not wait for the window to go (`closeBeside()` does).
+     */
+    async pressBeside(win) {
+        const inner = win.locator('.DialogContent');
+        const visible = (await inner.count()) ? inner.first() : win;
+        await motionEnded(visible);
+        const box = await visible.boundingBox();
+        expect(box && box.x > 10, 'the page shows beside the window').toBe(true);
+        await this.page.mouse.click(box.x / 2, box.y + box.height / 2);
+    }
+
+    /** Close a window with a press on the page beside it. */
+    async closeBeside(win) {
+        await this.pressBeside(win);
+        await expect(win).toBeHidden({timeout: 30_000});
+        await this.pastSideModalCloseWindow();
+    }
+
+    /** Close the top window with Escape, the cursor being in a one-line box or in none. */
+    async closeWithEscape(win) {
+        // lint-ok: escape U56 Rule 15 claims the key; the window is the top layer and closes alone
+        await this.page.keyboard.press('Escape');
+        await expect(win).toBeHidden({timeout: 30_000});
+        await this.pastSideModalCloseWindow();
     }
 
     /** Press a window's back arrow and wait for it to go. */
@@ -648,9 +832,13 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
 
     // ── "Edit Template" ──────────────────────────────────────────────────
 
-    /** The template window ("Edit Template"; the title "Add Template" too, should the window be retitled). */
+    /**
+     * The template window ("Edit Template"; the title "Add Template" too,
+     * should the window be retitled; "Modifier le gabarit" on French
+     * screens).
+     */
     templateWindow() {
-        return this.page.getByRole('dialog', {name: /^(Edit|Add) Template$/}).last();
+        return this.page.getByRole('dialog', {name: /^((Edit|Add) Template|Modifier le gabarit)$/}).last();
     }
 
     nameBox(locale = 'en') {
@@ -688,6 +876,19 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
         if (text) {
             await body.pressSequentially(text);
         }
+    }
+
+    /**
+     * Press Escape with the cursor in the body, and return once a window it
+     * had closed would be gone (U56 Rule 15: the window stays).
+     */
+    async pressEscapeInBody(locale = 'en') {
+        await waitEditor(this.page, this.bodyId(locale));
+        await this.bodyFrame(locale).click();
+        await expect(this.page.locator(`#${this.bodyId(locale)}_ifr`)).toBeFocused();
+        // lint-ok: escape U56 Rule 15 claims the key, with the cursor in "Body"
+        await this.page.keyboard.press('Escape');
+        await this.pastSideModalCloseWindow();
     }
 
     /** Empty the body through the editor. */
@@ -730,6 +931,11 @@ exports.ManageEmailsPage = class ManageEmailsPage extends BasePage {
     /** The footer line beside "Save" ("Please correct 3 errors.", "Saved"). */
     templateFooter() {
         return this.templateWindow().locator('.pkpFormPage__footer, .pkpForm__footer').last();
+    }
+
+    /** The notice at the page's top right after a refused save. */
+    notSavedNotice(errors) {
+        return notSavedNotice(this.page, errors);
     }
 
     jumpToErrorButton() {
