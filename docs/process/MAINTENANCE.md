@@ -525,8 +525,9 @@ more closely.
    shows the queue). A reporter with claim checks beside it tries its
    fix on one app first and sends the other apps' trials together at
    the end, since each trial stops the checks on its app; a claim
-   checker with a sibling runs its own `exclusive` parts last, one app
-   at a time. A short drive
+   checker beside one puts several short parts in one locked command, so
+   that it queues once and not before every part, and one with a sibling
+   runs its own `exclusive` parts last, one app at a time. A short drive
    (a claim check of one row) started
    beside a reporter names, in its brief, the app no trial holds, and
    drives that one first. The brief names the lock and every reporter of

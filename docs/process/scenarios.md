@@ -49,10 +49,10 @@ Multilingual fields (`name`, section `title` and `abbrev`, publication
 `title`, `abstract`, `subtitle`, `plainLanguageSummary`) accept a locale map
 such as `{"en": "…"}`. A bare string is wrapped under the context's primary
 locale. Pass a locale map when the test needs a specific locale. One
-exception, OJS and OPS: a locale-map `abbrev` on the context scenario's first
-section (the one that renames the default section) is stored as the string
-"Array", so that section's OAI set reads `{path}:Array` until its window is
-saved on screen; pass `abbrev` there as a bare string.
+exception, OJS and OPS: a locale-map `abbrev` on any of the context scenario's
+sections is stored as the string "Array", so that section's OAI set reads
+`{path}:Array` until its window is saved on screen, and a submission's
+`section: "<abbrev>"` doesn't find it; pass `abbrev` there as a bare string.
 
 Implementation: `shared/php/api/v1/_test/PKPTestController.php` and the
 builders in `shared/php/classes/testing/` (`PKPBootstrapSeeder`,
