@@ -1,0 +1,80 @@
+--- a/lib/pkp/api/v1/jats/PKPJatsController.php
++++ b/lib/pkp/api/v1/jats/PKPJatsController.php
+@@ -255,7 +255,7 @@
+ 
+         if (!array_key_exists('jatsPublicVisibility', $params)) {
+             return response()->json([
+-                'error' => __('api.400.missingRequiredParameter', ['param' => 'jatsPublicVisibility']),
++                'error' => __('api.422.missingRequired', ['param' => 'jatsPublicVisibility']),
+             ], Response::HTTP_BAD_REQUEST);
+         }
+ 
+--- a/lib/pkp/api/v1/submissions/tasks/EditorialTaskController.php
++++ b/lib/pkp/api/v1/submissions/tasks/EditorialTaskController.php
+@@ -735,7 +735,7 @@
+         $participantIds = $task->participants->pluck('userId')->toArray();
+ 
+         if (!in_array($currentUser->getId(), $participantIds)) {
+-            return response()->json(['error' => __('api.403.forbidden')], Response::HTTP_FORBIDDEN);
++            return response()->json(['error' => __('discussion.noAccessToAddMessage')], Response::HTTP_FORBIDDEN);
+         }
+ 
+         $validated = $illuminateRequest->validated();
+@@ -813,7 +813,7 @@
+ 
+         if ($note->isHeadnote) {
+             return response()->json([
+-                'error' => __('api.403.forbidden'),
++                'error' => __('api.403.unauthorized'),
+             ], Response::HTTP_FORBIDDEN);
+         }
+ 
+@@ -837,7 +837,7 @@
+         // First, determine access based on roles in the current workflow stage
+         if (empty($currentRoles)) {
+             return response()->json([
+-                'error' => __('api.403.forbidden'),
++                'error' => __('api.403.unauthorized'),
+             ], Response::HTTP_FORBIDDEN);
+         }
+ 
+@@ -848,7 +848,7 @@
+         // If the user is a reviewer and has no other roles, restrict access to non-review stages
+         if (!$isReviewStage && $roleReviewer && $reviewerIsOnlyRole) {
+             return response()->json([
+-                'error' => __('api.403.forbidden'),
++                'error' => __('api.403.unauthorized'),
+             ], Response::HTTP_FORBIDDEN);
+         }
+ 
+@@ -864,7 +864,7 @@
+             // The reviewer has only review assignments that were declined or cancelled
+             if ($accessibleReviewAssignments->isEmpty()) {
+                 return response()->json([
+-                    'error' => __('api.403.forbidden'),
++                    'error' => __('api.403.unauthorized'),
+                 ], Response::HTTP_FORBIDDEN);
+             }
+         }
+--- a/lib/pkp/classes/editorialTask/enums/EditorialTaskDueInterval.php
++++ b/lib/pkp/classes/editorialTask/enums/EditorialTaskDueInterval.php
+@@ -33,7 +33,7 @@
+             self::P1W => __('submission.task.dueInterval.1week'),
+             self::P2W => __('submission.task.dueInterval.2weeks'),
+             self::P3W => __('submission.task.dueInterval.3weeks'),
+-            self::P4W => __('submission.task..dueInterval.4weeks'),
++            self::P4W => __('submission.task.dueInterval.4weeks'),
+             self::P1M => __('submission.task.dueInterval.1month'),
+             self::P1M15D => __('submission.task.dueInterval.1month.15days'),
+             self::P2M => __('submission.task.dueInterval.2months'),
+--- a/lib/pkp/classes/plugins/PluginHelper.php
++++ b/lib/pkp/classes/plugins/PluginHelper.php
+@@ -282,7 +282,7 @@
+     {
+         // Exception if gallery is added in Gallery Grid Handler
+         if (!$gallerySource && !self::isUploadAllowed()) {
+-            throw new Exception(__('manager.plugins.uploadDisabled'));
++            throw new Exception(__('manager.plugins.uploadPluginsDisabled'));
+         }
+ 
+         return $this->extractPlugin($path, $originalFileName, function (string $pluginFolder) use ($category, $plugin): Version {
