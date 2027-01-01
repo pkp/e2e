@@ -1,38 +1,41 @@
 // @ts-check
 /**
- * @file playwright/tests/U57-languages-and-locales.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/U57-languages-and-locales.spec.js
  *
- * Languages & locales — OJS suite, parallel part: scenarios 4–9 (all
- * common). Scenarios 1–3 change the site's own language list and live in
- * `serial/U57-languages-and-locales.spec.js`.
- * Spec: docs/specs/U57-languages-and-locales.md
+ * Languages & locales — OJS suite of stable-3_5_0, parallel part: scenarios
+ * 4–9 (all common). Scenarios 1–3 change the site's own language list and
+ * live in `serial/U57-languages-and-locales.spec.js`.
+ * Spec: lines/stable-3_5_0/docs/specs/U57-languages-and-locales.md
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register —
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A2 ❓,
- * A3 🐞, A5 🐞, A6 🐞, A7 🐞, A8 🐞 (OMP OPS), A11 ❓, A14 🐞, A16 🐞, A17 ❓,
- * A19 🐞, A20 ❓; A1, A10, A12, A13, A18 (the serial file's scenarios).
+ * Deliberately NOT covered (the spec's Findings register; a 🐞 is never
+ * asserted as the contract, a ❓ is parked, not a gap): A2 ❓, A3 🐞, A5 🐞,
+ * A6 🐞, A7 🐞, A8 🐞 (OMP OPS), A14 🐞, A16 🐞, A18 🐞, A19 🐞, A20 ❓,
+ * A21 🐞, A22 🐞, A23 🐞, A24 🐞, A25 ❓, A26 🐞; A1, A10, A12, A13 (the
+ * serial file's scenarios). The spec's Coverage section records the rest.
  *
  * Seeding (footnote s): every scenario runs on its own scratch journal from
  * `POST scenarios/context` (`context.supportedLocales` for "UI", the
  * primary language alone under "Forms" and "Submissions" by default,
  * `sidebar: ['languagetoggleblockplugin']` for the block) with throwaway
  * accounts (`users[]`, the username twice as password, `<username>@mail.test`);
- * scenario 9 reads `publicknowledge` as seeded, read-only. Every signed-in
- * actor is opened through `asUser`; a visitor is a browser context with an
- * empty storage state (patterns.md parallel lesson 8) whose language is its
- * own: the test browser sends "en-US" (footnote s), a visitor who must ask
- * for another sends it as `Accept-Language` and `locale`. No site setting
- * changes here, so the suite runs in the parallel project.
+ * scenario 4's draft comes from `POST scenarios/submission`; scenario 9 reads
+ * `publicknowledge` as seeded, read-only. Every signed-in actor is opened
+ * through `asUser`; a visitor is a browser context with an empty storage
+ * state (patterns.md parallel lesson 8) whose language is its own: the test
+ * browser sends "en-US" (footnote s), a visitor who must ask for another
+ * sends it as `Accept-Language` and `locale`. No site setting changes here,
+ * so the suite runs in the parallel project.
  *
  * S5 and S7 run one after the other (a serial describe): each ticks French
  * as a form or submission language, which installs the French default email
  * data, and two such installs at once answer 500 (register A6).
  */
 const {test: base, expect} = require('../support/fixtures.js');
-const {StartSubmissionPage} = require('../pages/SubmissionWizardPage.js');
+const {StartSubmissionPage, SubmissionWizardPage, FRENCH_LABELS} = require('../pages/SubmissionWizardPage.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
-const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {AboutPages, SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
 const {WebsiteSettings} = require('../../../../shared/playwright/pages/AppearancePages.js');
+const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {
     JournalLanguagesTab,
     LanguageBlock,
@@ -58,6 +61,27 @@ const PRIVACY_EN_TEXT = 'The names and email addresses entered in this journal s
 const PRIVACY_FR_TEXT = 'Les noms et courriels saisis dans le site de cette revue seront utilisés';
 const OUR_POLICY = 'Notre politique.';
 const HALF_DONE = '1/2 languages completed';
+const ALL_DONE = '2/2 languages completed';
+/** The "Privacy Statement" form's English and French boxes. */
+const EN_BOX = 'privacy-privacyStatement-control-en';
+const FR_BOX = 'privacy-privacyStatement-control-fr_CA';
+/** The opening words of the French default "For Readers" text (locale/fr_CA/default.po). */
+const READERS_FR_TEXT = "Nous invitons les lecteurs-trices à s'inscrire pour recevoir les avis de publication de cette revue.";
+const NOT_FOUND = '404 Not Found';
+/**
+ * The way to "Make a Submission" from the public pages read in French: the
+ * "About" menu's entry keeps its English name while French is not a form
+ * language (U08's Rule 12), the page it opens and its link are in French.
+ */
+const SUBMISSIONS_ENTRY = 'Submissions';
+const SUBMISSIONS_FR = 'Soumissions';
+const NEW_SUBMISSION_FR = 'Faire une nouvelle soumission';
+/** "Make a Submission" in the two languages, and the wizard's first two steps. */
+const MAKE_A_SUBMISSION = 'Make a Submission';
+const MAKE_A_SUBMISSION_FR = 'Faire une soumission';
+const DETAILS = 'Details';
+const DETAILS_FR = 'Détails';
+const UPLOAD_FILES = 'Upload Files';
 /** The default theme's "Typography" choice "Noto Serif" by its value (its label follows the interface language). */
 const NOTO_SERIF = 'notoSerif';
 
@@ -100,10 +124,6 @@ async function pageLang(page) {
 /** A public page's heading (the theme's main `h1`). */
 const mainHeading = (page) => page.locator('.pkp_structure_main h1').first();
 
-/** The language buttons of a Vue settings form (U07's SettingsForm). */
-const formLanguageButtons = (form) => form.form.locator('.pkpFormLocales button');
-const formLanguageButton = (form, label) => formLanguageButtons(form).filter({hasText: new RegExp(`^\\s*${label}\\s*$`)});
-
 /** The lines of the initials menu as `[text, ticked]` pairs, headings as `[text, 'heading']`. */
 const menuLines = (items) => items.map((i) => [i.text, i.heading ? 'heading' : i.ticked]);
 
@@ -131,11 +151,21 @@ test.describe('languages and locales', () => {
         test.slow();
         const tag = makeTag(4, testInfo);
         const manager = `${tag}mg`;
+        const author = `${tag}au`;
         await ojsApi.createContext({
             tag,
             context: {supportedLocales: ['en']},
             sidebar: ['languagetoggleblockplugin'],
-            users: [person(manager, 'Mona', 'Manager', ['manager'])],
+            users: [person(manager, 'Mona', 'Manager', ['manager']), person(author, 'Ada', 'Author', ['author'])],
+        });
+        // The Author's submission, started and not yet submitted.
+        const draft = await ojsApi.createSubmission({
+            tag,
+            context: tag,
+            submitter: author,
+            title: `Draft ${tag}`,
+            submitted: false,
+            participants: [],
         });
         const mp = await signedIn(asUser, manager);
         const vp = await newVisitor();
@@ -181,6 +211,39 @@ test.describe('languages and locales', () => {
         await expect(vp.locator('.pkp_structure_main')).toContainText(PRIVACY_EN_TEXT);
         await expect(vp.locator('.pkp_structure_main')).not.toContainText(PRIVACY_FR_TEXT);
 
+        // "Metadata" and "Default" bring none either: French (Canada) added
+        // as a submission language, "Metadata" ticked alone, then both boxes
+        // empty and "Default" pressed, which ticks both; after each the
+        // French page still holds the English statement (Rules 10, 14, 15a,
+        // 16). That the French statement shows where it exists, read the same
+        // way, is S8's.
+        const stillEnglish = async () => {
+            await vp.reload();
+            await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA', path: '/about/privacy'}));
+            await expect(mainHeading(vp)).toHaveText(PRIVACY_FR_HEADING);
+            await expect(vp.locator('.pkp_structure_main')).toContainText(PRIVACY_EN_TEXT);
+            await expect(vp.locator('.pkp_structure_main')).not.toContainText(PRIVACY_FR_TEXT);
+        };
+        const win = await tab.openAddRemove();
+        await win.boxByLabel('[ fr_CA ] French (Canada)').check();
+        const added = await noticeDuring(mp, SUBMISSION_SAVED, () => win.save());
+        expect(added.status()).toBe(200);
+        await expect(tab.submission.row('fr_CA')).toContainText('French (Canada)/français (Canada)');
+        const metadata = await tab.pressSubmission('fr_CA', 'submissionMetadataLocale');
+        expect(metadata.response.status()).toBe(200);
+        await expect(tab.submission.cell('fr_CA', 'submissionMetadataLocale')).toBeChecked();
+        await expect(tab.submission.cell('fr_CA', 'submissionLocale')).not.toBeChecked();
+        await stillEnglish();
+        await tab.pressSubmission('fr_CA', 'submissionMetadataLocale');
+        await expect(tab.submission.cell('fr_CA', 'submissionMetadataLocale')).not.toBeChecked();
+        await expect(tab.submission.cell('fr_CA', 'submissionLocale')).not.toBeChecked();
+        const byDefault = await tab.pressSubmission('fr_CA', 'defaultSubmissionLocale');
+        expect(byDefault.response.status()).toBe(200);
+        await expect(tab.submission.cell('fr_CA', 'defaultSubmissionLocale')).toBeChecked();
+        await expect(tab.submission.cell('fr_CA', 'submissionLocale')).toBeChecked();
+        await expect(tab.submission.cell('fr_CA', 'submissionMetadataLocale')).toBeChecked();
+        await stillEnglish();
+
         // "Change Language" on the reloaded page, "Setup" and its side tab
         // "Languages" pressed, the address ending "#languages" (Fields;
         // Rules 17, 20, 20a).
@@ -209,7 +272,8 @@ test.describe('languages and locales', () => {
             ['français', true],
         ]);
 
-        // Chosen on the Dashboard: it reopens in English (Rule 20).
+        // Chosen on the Dashboard, no submission open and no search typed
+        // (A24): it reopens in English (Rules 20, 20c).
         await mp.goto(journal(tag, '/dashboard'));
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA/dashboard`));
         await expect(menu.initialsButton).toBeVisible();
@@ -217,6 +281,32 @@ test.describe('languages and locales', () => {
         await menu.choose('English', 'en');
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/dashboard`));
         expect(await pageLang(mp)).toMatch(/^en/);
+
+        // Chosen in the submission wizard: the Author's draft, opened from My
+        // Submissions at "Details" and taken to "Upload Files", reopens in
+        // French at the first step (Rule 20c).
+        const ap = await signedIn(asUser, author);
+        const mine = new MySubmissionsPage(ap, tag);
+        await mine.goto();
+        await mine.completeSubmissionButton(mine.row(draft.title)).click();
+        const wizard = new SubmissionWizardPage(ap, tag);
+        await wizard.expectLoaded();
+        await wizard.expectStep(DETAILS);
+        await wizard.continueTo(UPLOAD_FILES);
+        const authorMenu = new LanguageMenu(ap);
+        expect(menuLines(await authorMenu.read()).slice(0, 3)).toEqual([
+            [CHANGE_LANGUAGE, 'heading'],
+            ['English', true],
+            ['français', false],
+        ]);
+        await authorMenu.choose('français', 'fr_CA');
+        await expect(ap).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA/submission\\?`));
+        expect(new URL(ap.url()).searchParams.get('id'), 'the same submission').toBe(String(draft.submissionId));
+        const wizardFr = new SubmissionWizardPage(ap, tag, {labels: FRENCH_LABELS});
+        await wizardFr.expectLoaded();
+        expect(await pageLang(ap)).toMatch(/^fr/);
+        await wizardFr.expectStep(DETAILS_FR);
+        await expect(wizardFr.currentStepLabel(), 'one step is the open one, and it is not the second').toHaveCount(1);
 
         // An unsaved change: "Noto Serif" picked on "Appearance" › "Theme"
         // and not saved; "français" reopens the page in French on that tab
@@ -285,7 +375,7 @@ test.describe('languages and locales', () => {
         await expect(tab.website.cell('fr_CA', 'formLocale')).not.toBeChecked();
         const privacy = await tab.pressSetupSideTab('privacy');
         await expect(privacy.control('privacy-privacyStatement-control')).toBeAttached();
-        await expect(formLanguageButtons(privacy)).toHaveCount(0);
+        await expect(privacy.languageButtons()).toHaveCount(0);
     });
 
     test.describe('the French form-language installs, one at a time', () => {
@@ -301,16 +391,22 @@ test.describe('languages and locales', () => {
                 context: {supportedLocales: ['en']},
                 users: [person(manager, 'Mona', 'Manager', ['manager'])],
             });
+            // The second journal, created with French under "UI", and the same Journal Manager.
+            const second = `${tag}b`;
+            await ojsApi.createContext({
+                tag: second,
+                context: {supportedLocales: ['en', 'fr_CA']},
+                users: [{username: manager, roles: ['manager']}],
+            });
             const mp = await signedIn(asUser, manager);
             const tab = new JournalLanguagesTab(mp, tag);
             const menu = new LanguageMenu(mp);
-            const FR_BOX = 'privacy-privacyStatement-control-fr_CA';
 
             // One form language: no language buttons (Rule 10).
             await tab.settings.goto('website');
             let privacy = await tab.pressSetupSideTab('privacy');
-            await expect(privacy.control('privacy-privacyStatement-control-en')).toBeAttached();
-            await expect(formLanguageButtons(privacy)).toHaveCount(0);
+            await expect(privacy.control(EN_BOX)).toBeAttached();
+            await expect(privacy.languageButtons()).toHaveCount(0);
 
             // French ticked under "Forms" alone (Rules 7, 10; A5 not read).
             await tab.openTab();
@@ -320,19 +416,25 @@ test.describe('languages and locales', () => {
             await expect(tab.website.cell('fr_CA', 'uiLocale')).not.toBeChecked();
 
             // The other side tabs, without a reload: a "French" button, the
-            // French box empty and "1/2 languages completed" under each box
-            // (Rule 10b).
+            // French box empty and "1/2 languages completed" at each box's
+            // globe icon when the pointer rests on it (Rule 10b).
             privacy = await tab.pressSetupSideTab('privacy');
-            await expect(formLanguageButton(privacy, 'French')).toBeVisible();
-            await formLanguageButton(privacy, 'French').click();
+            await expect(privacy.languageButton('French')).toBeVisible();
+            await privacy.languageButton('French').click();
             await expect(privacy.richBody(FR_BOX)).toBeVisible();
-            await expect.poll(() => privacy.richContent('privacy-privacyStatement-control-en')).toContain(PRIVACY_EN_TEXT);
+            await expect.poll(() => privacy.richContent(EN_BOX)).toContain(PRIVACY_EN_TEXT);
             expect(await privacy.richContent(FR_BOX)).toBe('');
-            await expect(privacy.form.getByText(HALF_DONE, {exact: true})).toHaveCount(2);
+            for (const box of [EN_BOX, FR_BOX]) {
+                await privacy.expectLanguagesCompleted(box, HALF_DONE);
+            }
 
-            // After a reload: the French default statement (Rules 10a, 10b).
+            // Saved with the French box empty, nothing typed: "Saved" (Rule 10b).
+            await privacy.save();
+
+            // After a reload: the French default statement, which the save did
+            // not erase (Rules 10a, 10b).
             privacy = await tab.reloadedSetupSideTab('privacy');
-            await formLanguageButton(privacy, 'French').click();
+            await privacy.languageButton('French').click();
             await expect.poll(() => privacy.richContent(FR_BOX)).toContain(PRIVACY_FR_TEXT);
 
             // A text of the journal's own.
@@ -349,7 +451,7 @@ test.describe('languages and locales', () => {
             await expect(tab.website.cell('fr_CA', 'formLocale')).toBeChecked();
             await tab.settings.goto('website');
             privacy = await tab.pressSetupSideTab('privacy');
-            await formLanguageButton(privacy, 'French').click();
+            await privacy.languageButton('French').click();
             await expect.poll(() => privacy.richContent(FR_BOX)).toBe(`<p>${OUR_POLICY}</p>`);
 
             // "Submissions" ticked: French (Canada) added, "Metadata" ticked
@@ -366,10 +468,33 @@ test.describe('languages and locales', () => {
             await expect(tab.submission.cell('fr_CA', 'submissionMetadataLocale')).toBeChecked();
             await tab.settings.goto('website');
             privacy = await tab.pressSetupSideTab('privacy');
-            await formLanguageButton(privacy, 'French').click();
+            await privacy.languageButton('French').click();
             await expect.poll(() => privacy.richContent(FR_BOX)).toBe(`<p>${OUR_POLICY}</p>`);
 
-            // Control: no "Change Language", French being a form language only (Rules 9, 10, 20).
+            // A journal created with French: "Forms" ticked, and without a
+            // reload the French box already holds the default statement, both
+            // globes at "2/2 languages completed" (Rules 8a, 10b).
+            const secondTab = new JournalLanguagesTab(mp, second);
+            await secondTab.goto();
+            await expect(secondTab.website.cell('fr_CA', 'uiLocale')).toBeChecked();
+            await expect(secondTab.website.cell('fr_CA', 'formLocale')).not.toBeChecked();
+            const secondForms = await noticeDuring(mp, SAVED, () => secondTab.pressWebsite('fr_CA', 'formLocale'));
+            expect(secondForms.response.status(), 'the "Forms" tick answers 200 (a 500 here is register A6)').toBe(200);
+            await expect(secondTab.website.cell('fr_CA', 'formLocale')).toBeChecked();
+            privacy = await secondTab.pressSetupSideTab('privacy');
+            await privacy.languageButton('French').click();
+            await expect(privacy.richBody(FR_BOX)).toBeVisible();
+            await expect.poll(() => privacy.richContent(FR_BOX)).toContain(PRIVACY_FR_TEXT);
+            for (const box of [EN_BOX, FR_BOX]) {
+                await privacy.expectLanguagesCompleted(box, ALL_DONE);
+            }
+            expect(menuLines(await menu.read())[0], 'control: French under "UI" here, so the menu has it').toEqual([CHANGE_LANGUAGE, 'heading']);
+
+            // Control: on the first journal no "Change Language", French being
+            // a form language only there (Rules 9, 10, 20).
+            await tab.goto();
+            await expect(tab.website.cell('fr_CA', 'formLocale')).toBeChecked();
+            await expect(tab.website.cell('fr_CA', 'uiLocale')).not.toBeChecked();
             const items = await menu.read();
             expect(items.map((i) => i.text)).toContain(EDIT_PROFILE);
             expect(items.filter((i) => i.heading).map((i) => i.text)).not.toContain(CHANGE_LANGUAGE);
@@ -408,6 +533,18 @@ test.describe('languages and locales', () => {
             await expect(win.form).toBeHidden();
             expect(await tab.submission.codes()).toEqual(['en']);
 
+            // The Escape key and "Cancel": Escape asks the same question, its
+            // "Cancel" keeps the window; the window's own "Cancel" closes it
+            // without asking; the list as it was (Fields).
+            win = await tab.openAddRemove();
+            await win.box('fr_CA').check();
+            await win.box('fr_CA').blur();
+            expect(await win.escapeAnswering('dismiss')).toBe(LEAVE);
+            await expect(win.form).toBeVisible();
+            await expect(win.box('fr_CA')).toBeChecked();
+            expect(await win.cancel(), 'the window closed without a question').toEqual([]);
+            expect(await tab.submission.codes()).toEqual(['en']);
+
             // Left for another address: with French (Canada) ticked and the
             // window open, Settings › Journal's address opened (typed into the
             // address bar: a goto) asks the browser's own page-leave question
@@ -427,14 +564,19 @@ test.describe('languages and locales', () => {
             expect(await tab.submission.codes()).toEqual(['en']);
             await expect(tab.submission.row('fr_CA')).toHaveCount(0);
 
-            // Nothing ticked: refused at the top right, the window stays (Fields).
+            // Nothing ticked: refused at the top right, the window stays with
+            // English ticked again; a second "Save" keeps the list (Fields).
             win = await tab.openAddRemove();
             await win.box('en').uncheck();
             await noticeDuring(mp, NONE_SELECTED, () => win.pressSave());
             await expect(win.form).toBeVisible();
-            await win.box('en').check();
+            await expect(win.box('en')).toBeChecked();
+            const unchanged = await noticeDuring(mp, SUBMISSION_SAVED, () => win.save());
+            expect(unchanged.status()).toBe(200);
+            expect(await tab.submission.codes()).toEqual(['en']);
 
             // French (Canada) added, both boxes unticked (Rule 14).
+            win = await tab.openAddRemove();
             await win.box('fr_CA').check();
             const added = await noticeDuring(mp, SUBMISSION_SAVED, () => win.save());
             expect(added.status()).toBe(200);
@@ -481,18 +623,55 @@ test.describe('languages and locales', () => {
             await expect(tab.submission.cell('fr_CA', 'submissionLocale')).toBeChecked();
             await expect(tab.submission.cell('fr_CA', 'submissionMetadataLocale')).toBeChecked();
 
-            // The "Default" language removed: English the Default again (Rule 14).
+            // The "Default" language removed, Afrikaans added in the same
+            // window: Afrikaans, first by code, is the "Default" (Rule 14).
             win = await tab.openAddRemove();
             await win.box('fr_CA').uncheck();
+            await win.boxByLabel('[ af ] Afrikaans').check();
+            const swapped = await noticeDuring(mp, SUBMISSION_SAVED, () => win.save());
+            expect(swapped.status()).toBe(200);
+            await expect(tab.submission.row('af')).toBeVisible();
+            await expect(tab.submission.row('fr_CA')).toHaveCount(0);
+            expect((await tab.submission.codes()).sort()).toEqual(['af', 'en']);
+            await expect(tab.submission.cell('af', 'defaultSubmissionLocale')).toBeChecked();
+            await expect(tab.submission.cell('en', 'defaultSubmissionLocale')).not.toBeChecked();
+            await expect(tab.submission.cell('af', 'submissionLocale')).toBeChecked();
+            await expect(tab.submission.cell('af', 'submissionMetadataLocale')).toBeChecked();
+
+            // The "Default" language removed: English the Default again (Rule 14).
+            win = await tab.openAddRemove();
+            await win.box('af').uncheck();
             const removed = await noticeDuring(mp, SUBMISSION_SAVED, () => win.save());
             expect(removed.status()).toBe(200);
-            await expect(tab.submission.row('fr_CA')).toHaveCount(0);
+            await expect(tab.submission.row('af')).toHaveCount(0);
             expect(await tab.submission.codes()).toEqual(['en']);
             await expect(tab.submission.cell('en', 'defaultSubmissionLocale')).toBeChecked();
             await expect(tab.submission.cell('en', 'submissionLocale')).toBeChecked();
             await expect(tab.submission.cell('en', 'submissionMetadataLocale')).toBeChecked();
 
-            // Control: the wizard asks no language (Rules 15, 16).
+            // A language the site does not have: Swahili added and ticked
+            // under "Submissions"; the wizard offers it beside English (Rules
+            // 1, 14, 15).
+            await expect(tab.website.row('en')).toBeVisible();
+            await expect(tab.website.row('sw'), 'the site does not have Swahili').toHaveCount(0);
+            win = await tab.openAddRemove();
+            await win.boxByLabel('[ sw ] Swahili').check();
+            const swahili = await noticeDuring(mp, SUBMISSION_SAVED, () => win.save());
+            expect(swahili.status()).toBe(200);
+            await expect(tab.submission.row('sw')).toBeVisible();
+            const swTick = await noticeDuring(mp, SAVED, () => tab.pressSubmission('sw', 'submissionLocale'));
+            expect(swTick.response.status()).toBe(200);
+            await expect(tab.submission.cell('sw', 'submissionLocale')).toBeChecked();
+            await start.goto();
+            await expect(start.beginButton()).toBeVisible();
+            await expect(start.fieldLegend('Submission Language')).toBeVisible();
+            await expect(start.languageOptions()).toHaveCount(2);
+            expect((await start.languageOptions().allInnerTexts()).map((s) => s.trim()).sort()).toEqual(['English', 'Swahili']);
+
+            // Control: "Submissions" unticked on Swahili, the wizard asks no
+            // language (Rules 15, 16).
+            await tab.pressSubmission('sw', 'submissionLocale');
+            await expect(tab.submission.cell('sw', 'submissionLocale')).not.toBeChecked();
             await start.goto();
             await expect(start.beginButton()).toBeVisible();
             await expect(start.fieldLegend('Submission Language')).toHaveCount(0);
@@ -524,7 +703,15 @@ test.describe('languages and locales', () => {
             await expect(tab.website.cell('fr_CA', 'uiLocale')).toBeChecked();
             await expect(tab.website.cell('fr_CA', 'formLocale')).toBeChecked();
 
+            // The other side tabs, without a reload: "Privacy Statement" has
+            // no "French" button, nor any other (Rule 11); after the reload
+            // below, French first, it has the other language's, read the same way.
+            const stale = await tab.pressSetupSideTab('privacy');
+            await expect(stale.control(EN_BOX)).toBeAttached();
+            await expect(stale.languageButtons()).toHaveCount(0);
+
             // The primary language's boxes: refused with the alert, still ticked (Rule 12).
+            await tab.openTab();
             for (const column of ['uiLocale', 'formLocale']) {
                 const refused = await tab.pressWebsite('fr_CA', column);
                 expect(refused.alerts, `the "${column}" untick is refused`).toEqual([REFUSED]);
@@ -537,13 +724,13 @@ test.describe('languages and locales', () => {
             // No default texts: the French "Privacy Statement" box is empty (Rule 11).
             await tab.settings.goto('website');
             const privacy = await tab.pressSetupSideTab('privacy');
-            const frBox = 'privacy-privacyStatement-control-fr_CA';
-            await expect.poll(async () => ((await privacy.richContent(frBox)) || '').replace(/<[^>]+>|&nbsp;|\s/g, '')).toBe('');
-            await formLanguageButton(privacy, 'English').click();
-            await expect.poll(() => privacy.richContent('privacy-privacyStatement-control-en')).toContain(PRIVACY_EN_TEXT);
+            await expect(privacy.languageButton('English')).toBeVisible();
+            await expect.poll(async () => ((await privacy.richContent(FR_BOX)) || '').replace(/<[^>]+>|&nbsp;|\s/g, '')).toBe('');
+            await privacy.languageButton('English').click();
+            await expect.poll(() => privacy.richContent(EN_BOX)).toContain(PRIVACY_EN_TEXT);
 
             // Required in French: the Masthead's "Save" refused under the
-            // French "Journal Title" (Rule 11; U07 Rule 11).
+            // French "Journal title" (Rule 11; U07 Rule 11).
             const masthead = await tab.settings.openJournalTab('Masthead');
             await expect(masthead.control('masthead-name-control-fr_CA')).toHaveValue('');
             await masthead.saveButton.click();
@@ -555,7 +742,13 @@ test.describe('languages and locales', () => {
             await expect(german).toHaveURL(at(tag, {locale: 'fr_CA'}));
             expect(await pageLang(german)).toMatch(/^fr/);
 
-            // Control: the second visitor, asking for "en", reads English (Rule 18; A11).
+            // The third visitor, listing "en-US" alone, reads English (Settings bullet 5).
+            const american = await newVisitor({language: 'en-US'});
+            await american.goto(journal(tag));
+            await expect(american).toHaveURL(at(tag, {locale: 'en'}));
+            expect(await pageLang(american)).toMatch(/^en/);
+
+            // Control: the second visitor, asking for "en", reads English (Rule 18; Settings bullet 5).
             const english = await newVisitor({language: 'en'});
             await english.goto(journal(tag));
             await expect(english).toHaveURL(at(tag, {locale: 'en'}));
@@ -604,6 +797,15 @@ test.describe('languages and locales', () => {
         await expect(block.heading).toHaveText('Language');
         expect(await block.linkNames()).toEqual(['English', 'français']);
 
+        // The "404 Not Found" page has no block (Rules 17c, 19); back on
+        // "About the Journal", the block again, read the same way.
+        await vp.goto(journal(tag, '/xx/about'));
+        await expect(vp.getByRole('heading', {level: 1})).toHaveText(NOT_FOUND);
+        await expect(block.block).toHaveCount(0);
+        await vp.goto(journal(tag, '/en/about'));
+        await expect(mainHeading(vp)).toHaveText(ABOUT_EN);
+        await expect(block.heading).toHaveText('Language');
+
         // "français" chosen: French from then on (A3: where it lands is not
         // read, only its language); the journal's home, bare, opens in
         // French with the block headed "Langue" (Fields; Rules 17a, 18, 19).
@@ -615,11 +817,15 @@ test.describe('languages and locales', () => {
         expect(await pageLang(vp)).toMatch(/^fr/);
         await expect(block.heading).toHaveText('Langue');
 
-        // The texts the journal was created with: the French privacy statement (Rule 8a).
+        // The texts the journal was created with: the French privacy
+        // statement and the French "For Readers" text (Rule 8a).
         await vp.goto(journal(tag, '/about/privacy'));
         await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA', path: '/about/privacy'}));
         await expect(mainHeading(vp)).toHaveText(PRIVACY_FR_HEADING);
         await expect(vp.locator('.pkp_structure_main')).toContainText(PRIVACY_FR_TEXT);
+        await vp.goto(journal(tag, '/fr_CA/information/readers'));
+        await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA', path: '/information/readers'}));
+        await expect(vp.locator('.pkp_structure_main')).toContainText(READERS_FR_TEXT);
 
         // Signed in through the page's own Login link: the home page in
         // French, no initials menu; Profile's menu reads "Changer la
@@ -645,12 +851,40 @@ test.describe('languages and locales', () => {
             ['français', true],
         ]);
 
+        // "Make a Submission", reached from the public About › "Submissions"
+        // in French: its menu offers the same links and reopens it in English
+        // and in French again (Actors row 6; Rule 20).
+        const about = new AboutPages(vp, tag, {locale: 'fr_CA'});
+        await about.gotoHome();
+        await about.chooseFromAboutMenu(SUBMISSIONS_ENTRY);
+        await expect(about.heading).toHaveText(SUBMISSIONS_FR);
+        await about.main.getByRole('link', {name: NEW_SUBMISSION_FR, exact: true}).click();
+        const startHeading = (name) => vp.getByRole('heading', {name, exact: true, level: 1});
+        await expect(startHeading(MAKE_A_SUBMISSION_FR)).toBeVisible({timeout: 30_000});
+        await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA', path: '/submission'}));
+        expect(menuLines(await readerMenu.read()).slice(0, 3)).toEqual([
+            [CHANGE_LANGUAGE_FR, 'heading'],
+            ['English', false],
+            ['français', true],
+        ]);
+        await readerMenu.choose('English', 'en');
+        await expect(vp).toHaveURL(at(tag, {locale: 'en', path: '/submission'}));
+        await expect(startHeading(MAKE_A_SUBMISSION)).toBeVisible({timeout: 30_000});
+        expect(menuLines(await readerMenu.read()).slice(0, 3)).toEqual([
+            [CHANGE_LANGUAGE, 'heading'],
+            ['English', true],
+            ['français', false],
+        ]);
+        await readerMenu.choose('français', 'fr_CA');
+        await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA', path: '/submission'}));
+        await expect(startHeading(MAKE_A_SUBMISSION_FR)).toBeVisible({timeout: 30_000});
+
         // Signed out: the journal's home still in French (Rule 18).
         const signOut = vp.locator('a[href*="/login/signOut"]').first();
         await readerMenu.openUserMenu();
         await expect(signOut).toBeVisible();
         await signOut.click();
-        await vp.waitForURL((url) => !url.pathname.includes('/user/profile'), {timeout: 30_000});
+        await vp.waitForURL((url) => !url.pathname.endsWith('/submission'), {timeout: 30_000});
         await vp.goto(journal(tag));
         await expect(vp).toHaveURL(at(tag, {locale: 'fr_CA'}));
         expect(await pageLang(vp)).toMatch(/^fr/);
@@ -669,6 +903,22 @@ test.describe('languages and locales', () => {
         expect(await pageLang(vp)).toMatch(/^en/);
         await expect(block.heading).toHaveText('Language');
 
+        // The same address with another language: the first journal read in
+        // French again, the second journal's "/fr_CA/about" forwards to its
+        // bare "/about" in English, and the first journal's bare home opens in
+        // English again (Rules 17b, 17d).
+        await vp.goto(journal(tag, '/fr_CA/about'));
+        await expect(mainHeading(vp)).toHaveText(ABOUT_FR);
+        expect(await pageLang(vp)).toMatch(/^fr/);
+        await vp.goto(journal(second, '/fr_CA/about'));
+        await expect(vp).toHaveURL(at(second, {path: '/about'}));
+        await expect(mainHeading(vp)).toHaveText(ABOUT_EN);
+        expect(await pageLang(vp)).toMatch(/^en/);
+        await vp.goto(journal(tag));
+        await expect(vp).toHaveURL(at(tag, {locale: 'en'}));
+        expect(await pageLang(vp)).toMatch(/^en/);
+        await expect(block.heading).toHaveText('Language');
+
         // Control: the Journal Manager's own browser reads English, and
         // "Privacy Statement" has no "French" button (Rules 8a, 18).
         const mp = await signedIn(asUser, manager);
@@ -676,8 +926,8 @@ test.describe('languages and locales', () => {
         const privacy = await settings.openWebsiteSetupTab('privacy');
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/en/management/settings/website`));
         expect(await pageLang(mp)).toMatch(/^en/);
-        await expect(privacy.control('privacy-privacyStatement-control-en')).toBeAttached();
-        await expect(formLanguageButtons(privacy)).toHaveCount(0);
+        await expect(privacy.control(EN_BOX)).toBeAttached();
+        await expect(privacy.languageButtons()).toHaveCount(0);
     });
 
     test('S9: addresses with a language', async ({newVisitor}) => {
@@ -706,7 +956,7 @@ test.describe('languages and locales', () => {
 
         // No language code: "404 Not Found" (Rule 17c).
         await vp.goto(journal(SEEDED, '/xx/about'));
-        await expect(vp.getByRole('heading', {level: 1})).toHaveText('404 Not Found');
+        await expect(vp.getByRole('heading', {level: 1})).toHaveText(NOT_FOUND);
 
         // Control: "en" in the address reads English over the remembered French (Rule 18).
         await vp.goto(journal(SEEDED, '/en/about'));

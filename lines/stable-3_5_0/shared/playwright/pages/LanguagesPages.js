@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * @file shared/playwright/pages/LanguagesPages.js
+ * @file lines/stable-3_5_0/shared/playwright/pages/LanguagesPages.js
  *
  * Page objects for U57 "Languages & locales"
- * (docs/specs/U57-languages-and-locales.md), shared by the OJS, OMP and OPS
- * suites. App-neutral (PRINCIPLES M2): every word that differs per app
+ * (lines/stable-3_5_0/docs/specs/U57-languages-and-locales.md), shared by the
+ * OJS, OMP and OPS suites. App-neutral (PRINCIPLES M2): every word that differs per app
  * ("Hosted Journals" / "Hosted Presses" / "Hosted Servers", the Settings
  * wizard's "Journal Settings" / "Setup" / "Server Settings") is passed in
  * by the suite; the locators are the markup the three apps share (one
@@ -29,15 +29,17 @@
  * - JournalLanguagesTab — Settings › Website › "Setup" › "Languages" (and
  *   the Settings wizard's "Languages" side tab): "Website Languages",
  *   "Submission Languages", "Add/Remove Languages".
- * - AddLanguagesWindow — the "Add/Remove Languages" window, closed or left
- *   for another address with its leave question answered.
+ * - AddLanguagesWindow — the "Add/Remove Languages" window, left by
+ *   "Close", the Escape key, its own "Cancel" or another address, with the
+ *   questions it asks.
  * - LanguageBlock — the sidebar "Language" block of a public page.
  * - LanguageMenu — "Change Language" in the editorial header's initials
  *   menu (U08's EditorialChrome, read language-independently).
  * - notice(), noticeDuring() — the notice at the top right.
  *
- * DOM facts the locators rely on (U57 claim checks K1–K3, 2026-09-27,
- * three apps; `.reports/U57/screen-notes.md`, `screen-locators.md`):
+ * DOM facts the locators rely on (U57 claim checks K1–K5 on stable-3_5_0,
+ * 2027-01-01, three apps; `.reports/U57-stable-3_5_0/screen-notes.md`,
+ * `screen-locators.md`):
  * - both kinds of list are legacy grids: rows `tr.gridRow[id$="-row-<code>"]`,
  *   boxes `input[id^="select-cell-<code>-<column>"]` with the columns
  *   `enable`, `sitePrimary` (the site's) and `contextPrimary`, `uiLocale`,
@@ -51,9 +53,10 @@
  * - "Install Locale" and "Add/Remove Languages" open a window holding
  *   `form#installLanguageForm` / `form#addLanguageForm`, one box per
  *   language (`input[type=checkbox][value=<code>]`); closing it with a box
- *   changed asks through the browser's confirm(), and opening another
- *   address with a box changed asks the browser's page-leave question (a
- *   `beforeunload` dialog; U57 I27A, 2026-11-27);
+ *   changed asks through the browser's confirm() ("Close" and Escape; the
+ *   window's own "Cancel" never asks), and opening another address with
+ *   a box changed asks the browser's page-leave question (a `beforeunload`
+ *   dialog; U57 I27A, 2026-11-27);
  * - the notice at the top right is `.pkpNotification`;
  * - Settings › Website turns `#setup/languages` into `#languages` and a
  *   load of `…/website#languages` opens "Appearance", so the tab is opened
@@ -142,6 +145,20 @@ async function answeringDialogs(page, answers, action) {
         page.off('dialog', onDialog);
     }
     return messages;
+}
+
+/**
+ * Press the own "Cancel" of a window with a `form` and a `cancelButton` and
+ * wait for the window to close; returns the messages of the questions the
+ * browser asked on the way.
+ */
+async function cancelWindow(win) {
+    const asked = await answeringDialogs(win.page, [], async () => {
+        await win.cancelButton.click();
+        await expect(win.form).toBeHidden({timeout: T});
+        await pastModalSlot(win.page);
+    });
+    return asked.map((a) => a.message);
 }
 
 // ---------------------------------------------------------------------------
@@ -482,11 +499,12 @@ class InstallLocaleWindow extends BasePage {
         return response;
     }
 
-    /** Press "Cancel" and wait for the window to close. */
+    /**
+     * Press the window's own "Cancel" and wait for it to close; returns the
+     * questions the browser asked on the way (`[]` when it closed at once).
+     */
     async cancel() {
-        await this.cancelButton.click();
-        await expect(this.form).toBeHidden({timeout: T});
-        await pastModalSlot(this.page);
+        return cancelWindow(this);
     }
 
     /**
@@ -683,10 +701,31 @@ class AddLanguagesWindow extends BasePage {
         return response;
     }
 
+    /**
+     * Press the window's own "Cancel" and wait for it to close; returns the
+     * questions the browser asked on the way (`[]` when it closed at once).
+     */
+    async cancel() {
+        return cancelWindow(this);
+    }
+
     /** Press the window's "Close" while the leave question is answered with `answer`; returns its message. */
     async closeAnswering(answer) {
         const asked = await answeringDialogs(this.page, [answer], async () => {
             await this.closeButton.click();
+            await pastModalSlot(this.page);
+        });
+        return asked.length ? asked[0].message : null;
+    }
+
+    /**
+     * Press the Escape key while the leave question is answered with
+     * `answer`; returns its message (null when none came).
+     */
+    async escapeAnswering(answer) {
+        const asked = await answeringDialogs(this.page, [answer], async () => {
+            // lint-ok: escape the key is the step under test, pressed with the window open and no menu
+            await this.page.keyboard.press('Escape');
             await pastModalSlot(this.page);
         });
         return asked.length ? asked[0].message : null;

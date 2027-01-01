@@ -623,3 +623,13 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   test empties it last and opens the tab with `{signature: false}` after it (U56's spec, A14).
 - **An email asked for outside a journal** (the site's Login, Register and profile pages) carries the installed text, whatever the journal's
   template says (U56's spec, Rule 11a).
+- **A change on the site's "Languages" list** saves every journal's lists again and unticks the submission languages the site has not
+  enabled (U57's spec, Rule 3c, A1): a script that installs or disables a language runs on `ownServer()`, or alone on the fleet.
+- **"Change Language" with a submission open** from the Dashboard closes it, and in the wizard goes back to "Details" (U57's spec, Rule 20c):
+  open the submission again after the switch.
+- **"1/2 languages completed"** is the hint of the globe icon at a box of a Settings form and shows while the pointer rests on it
+  (`SettingsForm.expectLanguagesCompleted()`).
+- **The asterisk of an incomplete translation** on the site's list: none on a journal's French (Canada), one on a press's and a preprint
+  server's, none on German in any app (U57's spec, Rule 6).
+- **A preprint server created with French** stores French "For Readers", "For Authors" and "For Librarians" texts, but has no tab and no public
+  page that shows them.

@@ -454,7 +454,9 @@ The three fields hold one text per form language of the journal (Rule
       manager's screens are in that language: then they show from the start.
       With "German" as a third language, pressing "German" puts the German
       boxes in the place of the French ones. Under each field the window
-      counts the languages filled ("2/2 languages completed").
+      counts the languages filled ("2/2 languages completed"). It also
+      counts a language ticked under "UI" and not under "Forms", which
+      has no box here ([Languages & locales](U57-languages-and-locales.md#a26), its A26).
     - A new template needs all three fields in the primary language:
       saved with only the other language filled, it is refused with "This
       field is required." under each empty primary-language field. The

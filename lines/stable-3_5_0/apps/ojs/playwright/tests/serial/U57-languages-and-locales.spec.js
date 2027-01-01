@@ -1,11 +1,12 @@
 // @ts-check
 /**
- * @file playwright/tests/serial/U57-languages-and-locales.spec.js
+ * @file lines/stable-3_5_0/apps/ojs/playwright/tests/serial/U57-languages-and-locales.spec.js
  *
- * Languages & locales — OJS suite, site part: scenarios 1–3 (all common).
+ * Languages & locales — OJS suite of stable-3_5_0, site part: scenarios 1–3
+ * (all common).
  * Scenarios 4–9 run on scratch journals in
  * `../U57-languages-and-locales.spec.js`.
- * Spec: docs/specs/U57-languages-and-locales.md
+ * Spec: lines/stable-3_5_0/docs/specs/U57-languages-and-locales.md
  *
  * Serial project, alone (PRINCIPLES A7, A9): each scenario changes the
  * site's own language list, which every journal of the install reads and
@@ -21,10 +22,10 @@
  * starts from the site as installed, taking off what a failed earlier run
  * left behind.
  *
- * Deliberately NOT covered (register IDs from the spec's Findings register —
- * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞,
- * A6 🐞, A7 🐞, A10 ❓, A12 ❓, A13 ❓, A14 🐞, A18 🐞; A2, A3, A5, A8, A11,
- * A16, A17 (the parallel file's scenarios).
+ * Deliberately NOT covered (the spec's Findings register; a 🐞 is never
+ * asserted as the contract, a ❓ is parked, not a gap): A1 🐞, A6 🐞, A7 🐞,
+ * A10 🐞, A12 ❓, A13 ❓, A14 🐞; A2, A3, A5, A8, A16, A18–A26 (the parallel
+ * file's). The spec's Coverage section records the rest.
  *
  * Seeding (footnote s): no harness key installs a language, so scenarios 2
  * and 3 install German through "Install Locale" before their steps
@@ -98,7 +99,7 @@ const UZ_LATN_OFFER = 'Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)';
 const MONTENEGRIN = 'Montenegrin/Montenegrin';
 /** The same in "Change Language" and the sidebar "Language" block. */
 const MONTENEGRIN_LINK = 'Montenegrin';
-/** The sidebar block's heading (Fields, the paragraph after "Change Language"). */
+/** The sidebar block's heading (Fields, the sidebar "Language" block). */
 const BLOCK_HEADING = 'Language';
 /** Every language S2 installs, German first: its cleanup takes off whichever is still there. */
 const S2_LANGUAGES = ['de', ...Object.keys(TWO_SCRIPTS), 'cnr'];
@@ -241,22 +242,23 @@ test.describe('languages and locales: the site', () => {
             await expect(site.title).toHaveText('Languages');
             expect(await site.columns()).toEqual(['Enable', 'Locale', 'Code', 'Primary locale']);
             expect(await sortedCodes(site)).toEqual(['en', 'fr_CA']);
-            await expect(site.row('en')).toContainText('English/English');
             await expect(site.enableBox('en')).toBeChecked();
             await expect(site.primaryRadio('en')).toBeChecked();
-            await expect(site.asterisk('en')).toHaveCount(0);
-            await expect(site.row('fr_CA')).toContainText('French/français');
+            await expect(siteName(site, 'en')).toHaveText('English/English');
+            // French: its whole name cell, so no asterisk (an asterisk read
+            // the same way is S2's, on the Uzbek and Chinese rows).
+            await expect(siteName(site, 'fr_CA')).toHaveText('French/français');
             expect(await site.cellTexts('fr_CA')).toContain('fr_CA');
             await expect(site.enableBox('fr_CA')).toBeChecked();
             await expect(site.primaryRadio('fr_CA')).not.toBeChecked();
-            await expect(site.asterisk('fr_CA')).toHaveText('*');
             await expect(site.arrow('fr_CA')).toHaveCount(1);
             await expect(site.arrow('en')).toHaveCount(0);
             expect(await site.openRowActions('fr_CA')).toEqual(['Remove']);
             await expect(site.footLine(MAYBE_INCOMPLETE)).toBeVisible();
 
             // "Install Locale" left unsaved: the leave question, "Cancel"
-            // keeps the window, "OK" closes it, nothing installed (Fields).
+            // keeps the window, "OK" closes it; the window's own "Cancel"
+            // closes it without asking; nothing installed (Fields).
             let win = await site.openInstall();
             await expect(win.dialog).toBeVisible();
             await expect(win.group).toBeVisible();
@@ -274,6 +276,12 @@ test.describe('languages and locales: the site', () => {
             expect(await win.closeAnswering('accept')).toBe(LEAVE);
             await expect(win.form).toBeHidden();
             expect(await sortedCodes(site)).toEqual(['en', 'fr_CA']);
+            win = await site.openInstall();
+            await win.box('de').check();
+            await win.box('de').blur();
+            await expect(win.box('de'), 'control: the window is changed when it is left').toBeChecked();
+            expect(await win.cancel(), 'the window closed without a question').toEqual([]);
+            expect(await sortedCodes(site)).toEqual(['en', 'fr_CA']);
 
             // "Save" with nothing ticked: the notice, nothing added (Rule 2).
             win = await site.openInstall();
@@ -282,16 +290,15 @@ test.describe('languages and locales: the site', () => {
             await site.reload();
             expect(await sortedCodes(site)).toEqual(['en', 'fr_CA']);
 
-            // German installed: enabled, not primary, with the asterisk (Rules 2, 6).
+            // German installed: enabled, not primary, with no asterisk (Rules 2, 6).
             win = await site.openInstall();
             await win.box('de').check();
             const installed = await noticeDuring(ap, INSTALLED, () => win.save(), {timeout: SITE_CHANGE});
             expect(installed.status()).toBe(200);
-            await expect(site.row('de')).toContainText('German/Deutsch');
+            await expect(siteName(site, 'de')).toHaveText('German/Deutsch');
             expect(await site.cellTexts('de')).toContain('de');
             await expect(site.enableBox('de')).toBeChecked();
             await expect(site.primaryRadio('de')).not.toBeChecked();
-            await expect(site.asterisk('de')).toHaveText('*');
 
             // The journal's list: a German row with nothing ticked (Rule 2).
             await tab.goto();
@@ -371,9 +378,9 @@ test.describe('languages and locales: the site', () => {
     });
 
     test('S2: disabling and enabling a site language @solo', async ({asUser, ojsApi}, testInfo) => {
-        // The install (two ceilings), a disable, an enable, two removals and
-        // the `finally`'s four, with room for the opening clean-up.
-        test.setTimeout(14 * SITE_CHANGE);
+        // The install (two ceilings), two disables, an enable, two removals
+        // and the `finally`'s four, with room for the opening clean-up.
+        test.setTimeout(15 * SITE_CHANGE);
         const tagA = makeTag(2, testInfo);
         const tagB = `${tagA}de`;
         const ap = await signedIn(asUser, 'admin');
@@ -464,8 +471,8 @@ test.describe('languages and locales: the site', () => {
             await expect(wizard.website.cell('de', 'formLocale')).not.toBeChecked();
 
             // The sidebar "Language" block with two scripts: each Uzbek named
-            // with its script in itself (Fields, the paragraph after "Change
-            // Language"; Rule 19).
+            // with its script in itself (Fields, the paragraphs on two
+            // scripts; Rule 19).
             const block = new LanguageBlock(ap);
             await ap.goto(journalHome(tagA));
             await expect(block.heading).toHaveText(BLOCK_HEADING);
@@ -477,9 +484,8 @@ test.describe('languages and locales: the site', () => {
 
             // Two scripts of one language: each named with its script on the
             // site's list (with the asterisk) and on "Website Languages"
-            // (without), the four in "Change Language"; Uzbek (Latin) alone
-            // takes the plain name, and "Install Locale" offers it by its
-            // script (Fields, the paragraph after "Change Language"; Rule 5).
+            // (without), the four in "Change Language" (Fields, the
+            // paragraphs on two scripts).
             await site.goto();
             for (const [code, name] of Object.entries(TWO_SCRIPTS)) {
                 await expect(siteName(site, code), `${code} on the site's list`).toHaveText(`${name} *`);
@@ -498,7 +504,24 @@ test.describe('languages and locales: the site', () => {
                 expect(lines, `"${name}" in "Change Language"`).toContainEqual([name, false]);
             }
 
-            // Uzbek removed: Uzbek (Latin), installed alone, takes the plain name.
+            // One of the two scripts disabled: the site's list, which still
+            // holds both, goes on naming Uzbek (Latin) with its script;
+            // "Website Languages", where it is the only Uzbek row now, gives
+            // it the plain name (Fields; Rule 3a).
+            await site.goto();
+            await site.enableBox('uz').click();
+            await expect(site.question('Disable')).toBeVisible();
+            const uzDisabled = await noticeDuring(ap, DISABLED, () => site.answer('Disable', 'OK'), {timeout: SITE_CHANGE});
+            expect(uzDisabled.status()).toBe(200);
+            await site.reload();
+            await expect(site.enableBox('uz')).not.toBeChecked();
+            await expect(siteName(site, 'uz_Latn')).toHaveText(`${TWO_SCRIPTS.uz_Latn} *`);
+            wizard = await openWizardLanguages(ap, tagA, wizardLabels);
+            await expect(websiteName(wizard.website, 'uz_Latn')).toHaveText(endsWith(TWO_SCRIPTS.uz));
+            await expect(wizard.website.row('uz')).toHaveCount(0);
+
+            // Uzbek removed: Uzbek (Latin), installed alone, takes the plain
+            // name on the site's list too (Rule 5).
             await site.goto();
             await site.pressRemove('uz');
             await expect(site.question('Remove')).toContainText(REMOVE_Q);
@@ -531,8 +554,7 @@ test.describe('languages and locales: the site', () => {
             // English on both sides of the slash on the site's list (with the
             // asterisk) and on "Website Languages" (without), "Montenegrin"
             // in "Change Language" and in the sidebar block (Fields,
-            // "Locale"; Rule 6). The English interface only: A18 is
-            // Montenegrin's own.
+            // "Locale"; Rule 6).
             await expect(siteName(site, 'cnr'), "cnr on the site's list").toHaveText(`${MONTENEGRIN} *`);
             await expect(site.asterisk('cnr')).toHaveText('*');
             wizard = await openWizardLanguages(ap, tagA, wizardLabels);

@@ -123,6 +123,17 @@ exports.StartSubmissionPage = class StartSubmissionPage extends BasePage {
     }
 
     /**
+     * The "Submission Language" choices on offer, by their labels, in order
+     * (the group is on the form only with two or more submission languages).
+     */
+    languageOptions() {
+        return this.page
+            .locator('fieldset.pkpFormField')
+            .filter({has: this.fieldLegend('Submission Language')})
+            .locator('label');
+    }
+
+    /**
      * The legend of one of the start form's option groups ("Section",
      * "Submission Language"): the group is on the form only when the
      * journal leaves a choice (Rule 4).

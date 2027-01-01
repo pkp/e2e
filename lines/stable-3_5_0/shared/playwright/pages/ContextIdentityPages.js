@@ -21,7 +21,8 @@
  * - SettingsForm — one Vue settings tab's form (Settings › Journal ›
  *   "Masthead" / "Contact", Settings › Website › "Setup" › "Information" /
  *   "Privacy Statement", Settings › Workflow › "Submission" › "Disable
- *   Submissions"): its boxes, rich-text boxes, "Save", "Saved", the error
+ *   Submissions"): its boxes, rich-text boxes, language buttons, the globe
+ *   icon at a per-language box with its hint, "Save", "Saved", the error
  *   summary with its "Go to" buttons (for screen readers alone, clipped on
  *   screen) and "Jump to next error".
  * - RolesTab — Settings › Users & Roles › "Roles": a role's "Edit" window,
@@ -618,6 +619,42 @@ class SettingsForm extends BasePage {
             const ed = (window.tinymce.get() || []).find((e) => e.id === prefix || e.id.startsWith(`${prefix}-`));
             return ed ? ed.getContent() : null;
         }, idOrPrefix);
+    }
+
+    /**
+     * The language buttons at the head of the form ("English", "French"):
+     * none while the form has one language.
+     */
+    languageButtons() {
+        return this.form.locator('.pkpFormLocales button');
+    }
+
+    /** One language button by its whole label. */
+    languageButton(label) {
+        return this.languageButtons().filter({hasText: whole(label)});
+    }
+
+    /**
+     * The globe icon at a per-language box, by the box's control id
+     * ('privacy-privacyStatement-control-fr_CA').
+     */
+    languageGlobe(controlId) {
+        return this.form.locator(`[id="${controlId.replace('-control-', '-multilingualProgress-')}"]`);
+    }
+
+    /**
+     * Rest the pointer on a box's globe icon: its hint reads `text`
+     * ("1/2 languages completed"). The pointer then leaves it and the hint
+     * goes, so the next box's hint is its own.
+     */
+    async expectLanguagesCompleted(controlId, text) {
+        const globe = this.languageGlobe(controlId);
+        await expect(globe.locator('.-screenReader')).toHaveText(text, {timeout: T});
+        await globe.locator('button').hover();
+        const shown = this.page.locator('.v-popper__popper--shown');
+        await expect(shown).toHaveText(text, {timeout: T});
+        await this.page.mouse.move(5, 5);
+        await expect(shown).toHaveCount(0, {timeout: T});
     }
 
     /** Replace a rich-text box's content by typing; an empty text empties it. */
