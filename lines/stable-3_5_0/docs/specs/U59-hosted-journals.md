@@ -277,14 +277,15 @@ language too, where the journal's own primary language is expected
     not, is not removed: "OK" makes the app fail, and the "Confirm"
     window stays open with no message, its "OK" and "Cancel" greyed out,
     until Escape closes the window or the page is reloaded. A second
-    "Remove" fails the same way ⚠ [A15](#a15). The journal is then still
-    listed, half deleted: <sup>q4</sup>
-    - everyone has lost their roles in it. Its former Journal Manager,
-      author and reader can still sign in, and land on its home page;
-    - its home page still opens for anyone, without the navigation menus;
+    "Remove" fails the same way ⚠ [A15](#a15). The journal stays listed,
+    half deleted: <sup>q4</sup>
+    - it has no roles left. Its former Journal Manager, author and reader
+      still sign in on its Login page, landing on its home page
+      ([Login & sessions](U01-login-and-sessions.md), Rule 3);
+    - its home page still opens for anyone, without navigation menus;
     - a published article still opens, without contributors, and its
       galley file answers "404 Not Found";
-    - the Site Administrator still opens its Settings, its "Edit" and its
+    - the Site Administrator still opens its Settings, "Edit" and
       "Settings wizard", where "Users" lists nobody.
 
     A journal whose articles have no galley file is removed, and so is a
@@ -441,7 +442,8 @@ language too, where the journal's own primary language is expected
   ([OAI-PMH](U19-oai-pmh.md), Rule 4b); a removed preprint server leaves
   none ([OAI-PMH](U19-oai-pmh.md#ops4), OPS4). <sup>k</sup>
   <sup>q4</sup>
-- No action on these screens sends an email or a notification.
+- Creating, editing, ordering or removing journals sends no email or
+  notification.
   <sup>k</sup> <sup>td14</sup>
 
 ## Settings that modify behavior
