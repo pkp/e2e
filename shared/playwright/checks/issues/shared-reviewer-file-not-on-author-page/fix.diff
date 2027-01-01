@@ -1,0 +1,112 @@
+--- a/lib/pkp/api/v1/submissions/PKPSubmissionFileController.php
++++ b/lib/pkp/api/v1/submissions/PKPSubmissionFileController.php
+@@ -250,6 +250,15 @@
+                     $stageAssignments,
+                     SubmissionFileAccessPolicy::SUBMISSION_FILE_ACCESS_READ
+                 );
++
++            // Reviewers' files are listed only when asked for, and only those an
++            // editor has shared with the author (see NotifyAuthors::shareReviewAttachmentFiles())
++            if (
++                in_array(SubmissionFile::SUBMISSION_FILE_REVIEW_ATTACHMENT, $params['fileStages'] ?? []) &&
++                array_intersect([WORKFLOW_STAGE_ID_INTERNAL_REVIEW, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW], array_keys($stageAssignments))
++            ) {
++                $allowedFileStages[] = SubmissionFile::SUBMISSION_FILE_REVIEW_ATTACHMENT;
++            }
+         }
+ 
+         $fileStages = empty($params['fileStages'])
+@@ -273,13 +282,13 @@
+             $reviewRoundIds = $params['reviewRoundIds'];
+             $allowedReviewRoundIds = [];
+             $reviewRoundDao = DAORegistry::getDAO('ReviewRoundDAO'); /** @var ReviewRoundDAO  $reviewRoundDao*/
+-            if (!empty(array_intersect([SubmissionFile::SUBMISSION_FILE_INTERNAL_REVIEW_FILE, SubmissionFile::SUBMISSION_FILE_INTERNAL_REVIEW_REVISION], $fileStages))) {
++            if (!empty(array_intersect([SubmissionFile::SUBMISSION_FILE_INTERNAL_REVIEW_FILE, SubmissionFile::SUBMISSION_FILE_INTERNAL_REVIEW_REVISION, SubmissionFile::SUBMISSION_FILE_REVIEW_ATTACHMENT], $fileStages))) {
+                 $result = $reviewRoundDao->getBySubmissionId($submission->getId(), WORKFLOW_STAGE_ID_INTERNAL_REVIEW);
+                 while ($reviewRound = $result->next()) {
+                     $allowedReviewRoundIds[] = $reviewRound->getId();
+                 }
+             }
+-            if (!empty(array_intersect([SubmissionFile::SUBMISSION_FILE_REVIEW_FILE, SubmissionFile::SUBMISSION_FILE_REVIEW_REVISION], $fileStages))) {
++            if (!empty(array_intersect([SubmissionFile::SUBMISSION_FILE_REVIEW_FILE, SubmissionFile::SUBMISSION_FILE_REVIEW_REVISION, SubmissionFile::SUBMISSION_FILE_REVIEW_ATTACHMENT], $fileStages))) {
+                 $result = $reviewRoundDao->getBySubmissionId($submission->getId(), WORKFLOW_STAGE_ID_EXTERNAL_REVIEW);
+                 while ($reviewRound = $result->next()) {
+                     $allowedReviewRoundIds[] = $reviewRound->getId();
+@@ -297,11 +306,18 @@
+             $collector->filterByReviewRoundIds($reviewRoundIds);
+         }
+ 
+-        $files = $collector->getMany();
++        $isReviewAttachment = fn (int $fileStage): bool => $fileStage === SubmissionFile::SUBMISSION_FILE_REVIEW_ATTACHMENT;
++
++        $files = $collector->getMany()
++            ->reject(fn (SubmissionFile $file) => $isReviewAttachment((int) $file->getData('fileStage')) && !$file->getViewable());
+ 
++        // Keep to what the author's list shows
+         $items = Repo::submissionFile()
+             ->getSchemaMap($submission, $this->getFileGenres())
+-            ->summarizeMany($files);
++            ->summarizeMany($files)
++            ->map(fn (array $item) => $isReviewAttachment((int) $item['fileStage'])
++                ? [...$item, 'uploaderUserId' => null, 'uploaderUserName' => '']
++                : $item);
+ 
+         $data = [
+             'itemsMax' => $files->count(),
+--- a/lib/ui-library/src/managers/FileManager/useFileManagerConfig.js
++++ b/lib/ui-library/src/managers/FileManager/useFileManagerConfig.js
+@@ -137,6 +137,18 @@
+ 			actions: [Actions.FILE_SEE_NOTES, Actions.FILE_SELECT],
+ 		};
+ 	},
++	// The reviewers' files an editor has shared with the author
++	AUTHOR_REVIEW_ATTACHMENTS: () => ({
++		permissions: [
++			{
++				roles: [pkp.const.ROLE_ID_AUTHOR],
++				actions: [Actions.FILE_LIST],
++			},
++		],
++		actions: [Actions.FILE_LIST],
++		fileStage: pkp.const.SUBMISSION_FILE_REVIEW_ATTACHMENT,
++		titleKey: tk('grid.reviewAttachments.title'),
++	}),
+ 	WORKFLOW_REVIEW_REVISIONS: ({stageId}) => ({
+ 		permissions: [
+ 			{
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigAuthorOJS.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigAuthorOJS.js
+@@ -179,6 +179,15 @@
+ 			items.push({
+ 				component: 'FileManager',
+ 				props: {
++					namespace: 'AUTHOR_REVIEW_ATTACHMENTS',
++					submission: submission,
++					submissionStageId: selectedStageId,
++					reviewRoundId: selectedReviewRound?.id,
++				},
++			});
++			items.push({
++				component: 'FileManager',
++				props: {
+ 					namespace: 'WORKFLOW_REVIEW_REVISIONS',
+ 					submission: submission,
+ 					submissionStageId: selectedStageId,
+--- a/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigAuthorOMP.js
++++ b/lib/ui-library/src/pages/workflow/composables/useWorkflowConfig/workflowConfigAuthorOMP.js
+@@ -89,6 +89,15 @@
+ 			items.push({
+ 				component: 'FileManager',
+ 				props: {
++					namespace: 'AUTHOR_REVIEW_ATTACHMENTS',
++					submission: submission,
++					submissionStageId: selectedStageId,
++					reviewRoundId: selectedReviewRound?.id,
++				},
++			});
++			items.push({
++				component: 'FileManager',
++				props: {
+ 					namespace: 'WORKFLOW_REVIEW_REVISIONS',
+ 					submission: submission,
+ 					submissionStageId: selectedStageId,
