@@ -672,9 +672,10 @@ as it stands. <sup>s</sup>
      "Languages": a list headed "Languages" with the columns "Enable",
      "Locale", "Code" and "Primary locale". The row "English/English",
      ticked under "Enable" and selected under "Primary locale", has no
-     arrow at its start. The row "French/français", code "fr_CA", ticked
-     under "Enable", carries an asterisk after its name, and its arrow
-     offers "Remove". Under the list: "Marked locales may be incomplete."
+     arrow at its start. The row "French/français", code "fr_CA", is
+     ticked under "Enable", and its arrow offers "Remove"; on a press and
+     a preprint server it carries an asterisk after its name, on a journal
+     none. Under the list: "Marked locales may be incomplete."
      [OMP1](#omp1) (Fields; Rules 5, 6).
    - **"Install Locale" left unsaved**: press "Install Locale": a window
      with the heading "Available Locales", the sentence "Select any
@@ -688,8 +689,10 @@ as it stands. <sup>s</sup>
      "German/Deutsch (de)" and press the window's "Close": it asks "The
      data on this form has changed. Do you wish to continue without
      saving?". Answer "Cancel": the window stays open. Press "Close"
-     again and answer "OK": the window closes and the list is as it was
-     (Fields).
+     again and answer "OK": the window closes and the list is as it was.
+     Press "Install Locale" again, tick "German/Deutsch (de)" and press
+     the window's own "Cancel" button: it closes at once, without asking,
+     and the list is as it was (Fields).
    - **"Save" with nothing ticked**: press "Install Locale" again and
      "Save" with no box ticked: "All selected locale(s) installed and
      activated.", and the list is unchanged (Rule 2).
@@ -697,7 +700,7 @@ as it stands. <sup>s</sup>
      "German/Deutsch (de)" and press "Save": the window closes with "All
      selected locale(s) installed and activated.", and the list gains the
      row "German/Deutsch", code "de", ticked under "Enable", not selected
-     under "Primary locale", an asterisk after its name (Rules 2, 6).
+     under "Primary locale", with no asterisk after its name (Rules 2, 6).
    - **The journal's list**: the Journal Manager opens Settings › Website
      › "Setup" › "Languages": "Website Languages" has a row
      "German/Deutsch" with "UI" and "Forms" unticked (Rule 2).
@@ -776,7 +779,7 @@ as it stands. <sup>s</sup>
    - **The sidebar "Language" block with two scripts**: open the first
      journal's home page: the sidebar holds the block headed "Language",
      its links including "o‘zbek" and "o‘zbek (lotin)" (Fields, the
-     paragraph after "Change Language"; Rule 19).
+     paragraphs on two scripts after "Change Language"; Rule 19).
    - **Two scripts of one language**: back on the site's list, the rows
      include "Uzbek/o‘zbek *" and "Uzbek (Latin)/o‘zbek (lotin) *", and
      "Chinese (Simplified)/中文（简体） *" and
@@ -784,15 +787,23 @@ as it stands. <sup>s</sup>
      has the same four names on "Website Languages", without the
      asterisk. Open the first journal's Settings › Website: the initials
      menu opens with "Change Language", its links including "o‘zbek",
-     "o‘zbek (lotin)", "中文（简体）" and "中文（繁體）". On the site's
-     list, press the "Uzbek/o‘zbek" row's arrow, "Remove" and "OK": the
-     row leaves the list. Reload the page and open "Languages": the row
-     with the code "uz_Latn", Uzbek (Latin) now installed alone, reads
-     "Uzbek/o‘zbek *"; the first
+     "o‘zbek (lotin)", "中文（简体）" and "中文（繁體）" (Fields, the
+     paragraphs on two scripts after "Change Language").
+   - **One of the two scripts disabled**: on the site's list, untick
+     "Enable" on the "Uzbek/o‘zbek" row and press "OK": "Locale
+     disabled.". Reload the page and open "Languages": the other row still
+     reads "Uzbek (Latin)/o‘zbek (lotin) *". The first journal's Settings
+     wizard, opened again, names it "Uzbek/o‘zbek" on "Website Languages",
+     where it is now the only Uzbek row (Fields, the same paragraphs; Rule
+     3a).
+   - **One of the two scripts removed**: on the site's list, press the
+     "Uzbek/o‘zbek" row's arrow, "Remove" and "OK": the row leaves the list.
+     Reload the page and open "Languages": the row with the code "uz_Latn",
+     Uzbek (Latin) now installed alone, reads "Uzbek/o‘zbek *"; the first
      journal's Settings wizard, opened again, names it "Uzbek/o‘zbek" on
      "Website Languages". Remove that row the same way and press "Install
      Locale": it offers "Uzbek (Latin)/o‘zbek (lotin) (uz_Latn)". Press
-     "Cancel" (Fields, the paragraph after "Change Language"; Rule 5).
+     "Cancel" (Fields, the same paragraphs; Rule 5).
    - **A language with no names of its own**: on the site's list, the
      Montenegrin row reads "Montenegrin/Montenegrin *", named in English
      on both sides; the first journal's Settings wizard, opened again,
@@ -828,8 +839,8 @@ as it stands. <sup>s</sup>
      "OK": "German/Deutsch defined as primary locale.". German's row now
      has no arrow, and English's arrow offers "Remove" (Rules 4, 5).
    - **The first visitor**: opens the site's home page: it is in German,
-     its address carrying "de" after "index" [A10](#a10) (Rules 4, 17,
-     18).
+     its address carrying "de" after "index". The names its list gives the
+     journals are not judged [A10](#a10) (Rules 4, 17, 18).
    - **Nora's names**: Nora signs in and opens her Profile at the site's
      address (the Profile address with "index" in place of the journal's
      path), tab "Identity": the German boxes of "Given Name" and "Family
@@ -840,8 +851,9 @@ as it stands. <sup>s</sup>
 4. **A second interface language**
 
    Given: Journal Manager, on a scratch journal with English alone under
-   "UI" and "Forms" and "Language Toggle Block" placed in its "Sidebar",
-   and a visitor, signed out, in a second browser.
+   "UI" and "Forms" and "Language Toggle Block" placed in its "Sidebar";
+   a visitor, signed out, in a second browser; and, in a third, an Author
+   of the journal with a submission started and not yet submitted.
 
    - **One interface language**: the visitor opens the journal's home
      page: it has no "Language" block, and its address carries no
@@ -862,6 +874,15 @@ as it stands. <sup>s</sup>
      its Rule 18) and puts "fr_CA" in place of "en" in its address: the
      page's headings are in French, and the statement is the English one
      (Rules 8a, 21).
+   - **"Metadata" and "Default" bring none either**: the Journal Manager
+     presses "Add/Remove Languages" under "Submission Languages", ticks
+     "[ fr_CA ] French (Canada)" and presses "Save": "Submission locales
+     updated.". Tick "Metadata" on the "French (Canada)/français (Canada)"
+     row: "Submissions" stays unticked. The visitor reloads the French
+     "Privacy Statement" page: the statement is still the English one.
+     Untick "Metadata", so that neither box is ticked, and press "Default"
+     on the same row: both boxes are ticked. The visitor reloads the page
+     again: still the English statement (Rules 10, 14, 15a, 16).
    - **"Change Language"**: the Journal Manager reloads the page, opens
      "Setup" and presses its side tab "Languages": the address carries
      "en" after the journal's path and ends "#languages", and the
@@ -871,8 +892,15 @@ as it stands. <sup>s</sup>
      Website reopens in French on its first tab, "Appearance" › "Theme",
      and the initials menu reads "Changer la langue", the tick beside
      "français" (Fields; Rules 20, 20a).
-   - **Chosen on the Dashboard**: open the Dashboard, in French, and
-     choose "English": the Dashboard reopens in English (Rule 20).
+   - **Chosen on the Dashboard**: open the Dashboard, in French, and, with
+     no submission open and no search typed [A24](#a24), choose "English":
+     the Dashboard reopens in English (Rules 20, 20c).
+   - **Chosen in the submission wizard**: the Author opens My Submissions
+     and presses "Complete submission" on the draft: the wizard opens at
+     its first step, "Details". Press "Continue": the step "Upload Files"
+     opens. Choose "français" in the initials menu: the same submission
+     reopens in French, at the wizard's first step and not at the second
+     (Rule 20c).
    - **An unsaved change**: open Settings › Website, which opens on
      "Appearance" › "Theme", pick "Noto Serif" under "Typography" and do
      not press "Save". Choose "français" in the initials menu: Settings ›
@@ -892,7 +920,8 @@ as it stands. <sup>s</sup>
 5. **A second form language**
 
    Given: Journal Manager, on a scratch journal with English alone under
-   "UI" and "Forms".
+   "UI" and "Forms", and on a second scratch journal created with English
+   and French (Canada) under "UI" and English alone under "Forms".
 
    - **One form language**: open Settings › Website › "Setup" › "Privacy
      Statement": the tab has no language buttons (Rule 10).
@@ -901,12 +930,15 @@ as it stands. <sup>s</sup>
      unticked: "Locale settings saved." [A5](#a5) (Rules 7, 10).
    - **The other side tabs, without a reload**: open "Setup" › "Privacy
      Statement" again: it has a "French" button. Press it: the French
-     "Privacy Statement" box is empty, and "1/2 languages completed"
-     shows under each box (Rule 10b).
+     "Privacy Statement" box is empty, and the globe icon at each box says
+     "1/2 languages completed" when the pointer rests on it (Rule 10b).
+   - **Saved with the French box empty**: type nothing and press "Save":
+     "Saved" (Rule 10b).
    - **After a reload**: reload the page, open "Setup" › "Privacy
      Statement" and press "French": the French box holds the journal's
-     default privacy statement in French; on a preprint server it holds
-     an internal name instead
+     default privacy statement in French, which the save did not erase. On
+     a preprint server the box is not empty either, but holds an internal
+     name, whose words are not judged
      ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3))
      (Rules 10a, 10b).
    - **A text of the journal's own**: replace the French text with Notre
@@ -923,35 +955,48 @@ as it stands. <sup>s</sup>
      (Canada)" row: "Metadata" is ticked with it. Reload the page and
      open the French "Privacy Statement" again: it still reads Notre
      politique. (Rules 14, 15a).
-   - **Control**: the Journal Manager's initials menu has no "Change
-     Language", French being a form language and not an interface
-     language (Rules 9, 10, 20). <sup>s</sup>
+   - **A journal created with French**: on the second journal, open "Setup"
+     › "Languages" and tick "Forms" on the "French/français" row: "Locale
+     settings saved." [A5](#a5). Without a reload, open "Setup" › "Privacy
+     Statement" and press "French": the French box already holds the
+     default privacy statement in French (on a preprint server the internal
+     name, not judged), and the globe icon at each box says "2/2 languages
+     completed" when the pointer rests on it (Rules 8a, 10b).
+   - **Control**: on the first journal, the Journal Manager's initials
+     menu has no "Change Language", French being a form language there and
+     not an interface language (Rules 9, 10, 20). <sup>s</sup>
 
 6. **Another primary language for the journal**
 
    Given: Journal Manager, on a scratch journal created with English
    alone, whose French row on "Website Languages" has nothing ticked, and
-   two visitors, each in a browser of their own that has made no language
-   choice, the first preferring German, the second English ("en").
+   three visitors, each in a browser of their own that has made no language
+   choice, the first preferring German, the second English ("en"), the
+   third listing "en-US" as its only language.
 
    - **French made primary**: open Settings › Website › "Setup" ›
      "Languages" and press "Primary locale" on the "French/français" row:
      with no question, "Locale settings saved.", and French is ticked
      under "UI" and "Forms" (Rule 11).
-   - **The primary language's boxes**: untick "UI" on the French row: the
-     browser's alert "The language setting could not be saved. All
-     options need to be enabled.", and the box stays ticked. The same for
-     "Forms" (Rule 12).
+   - **The other side tabs, without a reload**: open "Setup" › "Privacy
+     Statement": it has no "French" button (Rule 11).
+   - **The primary language's boxes**: open "Setup" › "Languages" again and
+     untick "UI" on the French row: the browser's alert "The language
+     setting could not be saved. All options need to be enabled.", and the
+     box stays ticked. The same for "Forms" (Rule 12).
    - **No default texts**: reload the page and open "Setup" › "Privacy
      Statement": the French box, now the primary language's, is empty
      (Rule 11).
    - **Required in French**: open Settings › Journal › "Masthead" and
      press "Save": "This field is required." shows under the French
-     "Journal Title" ("Press Name", "Server Title"), which is empty
+     "Journal title" ("Press Name", "Server title"), which is empty
      (Rule 11; [Journal identity & about pages](U07-journal-identity-and-about-pages.md),
      its Rule 11).
    - **The first visitor**: opens the journal's home page: it is in
      French, its address carrying "fr_CA" (Rules 11, 18).
+   - **The third visitor**: opens the journal's home page: it is in
+     English, its address carrying "en", "en-US" counting as English
+     (Settings bullet 5).
    - **Control**: the second visitor opens the journal's home page: it
      is in English, its address carrying "en" (Rule 18; Settings bullet
      5). <sup>s</sup>
@@ -960,8 +1005,9 @@ as it stands. <sup>s</sup>
 
    Given: Journal Manager, on a scratch journal whose "Submission
    Languages" lists English alone, as "Default" with "Submissions" and
-   "Metadata" ticked, and a throwaway Author of the journal signed in in a
-   second browser.
+   "Metadata" ticked, on a site with English and French (Canada) alone
+   installed, and a throwaway Author of the journal signed in in a second
+   browser.
 
    - **The window**: open Settings › Website › "Setup" › "Languages" and
      press "Add/Remove Languages": a window with the heading "Available
@@ -973,6 +1019,11 @@ as it stands. <sup>s</sup>
      window's "Close": it asks "The data on this form has changed. Do
      you wish to continue without saving?". Answer "OK": the window
      closes and the list is as it was (Fields).
+   - **The Escape key and "Cancel"**: press "Add/Remove Languages" again,
+     tick "[ fr_CA ] French (Canada)" and press the Escape key: it asks the
+     same question. Answer "Cancel": the window stays open. Press the
+     window's own "Cancel" button: it closes at once, without asking, and
+     the list is as it was (Fields).
    - **Left for another address**: press "Add/Remove Languages" again,
      tick "[ fr_CA ] French (Canada)" and, with the window still open,
      type {journal address}/en/management/settings/context (Settings ›
@@ -982,12 +1033,15 @@ as it stands. <sup>s</sup>
      lists English alone (Fields).
    - **Nothing ticked**: press "Add/Remove Languages" again, untick
      English and press "Save": "At least one locale needs to be
-     selected." shows at the top right, and the window stays open. Tick
-     English again (Fields).
-   - **French (Canada) added**: tick "[ fr_CA ] French (Canada)" and press
-     "Save": the window closes with "Submission locales updated.", and
-     the list gains the row "French (Canada)/français (Canada)" with
-     "Submissions" and "Metadata" unticked (Rule 14).
+     selected." shows at the top right, and the window stays open, the box
+     for English ticked again. Press "Save" a second time: the window
+     closes with "Submission locales updated.", and the list still holds
+     English alone (Fields).
+   - **French (Canada) added**: press "Add/Remove Languages", tick
+     "[ fr_CA ] French (Canada)" and press "Save": the window closes with
+     "Submission locales updated.", and the list gains the row "French
+     (Canada)/français (Canada)" with "Submissions" and "Metadata"
+     unticked (Rule 14).
    - **"Submissions" ticked**: tick "Submissions" on that row: "Locale
      settings saved.", and "Metadata" is ticked with it (Rule 15a).
    - **The Author's submission**: the Author starts "Make a Submission":
@@ -1004,14 +1058,25 @@ as it stands. <sup>s</sup>
    - **Another "Default"**: press "Default" on the French (Canada) row:
      French (Canada) is the "Default", its "Submissions" and "Metadata"
      both ticked (Rule 16).
+   - **The "Default" language removed, another added with it**: press
+     "Add/Remove Languages", untick "[ fr_CA ] French (Canada)", tick
+     "[ af ] Afrikaans" and press "Save": "Submission locales updated.".
+     The French (Canada) row leaves the list, and Afrikaans, whose code
+     "af" comes before "en", is the "Default", with both its boxes ticked
+     (Rule 14).
    - **The "Default" language removed**: press "Add/Remove Languages",
-     untick "[ fr_CA ] French (Canada)" and press "Save": "Submission
-     locales updated.". The French (Canada) row leaves the list, and
-     English is the "Default" again, with both its boxes ticked (Rule
-     14).
-   - **Control**: the Author starts "Make a Submission" again: the wizard
-     asks for no "Submission Language", the journal having one submission
-     language (Rules 15, 16). <sup>s</sup>
+     untick "[ af ] Afrikaans" and press "Save": "Submission locales
+     updated.". The Afrikaans row leaves the list, and English is the
+     "Default" again, with both its boxes ticked (Rule 14).
+   - **A language the site does not have**: press "Add/Remove Languages",
+     tick "[ sw ] Swahili" and press "Save", then tick "Submissions" on the
+     Swahili row: "Locale settings saved.". The Author starts "Make a
+     Submission" again: the wizard asks for the "Submission Language" and
+     offers "English" and "Swahili" (Rules 1, 14, 15).
+   - **Control**: untick "Submissions" on the Swahili row. The Author starts
+     "Make a Submission" again: the wizard asks for no "Submission
+     Language", the journal having one submission language (Rules 15, 16).
+     <sup>s</sup>
 
 8. **Switching with the "Language" block**
 
@@ -1027,20 +1092,35 @@ as it stands. <sup>s</sup>
      headed "Language" with the links "English" and "français"; nothing
      marks the language being read, and both are links. Open "About the
      Journal": the same block (Fields; Rules 17a, 19).
-   - **"français" chosen**: on "About the Journal", choose "français":
-     the site's home opens in French, the install having a port
-     [A3](#a3). Open the journal's home page with no language in its
-     address: French, its address carrying "fr_CA", the block headed
-     "Langue" (Fields; Rules 17a, 18, 19).
-   - **The texts the journal was created with**: open the journal's
-     "Privacy Statement" page: the default privacy statement, in French;
-     on a preprint server an internal name instead
-     ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3))
+   - **The "404 Not Found" page**: open {journal address}/xx/about
+     ({journal address} being the address of the journal's home page with
+     no language in it): a page headed "404 Not Found", with no "Language"
+     block (Rules 17c, 19).
+   - **"français" chosen**: on "About the Journal", choose "français": a
+     page opens in French. Which page it is, is not judged: on an install
+     whose address has a port it is the site's home [A3](#a3). Open the
+     journal's home page with no language in its address: French, its
+     address carrying "fr_CA", the block headed "Langue" (Fields; Rules 17a,
+     18, 19).
+   - **The texts the journal was created with**: open the journal's "Privacy
+     Statement" page: the default privacy statement, in French; on a
+     preprint server an internal name, whose words are not judged
+     ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3)).
+     Open {journal address}/fr_CA/information/readers: on a journal and a
+     press the default "For Readers" text, in French; on a preprint server
+     "404 Not Found"
+     ([Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops1))
      (Rule 8a).
    - **Signed in**: sign in as the Reader: the journal's home page opens,
      in French, with no initials menu. Open Profile: its initials menu
      opens with "Changer la langue" and the links "English" and
      "français", the tick beside "français" (Fields; Rules 18, 20).
+   - **"Make a Submission"**: on the journal's public pages, open About ›
+     "Submissions" and press "Make a new submission" (each by its French
+     name): the screen's initials menu opens with "Changer la langue" and
+     the same links. Choose "English": "Make a Submission" reopens in
+     English, its menu headed "Change Language". Choose "français": it
+     reopens in French (Actors row 6; Rule 20).
    - **Signed out**: sign out and open the journal's home page with no
      language in its address: it opens in French, its address carrying
      "fr_CA" (Rule 18).
@@ -1050,6 +1130,12 @@ as it stands. <sup>s</sup>
      it): it forwards to {second journal address}/about [A19](#a19).
      Open the first journal's home page with no language in its address:
      it opens in English, its address carrying "en" (Rule 17d).
+   - **The same address with another language**: open
+     {journal address}/fr_CA/about: it is in French. Open
+     {second journal address}/fr_CA/about: it forwards to
+     {second journal address}/about, in English. Open the first journal's
+     home page with no language in its address: it opens in English again,
+     its address carrying "en" (Rules 17b, 17d).
    - **Control**: the Journal Manager, whose browser has made no language
      choice, signs in and opens Settings › Website › "Setup" › "Privacy
      Statement": the screen is in English, and the tab has no "French"
@@ -1083,43 +1169,6 @@ as it stands. <sup>s</sup>
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - a submission language the site does not have, ticked under
-    "Submissions" and offered to an author on "Make a Submission" (Rules
-    1, 14) [other 2027-01-01]
-  - Uzbek disabled beside Uzbek (Latin): the longer name kept on the
-    site's list, the plain one on "Website Languages" (Fields, the
-    paragraphs on two scripts) [other 2027-01-01]
-  - "Add/Remove Languages" after "Save" with no box ticked: the journal's
-    languages ticked again, and a second "Save" closing the window with
-    "Submission locales updated." (Fields) [other 2027-01-01]
-  - the windows' own "Cancel" closing at once with a box changed, and the
-    Escape key asking as "Close" does (Fields) [other 2027-01-01]
-  - {OPS} no "Information" side tab, and no "For Readers", "For Authors"
-    or "For Librarians" page in French (Rules 8a, 10a) [other 2027-01-01]
-  - "Forms" ticked on a journal created with French: its French texts
-    showing without a reload, with "2/2 languages completed" (Rule 10b)
-    [other 2027-01-01]
-  - "Privacy Statement" saved with the new language's box still empty: the
-    default text there after a reload (Rule 10b) [other 2027-01-01]
-  - the other Settings tabs offering no "French" button after "Primary
-    locale" is pressed, until a reload (Rule 11) [other 2027-01-01]
-  - the "Default" language unticked with an earlier code newly ticked in
-    the same window, which becomes the "Default" (Rule 14)
-    [other 2027-01-01]
-  - "Default" pressed on a language with neither box ticked, and
-    "Metadata" ticked alone, filling in no default texts (Rules 15a, 16)
-    [other 2027-01-01]
-  - an address with another language than a one-language journal's own,
-    switching the visit to the journal's (Rule 17d) [other 2027-01-01]
-  - the "404 Not Found" page with no "Language" block on a journal that
-    has placed it (Rule 19) [other 2027-01-01]
-  - a Reader's "Change Language" on "Make a Submission" (Actors row 6;
-    Rule 20) [other 2027-01-01]
-  - "Change Language" in the submission wizard, which reopens the
-    submission at "Details" (Rule 20c) [other 2027-01-01]
-  - a browser whose only language is "en-US" opening a French-primary
-    journal in English (Settings bullet 5) [other 2027-01-01]
 - **Rarely met**:
   - the Site Administrator's "Reload defaults" on a journal's "Website
     Languages" row, which puts the default texts back over the
@@ -1135,6 +1184,13 @@ Left out of the scenarios above, by reason:
   - the codes in place of the languages' names in Japanese, Uzbek or Mongo
     (Rule 21d), which needs such a language installed on the site: a text
     the translation lacks, as in Rule 21a
+  - Uzbek (Latin) alone ticked under "UI" with both scripts enabled, which
+    "Change Language" and the block name plainly (Fields, the paragraphs on
+    two scripts): a list with one of the two scripts, as "Website
+    Languages" in scenario 2
+  - the "Install Locale" window left with the Escape key or for another
+    address (Fields): the same questions as on "Add/Remove Languages" in
+    scenario 7
   - the Editor and the Production Editor while their role keeps "Permit
     changes to Settings", offered the same "Languages" tab as the
     Journal Manager of scenarios 4 to 7 (Actors row 4)
@@ -1145,20 +1201,24 @@ Left out of the scenarios above, by reason:
     Actors row 5)
   - A3 (the block's links landing on the site's home on a site
     with a port; Rule 19; scenario 8 passes it)
-  - A5 (the "Forms" tick's script failures; Rule 10b; scenario 5 passes
-    it)
+  - A5 (the "Forms" tick's script failures, and "Date & Time" without
+    choices for the new language until a reload; Rule 10b; scenario 5
+    passes it)
   - A6 (the same language ticked or reloaded on two journals, or ticked
     twice on one, at the same moment; Side effects)
   - A7 (a journal created on a one-language site; Rule 8)
   - A8 (a press's and a preprint server's French "Author Guidelines" and
-    checklist, and a preprint server's privacy statement on its French
-    "Submissions" page; Rule 10a)
+    checklist, and a preprint server's French privacy statement, role
+    names and component names, all internal names; Rule 10a; scenarios 5
+    and 8 pass the privacy statement)
   - A10 (the site's home naming a journal in another of its languages
     than its primary one; Rule 4; scenario 3 passes it)
   - A12 ("Change Language" on "Site Settings" naming the languages in
     the language being read; Fields)
   - A13 (a form language that is not an interface language getting
     empty email template boxes; Side effects; scenario 1 passes it)
+  - A14 (Norwegian (Bokmål) gone from a site after an update; Fields, the
+    "Install Locale" window)
   - A16 (two changes saved at once on one journal, one of them lost;
     Rule 7a)
   - A18 (an "Insert Tag" tag showing a code in place of its value; Rule
@@ -1187,11 +1247,15 @@ Left out of the scenarios above, by reason:
     bullet 4;
     *[Journal identity & about pages](U07-journal-identity-and-about-pages.md)*,
     scenario 2)
+  - a preprint server's Settings › Website › "Setup" with no
+    "Information" side tab (Rule 10a;
+    *[Journal identity & about pages](U07-journal-identity-and-about-pages.md)*,
+    scenario 12)
   - the "Submission Language" choice itself (Rule 15;
     *[Submission wizard](U21-submission-wizard.md)*, scenario 5)
   - a web feed, an OAI request and the sitemap read in another language
-    (Rule 21; *[Web feeds](U18-web-feeds.md)*;
-    *[OAI-PMH](U19-oai-pmh.md)*;
+    (Rule 21; *[Web feeds](U18-web-feeds.md)*, scenario 9;
+    *[OAI-PMH](U19-oai-pmh.md)*, scenario 12;
     *[Search-engine metadata & analytics](U20-search-engine-metadata-and-analytics.md)*,
     scenario 4)
   - the "Language Toggle Block" plugin disabled, as any block's plugin
@@ -1200,7 +1264,8 @@ Left out of the scenarios above, by reason:
   - the block in the site's "Sidebar" (Settings bullet 3;
     *[Site settings](U60-site-settings.md)*)
   - "Permit changes to Settings" unticked in "Create New Role" (Settings
-    bullet 4; *[Roles configuration](U54-roles-configuration.md)*)
+    bullet 4; *[Roles configuration](U54-roles-configuration.md)*,
+    scenario 5)
   - the pages that show a file (an article's, issue's or preprint's
     reader pages, a book's view pages) staying left to right in a
     right-to-left language (Rule 21b;
@@ -1748,7 +1813,7 @@ probe below ran on OJS, OMP and OPS unless its note names fewer apps.
 **r** — `Locale::installLocale()` runs `emailTemplate\DAO::installEmailTemplateLocaleData()` for the locale (deletes and re-inserts the site-wide default rows of `email_templates_default_data`) and the `Locale::installLocale` hook; removal is note e. The "Forms" tick, the "Submissions" tick of Rule 15a and "Reload defaults" call `restoreLocaleDefaults()`, which calls `Locale::installLocale()` again. [Emails management](U56-emails-management.md) Rule 20 shows one text per form language. Live-probed 2026-09-27 (Side effects): before German was a form language, "Submission Confirmation" (OPS "Submission Acknowledgement (Pending Moderation)") › "Edit Template" offered English alone; with German ticked under "UI" and then "Forms", a "German" button with the German subject "Vielen Dank für Ihre Einreichung bei {$contextName}" and body; "Unser Text." typed in the German body stayed through an untick and re-tick of "Forms"; German removed, installed again and ticked under "UI" and "Forms": the default German body was back. With "Forms" alone the German boxes are empty (A13, note f-a13). Live-probed 2027-01-01 (Side effects): a removal left no German default email text, and an install brought them all back; a German body the manager typed outlived a disable and an enable and was deleted by a removal; "Forms", the "Submissions" tick of Rule 15a and "Reload defaults" wrote the shared email rows again, a "UI" tick, an untick and "Primary locale" did not.
 
 <a id="fn-s"></a>
-**s** — Scenario seeding. Every scenario runs on OJS, OMP and OPS. The Site Administrator is the installer's `admin` (password `admin`, `docs/process/users.md`); every other account is a throwaway `users[]` entry of `POST scenarios/context` (password the username twice, email `<username>@mail.test`), and every scratch journal (press, preprint server) comes from the same request, its languages set with `context.supportedLocales` ("UI"), `context.supportedFormLocales` ("Forms"), `context.supportedSubmissionLocales` ("Submissions" and "Metadata") and `context.primaryLocale`, and the block placed with `sidebar: ['languagetoggleblockplugin']` (scenarios.md). A context created without `supportedFormLocales` has its primary language alone under "Forms"; created with French under "UI" it already holds the French default texts (Rule 8a, note g), so scenarios 4 to 7 seed `supportedLocales: ['en']` and scenario 8 `['en', 'fr_CA']`. Scenarios 1 to 3 change the site's language list, which every journal of the install reads (Rules 3a, 3c): each is `@solo` (harness.md "Project chain") and puts back what it changed in a `finally`, even when it fails midway (German removed, and in scenario 2 Montenegrin and whichever Uzbek and Chinese languages are still installed; in scenario 3, English made the site's primary language again first). No harness key installs a language, so scenarios 2 and 3 install German through the "Install Locale" window before their steps and seed their German journals after it, scenario 2 ticking `uz`, `uz_Latn`, `zh_Hans`, `zh_Hant` and `cnr` ("Montenegrin/Montenegrin (cnr)", note a) in the same "Save"; a site change takes 13–27 s on the test installs (note b). Scenario 1: one scratch journal with a `manager`; the email is "Submission Confirmation" on OJS and OMP and "Submission Acknowledgement (Pending Moderation)" on OPS (note r). Scenario 2: the first journal with `supportedLocales` `['en', 'de', 'uz', 'uz_Latn', 'zh_Hans', 'zh_Hant', 'cnr']`, `supportedFormLocales` and `supportedSubmissionLocales` `['en', 'de']` and `sidebar: ['languagetoggleblockplugin']`, its block read on the journal's home page (`.block_language li`, note a), the second with `primaryLocale: 'de'` and `supportedLocales: ['de', 'en']`. Scenario 3: a scratch journal whose `reader` is Nora Lindqvist (`givenName` Nora, `familyName` Lindqvist, stored under English); her site-level Profile is `index/user/profile`; the two visitors are browser contexts sending `Accept-Language` `ja` and `en`. Scenario 6's visitors send `de` and `en`. Scenario 7 adds an `author` to the `manager`; its "Left for another address" question is the browser's `beforeunload` dialog, accepted, on a `page.goto()` of Settings › Journal's address, `{journal address}/en/management/settings/context` (note l); scenarios 5 and 7 both tick French (Canada) early and run one after the other, not at once (A6, note f-a6); scenario 8 has a `reader` and a `manager`, and a second scratch journal with `supportedLocales: ['en']` and no account, whose `{second journal address}/en/about` the Reader's browser opens after "Signed out" (note m). Scenario 4's "An unsaved change" picks the "Typography" radio "Noto Serif" (`notoSerif`) of the default theme and saves nothing (note o). Scenario 9 reads `publicknowledge` as seeded: English primary, English and French (Canada) under "UI", no block placed in its "Sidebar" (live-probed 2026-09-27, three apps). The test browser's own language is "en-US" (note m), which reads English on every English-primary journal. {journal address} is `…/index.php/{path}`; the site's pages are `…/index.php/index/…`. A preprint server's French privacy statement (scenarios 5 and 8) is [Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3)'s OPS3. Scenario 6's Masthead labels "Journal Title" and "Server Title" have their second word capitalised by pkp/ojs#5608 and pkp/ops#1315, seen 2026-10-01 at the PR heads `b5504f9f74` (OJS) and `8c4a7b7597` (OPS), before their merge ("Journal title", "Server title" until then).
+**s** — Scenario seeding. Every scenario runs on OJS, OMP and OPS. The Site Administrator is the installer's `admin` (password `admin`, `docs/process/users.md`); every other account is a throwaway `users[]` entry of `POST scenarios/context` (password the username twice, email `<username>@mail.test`), and every scratch journal (press, preprint server) comes from the same request, its languages set with `context.supportedLocales` ("UI"), `context.supportedFormLocales` ("Forms"), `context.supportedSubmissionLocales` ("Submissions" and "Metadata") and `context.primaryLocale`, and the block placed with `sidebar: ['languagetoggleblockplugin']` (scenarios.md). A context created without `supportedFormLocales` has its primary language alone under "Forms"; created with French under "UI" it already holds the French default texts (Rule 8a, note g), so scenarios 4 to 7 seed `supportedLocales: ['en']`, and scenario 5's second journal and scenario 8's first `['en', 'fr_CA']`. Scenarios 1 to 3 change the site's language list, which every journal of the install reads (Rules 3a, 3c): each is `@solo` (harness.md "Project chain") and puts back what it changed in a `finally`, even when it fails midway (German removed, and in scenario 2 Montenegrin and whichever Uzbek and Chinese languages are still installed; in scenario 3, English made the site's primary language again first). No harness key installs a language, so scenarios 2 and 3 install German through the "Install Locale" window before their steps and seed their German journals after it, scenario 2 ticking `uz`, `uz_Latn`, `zh_Hans`, `zh_Hant` and `cnr` ("Montenegrin/Montenegrin (cnr)", note a) in the same "Save"; a site change takes 13–27 s on the test installs (note b). Scenario 1: one scratch journal with a `manager`; the email is "Submission Confirmation" on OJS and OMP and "Submission Acknowledgement (Pending Moderation)" on OPS (note r). Scenario 2: the first journal with `supportedLocales` `['en', 'de', 'uz', 'uz_Latn', 'zh_Hans', 'zh_Hant', 'cnr']`, `supportedFormLocales` and `supportedSubmissionLocales` `['en', 'de']` and `sidebar: ['languagetoggleblockplugin']`, its block read on the journal's home page (`.block_language li`, note a), the second with `primaryLocale: 'de'` and `supportedLocales: ['de', 'en']`. Scenario 3: a scratch journal whose `reader` is Nora Lindqvist (`givenName` Nora, `familyName` Lindqvist, stored under English); her site-level Profile is `index/user/profile`; the two visitors are browser contexts sending `Accept-Language` `ja` and `en`. Scenario 4's `author` has a draft from `POST scenarios/submission` with `submitted: false` and `participants: []`, seeded before its first step. Scenario 6's visitors send `de`, `en` and, the third, `en-US` alone. Scenario 7 adds an `author` to the `manager`; its "Left for another address" question is the browser's `beforeunload` dialog, accepted, on a `page.goto()` of Settings › Journal's address, `{journal address}/en/management/settings/context` (note l); scenarios 5 and 7 both tick French (Canada) early and run one after the other, not at once (A6, note f-a6), while scenario 4's "Metadata" tick and "Default" press install nothing (note l); scenario 7's languages are `fr_CA`, `af` and `sw`, and a site change takes Swahili's ticks away (Rule 3c), so it never runs beside scenarios 1 to 3; scenario 8 has a `reader` and a `manager`, and a second scratch journal with `supportedLocales: ['en']` and no account, whose `{second journal address}/en/about` and `/fr_CA/about` the Reader's browser opens after "Signed out" (note m); on OPS its "Make a Submission" gives the throwaway Reader the Author role ([Submission wizard](U21-submission-wizard.md#ops2)). Scenario 4's "An unsaved change" picks the "Typography" radio "Noto Serif" (`notoSerif`) of the default theme and saves nothing (note o). Scenario 9 reads `publicknowledge` as seeded: English primary, English and French (Canada) under "UI", no block placed in its "Sidebar" (live-probed 2026-09-27, three apps). The test browser's own language is "en-US" (note m), which reads English on every English-primary journal. {journal address} is `…/index.php/{path}`; the site's pages are `…/index.php/index/…`. A preprint server's French privacy statement (scenarios 5 and 8) is [Journal identity & about pages](U07-journal-identity-and-about-pages.md#ops3)'s OPS3. Scenario 6's Masthead labels are `manager.setup.contextTitle`: "Journal title" (OJS), "Press Name" (OMP), "Server title" (OPS).
 
 <a id="fn-t"></a>
 **t** — "Language Toggle Block" (`plugins.block.languageToggle.displayName`), `plugins/blocks/languageToggle/settings.xml` installs `enabled` true for the site and every new journal; no box of "Sidebar" is ticked on a new journal ([Appearance & theming](U10-appearance-and-theming.md), Rules 23–25) or on the site ([Site settings](U60-site-settings.md) Rule 20). The browser language: `Locale::getPreferredLocale()` (note m). Live-probed 2026-09-27 (Settings bullets 1–3): a new journal's "Sidebar" offered "Language Toggle Block" unticked; the plugin row "Language Toggle Block — This plugin provides the sidebar language toggler." arrived ticked, and unticking it asked "Are you sure you want to disable this plugin?", showed "The plugin "Language Toggle Block" has been disabled." and took the block out of "Sidebar" and off the pages; enabled again, the block was back in its place; the site's "Sidebar" offered the block alone, unticked; placed and saved, the site's home showed "Language" with "English", "français" ("Langue" in French). Live-probed 2027-01-01 (Settings bullets 1–3): the same on a journal made on the create form, and for the site's "Sidebar".
