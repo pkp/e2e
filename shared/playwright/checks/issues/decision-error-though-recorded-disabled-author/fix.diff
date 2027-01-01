@@ -1,0 +1,59 @@
+--- a/lib/pkp/classes/decision/types/traits/NotifyAuthors.php
++++ b/lib/pkp/classes/decision/types/traits/NotifyAuthors.php
+@@ -49,6 +49,15 @@
+                 $validator->errors()->add($actionErrorKey . '.' . $key, $propError);
+             }
+         }
++
++        // An author may have been disabled or unassigned since the page was opened
++        $activeAuthors = array_filter(
++            $this->getAssignedAuthorIds($submission),
++            fn (int $userId) => (bool) Repo::user()->get($userId)
++        );
++        if (!count($activeAuthors)) {
++            $validator->errors()->add($actionErrorKey . '.to', __('editor.submission.workflowDecision.noActiveAuthors'));
++        }
+     }
+ 
+     /**
+--- a/lib/pkp/classes/decision/types/traits/NotifyReviewers.php
++++ b/lib/pkp/classes/decision/types/traits/NotifyReviewers.php
+@@ -117,7 +117,11 @@
+             return;
+         }
+ 
+-        $reviewerIds = $this->getReviewerIds($submission->getId(), $reviewRoundId, $reviewAssignmentStatus);
++        // A reviewer may have been disabled since the page was opened
++        $reviewerIds = array_filter(
++            $this->getReviewerIds($submission->getId(), $reviewRoundId, $reviewAssignmentStatus),
++            fn (int $userId) => (bool) Repo::user()->get($userId)
++        );
+         $invalidRecipients = array_diff($action['recipients'], $reviewerIds);
+ 
+         if (count($invalidRecipients)) {
+--- a/lib/pkp/classes/decision/DecisionType.php
++++ b/lib/pkp/classes/decision/DecisionType.php
+@@ -423,7 +423,7 @@
+     protected function setRecipientError(string $actionErrorKey, array $invalidRecipientIds, Validator $validator)
+     {
+         $names = array_map(function ($userId) {
+-            $user = Repo::user()->get((int) $userId);
++            $user = Repo::user()->get((int) $userId, true);
+             return $user ? $user->getFullName() : $userId;
+         }, $invalidRecipientIds);
+         $validator->errors()->add(
+--- a/lib/pkp/locale/en/editor.po
++++ b/lib/pkp/locale/en/editor.po
+@@ -52,6 +52,12 @@
+ "The editor was not recognized and may not have permission to record a "
+ "decision on this submission."
+ 
++msgid "editor.submission.workflowDecision.noActiveAuthors"
++msgstr ""
++"None of the authors assigned to this submission can receive this email: their "
++"accounts are disabled, or no author is assigned. Skip this email to record "
++"the decision without it."
++
+ msgid "editor.submission.workflowDecision.invalidRecipients"
+ msgstr "You can not send an email to the following recipients: {$names}."
+ 

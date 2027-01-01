@@ -1,0 +1,24 @@
+--- a/classes/decision/types/traits/RequestPayment.php
++++ b/classes/decision/types/traits/RequestPayment.php
+@@ -77,6 +77,12 @@
+         $notificationMgr = new NotificationManager();
+         $authorIds = $this->getAssignedAuthorIds($submission);
+         foreach ($authorIds as $authorId) {
++            // Disabled accounts come back as null. Skip them.
++            $author = Repo::user()->get($authorId);
++            if (!$author) {
++                continue;
++            }
++
+             $notificationMgr->createNotification(
+                 $authorId,
+                 Notification::NOTIFICATION_TYPE_PAYMENT_REQUIRED,
+@@ -89,7 +95,7 @@
+             $mailable = new PaymentRequest($context, $submission, $queuedPayment);
+             $template = Repo::emailTemplate()->getByKey($context->getId(), $mailable::getEmailTemplateKey());
+             $mailable->from($context->getData('contactEmail'), $context->getData('contactName'))
+-                ->recipients([Repo::user()->get($authorId)])
++                ->recipients([$author])
+                 ->subject($template->getLocalizedData('subject'))
+                 ->body($template->getLocalizedData('body'));
+ 

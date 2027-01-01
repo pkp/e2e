@@ -473,7 +473,9 @@ before the wizard) or one choice ("Payment", a journal's first page).
     sends them the "Payment Request Notification" email from the journal's
     principal contact. "Waive" is meant to record the decision with none
     of that, but does the same: the fee is queued, the task and
-    the email arrive ⚠ [OJS1](#ojs1). <sup>s</sup>
+    the email arrive ⚠ [OJS1](#ojs1). When the account of any assigned
+    Author is disabled, "Record Decision" shows an error, although it
+    records the decision ⚠ [OJS2](#ojs2). <sup>s</sup>
 
 ## Side effects
 
@@ -1468,6 +1470,7 @@ Left out of the scenarios above, by reason:
   - A12 (the "Select Files" row's uploader shown by username; Rule 9; scenario 1 marks it)
   - A14 (the contributor's copy naming several assigned Authors as "the submitting author"; Side effects; scenario 12 marks it)
   - A15 (a recommendation's letter emailed whatever the deciding editor chose under "Discussion added."; Side effects)
+  - OJS2 {OJS} (the same mail error on an accept decision with a publication fee, once any assigned Author's account is disabled; Rule 16)
   - A16 (a mail error on a decision that is recorded, once the only assigned Author's account is disabled with the page open; Rule 4)
   - A17 (addresses in "CC:" and "BCC:" out of sight after "Skip this email" and back, and still emailed; Rule 3)
   - A18 (the same mail error once a listed reviewer's account is disabled with the page open; Rule 4)
@@ -1523,6 +1526,7 @@ review.
 | [A22](#a22) | The author's task "Resubmit for review." stays after the editor cancels the review round | 🐞 | minor | — |
 | [A23](#a23) | After a decision that moves a submission or changes its status, the dashboard still counts its idle days from before the decision | 🐞 | minor | — |
 | [OJS1](#ojs1) | An editor's "Waive" on an accept decision still asks the Author to pay the publication fee | 🐞 | high | issues (claude), 2026-10-04 — re-verified |
+| [OJS2](#ojs2) | With a publication fee requested, an accept decision shows a mail error, although it is recorded, when any assigned Author's account is disabled | 🐞 | user-visible · crash: server | — |
 | [OPS2](#ops2) | Preprint server emails: "Insert Content" describes the server's initials with a raw code | 🐞 | low | issues (claude), 2026-10-04 — re-verified |
 | [A1](#a1) | "Create New Review Round" opens a wizard headed "New Review Round" | ❓ | minor | — |
 | [A2](#a2) | A decision with no Author to email opens a wizard with no page, and its closing window still reports an email | ❓ | minor | — |
@@ -1912,6 +1916,20 @@ tells the Editor, and the email cannot be taken back.
 It happens on every journal that charges a publication fee.
 Basis: probe, 2026-10-04. <sup>[f-ojs1](#fn-ojs1)</sup>
 
+<a id="ojs2"></a>
+**OJS2 — With a publication fee requested, an accept decision shows a mail error, although it is recorded, when any assigned Author's account is disabled** · 🐞 · user-visible · crash: server.
+A journal charges a publication fee, and the account of one of the
+submission's assigned Authors is disabled, whether before the editor opened
+the page or since. On "Accept and Skip Review", "Record Decision" should
+record the decision and leave that Author out. Instead the app fails on the
+server: an "Error" window reads "An email must have a "To", "Cc", or "Bcc"
+header." and the editor stays on the decision page. The decision is
+recorded all the same, and the files ticked on "Select Files" do not reach
+the next stage. The other Author gets the letter and the payment request.
+Without a fee the same submission is accepted with no error, as long as one
+Author's account is enabled ([A16](#a16)).
+Basis: probe, 2027-01-01. <sup>[f-ojs2](#fn-ojs2)</sup>
+
 ### OPS
 
 <a id="ops1"></a>
@@ -2280,7 +2298,7 @@ Issue report: [pkp-e2e#859](https://github.com/pkp/e2e/issues/859) ([docs/issues
 **f-a15** — Note p: `IsRecommendation::addRecommendationQuery()` calls `Repo::query()->addQuery()` with `$sendEmail` false, so the check of the email box there (`NotificationSubscriptionSettingsDAO::BLOCKED_EMAIL_NOTIFICATION_KEY`) is passed over, and then mails every participant through `sendEditorsEmail()`, which reads neither choice; the Tasks row (`NOTIFICATION_TYPE_NEW_QUERY`) goes through `createNotification()`, which reads "Enable…". The mail is a bare `Mailable`, with no unsubscribe footer. Live-probed 2026-12-23 (Side effects; OJS `main` in Review, OMP `main` in Internal Review and in External Review, two runs each; ojs feb8569a37, omp c21790095, lib/pkp 9329705245; scratch contexts; kept check `shared/playwright/checks/U21/I1-1223/i1.js`, `PART=box`): three deciding Section Editors on the submission, one at the defaults, one with "Enable…" unticked, one with "Do not send me an email…" ticked, each box set on their own profile. "Recommend Accept" recorded: one "Editor Recommendation" email addressed to all three, from the recommending editor's name and address, ending "Kind regards, {recommending editor}" with no unsubscribe link; the Tasks row for the first and the third, none for the second, no row and no email for the recommending editor. Control, a discussion the manager started from the stage's panel with the same three: the email to the first alone, with its unsubscribe link, and the Tasks row for the first and the third. On OPS `main` (4fca3df436) a Moderator limited to recommendations was offered no recommendation button (OPS1). Live-probed 2026-12-29/30 on this version (OJS and both review stages of a press; K4, part `rec`): the same three editors with the same outcome, and the same control. The Participants panel's "Notify" window emailed the editor who had ticked the second box and not the one who had unticked the first.
 
 <a id="fn-a16"></a>
-**f-a16** — `NotifyAuthors::sendAuthorEmail()` filters the disabled accounts out of `$recipients` and calls `Mail::send()` even when none is left (the filter came with pkp/pkp-lib#12773, for pkp/pkp-lib#12217); Symfony throws `LogicException` "An email must have a "To", "Cc", or "Bcc" header." (`Mime/Message.php`), and `POST submissions/{id}/decisions` answers 500 with that text, which the wizard shows in its generic error dialog. `Repository::add()` has inserted the decision, written its event log entry and set the status before the emails go out (note m), and "Decline Submission" leaves the stage as it was, so the stage check (note j) passes a second press. Every decision with "Notify Authors" sends through the same method; one that moves the stage has moved it before the failure, and the wizard copies the files of "Select Files" only after the decision's answer (note i). Live-probed 2026-12-29 (OJS, OMP and OPS `main`; ojs `8d2302c8f6`, omp `b02d83db0`, ops `e3793c3433`, lib/pkp `df3295ba5e`; three runs each on a scratch context, one press in the first run, two in the others; a Section Editor or Moderator recording; kept check `shared/playwright/checks/U34/I1229/copies.js`): each press answered 500 with the "Error" window; the Author's mailbox and that of a contributor with no account stayed empty; after two presses the workflow, loaded afresh, read "Declined", and the database held two decision rows and two log entries. Live-probed 2026-12-29/30 on this version (K4, part `copies`; "Decline Submission" on all three apps, "Send for Review" on OJS, "Send to External Review" on OMP): the same 500 and window; the Activity Log listing the decline twice; the submission sent to review there with its ticked file missing from "Files for Review" (control, the same file with the Author enabled, listed), the second press refused with the stage sentence and one log line.
+**f-a16** — `NotifyAuthors::sendAuthorEmail()` filters the disabled accounts out of `$recipients` and calls `Mail::send()` even when none is left (the filter came with pkp/pkp-lib#12773, for pkp/pkp-lib#12217); Symfony throws `LogicException` "An email must have a "To", "Cc", or "Bcc" header." (`Mime/Message.php`), and `POST submissions/{id}/decisions` answers 500 with that text, which the wizard shows in its generic error dialog. `Repository::add()` has inserted the decision, written its event log entry and set the status before the emails go out (note m), and "Decline Submission" leaves the stage as it was, so the stage check (note j) passes a second press. Every decision with "Notify Authors" sends through the same method; one that moves the stage has moved it before the failure, and the wizard copies the files of "Select Files" only after the decision's answer (note i). Live-probed 2026-12-29 (OJS, OMP and OPS `main`; ojs `8d2302c8f6`, omp `b02d83db0`, ops `e3793c3433`, lib/pkp `df3295ba5e`; three runs each on a scratch context, one press in the first run, two in the others; a Section Editor or Moderator recording; kept check `shared/playwright/checks/U34/I1229/copies.js`): each press answered 500 with the "Error" window; the Author's mailbox and that of a contributor with no account stayed empty; after two presses the workflow, loaded afresh, read "Declined", and the database held two decision rows and two log entries. Live-probed 2026-12-29/30 on this version (K4, part `copies`; "Decline Submission" on all three apps, "Send for Review" on OJS, "Send to External Review" on OMP): the same 500 and window; the Activity Log listing the decline twice; the submission sent to review there with its ticked file missing from "Files for Review" (control, the same file with the Author enabled, listed), the second press refused with the stage sentence and one log line. Driven again 2027-01-01 for the issue report, on PKP's default dataset (OJS, OMP and OPS, `main` and `stable-3_5_0`; kept walk `shared/playwright/checks/issues/decision-error-though-recorded-disabled-author/walk.js`): the Activity Log lists both declines; "Send for Review", "Send to External Review" and "Revert Decline" fail the same way; so does a reviewer's account disabled with "Notify Reviewers" on the page (`sendReviewersEmail()` sends one email per reviewer and stops at the first with no recipient); the Author removed from "Participants" on OJS `main`.
 
 <a id="fn-a17"></a>
 **f-a17** — `DecisionPage.vue::toggleSkippedStep()` takes the step off the skipped list and the composer is mounted again: `Composer.vue` loads the default template and shows the "Add CC/BCC" link while its own `ccIsEnabled` is false, and the step keeps its `cc`, `bcc` and `attachments`, which `submit()` posts. Live-probed 2026-12-29 on this version, all three apps, two runs each (K2, part `skip`): an address in each box, a file attached, "Skip this email", "Don't skip this email", "Record Decision": the email reached the Author with the CC on it and the BCC address, with the file.
@@ -2321,6 +2339,9 @@ Issue report: [pkp-e2e#859](https://github.com/pkp/e2e/issues/859) ([docs/issues
 <a id="fn-ojs1"></a>
 **f-ojs1** — Note s: OJS `classes/decision/types/Accept.php::runAdditionalActions()` (and `SkipExternalReview`'s through the shared trait) calls `requestPayment()` for every `ACTION_PAYMENT` action present, never reading the action's `requestPayment` value; `RequestPayment::validatePaymentAction()` only checks the key is set. Live-probed 2026-09-20 on OJS, twice on fresh submissions: "Waive" chosen, the author's "The publication fee is due for payment." row and the "Payment Request Notification" email arriving as with the fee requested. Live-probed 2026-12-29/30 on this version (K4, parts `pay` and `publish`): the same on both accept decisions, by an Editor and by a Journal Manager; "Schedule For Publication" refused with "Publication Fee not paid. …" until "Waived" was saved in the submission's "Payments" menu, after which the article could be published and the Author's task was still listed.
 Issue report: [pkp-e2e#860](https://github.com/pkp/e2e/issues/860) ([docs/issues/U34-OJS1-waive-still-requests-publication-fee.md](../../../../docs/issues/U34-OJS1-waive-still-requests-publication-fee.md)).
+
+<a id="fn-ojs2"></a>
+**f-ojs2** — `RequestPayment::requestPayment()` (OJS `classes/decision/types/traits/`) emails each assigned author with what `Repo::user()->get()` returns, which is null for a disabled account, and runs after the decision is stored. Live-probed 2027-01-01 on PKP's default dataset, OJS `main` and `stable-3_5_0`, fee of 50 USD, "Accept and Skip Review" (`MODE=fee` of `shared/playwright/checks/issues/decision-error-though-recorded-disabled-author/walk.js`): error 500 and the decision recorded with the only author disabled while the page was open, with the only author disabled before, and with one of two disabled before. By the code, not driven: "Accept Submission"; an author listed after the disabled one gets no payment request. A null check in that loop, `fix-fee.diff` beside the walk, mends it (tried on OJS `main`).
 
 ## Reference — entry points & surfaces
 

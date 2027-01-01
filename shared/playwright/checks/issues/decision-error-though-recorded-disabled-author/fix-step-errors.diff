@@ -1,0 +1,26 @@
+--- a/lib/ui-library/src/components/Container/DecisionPage.vue
++++ b/lib/ui-library/src/components/Container/DecisionPage.vue
+@@ -296,10 +296,11 @@
+ 		 *
+ 		 * This method maps validation errors to their step.
+ 		 *
+-		 * @param {Object} errors A key/value map of errors where each key represents a step index
++		 * @param {Object} errors A key/value map of errors where each key represents an index in the submitted steps
++		 * @param {Array} submittedSteps The steps sent with the request, without the skipped ones
+ 		 */
+-		setStepErrors(errors) {
+-			this.steps.forEach((step, index) => {
++		setStepErrors(errors, submittedSteps) {
++			submittedSteps.forEach((step, index) => {
+ 				if (index in errors === false) {
+ 					return;
+ 				}
+@@ -426,7 +427,7 @@
+ 							});
+ 							// An action is invalid
+ 						} else if (r.responseJSON.actions) {
+-							this.setStepErrors(r.responseJSON.actions);
++							this.setStepErrors(r.responseJSON.actions, steps);
+ 						} else {
+ 							this.ajaxErrorCallback(r);
+ 						}
