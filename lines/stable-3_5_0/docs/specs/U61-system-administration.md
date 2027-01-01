@@ -30,10 +30,10 @@ the usual one ⚠ [A10](#a10).
 ## Actors & permissions
 
 Only the Site Administrator reaches Administration and the pages it leads
-to. The Site Administrator may first be asked for their password on the
-Confirm Access page ([Login & sessions](U01-login-and-sessions.md),
-Rule 16). "Every other account" below means every signed-in account
-without the Site Administrator role, a Journal Manager's included.
+to, and no setting makes these pages ask for the password again
+([Login & sessions](U01-login-and-sessions.md), Rule 16). <sup>q1</sup>
+"Every other account" below means every signed-in account without the Site
+Administrator role, a Journal Manager's included.
 
 | Action | Who may, and when |
 |--------|--------------------|
@@ -55,7 +55,7 @@ bottom:
 
 | Panel (UI label) | Its text | Buttons, and where described |
 |------------------|----------|------------------------------|
-| "Site Management" | "Add, edit or remove journals from this site and manage site-wide settings." (a press: "Add, edit or remove presses from this site and manage site-wide settings."; a preprint server: "Add, edit or remove preprint servers from this site and manage site-wide settings.") | "Hosted Journals" ("Hosted Presses" on a press, "Hosted Servers" on a preprint server; *Hosted journals*), "Site Settings" ([Site settings](U60-site-settings.md)) |
+| "Site Management" | "Add, edit or remove journals from this site and manage site-wide settings." (a press: "Add, edit or remove presses from this site and manage site-wide settings."; a preprint server: "Add, edit or remove preprint servers from this site and manage site-wide settings.") | "Hosted Journals" ("Hosted Presses" on a press, "Hosted Servers" on a preprint server; [Hosted journals](U59-hosted-journals.md)), "Site Settings" ([Site settings](U60-site-settings.md)) |
 | "System Information" | "View information about the version and configuration settings of the application and server." | "View System Information" (Rules 5–8) |
 | "Expire User Sessions" | "All users will be immediately logged out of the application, including you, and will need to login again." | "Expire User Sessions" (Rule 9) |
 | "Delete Caches" | "Delete cache files from the system. This should only be done in development environments." | "Delete Data Caches" (Rule 10), "Delete Template Cache" (Rule 11) |
@@ -160,12 +160,9 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
    <sup>td2</sup>
    - 7b. **Hidden values.** The values of these settings read
      "**************" instead: the database "password", the email
-     "smtp_username" and "smtp_password", the general "app_key" and
-     "sentry_dsn", the security "salt" and "api_key_secret", the captcha
-     "recaptcha_private_key" and "altcha_hmackey", the search
-     "opensearch_password", the proxy "http_proxy" and "https_proxy",
-     and any setting whose name contains "password", "api_key",
-     "private_key" or "secret". <sup>h</sup> <sup>td2</sup>
+     "smtp_username" and "smtp_password", the general "app_key", the
+     security "salt" and "api_key_secret", and the captcha
+     "recaptcha_private_key". <sup>h</sup> <sup>q2</sup>
 8. **"Extended PHP Information".** The link at the foot of the page opens
    a new browser tab with PHP's own page about the server's PHP
    installation, headed with its PHP version. <sup>i</sup>
@@ -185,11 +182,12 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
 10. **"Delete Data Caches".** Pressing it asks nothing. It empties the
     copies the installation keeps between requests to answer faster:
     each journal's plugin settings, its menus and role lists, the
-    interface translations, the plugin gallery's list, and {OJS} the copy
-    of an HTML galley's page served to readers who are not signed in,
-    among others. Each is built again the next time a page needs it. The
-    Administration page shows again with no message ⚠ [A2](#a2).
-    <sup>k</sup>
+    interface translations, the plugin gallery's list, and the figures of
+    the downloads chart on an article's public page
+    ([Article landing page & reading](U13-article-landing-page-and-reading.md),
+    Rule 17c), among others. Each is built again the next time a page
+    needs it. The Administration page shows again with no message
+    ⚠ [A2](#a2). <sup>k</sup> <sup>q3</sup>
 11. **"Delete Template Cache".** Pressing it opens the browser's
     confirmation box "Are you sure you want to clear the cache of
     compiled templates?". "OK" empties the prepared page templates and
@@ -278,14 +276,13 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     refused: a window titled "Error" reads "No failed job found in the
     list." with "OK", and the rows stay ⚠ [A6](#a6). <sup>s</sup>
 20. **Old failed jobs go by themselves.** Once a day a routine task
-    removes the failed jobs that failed before the start of the day 180
-    days ago (Settings bullet 4). It falls due at midnight UTC, whatever
-    time zone the installation's configuration file sets ("time_zone"
-    under "general") ⚠ [A8](#a8). The start of the day is the one in
-    that time zone. On a site set to UTC, every job that failed 180 days
-    ago or longer goes. In another time zone the task runs later in the
-    site's day, and a job that has only just passed 180 days stays until
-    the next day's run. <sup>t</sup>
+    (Rule 21) removes the failed jobs that failed before the start of the
+    day 180 days ago (Settings bullet 4). The days are those of the time
+    zone the installation's configuration file sets ("time_zone" under
+    "general"). When the task runs at that zone's midnight, every job that
+    failed 180 days ago or longer goes. When it runs later in the day, a
+    job that has only just passed 180 days stays until the next day's run.
+    <sup>t</sup> <sup>q4</sup>
 
 **Routine tasks ("scheduled tasks")**
 
@@ -294,15 +291,25 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     (Rule 20) and, every minute, running waiting jobs when the
     configuration hands that to the tasks (Settings bullet 3); the others
     (reminders, deposits, usage statistics and the like) belong to the
-    features they serve. The daily ones all fall due at midnight UTC
-    (Rule 20). Each run writes a log file on the server. The test
-    installs run none. <sup>t</sup>
-    - 21a. **With the built-in task runner switched on** (the install
-      default, Settings bullet 5), the tasks due in the current minute
-      run at the end of people's requests, at most once a minute. A task
-      whose minute passes with no page opened is skipped until it next
-      falls due; a daily one waits for the next midnight UTC
-      ⚠ [A9](#a9). <sup>t</sup>
+    features they serve. The daily ones fall due at midnight, the monthly
+    ones at midnight on their day of the month. Each run writes a log file
+    on the server. The test installs run none. <sup>t</sup> <sup>q5</sup>
+    - 21a. **Whose midnight.** Where the server's own timetable starts the
+      tasks, it is midnight in the time zone the configuration file sets
+      ("time_zone" under "general"). With the built-in task runner it is
+      midnight UTC instead, whatever that setting says, or midnight in the
+      time zone of the server's PHP where the server gives PHP one
+      ⚠ [A8](#a8). <sup>t</sup> <sup>q5</sup>
+    - 21b. **With the built-in task runner switched on** (the install
+      default, Settings bullet 5), due tasks run at the end of people's
+      requests, at most once a minute. A daily or monthly task that fell
+      due while nobody opened a page runs with the first page opened
+      afterwards, however late that is, and once only, however many of its
+      days went by. <sup>t</sup> <sup>q6</sup>
+    - 21c. **The first time.** When the built-in task runner meets a task
+      it has never run, as on a new installation, it does not run it at
+      once: a daily task first runs after the next midnight, a monthly one
+      after its next day of the month. <sup>t</sup> <sup>q7</sup>
 22. **The report email.** A task run that ends in error sends an email to
     the site's principal contact, from that same name and address
     (Actors). Its subject joins the task's name, the run's code and
@@ -322,16 +329,11 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
 ## Side effects
 
 - "Expire User Sessions" changes no account (Rule 9b). <sup>td4</sup>
-- When the installation's configuration turns security audit logging on
-  (it is off on a fresh installation), "Expire User Sessions", "Delete
-  Data Caches", "Delete Template Cache" and "Delete Task Logs" each write
-  one line to the installation's log ("All user sessions expired", "Data
-  cache cleared", "Template cache cleared", "Scheduled task logs
-  cleared"); no screen shows that log. <sup>w</sup>
-- On an installation that cannot reach PKP's site, each "Check for
-  updates" writes one error line to the installation's log [A1](#a1).
-  No other action of this spec writes there while security audit logging
-  is off. <sup>w</sup>
+- On an installation that cannot reach PKP's site, every load of the
+  pages Rule 4 names writes one line to the server's error log, and
+  "Check for updates" writes the error of [A1](#a1) there as well. No
+  other action of this spec writes to that log, and no screen shows it.
+  <sup>w</sup> <sup>q8</sup>
 - "Try Again" and "Requeue All Failed Jobs" put jobs back on the queue
   (Rules 16, 19): with the built-in job runner on, they run again at the
   end of a later request, and one that fails again returns to the Failed
@@ -345,8 +347,8 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
 All of these are lines of the installation's configuration file, read by
 the server; none can be changed on a screen, and System Information shows
 each one the file sets under its section (Rule 7), by the name given in
-quotes. A setting left commented out in the file, as "password_timeout"
-is on a fresh installation, has no row there.
+quotes. A setting left commented out in the file, as "smtp_auth" under
+"email" is on a fresh installation, has no row there. <sup>q9</sup>
 
 1. **The built-in job runner** ("job_runner" under "queues"; on). On:
    waiting jobs run at the end of people's requests (Rule 14). Off, as on
@@ -361,17 +363,21 @@ is on a fresh installation, has no row there.
 3. **Jobs run by the routine tasks** ("process_jobs_at_task_scheduler"
    under "queues"; off). On: the every-minute task runs waiting jobs
    (Rule 21), except while the built-in job runner and task runner are
-   both on. Off: that task does nothing. <sup>t</sup>
+   both on. Off: that task does not run and writes no log.
+   <sup>t</sup> <sup>q10</sup>
 4. **How long failed jobs are kept** ("delete_failed_jobs_after" under
    "queues"; 180 days). Another number: the daily removal of Rule 20
    uses it. Removed from the file: failed jobs stay until deleted by
    hand. <sup>t</sup>
 5. **The built-in task runner** ("task_runner" under "schedule"; on,
    with "task_runner_interval" 60 seconds). On: due routine tasks run at
-   the end of people's requests, at most once per interval, and a task
-   can be skipped (Rule 21a).
+   the end of people's requests, at most once per interval, and a missed
+   one with the next page opened (Rule 21b).
    Off, as on the test installs: tasks run only when the server's own
-   timetable starts them. <sup>t</sup>
+   timetable starts them. With this on and the server's timetable running
+   the tasks too, each daily or monthly task runs twice: once from the
+   timetable and once with the first page opened after it is due.
+   <sup>t</sup> <sup>q11</sup>
 6. **Reports on errors only** ("scheduled_tasks_report_error_only" under
    "schedule"; on). On: only a run that ends in error sends the report
    email. Off: every run sends one (Rule 22). <sup>u</sup>
@@ -383,25 +389,20 @@ is on a fresh installation, has no row there.
    stored copies of many public pages for that many hours; neither
    "Delete Data Caches" nor "Delete Template Cache" empties them
    ⚠ [A5](#a5). <sup>k</sup> <sup>x</sup>
-9. **The re-authentication window** ("password_timeout" under
-   "security"; off). It belongs to the Confirm Access page, which
-   [Login & sessions](U01-login-and-sessions.md) describes (its
-   Rule 16). <sup>x</sup>
 
 ## Cross-feature interactions
 
-- *Hosted journals* owns the "Hosted Journals" button's page ("Hosted
-  Presses" on a press, "Hosted Servers" on a preprint server), creating,
-  ordering and removing journals, and each journal's settings wizard;
-  [Site settings](U60-site-settings.md) owns the "Site Settings" button's
-  page and the site's principal contact that receives the task reports
-  (Rule 22). This spec owns the Administration page they sit on, its
-  trail, its address rule and the newer-release notice on their pages
-  (Rules 1–4).
-- [Login & sessions](U01-login-and-sessions.md) owns the Confirm Access
-  page (its Rule 16), the access-denied page (its Rule 17), and how a
-  session ends (its Rule 18); this spec owns the "Expire User Sessions"
-  button (Rule 9).
+- [Hosted journals](U59-hosted-journals.md) owns the "Hosted Journals"
+  button's page ("Hosted Presses" on a press, "Hosted Servers" on a
+  preprint server), creating, ordering and removing journals, and each
+  journal's settings wizard; [Site settings](U60-site-settings.md) owns
+  the "Site Settings" button's page and the site's principal contact that
+  receives the task reports (Rule 22). This spec owns the Administration
+  page they sit on, its trail, its address rule and the newer-release
+  notice on their pages (Rules 1–4).
+- [Login & sessions](U01-login-and-sessions.md) owns signing in, the
+  access-denied page (its Rule 17), and how a session ends (its Rule 18);
+  this spec owns the "Expire User Sessions" button (Rule 9).
 - [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)
   owns the "Administration" entries of the user menu and the side menu.
 - [Journal identity & about pages](U07-journal-identity-and-about-pages.md)
@@ -409,7 +410,8 @@ is on a fresh installation, has no row there.
   (Rule 4b).
 - Each queued job's effect belongs to the feature that queues it (the
   search index to [Search](U15-search.md), deposits to
-  [ORCID integration](U04-orcid-integration.md) and *DOIs*, emails to
+  [ORCID integration](U04-orcid-integration.md) and
+  [DOIs](U45-dois.md), emails to
   their senders), and each routine task's effect to the feature it
   serves (review reminders {OJS OMP} to
   [Reviewer assignment & management](U27-reviewer-assignment-and-management.md),
@@ -419,6 +421,10 @@ is on a fresh installation, has no row there.
   Failed Jobs pages, the report email and the log link.
 - [OAI-PMH](U19-oai-pmh.md) reads its settings from the configuration
   file, which System Information shows under "oai" (Rule 7).
+- [User invitations](U06-user-invitations.md) reads from the same file how
+  many days an invitation can be answered, which System Information shows
+  under "invitations" as "expiration_days" (Rule 7; 3 on a fresh
+  installation). <sup>q12</sup>
 
 ## Canonical scenarios
 
@@ -714,16 +720,16 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-26), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-26 and 2027-01-01),
+unreviewed unless an entry notes otherwise; the team settles them on spec
+review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
 | [A1](#a1) | "Check for updates" opens an empty page when the server cannot reach PKP's website | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A4](#a4) | "Requeue All Failed Jobs" fails with a database error when no failed job has stored data | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A6](#a6) | Failed Jobs: after a refused "Requeue All Failed Jobs", loading circles keep turning until the page is reloaded | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
-| [A8](#a8) | A site that sets its own time zone still gets its daily routine tasks at midnight UTC | 🐞 | minor | — |
-| [A9](#a9) | With the built-in task runner, a day's routine tasks are skipped when nobody opens a page in the one minute they fall due | 🐞 | user-visible | — |
+| [A8](#a8) | With the built-in task runner, a site that sets its own time zone still gets its daily routine tasks at midnight UTC | 🐞 | minor | — |
 | [A10](#a10) | The install page cannot install to a database on another port than the usual one, even when the configuration file names the port | 🐞 | user-visible | — |
 | [A2](#a2) | The three deleting buttons return to Administration with no message, and "Delete Data Caches" asks nothing first | ❓ | minor | — |
 | [A3](#a3) | A failed job's "Delete" removes it for good without asking | ❓ | minor | — |
@@ -808,27 +814,18 @@ error answer to this button does the same, whatever its reason.
 Basis: probe, 2026-10-02. <sup>f-a6</sup>
 
 <a id="a8"></a>
-**A8 — A site that sets its own time zone still gets its daily routine tasks at midnight UTC** · 🐞 · minor.
+**A8 — With the built-in task runner, a site that sets its own time zone still gets its daily routine tasks at midnight UTC** · 🐞 · minor.
 The configuration file describes "time_zone" as the site's time zone, and
 System Information shows the zone it sets. The daily routine tasks should
-fall due at midnight in that zone. They fall due at midnight UTC instead,
-which on a site set to Bogota's time is 19:00. The review reminders
-{OJS OMP}, the usage statistics, a journal's automatic DOI deposits, a
-press's scheduled books and the removal of old failed jobs all keep that
-hour. They still run once a day, but at an hour the site did not choose.
-Since: 2024-07-30 · Basis: probe, 2026-12-22. <sup>f-a8</sup>
-
-<a id="a9"></a>
-**A9 — With the built-in task runner, a day's routine tasks are skipped when nobody opens a page in the one minute they fall due** · 🐞 · user-visible.
-With the built-in task runner on, as it is on a fresh installation, the
-daily routine tasks run only when someone opens a page during the one
-minute that begins at midnight UTC. The first page opened after midnight
-should start them, however late it comes. When it comes a minute later,
-none of the day's tasks runs, and nothing makes up for it before the next
-midnight. A quiet site can go days without its review reminders
-{OJS OMP}, its usage statistics, a journal's automatic DOI deposits or
-the publishing of a press's scheduled books, and no screen says so.
-Since: 2024-07-30 · Basis: probe, 2026-12-22. <sup>f-a9</sup>
+fall due at midnight in that zone, as they do where the server's own
+timetable starts them. With the built-in task runner on, as it is on a
+fresh installation, they fall due at midnight UTC instead, which on a site
+set to Bogota's time is 19:00. Where the server gives its PHP a time zone
+of its own, it is that zone's midnight. The review reminders {OJS OMP},
+the usage statistics, a journal's automatic DOI deposits, a press's
+scheduled books and the removal of old failed jobs all keep that hour.
+They still run once a day, but at an hour the site did not choose.
+Since: 2024-07-30 · Basis: code. <sup>f-a8</sup> <sup>q5</sup>
 
 <a id="a10"></a>
 **A10 — The install page cannot install to a database on another port than the usual one, even when the configuration file names the port** · 🐞 · user-visible.
@@ -859,34 +856,42 @@ Basis: code. <sup>f-omp1</sup>
 <a id="a7"></a>
 **A7 — On a press or preprint server in French (Canada), Administration shows a code under "Gestion du site"** · ✅ · retired. Overturned: a missing translation is no finding.
 
+<a id="a9"></a>
+**A9 — With the built-in task runner, a day's routine tasks are skipped when nobody opens a page in the one minute they fall due** · ✅ · retired. Not on this version.
+
 ---
 
 <a id="footnotes"></a>
 ## Footnotes — mechanism & evidence
 
-Code read 2026-09-26 on checkouts ojs `3162c105bf`, omp `72a01a026`, ops
-`e9f6f4f550`, lib/pkp `1ad4a14bb2`, ui-library `03d1cee2` unless a block
-says otherwise. No app carries a `pages/admin` directory or a
-`templates/admin` override; each app's `api/v1/jobs/index.php` mounts
-lib/pkp's `PKPJobController` unchanged, and the ui-library job pages are
-shared, so the shared claims rest on one code path (multi-app rule 8). The
-app seams are the locale keys named below and each app's
-`APP\scheduler\Scheduler` (its own routine tasks, which other features
-own). Live-probed 2026-09-27 on the three apps' test installs, as each
-block says; what a block calls read from the code was not driven.
+Code in these notes is read on `stable-3_5_0` on 2027-01-01: OJS
+`1838d13871`, OMP `079b6c4f8` and OPS `807f78b9f5`, each with lib/pkp
+`8b5600c3fc`; lib/ui-library `0f33b2fc` (OJS, OMP) and `71c96fb7` (OPS). A
+probe dated before 2027-01-01 was made on the apps' development line,
+unless its note names `stable-3_5_0`; it is kept where the code it passed
+through reads the same here. The walks for the issue reports cited under
+the findings were made on `stable-3_5_0` too, at the commits each report
+names.
+No app carries a `pages/admin` directory or a `templates/admin` override;
+each app's `api/v1/jobs/index.php` mounts lib/pkp's `PKPJobController`
+unchanged, and the ui-library job pages are shared, so the shared claims
+rest on one code path (multi-app rule 8). The app seams are the locale
+keys named below and each app's `APP\scheduler\Scheduler` (its own routine
+tasks, which other features own). What a block calls read from the code
+was not driven.
 
 <a id="fn-a"></a>
 **a** — `PKP\pages\admin\AdminHandler`: the constructor assigns every op
 (`index`, `contexts`, `settings`, `wizard`, `systemInfo`, `phpinfo`,
 `expireSessions`, `clearTemplateCache`, `clearDataCache`,
 `downloadScheduledTaskLogFile`, `clearScheduledTaskLogFiles`, `jobs`,
-`failedJobs`, `failedJobDetails`, `confirmAccess`, `confirmAccessSubmit`)
-to `ROLE_ID_SITE_ADMIN` alone; `authorize()` adds `PKPSiteAccessPolicy`
-and the checks owned by Login & sessions. The jobs requests
+`failedJobs`, `failedJobDetails`) to `ROLE_ID_SITE_ADMIN` alone;
+`authorize()` adds `PKPSiteAccessPolicy` and nothing that asks for the
+password again (note q1). The jobs requests
 (`PKPJobController`, base `jobs`, site-wide) are for the Site
 Administrator alone too. Live-probed 2026-09-27
-(Actors rows 1–6 and 8; all three apps): `admin` reached every page with
-no Confirm Access step; `manager.maya`, `sectioneditor.ana`, `copyeditor.carla`
+(Actors rows 1–6 and 8; all three apps): `admin` reached every page,
+asked for nothing more; `manager.maya`, `sectioneditor.ana`, `copyeditor.carla`
 (OJS, OMP) or `assistant.rita` (OPS), `reviewer.julia` (OJS, OMP),
 `author.alex` and `reader.rosa` each typed fourteen addresses (the page,
 `systemInfo`, `systemInfo?versionCheck=1`, `phpinfo`, `jobs`,
@@ -914,7 +919,7 @@ Presses" / "Hosted Servers") and `admin.siteSettings`;
 apps uses. `AdminHandler::index()` sets `pageTitle` `admin.siteAdmin`
 "Site Administration". `AdminHandler::initialize()` sets `pageComponent`
 `AdminPage` (`lib/ui-library/src/components/Container/AdminPage.vue`) and,
-for every op but `index` and the confirm pair, the first breadcrumb
+for every op but `index`, the first breadcrumb
 `navigation.admin` linking to `index/admin`; `systemInfo()`, `jobs()`,
 `failedJobs()` and `failedJobDetails()` each add one more crumb
 (`admin.systemInformation`, `navigation.tools.jobs`,
@@ -1026,12 +1031,10 @@ the code: the test installs never reach PKP's site.
 group row (`app--admin__systemInfoGroup`) and each key with
 `{$value|escape}`, or `**************` when
 `\PKP\config\Config::isSensitive($category, $name)`.
-`Config::SENSITIVE_DATA`: general `app_key`, `sentry_dsn`; database
-`password`; email `smtp_password`, `smtp_username`; security
-`api_key_secret`, `salt`; captcha `recaptcha_private_key`,
-`altcha_hmackey`; search `opensearch_password`; proxy `http_proxy`,
-`https_proxy`; any section, a key matching `/password/`, `/api_key/`,
-`/private_key/`, `/secret/`. `ConfigParser::readConfig()` turns
+`Config::SENSITIVE_DATA`, matched by section and exact name: general
+`app_key`; database `password`; email `smtp_password`, `smtp_username`;
+security `api_key_secret`, `salt`; captcha `recaptcha_private_key`.
+`ConfigParser::readConfig()` turns
 `On`/`true` into PHP `true` and `Off`/`false` into `false`, which Smarty
 prints as "1" and "", reads a number written with a leading 0 as octal
 (`intval($value, 8)`), which the page prints in decimal, and drops a
@@ -1049,7 +1052,7 @@ at `index/en/admin/phpinfo`, titled "PHP 8.4.11 - phpinfo()" and headed
 `onclick="return confirm(…admin.confirmExpireSessions…)"`.
 `AdminHandler::expireSessions()` checks the token, calls
 `PKPSessionGuard::removeAllSession()` (deletes every row of the
-`sessions` table) and logs `AuditEvent::ADMIN_SESSIONS_EXPIRE` (note w).
+`sessions` table) and writes no log line.
 Live-probed 2026-09-27 (Rule 9; all three apps): the box read as Rule 9
 quotes; "Cancel" sent no request and left the sessions as they were.
 
@@ -1057,15 +1060,13 @@ quotes; "Cancel" sent no request and left the sessions as they were.
 **k** — `AdminHandler::clearDataCache()` (a POST form with no
 `confirm()`): checks the token, calls `PKPContainer::getInstance()['cache']
 ->store()->flush()` (the Laravel store, `[cache] default` file under
-`[cache] path`), logs `AuditEvent::ADMIN_CACHE_DATA_CLEAR`, redirects to
-`admin` with no notification. Among the store's users:
-`PluginSettingsDAO` (24 hours per context), `NavigationMenuDAO`, the
-user-group repository, `PluginGalleryDAO`, the translation bundles, and
-OJS's HTML galley plugin's page copy for readers not signed in
-(`htmlArticleGalley-{galleyId}`), plus the web task runner's and job
-runner's locks. A press builds the HTML publication format's page fresh
-on every view, and a preprint server's HTML galley link downloads the
-file, so neither keeps such a copy. The stored public pages of `[cache] web_cache`
+`[cache] path`) and redirects to `admin` with no notification. Among the
+store's users: `PluginSettingsDAO` (24 hours per context),
+`PKPNavigationMenuService` (`navigationMenu-{id}`, 24 hours), the
+user-group repository (the masthead's people), `PluginGalleryDAO`, the
+translation bundles and `ThemePlugin` (`downloadStats-{submissionId}`, 24
+hours), plus the web task runner's and job runner's locks. The HTML galley
+plugin keeps no copy of a galley's page there. The stored public pages of `[cache] web_cache`
 (`PKPPageRouter` writes `cache/wc-*.html`, `Dispatcher` serves them for
 `web_cache_hours`) are neither in that store nor matched by
 `clearCssCache()`'s glob. Live-probed 2026-09-27 (Rule 10; all three
@@ -1074,18 +1075,14 @@ again, text unchanged, no notice. The store, read by key before, right
 after and once pages had loaded again: the scratch context's plugin
 settings, its menus and masthead role lists, the plugin gallery's list
 and the interface translations gone right after and built again; no
-entry older than the press left. On OJS the HTML galley copy went and
-came back at the next signed-out view; on OMP the HTML format's page
-(`catalog/view/{id}/{formatId}/{fileId}`), viewed signed out, left no
-copy.
+entry older than the press left.
 
 <a id="fn-l"></a>
 **l** — `admin/index.tpl`: a POST form with `confirm(…
 admin.confirmClearTemplateCache …)`. `AdminHandler::clearTemplateCache()`
 calls `TemplateManager::clearTemplateCache()` (Smarty compiled templates
 and cache) and `clearCssCache()` (the compiled `*.css` files under
-`cache/`), logs `AuditEvent::ADMIN_CACHE_TEMPLATE_CLEAR`, redirects to
-`admin` with no notification. Live-probed 2026-09-27 (Rule 11; all three
+`cache/`) and redirects to `admin` with no notification. Live-probed 2026-09-27 (Rule 11; all three
 apps): "Cancel" sent nothing and the compiled templates kept their
 times; "OK" posted `clearTemplateCache`, removed every compiled template
 and every theme style sheet in `cache/` (site-level and per context),
@@ -1115,11 +1112,10 @@ the rebuilt style sheets byte-identical. Kept check
 admin.scheduledTask.confirmClearLogs …)`.
 `AdminHandler::clearScheduledTaskLogFiles()` calls
 `ScheduledTaskHelper::clearExecutionLogs()` (removes
-`{files_dir}/scheduledTaskLogs`), logs
-`AuditEvent::ADMIN_SCHEDULED_LOGS_CLEAR`, redirects to `admin` with no
-notification. `ScheduledTask` writes each run's log through
-`PKPContainer::logFilePath()` into the same directory
-(`storagePath()` is `[files] files_dir`). Live-probed 2026-09-27
+`{files_dir}/scheduledTaskLogs`) and redirects to `admin` with no
+notification. `ScheduledTask::__construct()` makes that folder when it is
+missing, and `addExecutionLogEntry()` writes each run's log into it.
+Live-probed 2026-09-27
 (Rule 12; all three apps): "Cancel" sent nothing and the logs stayed;
 "OK" posted `clearScheduledTaskLogFiles`, removed the `scheduledTaskLogs`
 folder itself (the next task run makes it again), and Administration
@@ -1246,8 +1242,8 @@ text in the "Error" window.
 `StatisticsReport` and `RemoveUnvalidatedExpiredUsers` monthly on the 1st,
 `UpdateIPGeoDB` monthly on the 10th, `ProcessQueueJobs` every minute,
 `RemoveFailedJobs` daily, `RemoveExpiredInvitations` daily,
-`UpdateRorRegistryDataset` monthly; plugin schedules under the command
-line only. `APP\scheduler\Scheduler` adds, OJS: `ReviewReminder`,
+`UpdateRorRegistryDataset` monthly (on the 1st); plugins' own schedules
+beside them. `APP\scheduler\Scheduler` adds, OJS: `ReviewReminder`,
 `DepositDois`, `UsageStatsLoader`, `OpenAccessNotification` daily,
 `EditorialReminders`, `SubscriptionExpiryReminder` monthly; OMP:
 `ReviewReminder`, `PublishSubmissions`, `UsageStatsLoader` daily,
@@ -1258,13 +1254,21 @@ failed job list.") prunes failed jobs older than `delete_failed_jobs_after`
 days (`Carbon::now()->subDays()->startOfDay()`, in the zone of
 `[general] time_zone`), and does nothing when the key is unset.
 `ProcessQueueJobs` (name `admin.scheduledTask.processQueueJobs` "Process
-pending queue jobs") returns at once unless
-`process_jobs_at_task_scheduler` is on; from the command line it runs up
+pending queue jobs") is registered with `->when()` on
+`process_jobs_at_task_scheduler`, so with that off neither runner starts
+it; from the command line it runs up
 to `job_runner_max_jobs`, on the web only when `job_runner` is off.
 `[schedule]`: `task_runner = On`, `task_runner_interval = 60`,
 `scheduled_tasks_report_error_only = On`;
-`PKPScheduler::runWebBasedScheduleTaskRunner()` and
-`ScheduleTaskRunner` run it at the end of a request.
+`ScheduleServiceProvider::boot()` registers the web runner for the end of
+a request, `ScheduleTaskRunner::run()` runs the tasks. It compares each
+task's last run, kept in the site's `taskRunnerLastRunSummary` setting
+under the task's name, with the task's latest due time, and runs the task
+when the last run is older; a task with no last run is given the latest
+due time and not run; a task that recurs within `task_runner_interval`
+(`ProcessQueueJobs`) runs only in its own minute. `scheduler.php run` goes
+through Laravel's `ScheduleRunCommand`, which runs what is due in the
+current minute and records no last run.
 `ScheduledTask::execute()` writes the log (`addExecutionLogEntry()`) and
 calls `ScheduledTaskHelper::notifyExecutionResult()`. Live-probed
 2026-09-27 (Rules 20–21; Settings bullets 3–5; all three apps):
@@ -1278,13 +1282,11 @@ left a waiting job in place; no task ran at the end of any request, and
 every run wrote its own log. Live-probed 2026-12-22 (Rules 20–21;
 Settings bullets 3 and 5; OJS and OMP, on installs with the built-in task
 runner on; OPS shares the code): a page every 10 seconds for 130 seconds
-gave three runs of the every-minute task, 60 to 70 seconds apart; a page
-opened in the minute the schedule's midnight was moved to ran every daily
-task `scheduler.php list` names, each writing its own log file. Of three
+gave three runs of the every-minute task, 60 to 70 seconds apart. Of three
 failed jobs dated 181 days, 180 days and 3 hours, and 179 days back, a
 run at 00:09 of the site's day left only the last on "Failed Jobs"; a run
-at 19:11 or 20:11 of the site's day left the last two. With "task_runner" Off,
-four pages over 75 seconds started no task. With "job_runner" Off, a
+at 19:11 or 20:11 of the site's day left the last two. With "task_runner"
+Off, four pages over 75 seconds started no task. With "job_runner" Off, a
 waiting job stayed on the Jobs page over 75 seconds of page loads while
 "process_jobs_at_task_scheduler" was Off, and left it when that was On.
 The server's own timetable starting the tasks, the monthly tasks, and
@@ -1303,8 +1305,9 @@ with `softwareName` (the application's name) and the
 code is `ScheduledTask`'s `processId`, `uniqid()` (13 hex characters,
 "6ab84ed618727" in the probe below), which also names the run's log file
 `{Task}-{processId}-{date}.log`.
-`ScheduledTask`'s constructor always sets the log file's path, and
-`execute()` writes the base address and "Task process started." before
+`ScheduledTask`'s constructor sets the log file's path (an empty one only
+when the log folder cannot be made, and the run then stops at its first
+log line), and `execute()` writes the base address and "Task process started." before
 the task's own work, so every report carries the link and
 `admin.scheduledTask.noLog` "Task produced no log." is never sent. The
 email's HTML part holds the address as plain text, with no link
@@ -1334,30 +1337,17 @@ level landed on the access-denied page of note a, and signed out on the
 Login page.
 
 <a id="fn-w"></a>
-**w** — `AuditLog::log()` with `AuditEvent::ADMIN_SESSIONS_EXPIRE`
-"All user sessions expired", `ADMIN_CACHE_DATA_CLEAR` "Data cache
-cleared", `ADMIN_CACHE_TEMPLATE_CLEAR` "Template cache cleared",
-`ADMIN_SCHEDULED_LOGS_CLEAR` "Scheduled task logs cleared", at
-`LogLevel::NOTICE`; written only when `[logs] log_audit` is on (template:
-commented out, off). Live-probed 2026-09-27 (Side effects; all three
-apps): System Information's "logs" group lists "log_channel",
-"log_level" and "log_stacks" only; with the four buttons and every other
-action of this spec used in one window, the installation's log
-(`{files_dir}/logs/app-{date}.log`) gained no audit line, and one line
-per "Check for updates": `production.ERROR: cURL error 7: Failed to
-connect to 127.0.0.1 port 9 … for
-https://pkp.sfu.ca/ojs/xml/ojs-version.xml` (OMP and OPS their own
-version files). The four audit lines are read from the code: no screen
-changes `log_audit`.
+**w** — `VersionCheck::checkIfNewVersionExists()` writes "Failed to
+retrieve the latest version info: …" with PHP's `error_log()`, and the
+error "Check for updates" meets is left to PHP, so both go wherever the
+server sends PHP's errors. `AdminHandler`'s four buttons, `phpinfo()` and
+the jobs requests write no log line of their own.
 
 <a id="fn-x"></a>
-**x** — Settings bullets 8 and 9: the test installs run with
-`web_cache` off and `password_timeout` commented out, and no screen
-changes either. Bullet 8's other end is read from the code (note k) and
-was not driven. Live-probed 2026-09-27 (all three apps): no stored
-public page (`cache/wc-*.html`) existed before or after either "Delete
-Caches" button, and every Administration page opened right after a
-sign-in with no Confirm Access step.
+**x** — Settings bullet 8: the test installs run with `web_cache` off, and
+no screen changes it. Its other end is read from the code (note k) and was
+not driven. Live-probed 2026-09-27 (all three apps): no stored public page
+(`cache/wc-*.html`) existed before or after either "Delete Caches" button.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-27 (Rule 6; all three apps, two runs): as
@@ -1368,18 +1358,13 @@ side. `VersionCheck::getLatestVersion()` is called without a `try` in
 dead proxy reaches the error handler.
 
 <a id="fn-td2"></a>
-**td2** — Live-probed 2026-09-27 (Rules 7, 7b; all three apps, two runs):
-every row against `config.test.inc.php` (OJS and OPS 109 of 109, OMP 110
-of 110, no extra row), the sections in file order, "finfo" a bold row
-with nothing under it. "oai" › "oai" and "security" ›
-"allow_plugin_install" (`on`) read "1"; "queues" › "job_runner",
-"schedule" › "task_runner" and "captcha" › "recaptcha" (`off`) read
-empty; "umask", written `0022`, reads "18"; "allowed_hosts", written
+**td2** — Live-probed 2026-09-27 (Rule 7; all three apps, two runs):
+every row against the test install's configuration file, with no extra
+row, the sections in file order, "finfo" a bold row with nothing under it.
+"oai" › "oai" (`On`) read "1"; "queues" › "job_runner", "schedule" ›
+"task_runner" and "captcha" › "recaptcha" (`off`) read empty; "umask",
+written `0022`, reads "18"; "allowed_hosts", written
 `"[\"127.0.0.1\",…]"`, reads `["127.0.0.1","127.0.0.1:8000"]`.
-"password", "app_key", "salt", "api_key_secret",
-"recaptcha_private_key", "altcha_hmackey", "http_proxy" and
-"https_proxy" read "**************"; the "smtp_…" settings are absent
-from the test files.
 
 <a id="fn-td3"></a>
 **td3** — `AdminHandler::expireSessions()` ends by redirecting to the
@@ -1422,6 +1407,120 @@ failed job's "Details" address, the same address with no number, and
 `abc`, `0` or `999999` in its place answered 404 with a bare page
 reading "404 Not Found", with an empty tab title, no header and no link;
 an unknown Administration address gets the same page.
+
+<a id="fn-q1"></a>
+**q1** — to drive: as the Site Administrator, signed in once, open
+Administration and each page and button of the Fields tables, on the
+plain server and on the one whose configuration file sets
+"password_timeout" to 1 (there again after 70 seconds without a press):
+record whether any step asks for the password. Then open the
+Administration address with "/confirmAccess" after it: record the page.
+Code: `AdminHandler::authorize()` adds `PKPSiteAccessPolicy` alone,
+`PKPJobController` has no `authorize()` of its own, and no file reads
+`password_timeout`. The Login & sessions spec drove the same on
+`stable-3_5_0` on 2026-12-24 (its note td1): no password asked,
+`admin/confirmAccess` "404 Not Found".
+
+<a id="fn-q2"></a>
+**q2** — to drive: as the Site Administrator open Administration ›
+"System Information" and list every row of "OJS Configuration" ("OMP
+Configuration", "OPS Configuration") whose value reads "**************".
+Expected, of the test file's settings: "app_key", the database's
+"password", "salt", "api_key_secret" and "recaptcha_private_key".
+"smtp_username" and "smtp_password" are commented out in the test file:
+set both on a private copy of the install and record their two rows.
+
+<a id="fn-q3"></a>
+**q3** — to drive: as the Site Administrator press Administration ›
+"Delete Data Caches", reading the store before, right after and once pages
+have loaded again: are the scratch journal's plugin settings, its menus
+and masthead lists, the translations and the plugin gallery's list gone
+and built again? On an article's public page with the theme's downloads
+chart on, and a counted download added after the chart was first opened:
+record the chart before and after the press. On a journal, open an HTML
+galley signed out before and after: record that the page reads the same
+and that the store held no copy of it.
+
+<a id="fn-q4"></a>
+**q4** — to drive: with three failed jobs dated 181 days, 180 days and 3
+hours, and 179 days back, run the daily removal once in the first hour of
+the site's day and once in its evening ("time_zone" set to a zone where it
+is that hour now): open Administration › "View Failed Jobs" after each run
+and record which of the three are left. Expected: only the last after the
+early run, the last two after the evening run. Once from the server's tool
+and once from the built-in task runner.
+
+<a id="fn-q5"></a>
+**q5** — to drive: on a private install with the built-in task runner on,
+set "time_zone" to a zone whose midnight is the next full UTC hour; read it
+on Administration › "System Information"; open one page before that
+midnight, so that the runner knows the tasks (Rule 21c), and one just after
+it: record whether a daily task's log file appears and whether an old
+failed job leaves "View Failed Jobs". Expected: neither. The same with
+"time_zone" left at UTC and the server's PHP started with its own
+`date.timezone` set to that zone: expected, both. Then the server's tool,
+`scheduler.php list`, with "time_zone" set and PHP's zone unset: record the
+time zone it names, the next run of `RemoveFailedJobs` and the next run of
+each monthly task. Expected: midnight of the site's zone, the monthly ones
+on the 1st or the 10th.
+
+<a id="fn-q6"></a>
+**q6** — to drive: on a private install with the built-in task runner on
+and its daily tasks already run once, let a midnight of the runner's zone
+pass with no page opened (PHP's `date.timezone` can bring one close), then
+open a page some minutes later and another two minutes after that: record
+which daily tasks wrote a log file, and when. Expected: each once, with the
+first page, none with the second. Repeat with the tasks' last runs moved
+back three days: expected, once each. Repeat for a monthly task with its
+last run moved back two months: expected, once.
+
+<a id="fn-q7"></a>
+**q7** — to drive: on a private install with the built-in task runner on
+where it has never run, open a page and record the log files: expected, no
+daily or monthly task. Let the next midnight of the runner's zone pass and
+open a page: expected, each daily task once and no monthly one.
+
+<a id="fn-q8"></a>
+**q8** — to drive: as the Site Administrator open, one at a time,
+Administration, Hosted Journals, Site Settings, System Information, Jobs
+and Failed Jobs, press "Check for updates", "Extended PHP Information" and
+the four buttons of Rules 9 to 12, and try again, delete, look into and
+requeue a failed job: record the lines each adds to the server's error
+log, and whether any file appears under the files folder's "logs".
+Expected: one line per page load ("Failed to retrieve the latest version
+info: …"), for "Check for updates" that line and the uncaught connection
+error, and nothing of any other kind.
+
+<a id="fn-q9"></a>
+**q9** — to drive: as the Site Administrator open Administration › "System
+Information" and look under "email" for "smtp_auth", and under "security"
+for "password_timeout": expected, no row for either. The first is commented
+out in `config.TEMPLATE.inc.php`; the second is not in the file at all.
+
+<a id="fn-q10"></a>
+**q10** — to drive: on a private install with the built-in task runner on
+and "process_jobs_at_task_scheduler" Off, open a page every 25 seconds for
+75 seconds: record whether a log file of the every-minute task
+(`ProcessQueueJobs`) appears. Expected: none. Then On, with "job_runner"
+Off and one waiting job on the default queue: expected, a log file, and the
+job gone from the Jobs page. Then On, with "job_runner" On too: record
+which of the two ran the waiting job.
+
+<a id="fn-q11"></a>
+**q11** — to drive: on a private install with the built-in task runner on
+and its daily tasks already known to it, start the server's own scheduler
+(`scheduler.php run`) in the minute of a midnight, the site's zone and
+PHP's being the same, and open a page some minutes later: record the log
+files of `RemoveFailedJobs`. Expected: two, one from each.
+
+<a id="fn-q12"></a>
+**q12** — to drive: as the Site Administrator open Administration ›
+"System Information": record the "expiration_days" row under
+"invitations", its value, and that it cannot be changed there. The User
+invitations spec saw it read 3 on `stable-3_5_0` on 2026-12-25 (kept
+script
+`lines/stable-3_5_0/shared/playwright/checks/U06-stable-3_5_0/K4/k4.js`,
+part `lifetime`).
 
 <a id="fn-sc"></a>
 **sc** — Scenario seeding. Every scenario runs on OJS, OMP and OPS. The
@@ -1545,47 +1644,20 @@ answered 500 on the plugin gallery's list
 tab's known failure, not this page's.
 
 <a id="fn-f-a8"></a>
-**f-a8** — `ScheduleServiceProvider::register()` builds the `Schedule`
-with `Config::getVar('general', 'timezone', 'UTC')`. No
-`config.TEMPLATE.inc.php` has a key `timezone`; the documented one is
-`time_zone` ("Site time zone"), which `PKPApplication::initializeTimeZone()`
-applies to PHP and the database. So every daily task (`0 0 * * *`) is due
-at 00:00 UTC, started by the web runner or by the server's own cron alike
-(the cron half read from the code). Live-probed 2026-12-22 (OJS once, OMP
-twice), `time_zone` set to America/Bogota (OMP's second run:
-America/Costa_Rica) and shown so on System Information: a page opened at
-00:00:03 of the site's day and two more in the next two minutes ran
-`ProcessQueueJobs` (on OJS also the Crossref plugin's hourly task) and no
-daily task; the three old failed jobs stayed on "Failed Jobs"; and
-`scheduler.php list` put the daily tasks 18 (17) hours ahead, at midnight
-UTC. OPS was not driven: the class is lib/pkp's. Since: lib/pkp
-`fc332ed9e3` (committed 2024-07-30, pkp/pkp-lib#9678), the move of the
-timetable to Laravel's scheduler. On `stable-3_5_0`, lib/pkp `82845b035d`
-(2026-09-14, pkp/pkp-lib#13041) builds the schedule with
-`date_default_timezone_get()`; `main` does not have it (git, lib/pkp
-`5e06408cbf`). Read from the code, 3.5's web runner still resolves the
-schedule before `initializeTimeZone()` runs, so its midnight follows
-PHP's `date.timezone`.
-
-<a id="fn-f-a9"></a>
-**f-a9** — `ScheduleTaskRunner::run()` runs `Schedule::dueEvents()`, the
-events whose cron expression matches the current minute, and keeps no
-record of the last run. Live-probed 2026-12-22 (OJS once, OMP twice),
-with the schedule's midnight moved to a minute close by (with the key
-`timezone`, note f-a8): no page opened in that minute, one 65 seconds and
-one 130 seconds after it began: `ProcessQueueJobs` ran twice and no daily
-task ran. The control, a page opened in that minute, ran them all
-(note t). Read from the code: a monthly task is skipped the same way,
-until the next month; a server cron that runs the scheduler every minute
-skips none. Since: lib/pkp `3992128962` (committed 2024-07-30,
-pkp/pkp-lib#9678), which added the web runner. Known upstream as
-pkp/pkp-lib#13041 "[Schedule Task] | Web based task runner may miss task
-executing without last run tracking", closed 2026-09-14 for 3.5.0-6. Its
-fix, lib/pkp `09534070b5`, stores each task's last run and catches up a
-missed one; checked in git 2026-12-22, it is on `stable-3_5_0` (in tags
-3_5_0-6 and 3_5_0-7) and not on `main` (lib/pkp `5e06408cbf`). The issue's
-closing comment says `main` will not get it, since the web runner is to
-be removed there before 3.6 (pkp/pkp-lib#13320, open on 2026-12-22).
+**f-a8** — `ScheduleServiceProvider::register()` builds the `Schedule` with
+`date_default_timezone_get()`, and every task takes that zone. When the
+web runner is due, `boot()` has the provider's booted callback make the
+`Schedule` at once; `PKPContainer::register()` runs that callback while
+the providers are being registered, and
+`PKPApplication::initializeLaravelContainer()` calls `initializeTimeZone()`,
+which applies `[general] time_zone` to PHP, only after that. So the web
+runner's schedule keeps the zone PHP starts with: `date.timezone` of the
+server's PHP settings, or UTC without one. On the command line that
+callback is skipped (`runningInConsole()`), and the schedule is made later,
+in the site's zone. Since: lib/pkp `fc332ed9e3` (committed 2024-07-30,
+pkp/pkp-lib#9678), the move of the timetable to Laravel's scheduler;
+`82845b035d` (2026-09-14, pkp/pkp-lib#13041) made the command line follow
+the site's zone. Read from the code; note q5 has the drive.
 
 <a id="fn-f-a10"></a>
 **f-a10** — `PKPInstall::preInstall()` connects with
@@ -1606,8 +1678,9 @@ successfully." (OMP, OPS alike), `port` kept in the file; with `PGPORT`
 gone again, the new administrator signed in. MySQL and MariaDB were not
 driven: the same code connects to them. Read from the code: the
 command-line installer asks for no port either. The parameter came with
-lib/pkp `f5d886940c` (committed 2022-09-10); 3.5 and 3.4 have the same
-code, and 3.3 passes no port at all.
+lib/pkp `f5d886940c` (committed 2022-09-10). The probe ran on the
+development line; `PKPInstall::preInstall()` and `InstallForm` read the
+same here on both points.
 Kept script: `shared/playwright/checks/U60/I3-1223/install.js`.
 
 <a id="fn-f-omp1"></a>
@@ -1649,7 +1722,7 @@ screen of the test installs can show the notice (note e).
 | A routine task, its log and report | `PKP\scheduledTask\ScheduledTask`, `ScheduledTaskHelper` | JOB-065, JOB-066 |
 | The built-in task runner | `PKP\scheduledTask\ScheduleTaskRunner` | JOB-067 |
 | The queue smoke-test jobs (seeding reference) | `PKP\jobs\testJobs\TestJobFailure`, `TestJobSuccess` | JOB-028, JOB-029 |
-| Riders: Hosted journals, Site settings, Login & sessions | `contexts`, `wizard`, `settings`, `confirmAccess`, `confirmAccessSubmit` ops | ROUTE-003 |
+| Riders: Hosted journals, Site settings | `contexts`, `wizard`, `settings` ops | ROUTE-003 |
 
 ## Reference — code anchors
 
@@ -1676,5 +1749,4 @@ screen of the test installs can show the notice (note e).
   `config.TEMPLATE.inc.php` (each app).
 - Sessions and caches: `lib/pkp/classes/core/PKPSessionGuard.php`
   (`removeAllSession()`), `lib/pkp/classes/template/PKPTemplateManager.php`
-  (`clearTemplateCache()`, `clearCssCache()`),
-  `lib/pkp/classes/security/AuditEvent.php`.
+  (`clearTemplateCache()`, `clearCssCache()`).
