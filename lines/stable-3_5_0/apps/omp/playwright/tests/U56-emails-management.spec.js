@@ -1,38 +1,59 @@
 // @ts-check
 /**
- * @file playwright/tests/U56-emails-management.spec.js
+ * @file lines/stable-3_5_0/apps/omp/playwright/tests/U56-emails-management.spec.js
  *
- * Emails management — OMP suite, one test per canonical scenario the spec
- * runs on OMP (scenarios 1–5, all common), in OMP vocabulary (press, Press
- * Manager, Series Editor, "Validate Email (Press Registration)").
- * Spec: docs/specs/U56-emails-management.md
+ * Emails management — OMP suite of stable-3_5_0, one test per canonical
+ * scenario the spec runs on OMP (scenarios 1–6, all common), in OMP
+ * vocabulary (press, Press Manager, Series Editor, "Validate Email (Press
+ * Registration)").
+ * Spec: lines/stable-3_5_0/docs/specs/U56-emails-management.md
  *
- * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
- * contract, a ❓ is parked, not a gap): A1 🐞, A2 🐞, A4 🐞, A5 🐞, A12 🐞,
- * A14 🐞 (scenario 4 reloads past it), OMP1 🐞, OMP2 🐞, A6 ❓, A8 ❓, and
- * Submission wizard A12 🐞 (U21), which
- * needs a press upgraded from 3.3. The spec's Coverage section records
- * everything else left out.
+ * Deliberately NOT covered (register IDs from the spec's Findings register —
+ * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap): A1 🐞, A2
+ * 🐞, A4 🐞, A5 🐞, A6 ❓, A8 ❓, A10 🐞, A12 🐞, A13 ❓, A14 🐞, A15 ❓, OMP2 🐞.
+ * Where a test passes through one it leaves the finding's own claim
+ * unasserted either way: S1 reads the list's order without the three ORCID
+ * rows (A2), no description's cut (A15), and "Sent From" › "Reader" as
+ * marked and unmarked, not the list it leaves (A8); S2 reads the "Editorial
+ * statistics" description up to "of the" (A1) and that "Notify Primary
+ * Contact" offers two choices, not which is selected (OMP2); S3 finds the
+ * "Add Template" window as "Edit Template" or "Add Template" (A4); S3 and
+ * S6 read the "Remove Template" sentence up to the template's name (A5); S4
+ * reads the one-template window's "Save" and not whether it offers anything
+ * else (A6), reads the installed signature on a press never renamed or
+ * moved (A13), reads of the French confirmation its opening sentence and
+ * its end, not what it calls the press (A10), and neither looks for the
+ * "Signature" field nor types in it once it was saved empty (A14); S5 reads
+ * the French rows' buttons by their screen-reader name, not their visible
+ * word (A12). The spec's Coverage section records the rest.
  *
  * Seeding (footnote s): scenario 1 reads `publicknowledge` only, as
- * `manager.maya` and `sectioneditor.ana` (the Series Editor); scenarios
- * 2–5 each run on their own scratch press from `POST scenarios/context`
- * with a throwaway Press Manager (scenario 4 adds a throwaway Author and
- * three drafts, the first with a second contributor who has an address
- * (`contributors[]`), whose manuscript the Author uploads in the wizard's
- * first step as every OMP wizard walk does; scenario 5 English and French under
- * "UI" and "Forms" through `supportedLocales` and `supportedFormLocales`),
- * and scenarios 3 and 5 read
- * `publicknowledge` as `manager.maya` in a second browser. Every actor is
- * opened through `asUser` (no default user: a multi-actor test sets none,
- * patterns.md "Fixture selection"). Scenario 4's confirmations are read
- * in Mailpit by the Author's throwaway address, and "Submission
- * Confirmation (Other Authors)" by the contributor's (PRINCIPLES A8); the
- * submission confirmation is sent by the wizard's submit itself, so no
- * job queue is drained and the suite runs in the parallel project.
+ * `manager.maya` and `sectioneditor.ana` (the Series Editor); scenarios 2–6
+ * each run on their own scratch press from `POST scenarios/context` with a
+ * throwaway Press Manager. Scenario 4 has French under "UI"
+ * (`supportedLocales`) and not under "Forms", a throwaway Author with three
+ * drafts and a second one with one, whose wizard is opened at the press's
+ * `/fr_CA/` address; scenario 5 has French under both
+ * (`supportedFormLocales` too) and one such Author with one draft. Each
+ * draft's manuscript is uploaded in the wizard, as every OMP wizard walk
+ * does; the second contributor of scenario 4's third draft is added on the
+ * wizard's "Contributors" step, since the version refuses the key
+ * `contributors[]`. Scenarios 3 and 5 read `publicknowledge` as
+ * `manager.maya` in a second browser. Every actor is opened through
+ * `asUser` (no default user: a multi-actor test sets none, patterns.md
+ * "Fixture selection"). The confirmations are read in Mailpit by each
+ * Author's throwaway address, the "(Other Authors)" one by the second
+ * contributor's (PRINCIPLES A8); the submission confirmation is sent by
+ * the wizard's submit itself, so no job queue is drained and the suite
+ * runs in the parallel project.
  */
 const {test, expect} = require('../support/fixtures.js');
-const {wizardUrl, expectWizardOpen, completeAndSubmitDraft} = require('../pages/SubmissionWizardPages.js');
+const {
+    FR: FRENCH_WORDS,
+    wizardUrl,
+    expectWizardOpen,
+    completeAndSubmitDraft,
+} = require('../pages/SubmissionWizardPages.js');
 const {
     ManageEmailsPage,
     WorkflowEmailsSettingsPage,
@@ -41,21 +62,11 @@ const {
 const {LanguageMenu} = require('../../../../shared/playwright/pages/LanguagesPages.js');
 
 const SEEDED = 'publicknowledge';
-const LIST_COUNT = 56;
+const LIST_COUNT = 57;
 const REGISTRATION_EMAIL = 'Validate Email (Press Registration)';
 const ACK_EMAIL = 'Submission Confirmation';
-const ACCESS_DENIED = 'The current role does not have access to this operation.';
-const FILTER_BLOCKS = [
-    {heading: null, buttons: ['Submission', 'Review', 'Copyediting', 'Production', 'Other']},
-    {heading: 'Sent From', buttons: ['Editor', 'Reviewer', 'Assistant', 'Reader', 'System']},
-    {heading: 'Sent To', buttons: ['Editor', 'Reviewer', 'Assistant', 'Author', 'Reader']},
-];
-const WINDOW_EXPLANATION =
-    'Add and edit templates that you would like to make available to the user when they are sending this email. ' +
-    'The default will be loaded automatically, and the user will be able to quickly load any other templates you add here.';
-const REQUIRED = 'This field is required.';
-/** The press's own placeholders, which the site's emails do not offer (Rule 2). */
-const CONTEXT_PLACEHOLDERS = [
+/** The press's own placeholders "Insert Content" offers in its emails (Rule 2). */
+const PRESS_PLACEHOLDERS = [
     '{$contextName}',
     '{$contextUrl}',
     '{$contextAcronym}',
@@ -66,6 +77,17 @@ const CONTEXT_PLACEHOLDERS = [
     '{$submissionsUrl}',
     '{$userProfileUrl}',
 ];
+const SITE_PLACEHOLDERS = ['{$siteTitle}', '{$siteSignature}', '{$siteContactName}', '{$siteContactEmail}'];
+const ACCESS_DENIED = 'The current role does not have access to this operation.';
+const FILTER_BLOCKS = [
+    {heading: null, buttons: ['Submission', 'Review', 'Copyediting', 'Production', 'Other']},
+    {heading: 'Sent From', buttons: ['Editor', 'Reviewer', 'Assistant', 'Reader', 'System']},
+    {heading: 'Sent To', buttons: ['Editor', 'Reviewer', 'Assistant', 'Author', 'Reader']},
+];
+const WINDOW_EXPLANATION =
+    'Add and edit templates that you would like to make available to the user when they are sending this email. ' +
+    'The default will be loaded automatically, and the user will be able to quickly load any other templates you add here.';
+const REQUIRED = 'This field is required.';
 const RESET_ALL_SENTENCE =
     'If you reset all templates, all modifications to the email templates will be lost. Do you want to confirm this operation?';
 
@@ -146,6 +168,32 @@ async function signedIn(asUser, username) {
     return context.newPage();
 }
 
+/** An Author's draft; its manuscript is uploaded in the wizard. */
+async function seedDraft(ompApi, tag, n, author) {
+    return ompApi.createSubmission({
+        tag: `${tag}d${n}`,
+        context: tag,
+        submitter: author.username,
+        title: `Draft ${n} ${tag}`,
+        submitted: false,
+        participants: [],
+    });
+}
+
+/** The Author submits a seeded draft through the wizard, adding `contributors` on that step. */
+async function submitDraft(page, tag, draft, {contributors = []} = {}) {
+    await page.goto(wizardUrl(tag, draft.submissionId));
+    await expectWizardOpen(page);
+    await completeAndSubmitDraft(page, `ms-${tag}-${draft.submissionId}.txt`, {contributors});
+}
+
+/** The same with the Author's screens in French: the wizard at the press's French address. */
+async function submitDraftInFrench(page, tag, draft) {
+    await page.goto(wizardUrl(tag, draft.submissionId, {localePrefix: '/fr_CA'}));
+    await expectWizardOpen(page, FRENCH_WORDS);
+    await completeAndSubmitDraft(page, `ms-${tag}-${draft.submissionId}.txt`, {words: FRENCH_WORDS});
+}
+
 /** Text without tags, whitespace folded. */
 const plain = (html) =>
     html
@@ -180,7 +228,7 @@ test.describe('emails management', () => {
         expect(await isRedLettering(manage.resetAllButton()), '"Reset All" in red lettering').toBe(true);
         await expect(manage.filtersHeading()).toBeVisible();
 
-        // The list (Rule 6): 56 rows, sorted by name, each a bold name, a
+        // The list (Rule 6): 57 rows, sorted by name, each a bold name, a
         // description and an "Edit".
         await expect(manage.rows()).toHaveCount(LIST_COUNT);
         const rows = await manage.rowsRead();
@@ -196,12 +244,9 @@ test.describe('emails management', () => {
         expect(byName, 'sorted by name').toEqual([...byName].sort());
         expect(names).toEqual(expect.arrayContaining([REGISTRATION_EMAIL, 'Sent to Internal Review']));
 
-        // Search (Rule 7): nothing before Enter, then the rows holding the
-        // words; a phrase nothing holds; the "×".
-        await manage.typeSearch('submission declined');
-        await expect(manage.searchBox()).toHaveValue('submission declined');
-        await expect(manage.rows()).toHaveCount(LIST_COUNT);
-        await manage.searchBox().press('Enter');
+        // Search (Rule 7): typed without Enter, the list narrows by itself
+        // to the rows holding the words; a phrase nothing holds; the "×".
+        await manage.search('submission declined');
         await expect(manage.rows()).not.toHaveCount(LIST_COUNT);
         const found = await manage.rowsRead();
         expect(found.map((r) => r.name)).toEqual(expect.arrayContaining(['Submission Declined', 'Submission Declined (Pre-Review)']));
@@ -230,12 +275,23 @@ test.describe('emails management', () => {
         await expect(manage.filterRemove('Reader')).toHaveCount(0);
         await expect(manage.rows()).toHaveCount(LIST_COUNT);
 
-        // "Submission": marked, fewer rows; its "×" unmarks it (Rule 8).
+        // "Submission", then a search: marked, fewer rows; the "×" of the
+        // box ends the search alone, the "×" beside the button unmarks it
+        // (Rules 7, 8).
         const submission = manage.filterButton('Submission');
         await submission.click();
         await expect(submission).toHaveClass(/-isActive/);
         await expect(manage.rows()).not.toHaveCount(LIST_COUNT);
-        expect(await manage.rows().count()).toBeGreaterThan(0);
+        const filtered = await manage.rowNames();
+        expect(filtered.length).toBeGreaterThan(0);
+        expect(filtered.length).toBeLessThan(LIST_COUNT);
+        await manage.search('Zebra crossing');
+        await expect(manage.noItems()).toBeVisible();
+        await expect(manage.rows()).toHaveCount(0);
+        await manage.clearSearchButton().click();
+        await expect(manage.searchBox()).toHaveValue('');
+        await expect(manage.rowTitles()).toHaveText(filtered);
+        await expect(submission).toHaveClass(/-isActive/);
         await manage.filterRemove('Submission').click();
         await expect(submission).not.toHaveClass(/-isActive/);
         await expect(manage.markedFilters()).toHaveCount(0);
@@ -245,7 +301,7 @@ test.describe('emails management', () => {
         await submission.click();
         await expect(submission).toHaveClass(/-isActive/);
         await manage.search('submission declined');
-        await expect(manage.rows()).not.toHaveCount(LIST_COUNT);
+        await expect.poll(() => manage.rows().count()).toBeLessThan(filtered.length);
         await manage.reload();
         await expect(manage.rows()).toHaveCount(LIST_COUNT);
         await expect(manage.markedFilters()).toHaveCount(0);
@@ -299,12 +355,12 @@ test.describe('emails management', () => {
 
         // A one-template email edited (Rules 9, 11).
         let manage = await tab.openManageEmails();
-        const stats = await manage.openEmail('Statistics Report Notification');
+        const stats = await manage.openEmail('Statistics Report Notification', {spinner: true});
         expect(stats.kind).toBe('one');
         await manage.subjectBox().fill('Monthly figures');
         await manage.saveTemplate();
 
-        // A bad address refused (Rule 1; Fields, the "Emails" tab).
+        // A bad address refused (Rules 1, 13; Fields, the "Emails" tab).
         await tab.goto();
         await tab.choose('editorialStatsEmail', 'false');
         await tab.notifyAnyoneBox().fill('not-an-email');
@@ -312,6 +368,7 @@ test.describe('emails management', () => {
         await expect(tab.fieldError('copySubmissionAckAddress')).toHaveText(
             /^\s*This is not a valid email address\.\s*One or more of these email addresses is not valid\.\s*$/
         );
+        await expect(tab.notSavedNotice(1)).toBeVisible();
         await expect(tab.footer()).toContainText('Please correct one error.');
         await expect(tab.savedStatus()).toHaveCount(0);
         await tab.goto();
@@ -320,7 +377,7 @@ test.describe('emails management', () => {
 
         // A change left unsaved (Rule 1).
         await tab.choose('editorialStatsEmail', 'false');
-        await tab.tab('Tasks and Discussions').click();
+        await tab.tab('Submission').click();
         await expect(tab.panel).toBeHidden();
         await tab.openTab();
         expect(await tab.checkedValue('editorialStatsEmail')).toBe('false');
@@ -345,8 +402,8 @@ test.describe('emails management', () => {
         expect(await tab.checkedValue('notifyAllAuthors')).toBe('false');
         expect(await tab.checkedValue('editorialStatsEmail')).toBe('false');
 
-        // The rows they take off (Rule 3), each searched with Enter; the
-        // confirmation keeps its row.
+        // The rows they take off (Rule 3), each searched; the confirmation
+        // keeps its row.
         manage = await tab.openManageEmails();
         for (const name of ['Submission Confirmation (Other Authors)', 'Notify Other Authors', 'Statistics Report Notification']) {
             await manage.search(name);
@@ -373,6 +430,8 @@ test.describe('emails management', () => {
         await expect(tab.radios('copySubmissionAckPrimaryContact')).toHaveCount(0);
         await expect(tab.notifyAnyoneBox()).toHaveCount(0);
         manage = await tab.openManageEmails();
+        await manage.search('Submission Declined');
+        await expect(manage.mailableRow('Submission Declined')).toHaveCount(1);
         await manage.search(ACK_EMAIL);
         await expect(manage.rows()).not.toHaveCount(LIST_COUNT);
         await expect(manage.mailableRow(ACK_EMAIL)).toHaveCount(0);
@@ -410,7 +469,7 @@ test.describe('emails management', () => {
         await manage.search(EMAIL);
         await expect(manage.mailableRow(EMAIL)).toHaveCount(1);
         const description = (await manage.rowsRead()).find((r) => r.name === EMAIL)?.description;
-        const opened = await manage.openEmail(EMAIL, {search: false});
+        const opened = await manage.openEmail(EMAIL, {search: false, spinner: true});
         expect(opened.kind).toBe('several');
         const win = opened.window;
         await expect(win.getByRole('heading', {name: EMAIL, exact: true})).toBeVisible();
@@ -458,6 +517,7 @@ test.describe('emails management', () => {
         expect(plain(await manage.bodyHtml())).toBe('');
         const refused = await manage.pressTemplateSave();
         expect(refused.status).toBe(400);
+        await expect(manage.notSavedNotice(3)).toBeVisible();
         await expect(addForm).toBeVisible();
         for (const field of ['name', 'subject', 'body']) {
             await expect(manage.templateFieldError(field), `the message under "${field}"`).toHaveText(REQUIRED);
@@ -501,19 +561,42 @@ test.describe('emails management', () => {
         ]);
         const rowsSaved = await manage.templateRowsRead(win);
 
+        // Spaces alone (Rule 13): refused in "Name" and "Subject", saved in
+        // "Body".
+        await manage.openTemplate(win, 'Short decline');
+        await manage.nameBox().fill('   ');
+        await manage.subjectBox().fill('   ');
+        const spaces = await manage.pressTemplateSave();
+        expect(spaces.status).toBe(400);
+        await expect(manage.templateFieldError('name')).toHaveText(REQUIRED);
+        await expect(manage.templateFieldError('subject')).toHaveText(REQUIRED);
+        await expect(manage.templateFieldError('body')).toHaveCount(0);
+        await expect(manage.templateFooter()).toContainText('Please correct 2 errors.');
+        await expect(manage.templateWindow()).toBeVisible();
+        await manage.nameBox().fill('Short decline');
+        await manage.subjectBox().fill('A short decline');
+        await manage.typeBody('   ');
+        await manage.saveTemplate();
+        await manage.expectTemplateRows(win, rowsSaved);
+        await manage.openTemplate(win, 'Short decline');
+        await expect(manage.subjectBox()).toHaveValue('A short decline');
+        const spacesBody = await manage.bodyHtml();
+        expect(spacesBody, 'the spaces are kept').toMatch(/&nbsp;|\u00a0/);
+        expect(plain(spacesBody), '"Body" holds no words').toBe('');
+        await manage.closeWindow(manage.templateWindow());
+
         // Closed without saving (Rule 15).
         await manage.openTemplate(win, 'Short decline');
         await manage.subjectBox().fill('Unsaved subject');
+        await expect(manage.subjectBox()).toBeFocused();
         const asked = [];
         mp.on('dialog', async (d) => {
             asked.push(d.type());
             await d.accept();
         });
-        // lint-ok: escape Rule 15 claims the key; "Edit Template" is the top layer and closes alone
-        await mp.keyboard.press('Escape');
-        await expect(manage.templateWindow()).toBeHidden();
+        await manage.closeWithEscape(manage.templateWindow());
         await expect(win).toBeVisible();
-        expect(await manage.templateRowsRead(win)).toEqual(rowsSaved);
+        await manage.expectTemplateRows(win, rowsSaved);
         await manage.openTemplate(win, 'Short decline');
         await expect(manage.subjectBox()).toHaveValue('Unsaved subject');
         await manage.closeWindow(manage.templateWindow());
@@ -521,26 +604,48 @@ test.describe('emails management', () => {
         await manage.closeWindow(manage.templateWindow());
         await manage.openTemplate(win, 'Short decline');
         await expect(manage.subjectBox()).toHaveValue('A short decline');
+
+        // Escape in "Body", and a press beside the window (Rule 15).
+        await manage.pressEscapeInBody();
+        await expect(manage.templateWindow()).toBeVisible();
+        await expect(manage.subjectBox()).toHaveValue('A short decline');
+        await manage.closeBeside(manage.templateWindow());
+        await expect(win).toBeVisible();
+        await manage.expectTemplateRows(win, rowsSaved);
+
+        // Unsaved text saved after all (Rule 15).
+        await manage.openTemplate(win, 'Short decline');
+        await manage.subjectBox().fill('A kept subject');
+        await manage.closeWindow(manage.templateWindow());
+        await manage.openTemplate(win, 'Short decline');
+        await expect(manage.subjectBox()).toHaveValue('A kept subject');
+        await manage.saveTemplate();
+        await manage.openTemplate(win, 'Decline, edited');
+        await manage.closeWindow(manage.templateWindow());
+        await manage.openTemplate(win, 'Short decline');
+        await expect(manage.subjectBox()).toHaveValue('A kept subject');
         await manage.closeWindow(manage.templateWindow());
         expect(asked, 'nothing asks on closing').toEqual([]);
 
-        // "Reset" (Rule 16): "Cancel" changes nothing; confirmed, the
-        // installed name, subject and body, and no "Reset".
-        const resetConfirm = manage.confirmation('Reset Template');
-        await manage.rowButton(manage.templateRow(win, 'Decline, edited'), 'Reset').click();
+        // "Reset" (Rule 16): left by "Cancel", Escape or a press beside it,
+        // it changes nothing; confirmed, the installed name, subject and
+        // body, and no "Reset".
+        const resetConfirm = await manage.openRowConfirmation(win, 'Decline, edited', 'Reset');
         await expect(resetConfirm).toContainText(
             `Are you sure you want to reset the subject and body to their defaults for the template ${EMAIL}?`
         );
         expect(await isRedLettering(manage.confirmationButton('Reset Template', 'Reset Template'))).toBe(true);
-        await manage.confirmationButton('Reset Template', 'Cancel').click();
-        await expect(resetConfirm).toBeHidden();
-        await expect(manage.templateRow(win, 'Decline, edited')).toHaveCount(1);
-        await manage.pastSideModalCloseWindow();
-        await manage.rowButton(manage.templateRow(win, 'Decline, edited'), 'Reset').click();
-        await manage.confirmationButton('Reset Template', 'Reset Template').click();
-        await expect(resetConfirm).toBeHidden();
-        await expect(manage.templateRow(win, installedName)).toHaveCount(1);
-        expect(await manage.templateRowsRead(win)).toEqual([
+        await manage.leaveConfirmation('Reset Template', 'cancel');
+        await manage.expectTemplateRows(win, rowsSaved);
+        for (const way of ['escape', 'beside']) {
+            await manage.openRowConfirmation(win, 'Decline, edited', 'Reset');
+            await manage.leaveConfirmation('Reset Template', way);
+            await expect(win).toBeVisible();
+            await manage.expectTemplateRows(win, rowsSaved);
+        }
+        await manage.openRowConfirmation(win, 'Decline, edited', 'Reset');
+        await manage.confirmRowAction('Reset Template');
+        await manage.expectTemplateRows(win, [
             {name: installedName, badges: ['Default'], buttons: ['Edit']},
             {name: 'Short decline', badges: [], buttons: ['Edit', 'Remove']},
         ]);
@@ -548,14 +653,20 @@ test.describe('emails management', () => {
         await expect(manage.subjectBox()).toHaveValue(installedSubject);
         await manage.closeWindow(manage.templateWindow());
 
-        // "Remove" (Rule 17).
-        const removeConfirm = manage.confirmation('Remove Template');
-        await manage.rowButton(manage.templateRow(win, 'Short decline'), 'Remove').click();
+        // "Remove" (Rules 16, 17): the same ways out, then the row gone.
+        const removeConfirm = await manage.openRowConfirmation(win, 'Short decline', 'Remove');
         await expect(removeConfirm).toContainText('Are you sure you want to delete the template');
         expect(await isRedLettering(manage.confirmationButton('Remove Template', 'Remove Template'))).toBe(true);
-        await expect(manage.confirmationButton('Remove Template', 'Cancel')).toBeVisible();
-        await manage.confirmationButton('Remove Template', 'Remove Template').click();
-        await expect(removeConfirm).toBeHidden();
+        await manage.leaveConfirmation('Remove Template', 'cancel');
+        await expect(manage.templateRow(win, 'Short decline')).toHaveCount(1);
+        for (const way of ['escape', 'beside']) {
+            await manage.openRowConfirmation(win, 'Short decline', 'Remove');
+            await manage.leaveConfirmation('Remove Template', way);
+            await expect(win).toBeVisible();
+            await expect(manage.templateRow(win, 'Short decline')).toHaveCount(1);
+        }
+        await manage.openRowConfirmation(win, 'Short decline', 'Remove');
+        await manage.confirmRowAction('Remove Template');
         await expect(manage.templateRow(win, 'Short decline')).toHaveCount(0);
         await expect(manage.templateRow(win, installedName)).toHaveCount(1);
 
@@ -570,32 +681,23 @@ test.describe('emails management', () => {
         test.setTimeout(300_000);
         const tag = makeTag(4, testInfo);
         const author = person(tag, 'au', 'Ada', 'Author', ['author']);
+        const frenchAuthor = person(tag, 'fa', 'Flore', 'Auteure', ['author']);
         const coauthor = {givenName: 'Cleo', familyName: 'Coauthor', email: `${tag}co@mail.test`};
-        const manager = await seedScratchPress(ompApi, tag, {extraUsers: [author]});
+        const pressName = `Scratch context ${tag}`;
+        const SIGNATURE = 'The Scratch Journal team';
+        const EDITED_BODY = 'Thank you for your submission.';
+        const manager = await seedScratchPress(ompApi, tag, {
+            context: {supportedLocales: ['en', 'fr_CA']},
+            extraUsers: [author, frenchAuthor],
+        });
         const drafts = [];
         for (const n of [1, 2, 3]) {
-            drafts.push(
-                await ompApi.createSubmission({
-                    tag: `${tag}d${n}`,
-                    context: tag,
-                    submitter: author.username,
-                    title: `Draft ${n} ${tag}`,
-                    submitted: false,
-                    participants: [],
-                    ...(n === 1 ? {contributors: [coauthor]} : {}),
-                })
-            );
+            drafts.push(await seedDraft(ompApi, tag, n, author));
         }
+        const frenchDraft = await seedDraft(ompApi, tag, 4, frenchAuthor);
         const mp = await signedIn(asUser, manager);
         const ap = await signedIn(asUser, author.username);
         const tab = new WorkflowEmailsSettingsPage(mp, tag);
-
-        /** The Author submits a seeded draft through the wizard, uploading its manuscript on the first step. */
-        async function submitDraft(draft, n) {
-            await ap.goto(wizardUrl(tag, draft.submissionId));
-            await expectWizardOpen(ap);
-            await completeAndSubmitDraft(ap, `ms-${tag}d${n}.txt`);
-        }
 
         // The signature as installed (Rule 2).
         await tab.goto();
@@ -603,75 +705,62 @@ test.describe('emails management', () => {
         const link = installedSignature.match(/This is an automated message from <a href="([^"]+)">([^<]+)<\/a>\./);
         expect(link, 'the automated-message line with the press\'s name as a link').not.toBeNull();
         expect(link?.[1]).toMatch(new RegExp(`/index\\.php/${tag}$`));
-        expect(link?.[2]).toBe(`Scratch context ${tag}`);
-        expect(plain(installedSignature)).toBe(`— This is an automated message from Scratch context ${tag}.`);
-
-        // The signature emptied (Rule 2a): "Saved"; the field is hidden
-        // until a reload (A14, stepped around), then there and empty.
-        await tab.clearSignature();
-        await tab.save();
-        await tab.reload();
-        await expect(tab.signatureLabel()).toBeVisible();
-        await expect(tab.panel.getByText('Emails sent automatically on behalf of the press will have the following signature added.')).toBeVisible();
-        expect(plain(await tab.signatureHtml()), 'the reloaded "Signature" is empty').toBe('');
-
-        // The Author's first submission, with no signature (Rule 2a;
-        // Settings bullet 1): the confirmation (its arrival the control)
-        // carries neither the dash nor the automated line, and the second
-        // contributor's "(Other Authors)" ends on "Kind regards,".
-        await submitDraft(drafts[0], 1);
-        const ackSubject = `Thank you for your submission to Scratch context ${tag}`;
-        const first = await pkpMail.find({to: author.email, subject: ackSubject, timeoutMs: 30_000});
-        const firstText = ((await pkpMail.fullMessage(first.ID)).Text || '').trim();
-        expect(firstText).toContain(`Thank you for considering Scratch context ${tag} as a venue for your work.`);
-        expect(firstText).not.toContain('This is an automated message from');
-        expect(firstText.endsWith('—'), 'no dash at the end').toBe(false);
-        const other = await pkpMail.find({to: coauthor.email, timeoutMs: 30_000});
-        const otherText = ((await pkpMail.fullMessage(other.ID)).Text || '').trim();
-        expect(otherText).toContain(`Dear ${coauthor.givenName} ${coauthor.familyName},`);
-        expect(otherText.endsWith('Kind regards,'), '"(Other Authors)" ends on "Kind regards," with no name after it').toBe(true);
+        expect(link?.[2]).toBe(pressName);
+        expect(plain(installedSignature)).toBe(`— This is an automated message from ${pressName}.`);
 
         // The signature changed (Rule 1; Settings bullet 1).
-        await tab.typeSignature('The Scratch Journal team');
+        await tab.typeSignature(SIGNATURE);
         await tab.save();
 
-        // The Author's second submission: the confirmation ends with the
+        // The Author's first submission: the confirmation ends with the
         // signature (Rule 2).
-        await submitDraft(drafts[1], 2);
-        const second = await pkpMail.find({to: author.email, contains: 'The Scratch Journal team', timeoutMs: 30_000});
-        const secondFull = await pkpMail.fullMessage(second.ID);
-        expect(secondFull.Subject).toBe(ackSubject);
-        expect((secondFull.Text || '').trim().endsWith('The Scratch Journal team'), 'the confirmation ends with the signature').toBe(true);
+        await submitDraft(ap, tag, drafts[0]);
+        const first = await pkpMail.find({to: author.email, contains: `Draft 1 ${tag}`, timeoutMs: 30_000});
+        const firstFull = await pkpMail.fullMessage(first.ID);
+        expect(firstFull.Subject).toBe(`Thank you for your submission to ${pressName}`);
+        expect((firstFull.Text || '').trim().endsWith(SIGNATURE), 'the confirmation ends with the signature').toBe(true);
 
         // A one-template email (Rules 9, 11, 18).
         const manage = await tab.openManageEmails();
-        const ack = await manage.openEmail(ACK_EMAIL);
+        const ack = await manage.openEmail(ACK_EMAIL, {spinner: true});
         expect(ack.kind).toBe('one');
         await expect(manage.nameBox()).toHaveValue(ACK_EMAIL);
         expect(await manage.subjectBox().inputValue()).toBeTruthy();
         const installedBody = await manage.bodyHtml();
         expect(installedBody).toContain('{$contextSignature}');
         await expect(manage.templateSaveButton()).toBeVisible();
-        await manage.typeBody('Thank you for your submission.');
+        await manage.typeBody(EDITED_BODY);
         await manage.saveTemplate();
 
-        // The Author's third submission: the edited text, no signature
+        // The Author's second submission: the edited text, no signature
         // (Rule 2; Side effects).
-        await submitDraft(drafts[2], 3);
-        await expect.poll(() => pkpMail.count({to: author.email}), {timeout: 30_000}).toBe(3);
-        const third = (await pkpMail.inboxFor(author.email)).find((m) => m.ID !== first.ID && m.ID !== second.ID);
-        const thirdFull = await pkpMail.fullMessage(third.ID);
-        expect(thirdFull.Text || '').toContain('Thank you for your submission.');
-        expect(thirdFull.Text || '').not.toContain('The Scratch Journal team');
+        await submitDraft(ap, tag, drafts[1]);
+        await expect.poll(() => pkpMail.count({to: author.email}), {timeout: 30_000}).toBe(2);
+        const second = (await pkpMail.inboxFor(author.email)).find((m) => m.ID !== first.ID);
+        const secondFull = await pkpMail.fullMessage(second.ID);
+        expect(secondFull.Text || '').toContain(EDITED_BODY);
+        expect(secondFull.Text || '').not.toContain(SIGNATURE);
 
-        // The site's placeholders (Rules 14, 15).
+        // The second Author's submission, in French (Rules 2, 20): the
+        // installed French text, with the signature at its end.
+        const fp = await signedIn(asUser, frenchAuthor.username);
+        await submitDraftInFrench(fp, tag, frenchDraft);
+        const french = await pkpMail.find({to: frenchAuthor.email, contains: `Draft 4 ${tag}`, timeoutMs: 30_000});
+        const frenchFull = await pkpMail.fullMessage(french.ID);
+        expect(frenchFull.Subject).toBe(`Accusé de réception de la soumission à ${pressName}`);
+        const frenchText = (frenchFull.Text || '').replace(/\s+/g, ' ').trim();
+        expect(frenchText).toContain("Nous vous remercions d'avoir soumis le manuscrit intitulé");
+        expect(frenchText, 'not the edited text').not.toContain(EDITED_BODY);
+        expect(frenchText.endsWith(SIGNATURE), 'the French confirmation ends with the signature').toBe(true);
+
+        // The site's placeholders (Rules 2, 14, 15).
         const reset = await manage.openEmail('Password Reset Confirm');
         expect(reset.kind).toBe('one');
         const resetBody = await manage.bodyHtml();
         const insert = await manage.openInsertContent();
         const values = (await manage.insertContentRows(insert)).map((r) => r.value);
-        expect(values).toEqual(expect.arrayContaining(['{$siteTitle}', '{$siteSignature}', '{$siteContactName}', '{$siteContactEmail}']));
-        expect(values.filter((v) => CONTEXT_PLACEHOLDERS.includes(v)), 'none of the press\'s own (Rule 2)').toEqual([]);
+        expect(values).toEqual(expect.arrayContaining(SITE_PLACEHOLDERS));
+        expect(values.filter((v) => PRESS_PLACEHOLDERS.includes(v)), 'none of the press\'s own').toEqual([]);
         await manage.insertPlaceholder(insert, '{$siteTitle}');
         await expect(insert).toBeHidden();
         const asked = [];
@@ -685,52 +774,93 @@ test.describe('emails management', () => {
         expect(await manage.bodyHtml(), 'nothing stored').toBe(resetBody);
         await manage.closeWindow(manage.templateWindow());
 
-        // An added template (Rule 12).
+        // A default saved unchanged (Rule 10).
         const declined = await manage.openEmail('Submission Declined');
+        const [untouched] = await manage.templateRowsRead(declined.window);
+        await manage.expectTemplateRows(declined.window, [{name: untouched.name, badges: ['Default'], buttons: ['Edit']}]);
+        await manage.openTemplate(declined.window, untouched.name);
+        await manage.saveTemplate();
+        const savedRow = {name: untouched.name, badges: ['Default'], buttons: ['Edit', 'Reset']};
+        await manage.expectTemplateRows(declined.window, [savedRow]);
+
+        // An added template (Rule 12).
         await manage.openAddTemplate(declined.window);
         await manage.nameBox().fill('Short decline');
         await manage.subjectBox().fill('A short decline');
         await manage.typeBody('We cannot take it further.');
         await manage.saveTemplate();
-        const addedRow = manage.templateRow(declined.window, 'Short decline');
-        await expect(addedRow).toHaveCount(1);
-        expect((await manage.templateRowsRead(declined.window))[1]).toEqual({name: 'Short decline', badges: [], buttons: ['Edit', 'Remove']});
+        const addedRow = {name: 'Short decline', badges: [], buttons: ['Edit', 'Remove']};
+        await manage.expectTemplateRows(declined.window, [savedRow, addedRow]);
 
-        // "Reset All" cancelled (Rule 19).
+        // "Reset All" left without confirming (Rules 16, 19).
         await manage.reload();
-        await manage.resetAllButton().click();
-        const resetAll = manage.confirmation('Reset All');
+        const resetAll = await manage.openResetAll();
         await expect(resetAll).toContainText(RESET_ALL_SENTENCE);
         expect(await isRedLettering(manage.confirmationButton('Reset All', 'Reset All'))).toBe(true);
-        await manage.confirmationButton('Reset All', 'Cancel').click();
-        await expect(resetAll).toBeHidden();
-        await manage.pastSideModalCloseWindow();
+        await manage.leaveConfirmation('Reset All', 'cancel');
+        for (const way of ['escape', 'beside']) {
+            await manage.openResetAll();
+            await manage.leaveConfirmation('Reset All', way);
+        }
         const stillAdded = await manage.openEmail('Submission Declined');
-        await expect(manage.templateRow(stillAdded.window, 'Short decline')).toHaveCount(1);
+        await manage.expectTemplateRows(stillAdded.window, [savedRow, addedRow]);
 
         // "Reset All" confirmed (Rule 19): the page reloads, the installed
         // text is back and the added template is gone.
         await manage.reload();
-        await manage.resetAllButton().click();
+        await manage.openResetAll();
         await manage.confirmResetAll();
         await manage.openEmail(ACK_EMAIL);
         expect(await manage.bodyHtml()).toBe(installedBody);
         await manage.closeWindow(manage.templateWindow());
         const afterReset = await manage.openEmail('Submission Declined');
-        await expect(manage.templateRows(afterReset.window)).toHaveCount(1);
-        await expect(manage.templateRow(afterReset.window, 'Short decline')).toHaveCount(0);
+        await manage.expectTemplateRows(afterReset.window, [{name: untouched.name, badges: ['Default'], buttons: ['Edit']}]);
 
-        // Control (Rule 19): the signature is untouched.
+        // The signature after "Reset All" (Rule 19): untouched.
         await tab.goto();
-        expect(plain(await tab.signatureHtml())).toBe('The Scratch Journal team');
+        expect(plain(await tab.signatureHtml())).toBe(SIGNATURE);
+
+        // The signature emptied (Rule 2a): "Saved". What becomes of the
+        // field is A14, read neither way.
+        await tab.clearSignature();
+        await tab.save();
+
+        // The Author's third submission, with no signature (Rule 2a;
+        // Settings bullet 1): the confirmation ends on its template's own
+        // last line, and the second contributor's "(Other Authors)" on
+        // "Kind regards," with no name after it.
+        await submitDraft(ap, tag, drafts[2], {contributors: [coauthor]});
+        const third = await pkpMail.find({to: author.email, contains: `Draft 3 ${tag}`, timeoutMs: 30_000});
+        const thirdFull = await pkpMail.fullMessage(third.ID);
+        expect(thirdFull.Subject).toBe(`Thank you for your submission to ${pressName}`);
+        const thirdText = (thirdFull.Text || '').trim();
+        expect(thirdText.endsWith(`Thank you for considering ${pressName} as a venue for your work.`), 'the confirmation ends on its own last line').toBe(true);
+        expect(thirdText, 'not the changed signature').not.toContain(SIGNATURE);
+        expect(thirdText, 'no dash line').not.toContain('—');
+        expect(thirdText, 'no automated-message line').not.toContain('This is an automated message from');
+        const other = await pkpMail.find({to: coauthor.email, contains: `Draft 3 ${tag}`, timeoutMs: 30_000});
+        const otherFull = await pkpMail.fullMessage(other.ID);
+        expect(otherFull.Subject).toBe('Submission confirmation');
+        const otherText = (otherFull.Text || '').trim();
+        expect(otherText).toContain('Dear Cleo Coauthor,');
+        expect(otherText.endsWith('Kind regards,'), '"(Other Authors)" ends with "Kind regards," and no name').toBe(true);
+        expect(await pkpMail.count({to: author.email}), 'three confirmations in all').toBe(3);
+
+        // Control (Rules 2a, 19): the tab's other choices are untouched.
+        await tab.goto({signature: false});
+        expect(await tab.checkedValue('submissionAcknowledgement')).toBe('allAuthors');
     });
 
-    test('S5: templates in two languages', async ({asUser, ompApi}, testInfo) => {
-        test.slow();
+    test('S5: templates in two languages', async ({asUser, ompApi, pkpMail}, testInfo) => {
+        test.setTimeout(240_000);
         const tag = makeTag(5, testInfo);
+        const author = person(tag, 'au', 'Ada', 'Author', ['author']);
+        const FRENCH_BODY = 'Merci pour votre envoi.';
         const manager = await seedScratchPress(ompApi, tag, {
             context: {supportedLocales: ['en', 'fr_CA'], supportedFormLocales: ['en', 'fr_CA']},
+            extraUsers: [author],
         });
+        const draft = await seedDraft(ompApi, tag, 1, author);
         const mp = await signedIn(asUser, manager);
         const tab = new WorkflowEmailsSettingsPage(mp, tag);
         const EMAIL = 'Review Request';
@@ -808,13 +938,33 @@ test.describe('emails management', () => {
         await expect(manage.subjectBox('fr_CA')).toHaveValue('');
         await expect(manage.nameBox('fr_CA')).toHaveValue('Refus court');
 
-        // "Gérer les courriels" (Rule 6a): the back arrow, then French
-        // through "Change Language". The email's own window covers the
-        // initials, so its back arrow is pressed too. A row named by a code
-        // (A2, "##…##") passes; the rows' visible "Edit" is A12, read
-        // neither way.
+        // The French confirmation reworded (Rules 11, 20): the back arrow
+        // on both windows, then the one-template email, its French boxes
+        // hidden at first.
         await manage.closeWindow(manage.templateWindow());
         await manage.closeWindow(win);
+        const ack = await manage.openEmail(ACK_EMAIL);
+        expect(ack.kind).toBe('one');
+        await expect(manage.languageButton('French')).toBeVisible();
+        await expect(manage.subjectBox('en')).toBeVisible();
+        await expect(manage.nameBox('fr_CA')).toBeHidden();
+        await expect(manage.subjectBox('fr_CA')).toBeHidden();
+        await manage.languageButton('French').click();
+        await expect(manage.subjectBox('fr_CA')).toBeVisible();
+        await manage.typeBody(FRENCH_BODY, {locale: 'fr_CA'});
+        await manage.saveTemplate();
+
+        // The Author's submission, in French (Side effects).
+        const ap = await signedIn(asUser, author.username);
+        await submitDraftInFrench(ap, tag, draft);
+        const sent = await pkpMail.find({to: author.email, contains: FRENCH_BODY, timeoutMs: 30_000});
+        const sentFull = await pkpMail.fullMessage(sent.ID);
+        expect(sentFull.Subject).toBe(`Accusé de réception de la soumission à Scratch context ${tag}`);
+        expect((sentFull.Text || '').trim()).toBe(FRENCH_BODY);
+
+        // "Gérer les courriels" (Rule 6a): French through "Change
+        // Language". A row named by a code (A2, "##…##") passes; the rows'
+        // visible "Edit" is A12, read neither way.
         await new LanguageMenu(mp).choose('français', 'fr_CA');
         await expect(mp).toHaveURL(new RegExp(`/index\\.php/${tag}/fr_CA/management/settings/manageEmails`));
         await manage.waitForList();
@@ -831,6 +981,17 @@ test.describe('emails management', () => {
             await expect(manage.mailableRow(row.name).getByRole('button'), `the button of "${row.name}"`).toHaveAccessibleName(`Modifier ${row.name}`);
         }
 
+        // The French boxes, on French screens (Rule 20): both languages'
+        // boxes from the start, with no press on a language button.
+        const inFrench = await manage.openEmail('Confirmation de soumission', {search: false, verb: 'Modifier'});
+        expect(inFrench.kind).toBe('one');
+        for (const locale of ['en', 'fr_CA']) {
+            await expect(manage.nameBox(locale)).toBeVisible();
+            await expect(manage.subjectBox(locale)).toBeVisible();
+            await expect(mp.locator(`#${manage.bodyId(locale)}_ifr`)).toBeVisible();
+        }
+        expect(plain(await manage.bodyHtml('fr_CA'))).toBe(FRENCH_BODY);
+
         // Control: the seeded press's window has no language button (Rule 20).
         const sp = await signedIn(asUser, 'manager.maya');
         const seeded = new ManageEmailsPage(sp, SEEDED);
@@ -841,5 +1002,107 @@ test.describe('emails management', () => {
         await expect(seeded.templateSaveButton()).toBeVisible();
         await expect(seeded.languageButton('French')).toHaveCount(0);
         await expect(seeded.languageCount('subject')).toHaveCount(0);
+    });
+
+    test('S6: the further templates of the discussion emails', async ({asUser, ompApi}, testInfo) => {
+        test.slow();
+        const tag = makeTag(6, testInfo);
+        const manager = await seedScratchPress(ompApi, tag);
+        const mp = await signedIn(asUser, manager);
+        const tab = new WorkflowEmailsSettingsPage(mp, tag);
+        const PRODUCTION = 'Discussion (Production)';
+        /** Each email's further templates (Rule 10), "Discussion (Production)" last. */
+        const FURTHER = {
+            'Discussion (Submission)': ['Assign Editor'],
+            'Discussion (Review)': ['Assign Editor'],
+            'Discussion (Copyediting)': ['Request Copyedit'],
+            [PRODUCTION]: ['Assign Editor', 'Galleys Complete', 'Index Completed', 'Index Requested', 'Ready for Production'],
+        };
+        const further = (name) => ({name, badges: [], buttons: ['Edit', 'Remove']});
+
+        /** The window lists the default row alone in front, then exactly `names`, in any order. */
+        async function expectWindow(manage, win, names) {
+            await expect(manage.templateRows(win)).toHaveCount(names.length + 1);
+            const [first, ...others] = await manage.templateRowsRead(win);
+            expect(first.name).toBeTruthy();
+            expect(first).toEqual({name: first.name, badges: ['Default'], buttons: ['Edit']});
+            const inOrder = [...others].sort((a, b) => a.name.localeCompare(b.name));
+            expect(inOrder).toEqual([...names].sort((a, b) => a.localeCompare(b)).map(further));
+        }
+
+        // No row of their own (Rules 7, 21).
+        await tab.goto();
+        const manage = await tab.openManageEmails();
+        await expect(manage.rows()).toHaveCount(LIST_COUNT);
+        await manage.search('Request Copyedit');
+        await expect(manage.noItems()).toBeVisible();
+        await expect(manage.rows()).toHaveCount(0);
+        await manage.clearSearchButton().click();
+        await expect(manage.rows()).toHaveCount(LIST_COUNT);
+
+        // The installed ones (Rule 10), the last window left open.
+        let win;
+        for (const [email, names] of Object.entries(FURTHER)) {
+            const opened = await manage.openEmail(email, {search: false});
+            expect(opened.kind).toBe('several');
+            win = opened.window;
+            await expectWindow(manage, win, names);
+            if (email !== PRODUCTION) {
+                await manage.closeWindow(win);
+            }
+        }
+
+        // One added (Rule 12): last when saved, among the others when the
+        // window is opened again, at a place not judged.
+        await manage.openAddTemplate(win);
+        await manage.nameBox().fill('Author query');
+        await manage.subjectBox().fill('A question for the author');
+        await manage.typeBody('Please answer the question below.');
+        await manage.saveTemplate();
+        await expect(manage.templateRows(win)).toHaveCount(FURTHER[PRODUCTION].length + 2);
+        expect((await manage.templateRowsRead(win)).at(-1)).toEqual(further('Author query'));
+        await manage.closeWindow(win);
+        ({window: win} = await manage.openEmail(PRODUCTION, {search: false}));
+        await expectWindow(manage, win, [...FURTHER[PRODUCTION], 'Author query']);
+
+        // One edited (Rule 18): no "Reset" on its row.
+        await manage.openTemplate(win, 'Assign Editor');
+        const installedSubject = await manage.subjectBox().inputValue();
+        expect(installedSubject).toBeTruthy();
+        await manage.subjectBox().fill('Please take this submission');
+        await manage.saveTemplate();
+        await expectWindow(manage, win, [...FURTHER[PRODUCTION], 'Author query']);
+        await manage.openTemplate(win, 'Assign Editor');
+        await expect(manage.subjectBox()).toHaveValue('Please take this submission');
+        await manage.closeWindow(manage.templateWindow());
+
+        // One removed (Rule 17): gone, and still gone after a reload. The
+        // name in the confirmation's sentence is A5, not read.
+        const removeConfirm = await manage.openRowConfirmation(win, 'Galleys Complete', 'Remove');
+        await expect(removeConfirm).toContainText('Are you sure you want to delete the template');
+        await manage.confirmRowAction('Remove Template');
+        const left = ['Assign Editor', 'Index Completed', 'Index Requested', 'Ready for Production', 'Author query'];
+        await expectWindow(manage, win, left);
+        await manage.reload();
+        ({window: win} = await manage.openEmail(PRODUCTION, {search: false}));
+        await expectWindow(manage, win, left);
+
+        // "Reset All" (Rule 19): the installed ones all back, with their
+        // installed text, and the added one gone.
+        await manage.reload();
+        await manage.openResetAll();
+        await manage.confirmResetAll();
+        ({window: win} = await manage.openEmail(PRODUCTION, {search: false}));
+        await expectWindow(manage, win, FURTHER[PRODUCTION]);
+        await expect(manage.templateRow(win, 'Author query')).toHaveCount(0);
+        await manage.openTemplate(win, 'Assign Editor');
+        await expect(manage.subjectBox()).toHaveValue(installedSubject);
+
+        // Control (Rule 10): an email that is no discussion email has its
+        // default alone.
+        await manage.closeWindow(manage.templateWindow());
+        await manage.closeWindow(win);
+        const declined = await manage.openEmail('Submission Declined', {search: false});
+        await expectWindow(manage, declined.window, []);
     });
 });

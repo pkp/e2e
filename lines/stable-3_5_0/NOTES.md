@@ -610,3 +610,12 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **A role window closed by Escape with the caret in a changed box** leaves the page marked as changed: the next `goto` raises "Leave site?"
   (U54's spec, A20).
 - **With "Present a masthead based on user enrollments" unticked** the role window has no "Consider role in masthead list" at all.
+- **"Manage Emails"** lists 67, 57 and 18 emails (journal, press, preprint server) and narrows as keys are typed, with no Enter: `fill()`
+  leaves the list as it was, `ManageEmailsPage.search()` types (U56's spec, Rules 6, 7).
+- **The messages of a stage's discussions and of "Assign Participant"** ("Request Copyedit", "Galleys Complete", "Assign Editor") are further
+  templates inside the four "Discussion (…)" emails of "Manage Emails"; Settings › Workflow has no tab for them, and a removed one is back only
+  after "Reset All" (U56's spec, Rules 10, 17, 19).
+- **An emptied "Signature"** (Settings › Workflow › "Emails") takes its field off the tab for good, with a page script error on every load: a
+  test empties it last and opens the tab with `{signature: false}` after it (U56's spec, A14).
+- **An email asked for outside a journal** (the site's Login, Register and profile pages) carries the installed text, whatever the journal's
+  template says (U56's spec, Rule 11a).
