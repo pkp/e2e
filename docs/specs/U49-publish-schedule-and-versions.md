@@ -2093,6 +2093,7 @@ To Future Issue and Publish Immediately". A save there for another
 field, such as "Pages", on a version with no issue choice yet, records
 "Don't Assign To An Issue", which nobody chose. Basis: probe,
 2026-10-02. <sup>[f-ojs2](#fn-ojs2)</sup>
+Report: refresh owed — seen on `main` 2027-01-01 while pkp-lib#13134 was walked: the confirmation window after "Confirm" has "Close" and its publish button and no "Cancel", so the report's step 3 and its kept `lib.js` press a button that is not there; no class or method the report names is touched (2027-01-01)
 
 <a id="ojs5"></a>
 **OJS5 — Editor's refused "Confirm" in "Review Publishing Details" opens a second, emptied copy of the panel that keeps coming back** · 🐞 · low.
