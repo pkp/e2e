@@ -1,0 +1,13 @@
+--- a/locale/en/submission.po
++++ b/locale/en/submission.po
+@@ -167,7 +167,9 @@
+ msgstr "The publication for this galley could not be found."
+ 
+ msgid "publication.assignToIssue.description"
+-msgstr "Choose whether to publish this now or include it in an issue."
++msgstr ""
++"Choose whether to assign this to an issue. Publishing takes effect "
++"immediately, unless you schedule this for a future issue."
+ 
+ msgid "publication.assignToissue"
+ msgstr "Assign to Issue"
