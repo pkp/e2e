@@ -1,6 +1,6 @@
 ---
 name: site-settings
-status: draft
+status: verified
 ---
 
 # Site settings
