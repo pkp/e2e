@@ -21,12 +21,14 @@
  *
  * Deliberately NOT covered (register IDs; a 🐞 is never asserted as the
  * contract, a ❓ is parked; the spec's Coverage section is the record of the
- * rest): A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 🐞, A17 🐞, A18 🐞, OMP2 ❓,
- * OMP6 🐞, OMP7 ❓, OMP8 🐞.
+ * rest): A3 🐞, A4 🐞, A5 🐞, A6 ❓, A8 🐞, A17 🐞, A18 🐞, A19 🐞, A30 ❓,
+ * A31 🐞, A32 🐞, A34 🐞 (S1 sends no form to an address that is sent on),
+ * OMP2 ❓, OMP6 🐞, OMP8 🐞, OMP10 🐞, OMP11 🐞, OMP12 🐞, OMP13 ❓.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
- * presses, each path the test's unique tag (plus a letter), one language,
+ * presses, each path the test's unique tag (plus a letter), one language
+ * (S1's "Far Notes" two, English and French, `supportedLocales`),
  * with throwaway accounts (the username twice as password): an Author "Ada
  * Author" who submits every book, a Press Manager in S1 (the emptied
  * abstract), S3 and S5 (the unpublishes); S6's Site Administrator is `admin`. Books are published by the submission scenario
@@ -275,7 +277,7 @@ test.describe('OAI-PMH', () => {
         await seedBook(ompApi, tag, 'Bare Book', {published: true});
         const still = await seedBook(ompApi, tag, 'Still Water', {publicationFormats: PDF});
         await seedBook(ompApi, tag, 'Draft Study');
-        await seedPress(ompApi, other);
+        await seedPress(ompApi, other, {context: {name: 'Far Notes', supportedLocales: ['en', 'fr_CA']}});
         const elsewhere = await seedPublishedBook(ompApi, other, 'Elsewhere');
         await publishWithoutAbstract(await actorPage(asUser, `${tag}mg`), tag, still.submissionId, still.publicationId);
         const oai = new OaiRepository(String(baseURL), tag);
@@ -422,6 +424,30 @@ test.describe('OAI-PMH', () => {
         expect(sorted(await view.recordIdentifiers())).toEqual(sorted([...tidalIds, stillId]));
         expect(sorted(await view.valueList('Title'))).toEqual(['Still Water', 'Tidal Patterns', 'Tidal Patterns']);
         await expectViewFrame(view, address);
+
+        // Sent as a form (Rule 2a): Identify and ListRecords, each answer the
+        // one the same request gets in the address, at the one-language
+        // press's plain address and at the two-language press's "/en" one. No
+        // form goes to an address that is sent on (A34).
+        for (const {path, name, title} of [
+            {path: tag, name: 'Sea Letters', title: 'Tidal Patterns'},
+            {path: `${other}/en`, name: 'Far Notes', title: 'Elsewhere'},
+        ]) {
+            const repository = new OaiRepository(String(baseURL), path);
+            const identified = await repository.sendForm({verb: 'Identify'});
+            expect(identified.status, `${name}: Identify by form answers`).toBe(200);
+            expect(identified.error, `${name}: Identify by form, no error`).toBeNull();
+            expect(identified.identify && identified.identify.repositoryName).toBe(name);
+            const identifiedByAddress = await repository.identify();
+            expect(identifiedByAddress.identify && identifiedByAddress.identify.repositoryName).toBe(name);
+            const listed = await repository.sendForm({verb: 'ListRecords', metadataPrefix: 'oai_dc'});
+            expect(listed.status, `${name}: ListRecords by form answers`).toBe(200);
+            expect(listed.error, `${name}: ListRecords by form, no error`).toBeNull();
+            expect(liveTitles(listed), `${name}: listed by form`).toContain(title);
+            const listedByAddress = await repository.listRecords();
+            expect(listed.headers, `${name}: the same records`).toEqual(listedByAddress.headers);
+            expect(liveTitles(listed), `${name}: the same titles`).toEqual(liveTitles(listedByAddress));
+        }
 
         // Control: the second press's ListRecords lists "Elsewhere" (Rule 3).
         const second = await new OaiRepository(String(baseURL), other).listAll('ListRecords');

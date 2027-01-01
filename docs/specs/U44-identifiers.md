@@ -389,7 +389,9 @@ windows are the galley row's "Edit" on the Galleys page (a window headed
   article's own numbers (the submission's and the version's) as its
   publisher IDs, never the typed Publisher ID ⚠ [OJS2](#ojs2). <sup>i</sup> <sup>q24</sup>
 - **Exports.** Publisher IDs and URNs are read by the export and
-  registration plugins (*Import & export*, *DOIs*). <sup>i</sup>
+  registration plugins (*Import & export*, *DOIs*).
+  The OAI Dublin Core record ([OAI-PMH](U19-oai-pmh.md)) carries the URNs
+  of an article and its galleys, and of a monograph. <sup>i</sup>
 - **Activity Log.** Each "Save" on the "Identifiers" page or the
   Metadata page adds "Submission metadata updated" to the submission's
   Activity Log, as every Publication page's "Save" does; a press file's

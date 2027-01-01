@@ -28,6 +28,7 @@
  * - A19 🐞: no section is deleted or given another abbreviation.
  * - A21 ❓: nothing is read in French.
  * - A28 🐞: no two sections share a set name.
+ * - A34 🐞: no form is sent to an address that is sent on.
  * - OPS3 ❓: S1 reads the two eu-repo types, as the scenario says.
  * - OPS4 🐞: no server is removed.
  * - OPS5 🐞: no preprint is returned to the workflow.
@@ -35,9 +36,10 @@
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
  * preprint servers, each path the test's unique tag (plus a letter), one
- * language, with throwaway accounts (the username twice as password): an
- * Author "Ada Author" who submits every preprint, a Preprint Server Manager
- * in S1, S3, S7 and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Preprints are posted
+ * language (S1's second, "Far Notes", two: English and French), with
+ * throwaway accounts (the username twice as password): an Author "Ada
+ * Author" who submits every preprint, a Preprint Server Manager in S1, S3,
+ * S7 and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Preprints are posted
  * by the submission scenario (`published`, no `datePublished`), so every
  * datestamp and "Date" is today, UTC, each with the default abstract unless
  * the scenario names one; S1's "Still Water" has its abstract saved empty
@@ -294,7 +296,7 @@ test.describe('OAI-PMH', () => {
         });
         const still = await seedPreprint(opsApi, tag, 'Still Water', {published: true});
         const draft = await seedPreprint(opsApi, tag, 'Draft Study');
-        await seedServer(opsApi, other);
+        await seedServer(opsApi, other, {context: {name: 'Far Notes', supportedLocales: ['en', 'fr_CA']}});
         const elsewhere = await seedPreprint(opsApi, other, 'Elsewhere', {published: true});
         const oai = new OaiRepository(String(baseURL), tag);
         const address = oai.address();
@@ -435,6 +437,28 @@ test.describe('OAI-PMH', () => {
         await expect(view.recordHeading(tidalId)).toHaveCount(1);
         expect(await view.recordIdentifiers()).toEqual([tidalId, stillId]);
         await expectViewFrame(view, address);
+
+        // Sent as a form (Rule 2a): at the address that answers, the one
+        // without a language on "Sea Letters" and the one with "en" on "Far
+        // Notes" (two languages), a form gets the answer the same request
+        // gets in the address. The addresses that send a form on are A34.
+        for (const {at, name, listedTitles} of [
+            {at: tag, name: 'Sea Letters', listedTitles: ['Tidal Patterns', 'Still Water']},
+            {at: `${other}/en`, name: 'Far Notes', listedTitles: ['Elsewhere']},
+        ]) {
+            const repository = new OaiRepository(String(baseURL), at);
+            const formIdentify = await repository.sendForm({verb: 'Identify'});
+            expect(formIdentify.status, `${name}: a form with Identify is answered where it was sent`).toBe(200);
+            expect(formIdentify.error, `${name}: a form with Identify is not refused`).toBeNull();
+            expect(formIdentify.identify && formIdentify.identify.repositoryName, `${name}: Identify by a form`).toBe(name);
+            expect(formIdentify.identify, `${name}: Identify by a form and in the address`).toEqual((await repository.identify()).identify);
+
+            const formRecords = await repository.sendForm({verb: 'ListRecords', metadataPrefix: 'oai_dc'});
+            expect(formRecords.status, `${name}: a form with ListRecords is answered where it was sent`).toBe(200);
+            expect(formRecords.error, `${name}: a form with ListRecords is not refused`).toBeNull();
+            expect(sorted(liveTitles(formRecords)), `${name}: ListRecords by a form`).toEqual(sorted(listedTitles));
+            expect(formRecords.headers, `${name}: ListRecords by a form and in the address`).toEqual((await repository.listRecords()).headers);
+        }
 
         // Control: the second server's ListRecords lists "Elsewhere" (Rule 3).
         const second = await new OaiRepository(String(baseURL), other).listAll('ListRecords');

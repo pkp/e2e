@@ -19,8 +19,8 @@
  * the Submission stage only, never on a round, and presses no decision),
  * A14 🐞, A16 ❓ (S17 asserts only that no decision button shows, never
  * what shows in its place), OMP1 ✅, OMP2 ❓, OMP3 🐞, OPS1 ✅, OPS2 ❓, OPS3 🐞, OPS4 ❓,
- * OPS6 🐞, OPS7 🐞, A17 ❓, A18 🐞, A19 🐞, A20 🐞. The spec's Coverage section records everything else left
- * out.
+ * OPS6 🐞, OPS7 🐞, A17 ❓, A18 🐞, A19 🐞, A20 🐞, A21 ❓. The spec's Coverage
+ * section records everything else left out.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster are
  * read-only (A1, A7). Every test seeds its own monographs with unique tags
@@ -32,7 +32,9 @@
  * describes. S12 isolates on a scratch press with throwaway accounts (a
  * two-role account and a Production editor cannot be arranged on the
  * roster, A7); S14 too, so that the "Declined" count and the mailbox it
- * reads are the test's own, safe from the other suites' declined seeds; so
+ * reads are the test's own, safe from the other suites' declined seeds (its
+ * second Press Manager, also a Series editor and assigned to nothing, loses
+ * the manager role on screen: a member's last role cannot be removed); so
  * do S3's change to the Copyeditor's stages on the Roles screen (it reaches
  * every Copyeditor of the press at once), S11's Editorial Board Member (no
  * roster account holds the role on a press) and S16's metadata options,
@@ -57,6 +59,8 @@ const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/Ed
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {getEmail} = require('../../../../shared/playwright/data/users.js');
 const {unpublishFromWorkflow} = require('../pages/PublicationPages.js');
+const {UsersAccessPage, SendInvitationWizard} = require('../pages/UserInvitationPages.js');
+const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
 const {RolesTab} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
 
 const PRESS = 'publicknowledge';
@@ -1298,14 +1302,18 @@ test.describe('workflow screen & stage access', () => {
         // A scratch press the test alone feeds (the "Declined" count is the
         // side menu's): a throwaway Press Manager and Author, the Author's
         // declined monograph, their second, submitted one and an unfinished
-        // draft of theirs.
+        // draft of theirs; and a second Press Manager, also a Series editor,
+        // assigned to none of the three.
         const managerName = `${tag}mg`;
+        const endedName = `${tag}tw`;
+        const endedGivenName = `Tess${tag}`;
         const authorName = `${tag}au`;
         const mailTo = `${authorName}@mail.test`;
         await ompApi.createContext({
             tag,
             users: [
                 user(managerName, 'Mira', 'Manager', ['manager']),
+                user(endedName, endedGivenName, 'Tworoles', ['manager', 'sectionEditor']),
                 user(authorName, 'Ada', 'Author', ['author']),
             ],
         });
@@ -1362,10 +1370,34 @@ test.describe('workflow screen & stage access', () => {
         await expect(manager.workflow.actionButton('Delete')).toBeVisible();
         expect(manager.page.url()).toBe(staleAddress);
 
-        // "Delete", then "Confirm" (Rule 19; Side effects): the panel
-        // closes, the address loses the submission part, the list is back,
-        // the monograph is gone from "Declined" and the side menu's count
-        // is one lower within a few seconds.
+        // "Delete" after the manager role was ended (Rule 19): the second
+        // account's panel stands open with "Delete" offered, the positive
+        // control that it loaded while the account was still a manager; in a
+        // second tab the Press Manager ends that role on Users & Roles.
+        const ended = await workflowAs(asUser, appContext, endedName, tag);
+        await ended.workflow.gotoEditorial(declined.submissionId);
+        await expect(ended.workflow.actionButton('Delete')).toBeVisible({timeout: 30_000});
+        const secondTab = await manager.page.context().newPage();
+        const users = new UsersAccessPage(secondTab, tag);
+        await users.goto();
+        await users.openUserEdit(endedGivenName);
+        await new SendInvitationWizard(secondTab).removeHeldRole('Press manager');
+
+        // The panel, not reloaded: "Delete", "Confirm" gives "Error" with the
+        // role sentence; "OK" leaves no window, no panel, and the list.
+        await ended.workflow.deleteSubmissionRefused(ACCESS_DENIED.role);
+        await expect(ended.workflow.errorDialog()).toHaveCount(0);
+        await expect(new EditorialDashboardPage(ended.page, tag).heading()).toBeVisible({timeout: 30_000});
+
+        // The refused monograph (Rule 19): "Declined" still lists it.
+        await new EditorialDashboardPage(secondTab, tag).rowInView('declined', tag, declinedTitle);
+        await closeTab(secondTab);
+
+        // "Delete", then "Confirm" (Rule 19; Side effects), back in the
+        // first tab, its panel still open: the panel closes, the address
+        // loses the submission part, the list is back, the monograph is gone
+        // from "Declined" and the side menu's count is one lower within a few
+        // seconds.
         await manager.workflow.deleteSubmission();
         expect(manager.workflow.submissionIdFromUrl()).toBeNull();
         await expect(dash.heading()).toBeVisible({timeout: 30_000});

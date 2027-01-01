@@ -973,6 +973,22 @@ exports.WorkflowPage = class WorkflowPage extends BasePage {
             await this.expectClosed();
         }
     }
+
+    /**
+     * "Delete", then "Confirm", where the app refuses the delete (Rule 19):
+     * an "Error" dialog reads `message`; after "OK" the dialog and the
+     * panel are both gone.
+     */
+    async deleteSubmissionRefused(message) {
+        await this.actionButton('Delete').click();
+        const dialog = this.confirmDialog('delete');
+        await expect(dialog).toBeVisible({timeout: 30_000});
+        await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+        await expect(this.errorDialog()).toBeVisible({timeout: 30_000});
+        await expect(this.errorDialog().getByText(message, {exact: true})).toBeVisible();
+        await this.dismissErrorDialog();
+        await this.expectClosed();
+    }
 };
 
 exports.NO_ACCESS_TEXT = NO_ACCESS_TEXT;

@@ -24,8 +24,11 @@
  * journal at once), S11's Editorial Board Member (no roster account holds
  * it on OJS), S12's two-role account and Production editor (A7), S14's
  * journal-wide "Declined" count (its throwaway Author also submits the
- * second article and owns the draft), the settings S15 (`payments`) and S16
- * (`metadata`) seed through their passthrough keys (fn-s), and S17's
+ * second article and owns the draft) and its second Journal Manager, also
+ * Section Editor, whose manager role the first one ends on the screen (A7;
+ * two roles, since a member's last one cannot be removed), the settings S15
+ * (`payments`) and S16 (`metadata`) seed through their passthrough keys
+ * (fn-s), and S17's
  * submissions with no editor assigned (a scratch journal auto-assigns none)
  * and its Section Editor who also holds the Copyeditor role (A7).
  * Assignments (S3 Copyeditor, S4 Funding Coordinator, S8 Layout Editor and
@@ -44,6 +47,7 @@ const {WorkflowPage, ACCESS_DENIED} = require('../../../../shared/playwright/pag
 const {EditorialDashboardPage} = require('../../../../shared/playwright/pages/EditorialDashboardPage.js');
 const {MySubmissionsPage} = require('../../../../shared/playwright/pages/MySubmissionsPage.js');
 const {PublicationScreen} = require('../pages/PublicationMetadataPages.js');
+const {UsersRolesPage, SendInvitationWizard} = require('../pages/UserInvitationPages.js');
 const {RolesTab} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
 const {getEmail} = require('../../../../shared/playwright/data/users.js');
 
@@ -1116,10 +1120,12 @@ test.describe('workflow screen & stage access', () => {
         // submissions of their own meanwhile (ci-triage, 2026-09-15).
         const manager = `${tag}mg`;
         const author = `${tag}au`;
+        const second = `${tag}mse`;
         await ojsApi.createContext({
             tag,
             users: [
                 {username: manager, roles: ['manager']},
+                {username: second, roles: ['manager', 'sectionEditor']},
                 {username: author, roles: ['author']},
             ],
         });
@@ -1167,7 +1173,31 @@ test.describe('workflow screen & stage access', () => {
         await expect(workflow.actionButton('Delete')).toBeVisible();
         expect(page.url()).toBe(staleAddress);
 
-        // "Delete", then "Confirm": the panel closes, the address loses the
+        // "Delete" after the manager role was ended (Rule 19): the second
+        // account's panel is open, its "Delete" offered, when the Manager
+        // ends its Journal Manager role in a second tab; the press is then
+        // refused in an "Error" window, and after "OK" the window and the
+        // panel are gone and the list is on screen.
+        const refused = await workflowAs(asUser, appContext, second, tag);
+        await refused.workflow.gotoEditorial(submissionId);
+        await expect(refused.workflow.actionButton('Delete')).toBeVisible({timeout: 30_000});
+        const secondTab = await page.context().newPage();
+        const usersRoles = new UsersRolesPage(secondTab, tag);
+        await usersRoles.goto();
+        await usersRoles.editUser(`${second}@mail.test`);
+        const wizard = new SendInvitationWizard(secondTab);
+        await wizard.removeRole(wizard.currentRoleRow('Journal manager'));
+        await refused.workflow.deleteSubmissionRefused(ACCESS_DENIED.role);
+        await expect(new EditorialDashboardPage(refused.page, tag).heading()).toBeVisible({timeout: 30_000});
+
+        // The refused submission: still listed in the Manager's "Declined"
+        // view, read in the second tab (Rule 19).
+        const secondDash = new EditorialDashboardPage(secondTab, tag);
+        await secondDash.rowInView('declined', tag);
+        await secondDash.expectViewHeading('Declined', 1);
+
+        // "Delete", then "Confirm", back in the first tab, where the panel
+        // is still open: the panel closes, the address loses the
         // submission part, the list is back refreshed, the submission gone
         // from "Declined", and the side menu's "Declined" count one lower
         // (Rule 19; Side effects).

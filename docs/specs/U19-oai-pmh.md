@@ -69,7 +69,9 @@ address first sends the request on to the address with a language in
 it, such as `{journal address}/en/oai` (Rule 19a), and "Base URL" and
 "Request URL" read that address; `{journal address}/fr_CA/oai` answers
 where it was sent. A journal with one language answers at
-`{journal address}/oai`. <sup>c</sup> <sup>u</sup>
+`{journal address}/oai`, and an address with a language in it is sent on
+there. A request sent by a form does not survive being sent on (Rule
+2a). <sup>c</sup> <sup>u</sup> <sup>q23</sup>
 
 **The six requests.** The request names and argument names are written
 exactly as below, capitals included. <sup>c</sup>
@@ -124,7 +126,7 @@ The answer's parts, as the page shows them: <sup>a</sup>
 | Base URL | the OAI address that answered, with its language on a journal with more than one (Rule 19a) <sup>d</sup> |
 | Protocol Version | "2.0" <sup>d</sup> |
 | Earliest Datestamp | the datestamp of the oldest record the address lists, deleted records included (Rule 5); with none listed, the moment of the request <sup>d</sup> |
-| Deleted Record Policy | "persistent" <sup>d</sup> |
+| Deleted Record Policy | "persistent"; a press does not keep every one (Rule 4d) <sup>d</sup> |
 | Granularity | "YYYY-MM-DDThh:mm:ssZ" <sup>d</sup> |
 | Admin Email | the email address of the journal's "Principal Contact" (Settings › Journal › "Contact") <sup>d</sup> |
 | OAI-Identifier › Scheme · Repository Identifier · Delimiter | "oai" · the install's repository identifier (Settings bullet 14), written `{repository identifier}` below · ":" <sup>d</sup> |
@@ -170,12 +172,12 @@ language, each marked with its language. <sup>f</sup>
 | Date | the version's publication date, "YYYY-MM-DD" | the same | the same <sup>f</sup> <sup>q13</sup> |
 | Resource Type | "info:eu-repo/semantics/article"; the section's "Identify items published in this section as a(n)", or "Peer-reviewed Article" for a section never saved in its window ⚠ [A7](#a7); the version's "Type" when set; "info:eu-repo/semantics/publishedVersion" | "Book", in the language of the request (Rule 19), and the version's "Type" when set | "info:eu-repo/semantics/preprint" and "info:eu-repo/semantics/draft" ⚠ [OPS3](#ops3) <sup>f</sup> <sup>q13</sup> |
 | Format | each galley's file type, such as "application/pdf" | the format's "Publication Format" entry with its code, such as "Digital (on physical carrier) (DA)" | each galley's file type <sup>f</sup> <sup>q13</sup> |
-| Resource Identifier | the article page's address (not on a journal that does not publish online, Rule 11a); the version's DOI when it has one; a "Publisher ID" is not written | the book page's address; the format's identifiers and DOI | the preprint page's address; the version's DOI <sup>f</sup> <sup>q13</sup> |
+| Resource Identifier | the article page's address (not on a journal that does not publish online, Rule 11a); the version's DOI and URN (the two kinds of permanent identifier, [Identifiers](U44-identifiers.md)) when it has them; a "Publisher ID" is not written | the book page's address; the format's identifiers and DOI | the preprint page's address; the version's DOI <sup>f</sup> <sup>q13</sup> <sup>q23</sup> |
 | Source | per language, "{journal name}; {issue}; {pages}", the issue as "Vol. 1 No. 2 (2026)" and, when the version has no "Pages", its "Article Number" ⚠ [A8](#a8); then the online and print ISSN, and the issue's DOI | "{press name}; " per language [A8](#a8) | none <sup>f</sup> <sup>q13</sup> |
 | Language | the submission's language code, such as "en", and each galley's, as its locale code, such as "fr_CA" ⚠ [A14](#a14) | the submission's language as three letters, such as "eng" | as on a journal <sup>f</sup> <sup>q13</sup> |
-| Relation | each galley's address (not on a journal that does not publish online), each galley's DOI, and the previous version (Rule 20b) | each format file's download address, the book's DOI, the previous version | as on a journal <sup>f</sup> <sup>q13</sup> |
+| Relation | each galley's address (not on a journal that does not publish online), each galley's DOI and URN, and the previous version (Rule 20b) | each format file's download address, the book's DOI and URN, the previous version | as on a journal, without a URN <sup>f</sup> <sup>q13</sup> <sup>q23</sup> |
 | Coverage | the version's "Coverage", per language | the same | the same <sup>f</sup> <sup>q13</sup> |
-| Rights Management | "Copyright (c) {year} {copyright holder}", then the license's address | the format's sales rights | as on a journal <sup>f</sup> <sup>q13</sup> |
+| Rights Management | "Copyright (c) {year} {copyright holder}", then the license's address | the format's sales rights alone; no row when it has none ⚠ [OMP13](#omp13) | as on a journal <sup>f</sup> <sup>q13</sup> |
 
 <a id="marc"></a>
 **The MARC records** {OJS} (`oai_marc` and `marcxml`) carry the same
@@ -184,7 +186,7 @@ By MARC field number: <sup>g</sup>
 
 | Field | Content |
 |-------|---------|
-| 008 | the publication date, meant as "260926 2026", written "%26%09%26 %2026" ⚠ [A15](#a15) <sup>g</sup> <sup>q14</sup> |
+| 008 | the publication date, meant as "260926 2026", written "%26%09%26 %2026" ⚠ [A15](#a15); then "eng", whatever the article's language <sup>g</sup> <sup>q14</sup> |
 | 022 | the online ISSN and the print ISSN, one field each <sup>g</sup> <sup>q14</sup> |
 | 024 | the version's DOI (`marcxml` only) <sup>g</sup> <sup>q14</sup> |
 | 042 | "dc" <sup>g</sup> <sup>q14</sup> |
@@ -208,7 +210,7 @@ in every field, and the `oai_marc` record spells its subfields two ways
 **The JATS record** {OJS} (`jats`): the article as a JATS document, the
 one the "JATS Template Plugin" generates for the version ([JATS & Body
 Text](U48-jats-and-body-text.md#generated)), with the body and back
-matter of the article's XML galley when it has one (Rule 22), the
+matter of the article's own JATS file when it has one (Rule 22), the
 collection year (the issue's year, else the publication year), the
 submission's language, and, for a harvester, no contributor's email
 address (Actors). <sup>h</sup> <sup>q5</sup>
@@ -249,7 +251,7 @@ message. <sup>m</sup>
 
 | Error Code | Message | When |
 |------------|---------|------|
-| badVerb | "Illegal OAI verb" | no request name, one that is not among the six (as written: "identify" is refused), or the name given twice <sup>m</sup> |
+| badVerb | "Illegal OAI verb" | no request name, one that is not among the six (as written: "identify" is refused), or the name given twice; also any request sent by a form to an address that is sent on (Rule 2a) <sup>m</sup> |
 | badArgument | "Missing {argument} parameter" | a required argument is missing <sup>m</sup> |
 | badArgument | "Multiple values are not allowed for the {argument} parameter" | an argument the request takes, given twice <sup>m</sup> |
 | badArgument | "{argument} is an illegal parameter" | an argument the request does not take, or any argument beside `resumptionToken` (Rule 13) <sup>m</sup> |
@@ -278,6 +280,12 @@ message. <sup>m</sup>
    the answer to a refused name or a wrong argument does not repeat the
    request's arguments. A name or argument given twice is refused too,
    the argument by name. <sup>c</sup> <sup>m</sup>
+   - 2a. A form is answered as the address is, but only at the address
+     that answers. Sent to one that is sent on (Rule 19a), it gets
+     "Illegal OAI verb" ⚠ [A34](#a34), because what the form held is
+     lost on the way. That is the plain address of a journal with more
+     than one language, or of such a site, and `{journal address}/en/oai`
+     of a journal with one language. <sup>q23</sup>
 3. **What a journal lists.** A journal's address lists one record per
    article of that journal whose current version is published. An
    article still in the workflow, one scheduled in an issue that is not
@@ -296,11 +304,14 @@ message. <sup>m</sup>
    only published version is unpublished with "Unpublish", and {OJS}
    when its issue is unpublished or deleted. Published again, the record
    is back with the same identifier. <sup>n</sup> <sup>q8</sup>
-   - 4a. {OMP} On a press, a format taken out of availability becomes a
-     deleted record; unpublishing a book turns each of its formats into
-     one. Once a new version of a book is published, the press lists that
-     version's formats under new identifiers, and the earlier version's
-     formats become deleted records. <sup>n</sup>
+   - 4a. {OMP} On a press, a format set "Not Available" becomes a deleted
+     record. So does one in a book or a new version that was never
+     published, until that book or version is published ⚠
+     [OMP11](#omp11). Unpublishing a book turns each of its available
+     formats into a deleted record. Once a new version of a book is
+     published, the press lists that version's formats under new
+     identifiers, and the earlier version's formats become deleted
+     records. <sup>n</sup> <sup>q23</sup>
    - 4b. A journal's own address lists its own deleted records and no
      other journal's, and answers them by GetRecord; the site-wide
      address lists every journal's, and with a journal's `set`, that
@@ -315,19 +326,35 @@ message. <sup>m</sup>
      deleted record at that moment ⚠ [OPS5](#ops5). A press drops the
      records of the book's formats, with no deleted record in their
      place ⚠ [OMP8](#omp8). <sup>n</sup>
+   - 4d. {OMP} Four steps on a press leave a format with no record of any
+     kind, so that GetRecord answers "No matching identifier in this
+     repository" ⚠ [OMP10](#omp10): <sup>n</sup>
+     - a format already "Not Available" loses its deleted record when its
+       book is unpublished, or when the press is taken off the public
+       site (Rule 16b);
+     - the formats of an unpublished book lose theirs when the book is
+       published again with a "Date Published" in the future, while it
+       reads "Scheduled";
+     - the formats of a book's earlier versions lose theirs when the
+       press is taken off the public site and put back;
+     - a format removed with "Delete" on its row, while the book is
+       published, leaves none.
 5. **Datestamps.** On a journal a record's datestamp is its last change:
-   the latest change to the article, its current version or its issue.
-   While "DOI Versioning" is at its default, "No, all versions of an
-   article should have the same DOI.", a DOI changed or removed on the
-   DOIs page (side menu "DOIs") does not move it ⚠ [A29](#a29).
-   On a press and a preprint server no change to a
-   published item moves it ⚠ [A18](#a18): a saved edit of the published
-   version leaves it as it was, {OMP} the formats of a book's new
-   version are listed with a datestamp from before that version was
-   published, and an item published again after "Unpublish" ("Unpost")
-   comes back with its earlier datestamp, older than its deleted
-   record's. A deleted record's datestamp is the moment it was deleted.
+   the latest change to the article, its current version or its issue. A
+   deleted record's datestamp is the moment it was deleted.
    <sup>e</sup> <sup>q9</sup>
+   - 5a. {OJS} Some changes to a published article change its record and
+     not its datestamp: a contributor added, edited or deleted, or a
+     galley deleted ⚠ [A35](#a35); and, while "DOI Versioning" is at its
+     default, "No, all versions of an article should have the same
+     DOI.", a DOI changed or removed on the DOIs page (side menu "DOIs")
+     ⚠ [A29](#a29). <sup>q9</sup>
+   - 5b. {OMP OPS} On a press and a preprint server the datestamp is the
+     submission's last change before it was published, usually the moment
+     it was submitted ⚠ [A18](#a18). Neither publishing, nor a saved edit
+     of the published version, nor a new version, nor publishing again
+     after "Unpublish" ("Unpost") moves it, so it can be older than the
+     item's own deleted record. <sup>q9</sup>
 6. **Order.** A list gives a journal's records in the order of their
    submission ID, lowest first (on a press, of the format number).
    The site-wide address lists the records journal by
@@ -344,15 +371,17 @@ message. <sup>m</sup>
      "Title" joined by a space, so a series with no prefix reads
      " Series One" ⚠ [OMP6](#omp6). A book in no series belongs to the
      press's set only.
-   - 7c. A section that no longer exists stays listed, under its old
-     name, while deleted records remain in it; asking for that set
-     answers "No matching records in this repository", at the journal's
-     address and the site-wide one ⚠ [A19](#a19). {OJS OMP} When
-     a journal is removed under Administration › Hosted Journals, the
-     site-wide ListSets stops naming its sets at once. The site-wide
-     ListIdentifiers still lists its deleted records, whose headers name
-     those sets, but asking for the journal's set answers "No matching
-     records in this repository" ⚠ [A30](#a30).
+   - 7c. The set of a deleted section stays listed while deleted records
+     remain in it, and so does the old set of a section whose
+     "Abbreviation" was changed (on a press, of a series deleted or given
+     another "Path"). Asking for such a set answers "No matching records
+     in this repository", at the journal's address and the site-wide one
+     ⚠ [A19](#a19). {OJS OMP} When a journal is removed under
+     Administration › Hosted Journals, the site-wide ListSets stops
+     naming its sets at once. The site-wide ListIdentifiers still lists
+     its deleted records, whose headers name those sets, but asking for
+     the journal's set answers "No matching records in this repository"
+     ⚠ [A30](#a30).
    - 7d. Each record's header names one set, its section's (on a press,
      its series', or the press's for a book in no series).
    - 7e. {OJS OPS} A section whose "Abbreviation" 7a leaves with no
@@ -371,18 +400,23 @@ message. <sup>m</sup>
      name the set "{journal path}:ZF" at `…/en/oai` and `…/fr_CA/oai`
      alike. "+" in English and "PF" in French give
      "{journal path}:section-{section ID}" at `…/en/oai` and
-     "{journal path}:PF" at `…/fr_CA/oai` ([A21](#a21)). <sup>j</sup>
-     <sup>q10</sup>
+     "{journal path}:PF" at `…/fr_CA/oai` ([A21](#a21)). When a section's
+     set differs between the languages, an article's deleted record is in
+     the set of one language only, the one the screens were in when it
+     was unpublished ⚠ [A36](#a36). <sup>j</sup> <sup>q10</sup>
+   - 7g. {OMP} While a book in no series has a deleted record, ListSets
+     names the press after its series instead of first, and by the name
+     it had when a book was unpublished ⚠ [OMP12](#omp12). <sup>j</sup>
 8. **Asking for a set.** `set` with the journal's path lists all its
-   records; with a section's set (Rule 7) the records of that section.
-   When two sections' sets have the same name, asking for it lists only
-   the records of the section ListSets names first ⚠ [A28](#a28). A set
-   of another journal, or one the journal does not have (on a press, a
-   series it does not have after the press's path, too), answers "No
-   matching records in this repository". {OMP} `set` with the press's
-   path lists the deleted records of its books in a series as well as
-   those of its books in no series. <sup>j</sup> <sup>l</sup>
-   <sup>q10</sup> <sup>q8a</sup>
+   records; with a section's set (Rule 7) the records of that section,
+   though not every deleted one (Rules 7c, 7f). When two sections' sets
+   have the same name, asking for it lists only the records of the
+   section ListSets names first ⚠ [A28](#a28). A set of another journal,
+   or one the journal does not have (on a press, a series it does not
+   have after the press's path, too), answers "No matching records in
+   this repository". {OMP} `set` with the press's path lists the deleted
+   records of its books in a series as well as those of its books in no
+   series. <sup>j</sup> <sup>l</sup> <sup>q10</sup> <sup>q8a</sup>
 9. **Dates.** `from` and `until` limit a list to the records whose
    datestamp falls between them, both days included; each is written
    "YYYY-MM-DD" or "YYYY-MM-DDThh:mm:ssZ", both the same way, and `until`
@@ -392,11 +426,19 @@ message. <sup>m</sup>
      records changed from that second on, and `until` with a time the
      records changed up to that second, the second itself included; a
      date alone takes in the whole of its day.
-   - 9b. A date that is not in the calendar is not refused ⚠ [A3](#a3):
-     "2026-02-30" reads as 2 March; "2026-13-01" lists as if no date had
-     been given when it is `from`, and lists nothing when it is `until`;
-     a time not on the clock, such as `from=2026-09-26T25:00:00Z`, is
-     accepted as if no date had been given.
+   - 9b. A date that is not in the calendar is not refused ⚠ [A3](#a3).
+     <sup>q11</sup>
+     - A day the month does not have is read as one after its end:
+       "2026-02-30" as 2 March.
+     - A month or day no calendar has (month 13 or 00, day 32 or 00), or
+       a time not on the clock (hour 25, minute 60), is as if not given
+       when it is `from`.
+     - As `until` with no `from` beside it, such a date lists nothing when
+       written without a time ("2026-13-01"), and is as if not given when
+       written with one ("2026-13-01T00:00:00Z").
+     - As `until` beside a real `from` it is refused, written either way,
+       with "until parameter must be greater than or equal to from
+       parameter".
    - 9c. {OPS} A preprint server answers `until` as a journal does, at
      its own address and the site-wide one.
    - 9d. Deleted records keep to the dates by the moment each was
@@ -492,7 +534,8 @@ message. <sup>m</sup>
     - 19a. On a journal with more than one interface language, the
       plain address is first sent on to the one with a language in it:
       the language the same browser last asked for (the app remembers
-      it), else `…/en/oai`. <sup>u</sup> <sup>q19</sup>
+      it), else `…/en/oai`. A request sent by a form is lost on the way
+      (Rule 2a). <sup>u</sup> <sup>q19</sup>
 20. **Versions** {OJS}. A journal
     with DOIs enabled and "DOI Versioning" set to "Yes, assign a unique
     DOI to every version of an article." lists, beside the article's record, one record for each
@@ -538,12 +581,16 @@ message. <sup>m</sup>
       while ListMetadataFormats still offers `jats`.
 22. **"Ignore uploaded JATS XML documents"** {OJS}. Unticked, a `jats`
     record takes the body and back matter from the article's XML galley
-    when it has one. Ticked, the record is the generated document: no
-    back matter, and a body that is the XML galley's whole text, journal
+    or, when it has none, from a JATS file in the "Production Ready
+    Files" of the workflow's Production stage. Ticked, neither file is
+    used that way and the record is the generated document, with no back
+    matter. Its body is then the XML galley's whole text, journal
     title, authors and references included, run together in one
     paragraph, as [JATS & Body Text](U48-jats-and-body-text.md#generated)
     builds a body from a galley's text (its entry
-    [A7](U48-jats-and-body-text.md#a7)). <sup>h</sup> <sup>q5</sup>
+    [A7](U48-jats-and-body-text.md#a7)); an article whose JATS file is
+    only in "Production Ready Files" has no body. <sup>h</sup>
+    <sup>q5</sup> <sup>q23</sup>
 23. **"DRIVER"** {OJS}. With the plugin enabled, ListSets adds the set
     `driver`, named "Open Access DRIVERset". A record belongs to it, its
     header naming "driver" too, when anyone may read the article: the
@@ -555,14 +602,20 @@ message. <sup>m</sup>
     [A23](#a23). <sup>i</sup> <sup>q21</sup>
     - 23a. `set=driver` lists those records only. Once the journal has a
       record outside the set, the list says "There are more results."
-      even when it is complete ⚠ [A24](#a24). A member unpublished from
-      its issue stays in the set as a deleted record, its header naming
-      "driver". <sup>q22</sup> Another journal's set does not list it
-      (until pkp/pkp-lib#13566 it listed those of the installation's
-      first journal, [A25](#a25), retired). <sup>q8a</sup> The site-wide
-      address has no `driver` set. An article in no issue unpublished
-      with "DRIVER" enabled leaves a deleted record not naming "driver",
-      so the set never lists it ⚠ [A11](#a11). <sup>i</sup> <sup>q21</sup>
+      even when it is complete. When a hundred records in a row are all
+      outside the set, ListRecords answers "No matching records in this
+      repository" on reaching them, and the members after them are never
+      listed ⚠ [A24](#a24). The site-wide address has no `driver` set.
+      <sup>i</sup> <sup>q21</sup>
+    - 23b. A member unpublished from its issue, or whose issue is
+      unpublished, stays in the set as a deleted record, its header
+      naming "driver". <sup>q22</sup> Another journal's set does not list
+      it (until pkp/pkp-lib#13566 it listed those of the installation's
+      first journal, [A25](#a25), retired). <sup>q8a</sup> Two others
+      leave a deleted record that does not name "driver", so the set
+      drops them without notice: an article whose published issue is
+      deleted ⚠ [A37](#a37), and one in no issue that is unpublished ⚠
+      [A11](#a11). <sup>i</sup> <sup>q21</sup>
 24. **The install's own switch.** With the install's OAI interface
     switched off in its configuration file, a journal's and the site's
     address lead to the journal's (site's) home page {OJS OPS}; on a
@@ -600,8 +653,10 @@ message. <sup>m</sup>
    (Rules 10, 21). Disabled: `jats` is not offered. *Plugins management*
    owns enabling and disabling. <sup>p</sup>
 3. **"Ignore uploaded JATS XML documents"** {OJS} (the plugin's
-   "Settings" window; default unticked). Ticked: the XML galley's
-   structure is not used (Rule 22). <sup>h</sup>
+   "Settings" window; default unticked). Unticked: the article's own JATS
+   file, a galley or else one in "Production Ready Files", gives the
+   record its body and back matter. Ticked: it does not (Rule 22).
+   <sup>h</sup>
 4. **"JATS Template Plugin"** {OJS} (Settings › Website › "Plugins",
    "Generic Plugins"; default enabled). Disabled: every `jats` request is
    refused (Rule 21b). [JATS & Body Text](U48-jats-and-body-text.md)
@@ -650,8 +705,9 @@ message. <sup>m</sup>
     items posted in this section as a(n)"). The abbreviation names the
     section's set (Rule 7), in each language its own [A21](#a21); an
     abbreviation with no character 7a keeps, or "0", gives the set the
-    section's number {OJS OPS} (Rules 7e, 7f), and changing it leaves the earlier
-    deleted records under the old name [A19](#a19). The words, when
+    section's number {OJS OPS} (Rules 7e, 7f), and changing it (on a
+    press, a series' "Path") leaves the earlier deleted records under the
+    old name [A19](#a19). The words, when
     filled, are the records' type {OJS} (the Dublin Core and MARC
     tables).
     [Sections](U17-sections.md) owns the fields. <sup>j</sup>
@@ -737,9 +793,9 @@ footnote. <sup>s</sup>
    press with one available format, "PDF"), her "Draft Study" is
    submitted and still in the workflow and, on a
    journal, her "Future Tides" is scheduled in the unpublished issue Vol.
-   1 No. 2 (2026); and a second scratch journal where the article
-   "Elsewhere" is published (on a press with one available format,
-   "PDF").
+   1 No. 2 (2026); and a second scratch journal, "Far Notes", with two
+   languages, English and French, where the article "Elsewhere" is
+   published (on a press with one available format, "PDF").
 
    - **Identify**: open {journal address}/oai?verb=Identify,
      {journal address} being the address of the journal's home page: a
@@ -804,8 +860,18 @@ footnote. <sup>s</sup>
      "{journal address}/oai". Back on the ListSets page, press "Records"
      in the block of "Articles" ("Preprints"; on a press, of the press):
      the page lists "Tidal Patterns" (Fields, "The browser view").
+   - **Sent as a form**: send a request to {journal address}/oai with a
+     form instead of in the address (a page that holds such a form is in
+     the footnote). With "Identify" in "verb", the answer's "Repository
+     Name" reads "Sea Letters"; with "ListRecords" in "verb" and "oai_dc"
+     in "metadataPrefix", it lists "Tidal Patterns". Send the same two to
+     {address of Far Notes}/en/oai ({address of Far Notes} being the
+     address of its home page without the "/en" at its end): "Repository
+     Name" reads "Far Notes", and the list holds "Elsewhere". Each answer is the one the same request
+     gets in the address (Rule 2a). No form is sent to
+     {address of Far Notes}/oai, which sends it on [A34](#a34).
    - **Control**: the second journal's ListRecords,
-     {its journal address}/oai?verb=ListRecords&metadataPrefix=oai_dc,
+     {address of Far Notes}/oai?verb=ListRecords&metadataPrefix=oai_dc,
      lists "Elsewhere" (Rule 3). <sup>s</sup>
 
 2. **The site-wide address answers for every journal** {OJS OMP OPS}
@@ -847,7 +913,9 @@ footnote. <sup>s</sup>
    Given: Journal Manager, and a visitor, signed out, in a second
    browser, on a scratch journal where the articles "Tidal Patterns" and
    then "Coral Reefs" were published (on a press each with
-   one available format, "PDF"); and {OJS OMP} a second scratch
+   one available format, "PDF") and, {OJS} the journal having no issues,
+   a third article, "Late Tides", was submitted after them and stands in
+   Production, not published; and {OJS OMP} a second scratch
    journal, "Empty Shelf", with nothing published.
 
    - **Before**: the visitor opens
@@ -893,6 +961,24 @@ footnote. <sup>s</sup>
      again under the same "OAI Identifier", without "This record has been
      deleted."; the journal's ListRecords lists "Tidal Patterns" and
      "Coral Reefs" (Rule 4).
+   - **Published after a harvester's visit** {OJS}: on that ListRecords
+     page, which does not list "Late Tides", note the "Datestamp of
+     response": the harvester's first visit. Journal Manager: open "Late
+     Tides" in its workflow and publish it, as [Publish, schedule &
+     versions](U49-publish-schedule-and-versions.md) scenario 13 does.
+     The visitor opens
+     {journal address}/oai?verb=ListRecords&metadataPrefix=oai_dc&from=
+     followed by the "Datestamp of response" noted: it lists "Late Tides"
+     alone (Rules 3, 5, 9a).
+   - **Edited after a harvester's visit** {OJS}: note the "Datestamp of
+     response" of that page: the second visit. Journal Manager: on "Title
+     & Abstract" of "Late Tides", replace the Title with "Late Tides
+     Revised" and press "Save": "Saved" shows, as [Publication
+     metadata](U40-publication-metadata.md) scenario 4 does with the
+     abstract. The visitor opens the same address with the second
+     "Datestamp of response" after `from=`: it lists that article alone,
+     under the same "OAI Identifier", with "Title" "Late Tides Revised"
+     (Rules 3, 5, 9a).
    - **A new version of the book** {OMP}: Press Manager: on "Tidal
      Patterns" in its workflow, choose side menu › "Create New Version",
      keep "Version of Record", choose "Major Revision" and Confirm: the
@@ -1195,8 +1281,11 @@ footnote. <sup>s</sup>
    Given: Journal Manager, and a visitor, signed out, in a second
    browser, on a scratch journal "Sea Letters" whose "JATS Metadata
    Format" nobody has touched, where the Author Ada Author's article
-   "Tidal Patterns" is published in no issue with a PDF galley, and her
-   article "Marked Tides" is published in no issue with an XML galley.
+   "Tidal Patterns" is published in no issue with a PDF galley, her
+   article "Marked Tides" is published in no issue with an XML galley,
+   and her article "Filed Tides" is published in no issue with a PDF
+   galley and a JATS file, "article.xml", in the "Production Ready Files"
+   of its workflow's Production stage.
 
    - **The plugin rows**: Journal Manager: open Settings › Website ›
      "Plugins" › "Installed Plugins": under "OAI Metadata Format
@@ -1216,6 +1305,9 @@ footnote. <sup>s</sup>
    - **An XML galley**: the same request for "Marked Tides": the
      document's body and back matter are those of its XML galley (Rule
      22).
+   - **A JATS file in "Production Ready Files"**: the same request for
+     "Filed Tides": the document's body and back matter are those of
+     "article.xml" (Rule 22).
    - **The window**: Journal Manager: press the arrow beside "JATS
      Metadata Format", then "Settings": a window titled "JATS Metadata
      Format" opens with "This plugin provides metadata to external
@@ -1227,7 +1319,8 @@ footnote. <sup>s</sup>
      and "Your changes have been saved." shows (Fields; Side effects).
    - **Uploaded XML ignored**: the visitor reloads the `jats` record of
      "Marked Tides": its body is the XML galley's whole text run together
-     in one paragraph, and it has no back matter (Rule 22; Settings
+     in one paragraph, and it has no back matter; the `jats` record of
+     "Filed Tides" has no body and no back matter (Rule 22; Settings
      bullet 3).
    - **The template switched off**: Journal Manager: on "Installed
      Plugins", untick "JATS Template Plugin" under "Generic Plugins" and
@@ -1352,9 +1445,10 @@ Left out of the scenarios above, by reason:
     field 251, no "##…##" key {OJS} (Rule 19; once fixed) [report 2026-10-01]
   - the guard for A18 (issue report
     `docs/issues/U19-A18-oai-datestamp-stays-after-edit-republish.md`): a
-    published book (preprint) edited, then unpublished and published again:
-    the record's datestamp moves each time and `from` today lists it {OMP
-    OPS} (once fixed) [report 2026-10-01]
+    book (preprint) submitted before a harvester's visit and published
+    after it, then edited, given a new version, and unpublished and
+    published again: the record's datestamp moves each time and `from`
+    that visit lists it {OMP OPS} (Rule 5b; once fixed) [report 2026-10-01]
   - the guard for A17 (issue report
     `docs/issues/U19-A17-oai-malformed-identifier-answers-record.md`):
     GetRecord of an identifier with letters after the number, or with the
@@ -1364,8 +1458,9 @@ Left out of the scenarios above, by reason:
   - the guard for A3 (issue report
     `docs/issues/U19-A3-oai-impossible-date-accepted.md`): ListRecords and
     ListIdentifiers given a `from` or `until` that is not in the calendar
-    (month 13, 30 February, hour 25) answering "Illegal from parameter" or
-    "Illegal until parameter" (Rule 9b; once fixed) [report 2026-10-01]
+    (month 13 or 00, 30 February, hour 25), alone or beside a real date,
+    answering "Illegal from parameter" or "Illegal until parameter" (Rule
+    9b; once fixed) [report 2026-10-01]
   - the guard for OPS4 (issue report
     `docs/issues/U19-OPS4-removed-preprint-server-no-deleted-records.md`): a
     second preprint server with a posted preprint removed under
@@ -1386,13 +1481,15 @@ Left out of the scenarios above, by reason:
     a reader looks for them {OJS} (once fixed) [report 2026-10-01]
   - the guard for A15 (issue report
     `docs/issues/U19-A15-oai-marc-008-date-percent-signs.md`): a journal's
-    MARC field 008 carrying the publication date as six digits and the year
-    in both MARC formats {OJS} (once fixed) [report 2026-10-01]
+    MARC field 008 carrying the publication date as six digits, the year
+    and the article's own language in both MARC formats, with no
+    quotation marks {OJS} (once fixed) [report 2026-10-01]
   - the guard for A19 (issue report
     `docs/issues/U19-A19-oai-deleted-section-set-lists-nothing.md`): the set
     of a section whose "Abbreviation" was changed, or that was deleted,
-    after an article in it was unpublished: asked for, it lists its deleted
-    records {OJS OPS} (once fixed) [report 2026-10-01]
+    after an article in it was unpublished (on a press, of a series given
+    another "Path" or deleted): asked for, it lists its deleted records
+    (Rule 7c; once fixed) [report 2026-10-01]
   - the guard for A7 (issue report
     `docs/issues/U19-A7-oai-dc-peer-reviewed-type-gone-after-section-save.md`):
     a section with an empty "Identify items published in this section as
@@ -1419,13 +1516,14 @@ Left out of the scenarios above, by reason:
   - the guard for A24 (issue report
     `docs/issues/U19-A24-oai-driver-list-says-more-results.md`): a journal's
     `driver` list ending without "Resume" when it holds every member, its
-    "completeListSize" counting the members, and a set of more than a
-    hundred members listed in parts to its end {OJS} (Rule 23; once fixed) [report 2026-10-01]
+    "completeListSize" counting the members, and members listed to the
+    last when a hundred records outside the set come before them {OJS}
+    (Rule 23a; once fixed) [report 2026-10-01]
   - the guard for A11 (issue report
     `docs/issues/U19-A11-oai-driver-set-misses-deleted-record-of-article-in-no-issue.md`):
     with "DRIVER" enabled, an article published in no issue and then
     unpublished leaving a deleted record in the `driver` set {OJS} (Rule
-    23a; once fixed) [report 2026-10-01]
+    23b; once fixed) [report 2026-10-01]
   - the guard for OMP8 and OPS5 (issue report
     `docs/issues/U15-OMP3-OPS4-returned-item-gone-search-still-lists.md`):
     a published book and a posted preprint returned with "Return to
@@ -1439,7 +1537,7 @@ Left out of the scenarios above, by reason:
   - {OJS} with "DRIVER" enabled, an article unpublished from its issue
     staying in the `driver` set as a deleted record, its header naming
     "driver", and another journal's `driver` set not listing it (Rule
-    23a): the plugin is off by default
+    23b): the plugin is off by default
   - {OJS} with "DOI Versioning" at "Yes, …", a minor version of an
     earlier major version unpublished, the record showing the one before
     it (Rule 20a)
@@ -1454,6 +1552,8 @@ Left out of the scenarios above, by reason:
 - **Nothing new to test**:
   - {OJS} DOIs with a "DOI Prefix": the article's DOI in `marcxml`
     field 024 (Settings bullet 6)
+  - {OJS OMP} with the "URN" plugin on, an item's URN in the Dublin Core
+    record beside its DOI (the table "The Dublin Core record")
   - the journal's texts typed on Settings › Journal: "Publisher" and the
     ISSNs in Identify and the records (Settings bullet 12)
   - {OJS} an issue unpublished or deleted, and a journal removed under
@@ -1495,7 +1595,8 @@ Left out of the scenarios above, by reason:
     `{journal address}/en/oai` (Rule 19a): the same forwarding as
     scenario 2's site-wide address
 - **Register carries it**:
-  - A3 (an impossible date or time accepted; Rule 9b)
+  - A3 (an impossible date or time accepted, or refused for the wrong
+    reason; Rule 9b)
   - A4 (the last part's "There are more results." and its failing
     "Resume"; Rule 13)
   - A5 (the browser view of one record's formats; the table of the
@@ -1509,21 +1610,21 @@ Left out of the scenarios above, by reason:
   - A10 {OJS} (one refused article emptying a whole `jats` list; Rule
     21a)
   - A11 {OJS} (an article in no issue unpublished with "DRIVER" enabled;
-    Rule 23a)
+    Rule 23b)
   - A13, A21 (a journal's MARC records read in French with an
     untranslated key; a section's French set identifier; Rule 19)
   - A17 (a malformed identifier on a press and a preprint server; the
     table "Errors")
-  - A18 {OMP OPS} (a datestamp that stays put after an edit, a book's new
-    version or a second publish; Rule 5)
-  - A19 (the set of a section that no longer exists, or left behind by
-    a changed abbreviation; Rule 7c)
+  - A18 {OMP OPS} (a datestamp from before the item was published, which
+    no publishing, edit or new version moves; Rule 5b)
+  - A19 (the set of a section or series that no longer exists, or left
+    behind by a changed abbreviation or path; Rule 7c)
   - A27 {OJS} (an earlier version's record giving the article's address;
     Rule 20)
   - A28 {OJS OPS} (two sections with one set name, the set listing only
     the first's records; Rule 8)
   - A29 {OJS} (a DOI changed or removed on the DOIs page leaving the
-    datestamp; Rule 5)
+    datestamp; Rule 5a)
   - A30 {OJS OMP} (a removed journal's deleted records naming a set that
     is gone; Rule 7c)
   - A31 (a control character in a title making the list unreadable; Rule
@@ -1532,13 +1633,27 @@ Left out of the scenarios above, by reason:
     earlier datestamps; Rule 16b)
   - A33 {OJS} (GetRecord not finding an earlier version's deleted record;
     Rule 20a)
+  - A34 (a form sent to an address that is sent on, refused as "Illegal
+    OAI verb"; Rule 2a)
+  - A35 {OJS} (a contributor changed or a galley deleted leaving the
+    datestamp; Rule 5a)
+  - A36 {OJS OPS} (a deleted record missing from its section's set in the
+    other language; Rule 7f)
+  - A37 {OJS} (a deleted issue's articles leaving the `driver` set
+    without notice; Rule 23b)
   - A23, A24 {OJS} (a `driver` member with no galley; the set's "Resume"
-    repeating records; Rules 23, 23a; scenario 10 passes A24)
+    repeating records, and members never listed; Rules 23, 23a; scenario
+    10 passes A24)
   - OMP2 (a press with no "Enable OAI"; Rule 17)
   - OMP6 (a series with no prefix; Rule 7b)
   - OMP8, OPS5 (a book returned to the workflow leaving the lists with no
     deleted record; a preprint returned to the workflow turned into a
     deleted record; Rule 4c)
+  - OMP10, OMP11 (a format gone with no deleted record; a deleted record
+    for a format never published; Rules 4a, 4d)
+  - OMP12 (the press named last and by an old name in ListSets; Rule 7g)
+  - OMP13 (a book's copyright line and license in no record; the Dublin
+    Core table)
   - OPS3 (a preprint server's "Identify items posted in this section as
     a(n)"; Settings bullet 11)
   - OPS4 (a removed preprint server leaving no deleted record; Side
@@ -1555,8 +1670,9 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-26), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-26; A34 to A37 and
+OMP10 to OMP13 2027-01-01), unreviewed unless an entry notes otherwise;
+the team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
@@ -1571,17 +1687,24 @@ an entry notes otherwise; the team settles them on spec review.
 | [A13](#a13) | A journal's MARC records read in French carry an untranslated key in place of the version's name {OJS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A15](#a15) | A journal's MARC records in OAI-PMH write the publication date in field 008 with "%" signs ("%26%09%30 %2026") {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A17](#a17) | OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format" {OMP OPS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A18](#a18) | A press's or preprint server's OAI record keeps its earlier datestamp after an edit or a second publish {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
-| [A19](#a19) | An OAI set left behind by a changed section abbreviation or a deleted section is listed but lists nothing {OJS OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A18](#a18) | A press's or preprint server's OAI record carries a datestamp from before it was published, and no edit, new version or second publish moves it {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A19](#a19) | An OAI set left behind by a changed section abbreviation or series path, or by a deleted section or series, is listed but lists nothing | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A23](#a23) | A journal's `driver` OAI set lists articles that have no galley {OJS} | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
-| [A24](#a24) | On 3.5 a journal's `driver` OAI list stops after a hundred records; on every version it offers "Resume" when complete {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
+| [A24](#a24) | A journal's `driver` OAI list can leave out records, and offers "Resume" when it is complete {OJS} | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A28](#a28) | Two sections with the same OAI set name: asking for the set lists only the first section's records {OJS OPS} | 🐞 | minor | — |
 | [A29](#a29) | Changing or removing an article's DOI on the DOIs page leaves its OAI-PMH datestamp unchanged {OJS} | 🐞 | medium | — |
 | [A31](#a31) | A control character pasted into a published title makes the OAI-PMH list unreadable | 🐞 | medium | — |
 | [A32](#a32) | The records of a journal put back on the public site return with a datestamp older than their deleted records' | 🐞 | minor | — |
 | [A33](#a33) | GetRecord does not find the deleted record of an article's earlier version {OJS} | 🐞 | minor | — |
+| [A34](#a34) | A harvesting request sent by a form to an OAI address that is sent on to another one is answered "Illegal OAI verb" | 🐞 | minor | — |
+| [A35](#a35) | A journal article's OAI datestamp stays when a contributor is added, edited or deleted, or a galley is deleted {OJS} | 🐞 | user-visible | — |
+| [A36](#a36) | On a journal with two languages, an unpublished article's deleted record is missing from its section's OAI set in the other language {OJS OPS} | 🐞 | user-visible | — |
+| [A37](#a37) | Deleting an issue takes its articles out of the `driver` OAI set with no deleted record {OJS} | 🐞 | user-visible | — |
 | [OMP6](#omp6) | A press's OAI-PMH set list names every series that has no prefix with a leading space | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [OMP8](#omp8) | A published book returned to the workflow leaves the press's OAI records with no deleted record | 🐞 | minor | — |
+| [OMP10](#omp10) | A press's format can leave the OAI records with no deleted record, or lose the one it had | 🐞 | user-visible | — |
+| [OMP11](#omp11) | A press lists a deleted record for a format that was never published | 🐞 | minor | — |
+| [OMP12](#omp12) | While a book in no series has a deleted record, a press's ListSets gives the press last and under an old name | 🐞 | minor | — |
 | [OPS4](#ops4) | Removing a preprint server leaves no deleted records for its posted preprints at the site-wide OAI address | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [OPS5](#ops5) | A posted preprint returned to the workflow is reported to harvesters as deleted | 🐞 | user-visible | — |
 | [A6](#a6) | "Supporting Agencies", "Rights" and "Source" reach no record | ❓ | minor | — |
@@ -1591,6 +1714,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A27](#a27) | An earlier version's OAI record gives the article's address, which shows the current version {OJS} | ❓ | minor | — |
 | [A30](#a30) | A removed journal's or press's deleted records name a set that is gone {OJS OMP} | ❓ | minor | — |
 | [OMP2](#omp2) | A press cannot withhold its records: it has no "Enable OAI" | ❓ | minor | — |
+| [OMP13](#omp13) | A book's copyright line and license address are in no record | ❓ | minor | — |
 | [OPS3](#ops3) | "Identify items posted in this section as a(n)" reaches no record | ❓ | minor | — |
 | [OMP1](#omp1) | A press's record is a publication format, not a book | ✅ | invisible | — |
 
@@ -1603,13 +1727,15 @@ A harvester whose ListRecords or ListIdentifiers request carries a
 instead of the refusal "Illegal from parameter" or "Illegal until
 parameter". With month 13 or hour 25 in `from`, the date is dropped and
 every record is listed, as if no date had been given. With month 13 in
-`until`, the answer is "No matching records in this repository",
-whatever the records' dates. A day the month does not have is accepted
-too: `from=2030-02-30` is answered like a real date in 2030. A date
-written in the wrong shape, such as "30-02-2030", is refused as it
-should be. Both requests do this on every install, with no setup.
-Basis: probe, 2026-10-01. <sup>f-a3</sup>
-Report: refresh owed — the report's link to U19-A2 is dead: that report was deleted when pkp/ojs#6266, pkp/omp#2667 and pkp/ops#1594 merged (2026-12-21, pkp/pkp-lib#13903); pkp-e2e#300 is its issue. The classes the report rests on (lib/pkp `classes/oai/OAI.php`) did not move (2026-12-21)
+`until` alone, the answer is "No matching records in this repository",
+whatever the records' dates; beside a real `from`, it is "until
+parameter must be greater than or equal to from parameter". A day the
+month does not have is accepted too: `from=2030-02-30` is answered like
+a real date in 2030. A date written in the wrong shape, such as
+"30-02-2030", is refused as it should be. Both requests do this on every
+install, with no setup.
+Basis: probe, 2027-01-01. <sup>f-a3</sup>
+Report: refresh owed — the report's link to U19-A2 is dead: that report was deleted when pkp/ojs#6266, pkp/omp#2667 and pkp/ops#1594 merged (2026-12-21, pkp/pkp-lib#13903); pkp-e2e#300 is its issue. The classes the report rests on (lib/pkp `classes/oai/OAI.php`) did not move (2026-12-21). Driven 2027-01-01 (OJS, OMP, OPS): the Summary's "With month 13 in `until`, the answer is "No matching records in this repository", whatever the records' dates" holds only for `until` alone and written without a time; written with one it is as if not given, and beside a real `from` both forms answer "until parameter must be greater than or equal to from parameter"; day 32, day 00 and month 00 do as month 13, and minute 60 as hour 25. The Steps' "On OPS leave steps 5 and 6 out" and the pkp-e2e#252 remark no longer hold: a preprint server answers `until` as the others do. Under Reach and Cause, "Neither was driven" (hour 25 as `until`, `from` beside an impossible `until`) and the roll-over of 30 February "from the code" are now driven, as the code reading said (`OAIUtils::UTCtoTimestamp()`, `OAI::extractDateParams()`; neither changed) (2027-01-01)
 
 <a id="a4"></a>
 **A4 — The browser view of the last part of a long OAI-PMH list says "There are more results." and offers a "Resume" that is refused** · 🐞 · low.
@@ -1722,7 +1848,7 @@ article that was published without an issue ("Don't Assign To An
 Issue"). The deleted record this leaves is stored without its place in
 the `driver` set, so a harvest of that set shows neither the article nor
 a notice that it was deleted. An article unpublished from an issue
-leaves one (Rule 23a). A harvester of the set
+leaves one (Rule 23b). A harvester of the set
 keeps the withdrawn article, and nothing on screen says so. It happens
 on every journal with the plugin enabled, each time such an article is
 unpublished.
@@ -1778,9 +1904,13 @@ whose time zone is east of UTC the day is also the one before:
 "%26%09%29 %2026". Field 008 is read by position, and the four "%" signs
 move everything after them. Software that takes the field by position
 gets, without any error, "%26%09" as the date, "30 %" as the year and
-blanks as the language code. The same record in Dublin Core carries the
-date correctly.
-Basis: probe, 2026-10-01. <sup>f-a15</sup>
+blanks as the language code. In `marcxml` the quotation marks around the
+value are characters of the field too, so everything stands one place
+further on. The field also says "eng" whatever the article's language,
+where field 546 of the same record has the right one. The same record in
+Dublin Core carries the date correctly.
+Basis: probe, 2027-01-01. <sup>f-a15</sup>
+Report: refresh owed — driven 2027-01-01 (OJS): the Summary and the Cause give the positions without saying that in `marcxml` they are counted after a quotation mark that belongs to the field, so each is one further on there (only "Not covered here" names the marks); and nothing says that "eng" is typed in both templates (`plugins/oaiMetadataFormats/marc/templates/record.tpl`, `plugins/oaiMetadataFormats/marcxml/templates/record.tpl`), so an article in French reads "eng" in 008 and "fre" in 546, and both the Expected ("then the language code") and the proposed fix leave it so (2027-01-01)
 
 <a id="a17"></a>
 **A17 — OAI-PMH GetRecord answers a malformed identifier with a record, not "Identifier is not in a valid format"** {OMP OPS} · 🐞 · low.
@@ -1804,28 +1934,35 @@ is only not told that its identifier was malformed.
 Basis: probe, 2026-10-01. <sup>f-a17</sup>
 
 <a id="a18"></a>
-**A18 — A press's or preprint server's OAI record keeps its earlier datestamp after an edit or a second publish** {OMP OPS} · 🐞 · medium.
+**A18 — A press's or preprint server's OAI record carries a datestamp from before it was published, and no edit, new version or second publish moves it** {OMP OPS} · 🐞 · medium.
 A harvester that asks for the records changed since its last visit
-expects an edited item, or one published again, to come back. On a press
-and a preprint server the datestamp stays where it was before the
-change: a saved edit of the published version does not move it, and an
-item published again after "Unpublish" ("Unpost") comes back with its
-earlier datestamp, older than its deleted record's. A harvester that
-harvested the deleted record never sees the item come back, and one that
-holds the item never learns it was edited. When a new version of a book
-is published, the harvester is told that the earlier version's formats
-are deleted and is not given the new version's, which are listed with a
-datestamp from before that publishing. Nothing tells the press, and
-no screen moves the datestamp. Publishing an item again after
-"Unpublish" moved the datestamp until 3.3; editing a published version
-is new with 3.5 and has never moved it. A journal's datestamp moves
-after an edit and after a second publish, because a journal's records
-also take the date of the published version.
-Basis: probe, 2026-12-29. <sup>f-a18</sup>
-Report: refresh owed — pkp/omp#2667 (`23029face0`) and pkp/ops#1594 (`17927c3c95`), merged 2026-12-21 for pkp/pkp-lib#13903, rewrite the `from` and `until` filters of `OAIDAO::_getRecordsRecordSetQuery()` in `classes/oai/omp/OAIDAO.php` and `classes/oai/ops/OAIDAO.php` (`where` to the second, `until` below the next second; OPS's `a.last-modified` gone): the report's two diff excerpts quote the old `whereDate` lines, and its OPS remarks (the `until` list a server error, report U19-OPS1, the diff carrying that fix) no longer hold. `fix-omp.diff` and `fix-ops.diff` are rebased onto the merge (the same `GREATEST`/`COALESCE`, the merged comparisons kept) and walked 2026-12-21 on omp `23029face`, ops `17927c3c95` (dataset 1, PostgreSQL: each step moved the datestamp, `from` today listed the record, `until` yesterday left it out, on both); the U19-OPS1 link is dead; and the report leaves out a book's new version, whose formats enter the list with the old datestamp (2026-12-29)
+expects every item published, edited or published again since then. On a
+press and a preprint server the datestamp is the submission's last change
+before it was published, usually the moment it was submitted, and nothing
+done afterwards moves it:
+
+- Publishing: the harvester misses every book and preprint submitted
+  before its last visit and published after it.
+- A saved edit of the published version: one that holds the item never
+  learns it was edited.
+- A new version: a preprint server's list of changes stays empty, and a
+  press's holds only the earlier version's formats, deleted, not the new
+  ones, which carry the old datestamp.
+- A second publishing after "Unpublish" ("Unpost"): the item comes back
+  with a datestamp older than its deleted record's, so one that took the
+  deleted record never sees it come back.
+
+Nothing tells the press, and no screen moves the datestamp. Publishing
+again after "Unpublish" moved it until 3.3; editing a published version
+is new with 3.5 and has never moved it. A journal's datestamp moves when
+an article is published, edited, published again or given a new version,
+because a journal's records also take the date of the published version
+(what does not move it: [A35](#a35), [A29](#a29)).
+Basis: probe, 2027-01-01. <sup>f-a18</sup>
+Report: refresh owed — pkp/omp#2667 (`23029face0`) and pkp/ops#1594 (`17927c3c95`), merged 2026-12-21 for pkp/pkp-lib#13903, rewrite the `from` and `until` filters of `OAIDAO::_getRecordsRecordSetQuery()` in `classes/oai/omp/OAIDAO.php` and `classes/oai/ops/OAIDAO.php` (`where` to the second, `until` below the next second; OPS's `a.last-modified` gone): the report's two diff excerpts quote the old `whereDate` lines, and its OPS remarks (the `until` list a server error, report U19-OPS1, the diff carrying that fix) no longer hold. `fix-omp.diff` and `fix-ops.diff` are rebased onto the merge (the same `GREATEST`/`COALESCE`, the merged comparisons kept) and walked 2026-12-21 on omp `23029face`, ops `17927c3c95` (dataset 1, PostgreSQL: each step moved the datestamp, `from` today listed the record, `until` yesterday left it out, on both); the U19-OPS1 link is dead; and the report leaves out a book's new version, whose formats enter the list with the old datestamp (2026-12-29). Driven 2027-01-01 (OMP, OPS; OJS the control): a first publishing does not move the datestamp either, so an item submitted before a harvester's visit and published after it is missed; the title, the Summary, "Who" and "Lost" count only edited and republished items, and so does the severity's "only for the items changed after publication", which is to be weighed again; a preprint's new version is missed too. "Not driven" leaves out a new version, a first publishing and the press's return to the public site (A32). The control sentence ("A journal's datestamp moves in both cases") holds. Of the methods the report names, `PKP\submission\Repository::updateStatus()` and `PKP\publication\Repository::publish()` carry it; neither changed (2027-01-01)
 
 <a id="a19"></a>
-**A19 — An OAI set left behind by a changed section abbreviation or a deleted section is listed but lists nothing** {OJS OPS} · 🐞 · medium.
+**A19 — An OAI set left behind by a changed section abbreviation or series path, or by a deleted section or series, is listed but lists nothing** · 🐞 · medium.
 When a section's "Abbreviation" is changed, the deleted records of
 articles unpublished in it before the change can no longer be harvested
 by section. ListSets names two sets for the section, the old identifier
@@ -1841,9 +1978,10 @@ section's title beside the new set and which lists nothing. All of
 these show for ListRecords and ListIdentifiers, at the journal's address
 and the site-wide one. A service that harvests by section keeps the
 withdrawn article and is not told. The journal's own set and a list
-without a set do carry the deleted records. A press's series were not
-checked on screen.
-Basis: probe, 2026-10-01. <sup>f-a19</sup>
+without a set do carry the deleted records. On a press the same happens
+when a series' "Path" is changed or the series is deleted.
+Basis: probe, 2027-01-01. <sup>f-a19</sup>
+Report: refresh owed — driven 2027-01-01 (OMP): a series whose "Path" was changed, or that was deleted, stays in ListSets and its set lists nothing, at both addresses, so the title and the "(code)" of OMP on `main` change. The Summary's "behind another fault that makes them list the press's other books", the OMP bullet under "Reach" and "OMP's line is not tried: until pkp-e2e#299's fix is in …" no longer hold: pkp/omp#2667 is merged (`getSetPressSeriesId()` and `getRecordsRecordSetQuery()` in `classes/oai/omp/OAIDAO.php`), so the OMP line can be tried. Under "Reach", "A section whose abbreviation differs by language (code, not driven)" is now driven on OJS and OPS (A36) (2027-01-01)
 
 <a id="a21"></a>
 **A21 — A section has one set identifier per language** {OJS OPS} · ❓ · minor.
@@ -1853,7 +1991,8 @@ A harvester reading `…/fr_CA/oai` gets a section's set as
 each record's header follows the language of the request.
 Question: should a set identifier follow the request's language? Lean:
 🐞; a harvester that stored "…:ART" finds nothing under "…:ARTF", and
-the plain address can send the same harvester to either (Rule 19a).
+the plain address can send the same harvester to either (Rule 19a), and
+deleted records reach one of the two only ([A36](#a36)).
 Basis: probe, 2026-09-26. <sup>f-a21</sup>
 
 <a id="a23"></a>
@@ -1871,25 +2010,31 @@ galley.
 Basis: probe, 2026-10-01. <sup>f-a23</sup>
 
 <a id="a24"></a>
-**A24 — On 3.5 a journal's `driver` OAI list stops after a hundred records; on every version it offers "Resume" when complete** {OJS} · 🐞 · medium.
-The "DRIVER" plugin adds the set `driver` to a journal's OAI address. On
-3.5, a harvester that lists the records of that set on a journal with
-more than a hundred of them gets the first hundred and no "Resume": the
-other records are never listed. On every version, the set's list also
-goes wrong as soon as the journal has a record outside the set (an
-article that is not open access, or a deleted record made while the
-plugin was off). The answer then says "There are more results." when it
-holds every member, with a "completeListSize" that counts the journal's
-whole list. "Resume" returns records the harvester already has when a
-member follows in the journal's list, and the error "No matching records
-in this repository" when none does. Both come from one cause: the plugin
-takes one part of the journal's whole list and only then drops the
-records outside the set, so its count of what remains is wrong. On
-`main` the count is too high, which gives the false "Resume" and loses
-nothing in the lists walked. From 3.3 to 3.5 a 2020 change made the
-count too low, which ends the list early; a 2026 rewrite on `main` undid
-that.
-Basis: probe, 2026-10-01. <sup>f-a24</sup>
+**A24 — A journal's `driver` OAI list can leave out records, and offers "Resume" when it is complete** {OJS} · 🐞 · medium.
+The "DRIVER" plugin adds the set `driver` to a journal's OAI address. A
+harvester that lists the set expects every member once and then an end.
+On `main` the list goes wrong as soon as the journal has a record outside
+the set (an article that is not open access, or a deleted record made
+while the plugin was off):
+
+- It says "There are more results." when it holds every member, with a
+  "completeListSize" that counts the journal's whole list. "Resume"
+  returns records the harvester already has when a member follows in the
+  journal's list, and the error "No matching records in this repository"
+  when none does.
+- When a hundred records in a row, at the place the list has reached, are
+  all outside the set (a subscription journal's closed articles),
+  ListRecords answers that same error, and the members after them are
+  never listed.
+
+On 3.5 the list ends after the journal's first hundred records, unless
+two or more of that hundred are outside the set, and the false "Resume"
+comes once two or more of the journal's records are outside it. All of it
+has one cause: the plugin takes one part of the journal's whole list and
+only then drops the records outside the set, so its count of what remains
+is wrong, too high on `main` and too low from 3.3 to 3.5.
+Basis: probe, 2027-01-01; 3.5: probe, 2026-12-28. <sup>f-a24</sup>
+Report: refresh owed — driven 2027-01-01 (OJS, an install answering five records at a time): with five records outside the set first and two members after them, ListRecords with `set=driver` answers "No matching records in this repository" at once and the members are never listed, so the Summary's "loses nothing in the lists walked", the Impact's "On `main`, nothing in the lists walked", "The false "Resume" alone, which is all `main` shows, would be low" and the `main` line under "Affects" are wrong, and the Reach bullet on a hundred rows with no member, "(code; not walked)", is walked. The Summary's "On every version … as soon as the journal has a record outside the set" holds on `main` only: 3.5 needs two, as the report's own step 9 shows; and "gets the first hundred and no "Resume"" holds on 3.5 only while fewer than two of that hundred are outside the set (drive of 2026-12-28). The cause stands, `DRIVERDAO::getDRIVERRecordsOrIdentifiers()`, not changed (2027-01-01)
 
 <a id="a27"></a>
 **A27 — An earlier version's OAI record gives the article's address, which shows the current version** {OJS} · ❓ · minor.
@@ -1982,6 +2127,51 @@ with the plain identifier answers the deleted record of the earlier
 version, not the article's own.
 Basis: probe, 2026-12-29. <sup>f-a33</sup>
 
+<a id="a34"></a>
+**A34 — A harvesting request sent by a form to an OAI address that is sent on to another one is answered "Illegal OAI verb"** · 🐞 · minor.
+A harvester may send its request as a form (Rule 2), and expects the
+answer the same request gets in the address. At the plain address of a
+journal with more than one language, or of such a site, it gets "Illegal
+OAI verb": the request is sent on to the address with a language in it,
+and what the form held is lost. So does a form sent to
+`{journal address}/en/oai` of a journal with one language, which is sent
+on to the plain address. Sent to the address that answers, the form is
+answered.
+Basis: probe, 2027-01-01. <sup>f-a34</sup>
+
+<a id="a35"></a>
+**A35 — A journal article's OAI datestamp stays when a contributor is added, edited or deleted, or a galley is deleted** {OJS} · 🐞 · user-visible.
+A harvester that asks for what changed since its last visit expects
+every record that reads differently. A contributor added to, changed on
+or deleted from the published version, or a galley deleted from it,
+changes the record and not its datestamp, so the harvester keeps the old
+one. A save on the version's "Title & Abstract" page moves it.
+Basis: probe, 2027-01-01. <sup>f-a35</sup>
+
+<a id="a36"></a>
+**A36 — On a journal with two languages, an unpublished article's deleted record is missing from its section's OAI set in the other language** {OJS OPS} · 🐞 · user-visible.
+A section whose set differs between English and French (Rule 7f) is
+expected to list its deleted records in both. An article unpublished on
+English screens stays in the section's English set for good. ListSets at
+`…/fr_CA/oai` then names the section twice: the English set answers "No
+matching records in this repository", and the French one leaves the
+deleted record out, although nobody changed or deleted the section. An
+article unpublished on French screens is missing from the section's set
+at `…/en/oai` in the same way. A harvester of the section's set keeps the
+withdrawn article. The journal's own set lists the deleted record at
+both addresses.
+Basis: probe, 2027-01-01. <sup>f-a36</sup>
+
+<a id="a37"></a>
+**A37 — Deleting an issue takes its articles out of the `driver` OAI set with no deleted record** {OJS} · 🐞 · user-visible.
+With the "DRIVER" plugin enabled, a Journal Manager deletes a published
+issue. The screen reports it as deleted, but the deleted records its
+articles leave do not name "driver", so a harvester of the set is never
+told and keeps the articles. An unpublished article, or one whose issue
+is unpublished, stays in the set as deleted. The journal's own list
+carries the deleted records.
+Basis: probe, 2027-01-01. <sup>f-a37</sup>
+
 ### OMP
 
 <a id="omp1"></a>
@@ -2023,6 +2213,59 @@ starts afresh never gets it. No release has "Return to Workflow" yet.
 The readers' side, the book's page answering "404 Not Found", is
 [Search](U15-search.md#omp3)'s entry (its OMP3).
 Since: 2026-06-09 · Basis: probe, 2026-10-03. <sup>f-omp8</sup>
+
+<a id="omp10"></a>
+**OMP10 — A press's format can leave the OAI records with no deleted record, or lose the one it had** · 🐞 · user-visible.
+A press declares its "Deleted Record Policy" as "persistent", so a
+harvester expects a deleted record for every format that is gone, and
+expects it to stay. In four cases GetRecord answers "No matching
+identifier in this repository" instead:
+
+- A format made "Not Available" leaves a deleted record. When its book is
+  then unpublished, or the press is no longer enabled publicly, that
+  record is gone, also once the book or the press is back.
+- An unpublished book published again with a "Date Published" in the
+  future reads "Scheduled", is still not public, and its formats have
+  lost their deleted records.
+- Once a press is unticked and ticked again under "Enable this press to
+  appear publicly on the site", the formats of its books' earlier
+  versions have lost theirs, although newer ones still replace them.
+- "Delete" on a format's row, offered while the book is published, takes
+  the record away and leaves no deleted record.
+
+A harvester that had not yet read the deletion never does, and keeps the
+record of a format that no longer exists.
+Basis: probe, 2027-01-01. <sup>f-omp10</sup>
+
+<a id="omp11"></a>
+**OMP11 — A press lists a deleted record for a format that was never published** · 🐞 · minor.
+A press that sets a format "Not Available" in a book never published, or
+in a new version not yet published, should hand out nothing about it.
+Harvesters get a deleted record for an identifier they were never given,
+at the press's address and the site-wide one. It goes once that book or
+version is published.
+Basis: probe, 2027-01-01. <sup>f-omp11</sup>
+
+<a id="omp12"></a>
+**OMP12 — While a book in no series has a deleted record, a press's ListSets gives the press last and under an old name** · 🐞 · minor.
+ListSets should name the press first, by its present name. While a book in
+no series has a deleted record, the press comes after its series, under
+the name it had when a book was unpublished: a press renamed on
+"Masthead" keeps its old name there while Identify gives the new one, and
+on a press in English and French the name stays in the language of the
+screens the book was unpublished on. Once the last such book is published
+again the press is first again, under its present name. Asking for the
+press's set is not affected.
+Basis: probe, 2027-01-01. <sup>f-omp12</sup>
+
+<a id="omp13"></a>
+**OMP13 — A book's copyright line and license address are in no record** · ❓ · minor.
+A press saves a book's copyright holder, year and license on the
+version's "License" page, and the book's page shows them, yet no record
+carries them: "Rights Management" holds the format's sales rights alone.
+Question: should a press's records carry them? Lean: yes, as a journal's
+and a preprint server's do.
+Basis: probe, 2027-01-01. <sup>f-omp13</sup>
 
 ### OPS
 
@@ -2122,7 +2365,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **b** — Access. OJS and OPS `OAIHandler.php` call `PKPSessionGuard::disableSession()` at file load and override `validate()` (not calling the parent) and `requireSSL()` (false); they do not override `authorize()`, so `PKPHandler::authorize()` adds `RestrictedSiteAccessPolicy` (applies when the context's `restrictSiteAccess` is set; permits when `Validation::isLoggedIn()` or the page is a login exemption: `user`, `login`, `help`, `header`, `sidebar`, `payment`, `invitation`, not `oai`) and, only when the session is enabled, `UserRolesRequiredPolicy`. On denial `PKPPageRouter::handleAuthorizationFailure()` redirects to Login when `$request->getUser()` is empty. `PKPPageRouter::route()` sends a signed-out request for a context that is not enabled to `login` (checked only while the session is enabled, which is before the OAI handler's file is loaded). OJS and OPS `validate()` also decode an `Authorization: Bearer` API key into `setApiToken()`, after the access decision; nothing the OAI interface serves depends on it (UNASSIGNED item 36). OMP `OAIHandler` also calls `PKPSessionGuard::disableSession()` at file load, overrides `authorize()` to call the parent and then return false when `[oai] oai` is off, and has no `validate()` override. On all three apps the session is still read on this page, so a signed-in browser is answered as signed in (Rule 18), and `jats` sees its user (note h). Settings access: `CanAccessSettingsPolicy` ([→ settings access](U07-journal-identity-and-about-pages.md#settings-access)). "Enable this journal to appear publicly on the site": `ContextService::edit()` (OJS, OMP, OPS) inserts tombstones for every published submission when `enabled` goes off and deletes them when it comes back (note n). Live-probed 2026-09-26 (Actors preamble, rows 1–3; Rule 18): note q1.
 
 <a id="fn-c"></a>
-**c** — `OAI::__construct()` reads the parameters from `HTTP_RAW_POST_DATA`, else the raw `QUERY_STRING` through `OAIUtils::parseStr()` (a repeated key becomes an array), else `$_GET`/`$_POST`, then `OAIUtils::prepInput()` (`urldecode`). `OAI::execute()` switches on `verb` exactly (`GetRecord`, `Identify`, `ListIdentifiers`, `ListMetadataFormats`, `ListRecords`, `ListSets`), else `error('badVerb', 'Illegal OAI verb')`. `checkParams($required, $optional)`: `verb` plus the required ones must exist and be single; optional ones single; any other key is `"{k} is an illegal parameter"`. With `resumptionToken`, `checkParams(['resumptionToken'])` runs first, so any other argument is illegal. `OAIConfig`: `granularity` 'YYYY-MM-DDThh:mm:ssZ', `tokenLifetime` 86400, `maxIdentifiers` 500, `maxRecords` from `[oai] oai_max_records` (100 when unset), `maxSets` 50 (only its non-zero value is used; `listSets()` pages by `maxRecords`). Live-probed 2026-09-26 (the two addresses, the six requests; Rule 2), all three apps: every request and argument answered as the tables give them; a form sent by POST answered as the address does; `verb=identify` answered "Illegal OAI verb" and `metadataprefix=oai_dc` "Missing metadataPrefix parameter"; ListRecords held 100 records per answer at the site-wide address, ListIdentifiers 500 on OJS (OMP and OPS held fewer than 500 records in all); a context with more than one language, and the site, answered the plain address with a 302 to `…/en/oai`, a one-language scratch context at `…/oai` (note u). A repeated argument: `verb` given twice is an array, which `execute()` refuses as `badVerb`; any other argument given twice, `checkParams()` refuses by name (pkp/pkp-lib#14093, driven at its head `5b605986df` before its merge, all three apps, on PKP's default test dataset: `metadataPrefix`, `set`, `from`, `identifier`, `resumptionToken` twice, at a context's and the site-wide address).
+**c** — `OAI::__construct()` reads the parameters from `HTTP_RAW_POST_DATA`, else the raw `QUERY_STRING` through `OAIUtils::parseStr()` (a repeated key becomes an array), else `$_GET`/`$_POST`, then `OAIUtils::prepInput()` (`urldecode`). `OAI::execute()` switches on `verb` exactly (`GetRecord`, `Identify`, `ListIdentifiers`, `ListMetadataFormats`, `ListRecords`, `ListSets`), else `error('badVerb', 'Illegal OAI verb')`. `checkParams($required, $optional)`: `verb` plus the required ones must exist and be single; optional ones single; any other key is `"{k} is an illegal parameter"`. With `resumptionToken`, `checkParams(['resumptionToken'])` runs first, so any other argument is illegal. `OAIConfig`: `granularity` 'YYYY-MM-DDThh:mm:ssZ', `tokenLifetime` 86400, `maxIdentifiers` 500, `maxRecords` from `[oai] oai_max_records` (100 when unset), `maxSets` 50 (only its non-zero value is used; `listSets()` pages by `maxRecords`). Live-probed 2026-09-26 (the two addresses, the six requests; Rule 2), all three apps: every request and argument answered as the tables give them; a form sent by POST answered as the address does; `verb=identify` answered "Illegal OAI verb" and `metadataprefix=oai_dc` "Missing metadataPrefix parameter"; ListRecords held 100 records per answer at the site-wide address, ListIdentifiers 500 on OJS (OMP and OPS held fewer than 500 records in all); a context with more than one language, and the site, answered the plain address with a 302 to `…/en/oai`, a one-language scratch context at `…/oai` (note u). A repeated argument: `verb` given twice is an array, which `execute()` refuses as `badVerb`; any other argument given twice, `checkParams()` refuses by name (pkp/pkp-lib#14093, driven at its head `5b605986df` before its merge, all three apps, on PKP's default test dataset: `metadataPrefix`, `set`, `from`, `identifier`, `resumptionToken` twice, at a context's and the site-wide address). A form sent to an address that is sent on (note u) gets that redirect as its answer, and a client following it asks for the new address with no form and no `verb` (A34).
 
 <a id="fn-d"></a>
 **d** — `OAI::identify()` writes `repositoryName` (through `prepOutput`), `baseURL` (the config's `baseUrl`, `$request->url(null, 'oai')`), `protocolVersion` "2.0", `adminEmail`, `earliestDatestamp` (`OAIUtils::UTCDate()`, which prints the current time for 0), `deletedRecord` "persistent", `granularity`, `compression` gzip and deflate when zlib is loaded, an `oai-identifier` description (scheme "oai", `repositoryIdentifier`, delimiter ":", `sampleIdentifier`) and a `toolkit` description (title, author "Public Knowledge Project", version, URL). `JournalOAI::repositoryInfo()`: with a journal, `getLocalizedName()` and `getData('contactEmail')`; without, the site's `getLocalizedTitle()` and `getLocalizedContactEmail()`; sample `articleIdToIdentifier(1)`; toolkit "Open Journal Systems", `VersionDAO::getCurrentVersion()->getVersionString()`, "https://pkp.sfu.ca/ojs/". OMP `PressOAI::repositoryInfo()`: `publicationFormatIdToIdentifier(1)`, "Open Monograph Press", `getVersionString(false)`, "https://pkp.sfu.ca/omp/". OPS `ServerOAI::repositoryInfo()`: `preprintIdToIdentifier(1)`, "Open Preprint Systems", "https://pkp.sfu.ca/ops/". `PKPOAIDAO::getEarliestDatestamp()` orders the record query by `last_modified` and takes the first row's datestamp, or 0. Journal texts: `publisherInstitution` (OJS "Publisher"), `publisher` (OMP "Press Publisher Name"), `onlineIssn`, `printIssn`, `contactEmail` (U07 Fields). Live-probed 2026-09-26 (the Identify table; Settings bullet 12), all three apps: "2.0", "persistent", "YYYY-MM-DDThh:mm:ssZ", "Admin Email" the scratch context's principal contact email, the repository identifiers `ojs-test.localhost`, `omp-test.localhost` and `ops-test.localhost`, the three sample identifiers, "3.6.0.0" and the three product addresses; `<compression>` gzip and deflate in the XML, neither word on the page; "Repository Name" in French at `…/fr_CA/oai`. "Earliest Datestamp": note f-a1.
@@ -2137,13 +2380,13 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **g** — MARC: `OAIMetadataFormat_MARC::toXml()` / `OAIMetadataFormat_MARC21::toXml()` assign the journal, article, current publication, issue, section, `versionString` (`Repo::publication()->getVersionString()`), `versionRelation` (780, indicator 2, `$i` the previous version's string, `$o` its DOI or `article/view/{id}/version/{publicationId}`), `versionSummaryOfChanges`, `subject` (disciplines then subjects in the publication's locale, else the journal's primary locale, `pluck('name')`: pkp/ojs#5799, `3650bd2127` and `8835b97a5e`, issue pkp/pkp-lib#13280; before, each printed "Array"), `abstract` (`PKPString::html2text`), `language` (`get3LetterIsoFromLocale`), and, at `d9b567efec` (ojs `7c3d13bdb6`, pkp/ojs#5825, issue pkp/pkp-lib#12609, 2026-09-15; not in the working tree `71bb244152`), `relatedParts` = `implode(', ', array_filter([issue identification, pages ?: articleNumber]))`. Templates `marc/templates/record.tpl` (`oai_marc`, `varfield`/`subfield label`) and `marcxml/templates/record.tpl` (MARC21 slim `datafield tag`/`subfield code`): 008 `datePublished|date_format:"%y%m%d %Y"` inside literal quotes; 022 `ind1="#"`; 024 DOI (`marcxml` only); 251, 500, 780; 042 "dc"; 245 `getLocalizedTitle($journal->getPrimaryLocale())`; 100 when one author else 720, `getFullName(false, true, $publicationLocale)`, affiliations `<subfield code="u">` (ROR else name), URL and verified ORCID as `0`; 653; 520; 260 `$b` publisher, 260 `$c` issue `getDatePublished()` written `<dataField …>` in `marcxml`; 655 `identifyType`; 856 `q` file types and `u` the article URL; 773 written `<datafield id="773" i1="0" i2=" ">` with `<subfield label="t">`/`label="g"` in `marcxml` too; 546; 500 coverage; 540 copyright. A12's departures are the 773 `id`/`i1`/`label` attributes, the `dataField` element name and the `#` indicator of 022 and 024 (MARC21slim's indicator pattern is `[\da-z ]{1}`), and in `oai_marc` the affiliations' `code="u"` and 022's `label="$a"`. 008's `date_format:"%y%m%d %Y"` keeps its `%` signs (A15); 251 and 780 `$i` print `publication.versionStage.display`, which has no French text (A13). Live-probed 2026-09-26 (the MARC table; Rule 12): notes q4, q14.
 
 <a id="fn-h"></a>
-**h** — JATS: `OAIMetadataFormatPlugin_JATS` ("JATS Metadata Format", `plugins.oaiMetadata.jats.displayName`; description "Structures metadata in a way that is consistent with the JATS XML format.") overrides `getCanEnable()`/`getCanDisable()` (true) and `getEnabled()`/`setEnabled()` on its own `enabled` setting for the request's context (the site's when there is none); `getActions()` adds `settings` ("Settings") only while enabled; `manage()` `verb=settings` runs `OAIJatsSettingsForm` (template `settingsForm.tpl`: `plugins.oaiMetadataFormats.oaiJats.description`, heading `…oaiJats.settings` "Settings", checkbox `forceJatsTemplate` "Ignore uploaded JATS XML documents", `fbvFormButtons`, `common.requiredField`), saving with `createTrivialNotification()` ("Your changes have been saved."). Prefix `jats`, schema `https://jats.nlm.nih.gov/publishing/0.4/xsd/JATS-journalpublishing0.xsd`. `OAIMetadataFormat_JATS::toXml()`: for an article in an issue, `IssueAction::subscriptionRequired()` without pre-publication access or a subscribed domain → `$oaiDao->oai->error('cannotDisseminateFormat', 'Cannot disseminate format (unauthenticated access to JATS XML not allowed)')` then `exit()` (A10); `findJats()` → null → the same with "(JATS XML not available)"; `_mungeMetadata()` sets `xml:lang` (`LocaleConversion::toBcp47`), `specific-use="eps-0.1"`, a `pub-date date-type="collection"` year (the issue's shown year, else its publication year, else the version's) and removes `//email[parent::contrib or parent::corresp]` without pre-publication access (`allowedIssuePrePublicationAccess($journal, $request->getUser())`), which a signed-in Journal Manager or Section Editor has, since the page reads the session (note b); a Reader and a harvester have none. `findJats()`: unless `forceJatsTemplate`, an XML galley file (`application/xml`, `text/xml`, of a non-dependent genre) is the uploaded candidate; the `OAIMetadataFormat_JATS::findJats` hook of the "JATS Template Plugin" (`JatsTemplatePlugin::callbackFindJats()`, registered only while that plugin is enabled, U48 note u) generates the document (`Article::convertOAIToXml()`) when no candidate is left after the first is taken; `mergeJatsContent()` replaces the generated `<body>` and `<back>` with the candidate's. More than one candidate leaves one in the list and no document (the "not available" refusal). A file on the "JATS XML" page is not a candidate. Live-probed 2026-09-26 (the JATS record; the window; Rules 21, 21a, 21b, 22; Settings bullets 2–4): notes q3, q5.
+**h** — JATS: `OAIMetadataFormatPlugin_JATS` ("JATS Metadata Format", `plugins.oaiMetadata.jats.displayName`; description "Structures metadata in a way that is consistent with the JATS XML format.") overrides `getCanEnable()`/`getCanDisable()` (true) and `getEnabled()`/`setEnabled()` on its own `enabled` setting for the request's context (the site's when there is none); `getActions()` adds `settings` ("Settings") only while enabled; `manage()` `verb=settings` runs `OAIJatsSettingsForm` (template `settingsForm.tpl`: `plugins.oaiMetadataFormats.oaiJats.description`, heading `…oaiJats.settings` "Settings", checkbox `forceJatsTemplate` "Ignore uploaded JATS XML documents", `fbvFormButtons`, `common.requiredField`), saving with `createTrivialNotification()` ("Your changes have been saved."). Prefix `jats`, schema `https://jats.nlm.nih.gov/publishing/0.4/xsd/JATS-journalpublishing0.xsd`. `OAIMetadataFormat_JATS::toXml()`: for an article in an issue, `IssueAction::subscriptionRequired()` without pre-publication access or a subscribed domain → `$oaiDao->oai->error('cannotDisseminateFormat', 'Cannot disseminate format (unauthenticated access to JATS XML not allowed)')` then `exit()` (A10); `findJats()` → null → the same with "(JATS XML not available)"; `_mungeMetadata()` sets `xml:lang` (`LocaleConversion::toBcp47`), `specific-use="eps-0.1"`, a `pub-date date-type="collection"` year (the issue's shown year, else its publication year, else the version's) and removes `//email[parent::contrib or parent::corresp]` without pre-publication access (`allowedIssuePrePublicationAccess($journal, $request->getUser())`), which a signed-in Journal Manager or Section Editor has, since the page reads the session (note b); a Reader and a harvester have none. `findJats()`: unless `forceJatsTemplate`, an XML galley file (`application/xml`, `text/xml`, of a non-dependent genre) is the uploaded candidate; the `OAIMetadataFormat_JATS::findJats` hook of the "JATS Template Plugin" (`JatsTemplatePlugin::callbackFindJats()`, registered only while that plugin is enabled, U48 note u) generates the document (`Article::convertOAIToXml()`) when no candidate is left after the first is taken; `mergeJatsContent()` replaces the generated `<body>` and `<back>` with the candidate's. More than one candidate leaves one in the list and no document (the "not available" refusal). With no XML galley, `findJats()` takes its candidates from the submission's production-ready files (`SUBMISSION_FILE_PRODUCTION_READY`) of the same two types. A file on the "JATS XML" page is not a candidate. Live-probed 2026-09-26 (the JATS record; the window; Rules 21, 21a, 21b, 22; Settings bullets 2–4): notes q3, q5.
 
 <a id="fn-i"></a>
-**i** — `plugins/generic/driver/DRIVERPlugin` ("DRIVER", `plugins.generic.driver.displayName`; description "The DRIVER plugin extends the OAI-PMH interface according to the DRIVER Guidelines 2.0, helping OJS journals to become DRIVER compliant."; no `settings.xml`, so off on a new journal). While enabled it hooks `OAIDAO::getJournalSets` (adds `new OAISet('driver', 'Open Access DRIVERset', '')`), `JournalOAI::records` / `::identifiers` (for `set=driver`, `DRIVERDAO::getDRIVERRecordsOrIdentifiers()` fetches the ordinary page and keeps the rows whose sets include `driver`), `OAIDAO::_returnRecordFromRow` / `_returnIdentifierFromRow` (`addSet()`), and `ArticleTombstoneManager::insertArticleTombstone` (`insertDRIVERArticleTombstone()` stores a `driver` tombstone setting). `isDRIVERRecord()` / `isDRIVERArticle()`: open when `publishingMode == PUBLISHING_MODE_OPEN` (an absent mode reads as 0), or in subscription mode when the issue is open or the article's `accessStatus` is open; restricted when `restrictSiteAccess` or `restrictArticleAccess`; a member only when open and the publication has galleys, tested as `!empty($publication->getData('galleys'))` on a `LazyCollection`, which is never empty (A23); an issue past its open access date counts as `DRIVER_ACCESS_DELAYED`, not open. `getDRIVERRecordsOrIdentifiers()` filters the ordinary page, so the answer keeps that page's `completeListSize` and resumption token (A24); that page is the journal's own record query, deleted records included, whose deleted-record half asks for journal 1's whatever the journal (A1; code). `isDRIVERArticle()` calls `Repo::issue()->get($publication->getData('issueId'))` unconditionally, whose `int $id` refuses null; `Hook::call` catches the TypeError, so the unpublish goes through and only the `driver` tombstone setting is lost (A11). Live-probed 2026-09-26 (Rules 23, 23a; Settings bullets 5, 7–9): note q21.
+**i** — `plugins/generic/driver/DRIVERPlugin` ("DRIVER", `plugins.generic.driver.displayName`; description "The DRIVER plugin extends the OAI-PMH interface according to the DRIVER Guidelines 2.0, helping OJS journals to become DRIVER compliant."; no `settings.xml`, so off on a new journal). While enabled it hooks `OAIDAO::getJournalSets` (adds `new OAISet('driver', 'Open Access DRIVERset', '')`), `JournalOAI::records` / `::identifiers` (for `set=driver`, `DRIVERDAO::getDRIVERRecordsOrIdentifiers()` fetches the ordinary page and keeps the rows whose sets include `driver`), `OAIDAO::_returnRecordFromRow` / `_returnIdentifierFromRow` (`addSet()`), and `ArticleTombstoneManager::insertArticleTombstone` (`insertDRIVERArticleTombstone()` stores a `driver` tombstone setting). `isDRIVERRecord()` / `isDRIVERArticle()`: open when `publishingMode == PUBLISHING_MODE_OPEN` (an absent mode reads as 0), or in subscription mode when the issue is open or the article's `accessStatus` is open; restricted when `restrictSiteAccess` or `restrictArticleAccess`; a member only when open and the publication has galleys, tested as `!empty($publication->getData('galleys'))` on a `LazyCollection`, which is never empty (A23); an issue past its open access date counts as `DRIVER_ACCESS_DELAYED`, not open. `getDRIVERRecordsOrIdentifiers()` filters the ordinary page, so the answer keeps that page's `completeListSize` and resumption token, and a page with no member in it is an empty answer with no token (A24); that page is the journal's own record query, deleted records included, whose deleted-record half asks for journal 1's whatever the journal (A1; code). `isDRIVERArticle()` calls `Repo::issue()->get($publication->getData('issueId'))` unconditionally, whose `int $id` refuses null; `Hook::call` catches the TypeError, so the unpublish goes through and only the `driver` tombstone setting is lost (A11, and A37 when the issue has just been deleted). Live-probed 2026-09-26 (Rules 23, 23a, 23b; Settings bullets 5, 7–9): note q21.
 
 <a id="fn-j"></a>
-**j** — Sets. OJS `OAIDAO::getJournalSets()`: the journal (`JournalDAO::getAll(true)` site-wide), `setSpec($journal)` = path, name `getLocalizedName()`; each section `OAIDAO::setSpec($journal, $section)` = "{path}:" . `OAIUtils::toValidSetSpec($section->getLocalizedAbbrev())`, or "{path}:section-{id}" when that is '' (pkp/pkp-lib#13144: ojs `2fa13d285b`, ops `f25ed30cfb`, 2026-12-16), name `getLocalizedTitle()`; `Section::getLocalizedAbbrev()` returns '' for none, and `getBestLocalizedData()` skips an `empty()` value, so "0" reads as none and falls back to another locale's abbreviation (Rule 7f); `ArticleTombstoneManager` and OPS `PreprintTombstoneManager` store the same `setSpec()` in a deleted record; tombstone sets not matching a live section (`DataObjectTombstoneDAO::getSets()`). `toValidSetSpec()`: `Any-Latin; Latin-ASCII; NFD; [:Nonspacing Mark:] Remove; NFC`, then removes `[^A-Za-z0-9\-_\.!~*'()]`. `getSetJournalSectionId()` returns `[0, 0]` for an unknown or foreign journal path; it compares each live section's `setSpec()` with the asked set and takes the first match in the collector's order (A28), and none matching gives section id 0; the query's `isset()` filters then match nothing. OPS `getServerSets()` / `getSetServerSectionId()` likewise. OMP `OAIDAO::getSets()` uses `PressDAO::getAll()` and series `setSpec` "{press path}:{series path}" (`getByPath()`); a book with no series has `series_id` null, so its record's set is the press path; `getSetPressSeriesId()` returns `[0, 0]` / series 0 for unknown values, which the query's `isset()` filters match to nothing (note l; until pkp/omp#2667 a truthy `when()` dropped them, and the press listed every record of the press, or of every press). `getSetPressSeriesId()` finds the series through `Repo::section()->getByPath()`, the line behind [Sections](U17-sections.md#omp9)' entry for the blank series page (its OMP9, note f-omp9), so asking for a series' set logs `PHP Warning: Undefined property: stdClass::$section_id in …/classes/section/DAO.php on line 71`; the answer is right, and, as Sections settles for its series window, the warning makes no entry of its own. Test run 2026-11-12 (S5), OMP: `set={press path}:coast` listed "Tidal Patterns" alone, the request answered 200, and the server log carried that warning on it. `setOAIData()` puts one set, the section's, in every live record's header. Section fields: [Sections](U17-sections.md) (its Settings bullets 11, 12 and note td16: live-probed 2026-09-25, "each section was a harvesting set '{journal}:{abbreviation}' named by its title", the typed "Identify items…" appeared as an extra resource type on OJS). OMP names a series set by its prefix and title joined by a space (OMP6); the section `setSpec` reads the abbreviation in the request's locale (A21). A deleted section's set is listed from the tombstones, but `getSetJournalSectionId()` finds no live section by its abbreviation, so asking for it matches nothing (A19). Live-probed 2026-09-26 (Rules 7, 7a–7d, 8) and 2026-12-16 (Rules 7, 7a, 7c–7f, 8, 9, 9d): note q10.
+**j** — Sets. OJS `OAIDAO::getJournalSets()`: the journal (`JournalDAO::getAll(true)` site-wide), `setSpec($journal)` = path, name `getLocalizedName()`; each section `OAIDAO::setSpec($journal, $section)` = "{path}:" . `OAIUtils::toValidSetSpec($section->getLocalizedAbbrev())`, or "{path}:section-{id}" when that is '' (pkp/pkp-lib#13144: ojs `2fa13d285b`, ops `f25ed30cfb`, 2026-12-16), name `getLocalizedTitle()`; `Section::getLocalizedAbbrev()` returns '' for none, and `getBestLocalizedData()` skips an `empty()` value, so "0" reads as none and falls back to another locale's abbreviation (Rule 7f); `ArticleTombstoneManager` and OPS `PreprintTombstoneManager` store the same `setSpec()` in a deleted record; tombstone sets not matching a live section (`DataObjectTombstoneDAO::getSets()`). `toValidSetSpec()`: `Any-Latin; Latin-ASCII; NFD; [:Nonspacing Mark:] Remove; NFC`, then removes `[^A-Za-z0-9\-_\.!~*'()]`. `getSetJournalSectionId()` returns `[0, 0]` for an unknown or foreign journal path; it compares each live section's `setSpec()` with the asked set and takes the first match in the collector's order (A28), and none matching gives section id 0; the query's `isset()` filters then match nothing. OPS `getServerSets()` / `getSetServerSectionId()` likewise. OMP `OAIDAO::getSets()` uses `PressDAO::getAll()` and series `setSpec` "{press path}:{series path}" (`getByPath()`); a book with no series has `series_id` null, so its record's set is the press path; `getSetPressSeriesId()` returns `[0, 0]` / series 0 for unknown values, which the query's `isset()` filters match to nothing (note l; until pkp/omp#2667 a truthy `when()` dropped them, and the press listed every record of the press, or of every press). `getSetPressSeriesId()` finds the series through `Repo::section()->getByPath()`, the line behind [Sections](U17-sections.md#omp9)' entry for the blank series page (its OMP9, note f-omp9), so asking for a series' set logs `PHP Warning: Undefined property: stdClass::$section_id in …/classes/section/DAO.php on line 71`; the answer is right, and, as Sections settles for its series window, the warning makes no entry of its own. Test run 2026-11-12 (S5), OMP: `set={press path}:coast` listed "Tidal Patterns" alone, the request answered 200, and the server log carried that warning on it. `setOAIData()` puts one set, the section's, in every live record's header. Section fields: [Sections](U17-sections.md) (its Settings bullets 11, 12 and note td16: live-probed 2026-09-25, "each section was a harvesting set '{journal}:{abbreviation}' named by its title", the typed "Identify items…" appeared as an extra resource type on OJS). OMP names a series set by its prefix and title joined by a space (OMP6); the section `setSpec` reads the abbreviation in the request's locale (A21). A deleted section's set is listed from the tombstones, but `getSetJournalSectionId()` finds no live section by its abbreviation, so asking for it matches nothing (A19); the tombstone keeps the `setSpec` of the language its item was unpublished in, so a section with a set for each language is in the same position in the other one (A36). On a press a tombstone of a book in no series stores the press's path and its name at that moment, which `getSets()` lists after the series in place of the press's own line (OMP12). Live-probed 2026-09-26 (Rules 7, 7a–7d, 8) and 2026-12-16 (Rules 7, 7a, 7c–7f, 8, 9, 9d): note q10.
 
 <a id="fn-k"></a>
 **k** — Paging: `listIdentifiers()` / `listRecords()` / `listSets()` return at most `maxIdentifiers` / `maxRecords` / `maxRecords` items; while `offset < total` they save a token (`PKPOAIDAO::insertToken()`, an md5 id, the offset and serialized parameters, `expire = time() + tokenLifetime`) and print `<resumptionToken expirationDate completeListSize cursor>`; the answer that completes a resumed list prints an empty `<resumptionToken completeListSize cursor/>`. `resumptionToken()` first deletes expired tokens (`clearTokens()`), then looks the token up; missing → `badResumptionToken`. The XSLT's `oai:resumptionToken` template prints "There are more results." and the "Resume" link for every token element, the empty one included (A4). Live-probed 2026-09-26 (Rule 13; A4): note q15.
@@ -2155,7 +2398,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **m** — `OAI::error($code, $message)`: for `badVerb` and `badArgument` the `<request>` element carries no attributes; for the others it repeats the request's parameters. "Multiple values are not allowed for the {argument} parameter": `OAIUtils::parseStr()` makes a repeated key an array, which `checkParams()` and `execute()` read from `$this->params` itself, since `OAI::getParam()` is typed `?string` (pkp/pkp-lib#14093; before it, the TypeError of the retired A16). Messages as in the table, from `OAI.php` and `OAIMetadataFormat_JATS.php`. `listSets()` answers `noSetHierarchy` "This repository does not support sets" when no set exists, which a site with a journal never meets. `listMetadataFormats()` answers `noMetadataFormats` "No metadata formats are available" when no format plugin is enabled, which cannot happen (the DC format cannot be disabled). Live-probed 2026-09-26 (Errors; Rules 2, 14), all three apps, 35 refusals each: notes q15, q16.
 
 <a id="fn-n"></a>
-**n** — Deleted records (tombstones, `data_object_tombstones` with their set objects). OJS `ArticleTombstoneManager`: `reconcileTombstonesOnUnpublish()` (from `Repo::publication()->unpublish()`, `delete()` of a published publication, and `IssueGridHandler::deleteIssue()`) inserts the bare identifier's tombstone when no published version is left; `reconcileTombstonesOnPublish()` deletes it; `IssueGridHandler::unpublishIssue()` unpublishes and re-publishes each article into the now-unpublished issue (status scheduled), leaving the tombstone; `insertTombstonesByContext()` / `deleteTombstonesByContextId()` on `enabled` changes and before a context is deleted. OPS `Repository::updateStatus()` inserts a `PreprintTombstoneManager` tombstone when the submission leaves `STATUS_PUBLISHED` and deletes it when it returns. OMP `PublicationFormatTombstoneManager`: on `unpublish()` for each format of the version, on a format's "Format Availability" or approval change (`PublicationFormatGridHandler::setAvailable()` / `setApproved()`), deleted on publish. The tombstone query (note e) joins the context's set objects with `->when(isset($journalId), function ($query, $journalId) { … use ($journalId) … (int) $journalId })` in OJS and `->when(isset($pressId), function ($query, $pressId) …)` in OMP: Laravel passes the condition (`true`) as the closure's second argument, so the join asks for context 1 (A1); OPS writes `function ($query) use ($serverId)`. Fixed by pkp/pkp-lib#13566 (2026-10-22): OJS and OMP now write `function ($query) use ($journalId)` (`$pressId`, `$seriesId`) on `main`, `stable-3_5_0` and `stable-3_4_0`; OJS `ore` keeps the old closure (note q8a). Without a context (site-wide) no join applies; with a `set`, the site-wide query takes the journal's filter and loses its deleted records the same way (A1). The site-wide union lists the tombstones after every context's live rows (Rule 6); at an OMP press's own address the first press's tombstones, which carry its `press_id`, sort before the press's own rows (2026-09-29, note q8). A context removed under Hosted Journals leaves its tombstones on OJS and OMP and none on OPS (OPS4). On OMP and OPS, unpublishing, publishing again and saving a published version leave `submissions.last_modified` where it was (read in the database, A18). Live-probed 2026-09-26 (Rules 4, 4a, 4b, 16b; Side effects): notes q8, q17, f-ops4. Live-probed 2026-10-03 (Rule 4c; Side effects): "Return to Workflow" sets the submission's status to queued while its version stays published, which OPS `Repository::updateStatus()` answers with a tombstone and OMP's record query, reading `ms.status`, answers by leaving the formats out; notes f-omp8, f-ops5. Live-probed 2026-12-29 (Rule 4a; OMP7), OMP `b02d83db0`, two runs, at a scratch press's own address: after "Version of Record 2.0" of a two-format book was published on screen, ListIdentifiers gave the first version's two formats as deleted records, dated at that publishing, beside the new version's two, and GetRecord of an old one answered its deleted record. On 2026-09-26 the same steps gave no deleted record: `APP\publication\Repository::publish()` writes them for the other published versions, and A1's join hid them from every press but the first.
+**n** — Deleted records (tombstones, `data_object_tombstones` with their set objects). OJS `ArticleTombstoneManager`: `reconcileTombstonesOnUnpublish()` (from `Repo::publication()->unpublish()`, `delete()` of a published publication, and `IssueGridHandler::deleteIssue()`) inserts the bare identifier's tombstone when no published version is left; `reconcileTombstonesOnPublish()` deletes it; `IssueGridHandler::unpublishIssue()` unpublishes and re-publishes each article into the now-unpublished issue (status scheduled), leaving the tombstone; `insertTombstonesByContext()` / `deleteTombstonesByContextId()` on `enabled` changes and before a context is deleted. OPS `Repository::updateStatus()` inserts a `PreprintTombstoneManager` tombstone when the submission leaves `STATUS_PUBLISHED` and deletes it when it returns. OMP `PublicationFormatTombstoneManager`: on `unpublish()` for each format of the version, on a format's "Format Availability" or approval change (`PublicationFormatGridHandler::setAvailable()` / `setApproved()`), deleted on publish. `insertTombstonesByPublicationId()` deletes the version's tombstones and writes new ones for the available formats alone, and `insertTombstonesByPress()` / `deleteTombstonesByPressId()` do the same for a press taken off the public site and put back (OMP10); `setAvailable()` writes one whatever the publication's status (OMP11). The tombstone query (note e) joins the context's set objects with `->when(isset($journalId), function ($query, $journalId) { … use ($journalId) … (int) $journalId })` in OJS and `->when(isset($pressId), function ($query, $pressId) …)` in OMP: Laravel passes the condition (`true`) as the closure's second argument, so the join asks for context 1 (A1); OPS writes `function ($query) use ($serverId)`. Fixed by pkp/pkp-lib#13566 (2026-10-22): OJS and OMP now write `function ($query) use ($journalId)` (`$pressId`, `$seriesId`) on `main`, `stable-3_5_0` and `stable-3_4_0`; OJS `ore` keeps the old closure (note q8a). Without a context (site-wide) no join applies; with a `set`, the site-wide query takes the journal's filter and loses its deleted records the same way (A1). The site-wide union lists the tombstones after every context's live rows (Rule 6); at an OMP press's own address the first press's tombstones, which carry its `press_id`, sort before the press's own rows (2026-09-29, note q8). A context removed under Hosted Journals leaves its tombstones on OJS and OMP and none on OPS (OPS4). On OMP and OPS, unpublishing, publishing again and saving a published version leave `submissions.last_modified` where it was (read in the database, A18). Live-probed 2026-09-26 (Rules 4, 4a, 4b, 16b; Side effects): notes q8, q17, f-ops4. Live-probed 2026-10-03 (Rule 4c; Side effects): "Return to Workflow" sets the submission's status to queued while its version stays published, which OPS `Repository::updateStatus()` answers with a tombstone and OMP's record query, reading `ms.status`, answers by leaving the formats out; notes f-omp8, f-ops5. Live-probed 2026-12-29 (Rule 4a; OMP7), OMP `b02d83db0`, two runs, at a scratch press's own address: after "Version of Record 2.0" of a two-format book was published on screen, ListIdentifiers gave the first version's two formats as deleted records, dated at that publishing, beside the new version's two, and GetRecord of an old one answered its deleted record. On 2026-09-26 the same steps gave no deleted record: `APP\publication\Repository::publish()` writes them for the other published versions, and A1's join hid them from every press but the first.
 
 <a id="fn-o"></a>
 **o** — OJS `classes/components/forms/context/AccessForm.php` and OPS's: `FieldOptions('enableOai', type radio, options true "Enable" (`common.enable`) / false "Disable" (`common.disable`))`, label `manager.setup.enableOai` "Enable OAI", description `manager.setup.enableOai.description` (the Open Archives Initiative link). `schemas/context.json` `enableOai` boolean, `default: 1`, so a new context gets the row; the tab posts `enableOai=true` untouched (scenarios.md, the `publishingMode` key). OMP has no `enableOai` in its schema or forms and no "Access" tab (U51 note b). Live-probed 2026-09-26 (the "Enable OAI" field; Actors row 3; Rules 17, 17a; Settings bullet 1), OJS and OPS, two runs: notes q6, q18.
@@ -2167,7 +2410,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **r** — Versions (OJS). `OAIDAO::getRecordsRecordSetQuery()` treats journals with `doiVersioning = 1` and `enableDois = 1` (`Context::SETTING_DOI_VERSIONING`, `SETTING_ENABLE_DOIS`) apart: their records come from a second query over every published publication of stage `AO`, `PMUR` or `VoR` (`APP\publication\enums\VersionStage`), the latest minor per stage and major; `setOAIData()` gives the current publication the bare identifier and the others `/version/{stage}/{major}`, pointing the submission's `currentPublicationId` at the rendered version. `JournalOAI::versionToPublicationId()` resolves a versioned identifier. `ArticleTombstoneManager` tombstones and restores versioned identifiers as versions are unpublished and published. DOI tab: `PKPDoiSetupSettingsForm` `enableDois` ("Allow Digital Object Identifiers (DOIs) to be assigned to work published in this journal."), `doiVersioning` "DOI Versioning" with "Yes, assign a unique DOI to every version of an article." / "No, all versions of an article should have the same DOI." (a null setting shows "No" on OJS). Relation: `Repo::publication()->getVersionRelation()` (the immediately preceding published version; its DOI URL when versioning gives it a different DOI, else the `article/view/{id}/version/{publicationId}` URL, OJS and OPS only when the address is included; OMP `catalog/book/{id}/version/{publicationId}`). Before pkp/ojs#5947 (A22) the per-version union made the record query fail on PostgreSQL while any journal had both settings on, so Rules 20a and 20b rest on this reading, Rules 20 and 20b on the drive of note q20a too: a second major version published on screen got its own DOI, and after its "Unpublish" the database held one tombstone, for `…/version/VoR/1` (Rule 20a); publishing it again removed that tombstone. A new journal stores `enableDois` 1, "Articles" ticked and no prefix. Live-probed 2026-09-26 (Rules 20, 20a, 20b; Settings bullet 6): note q20.
 
 <a id="fn-s"></a>
-**s** — Seeding for the scenarios. Each scenario runs on its own scratch contexts from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 3, 7, 9 and 11 and on scenario 5's "Odd Notes"; scenario 6's Site Administrator is the installer's `admin`. The visitor is a signed-out browser context of its own; the suites read the raw XML through a request (`page.request`) in a fresh request context, following redirects, and open the rendered page only for the browser-view checks (scenario 1's "The browser view", the Login pages of scenario 6). Items come from `POST scenarios/submission` by the `author` with `published: true` and no `datePublished` (so every record's datestamp and "Date" are the day of the run, UTC by the suites' configuration); galleys are `galleys: [{label: 'PDF', file: 'article.pdf'}]` on OJS and `preprint.pdf` on OPS; a press's format is `publicationFormats: [{name: 'PDF', file: 'article.pdf'}]`. A first section's `abbrev` is given as a bare string (a locale map stores "Array", scenarios.md). The OAI requests are typed addresses; the unpublish, the second publish, the second version, "Enable OAI", the plugin ticks, the JATS window and the Hosted Journals window are the screens'. Scenario 1: context `name` "Sea Letters", `contactName` "Pat Contact", `contactEmail` "pat.contact@example.org", `sections: [{abbrev: 'ART', title: 'Articles'}]` (OPS `{abbrev: 'PRE', title: 'Preprints'}`), on OJS `issues: [{volume: 1, number: 2, year: 2026}]` (unpublished); "Tidal Patterns" (`abstract` "Tides follow the moon.", OJS and OPS `keywords: ['tides', 'moon']`, published with its galley; OMP `publicationFormats: [{name: 'PDF', file: 'article.pdf'}, {name: 'EPUB'}]`, each left on the preselected "Publication Format" "Digital (on physical carrier) (DA)" (scenarios.md), and "Bare Book" published with no `publicationFormats`); OMP and OPS "Still Water" published (OMP with the one `PDF` format) and its abstract saved empty on its "Title & Abstract" page, since an empty `abstract` key gets the default (scenarios.md); "Draft Study" `submitted: true`, not published; on OJS "Future Tides" `published: true` with `issue` Vol. 1 No. 2 (2026), which schedules it; a second context with "Elsewhere" published. The "Repository Identifier" is the install's (`ojs-test.localhost`, `omp-test.localhost`, `ops-test.localhost`, `config.test.inc.php`). Scenario 2: contexts "Sea Letters" with "Tidal Patterns" and "Hill Notes" with "Mountain Air", each one-language; the site's languages and its empty "Site Name" are the test install's (seed-facts). Scenario 3: "Tidal Patterns", then "Coral Reefs", published (OMP each with the one format); on OJS and OMP a second context "Empty Shelf" with nothing; the unpublish and the second publish by the `manager` on the workflow screen, where on OMP the `manager` then creates and publishes version 2.0 of "Tidal Patterns". Scenario 4: "Sea Letters" with "Tidal Patterns" published; on OPS a second context "Empty Shelf" with nothing. Scenario 5: OJS and OPS `sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews'}]`, "Tidal Patterns" (`section: 'ART'`) seeded and published before "Hill Review" (`section: 'REV'`); OMP `series: [{path: 'coast', title: 'Coastal Studies'}]`, "Tidal Patterns" seeded with `series: 'coast'` before "Hill Review" with none; on OJS and OPS a second context "Odd Notes", one-language, with `sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: '+', title: 'Plus Notes'}, {abbrev: '0', title: 'Zero Notes'}, {abbrev: 'BAR', title: 'Bare Notes'}]` (an `abbrev` "+" or "0" is stored as typed and resolves as a submission's `section` key), "Plus Tides" and "Lost Tides" (`section: '+'`), "Zero Tides" (`section: '0'`) and "Bare Tides" (`section: 'BAR'`) published; then the `abbrev` rows of "Bare Notes" deleted from `section_settings` through the app's query builder (PHP CLI), the state no screen makes (the section window refuses "Save" with the box empty), and "Lost Tides" unpublished ("Unpost" on OPS) by the `manager` on the workflow screen, as in scenario 3, before the visitor's reads; "today", "tomorrow" and "yesterday" are UTC dates. Scenario 6: "Sea Letters" with "Tidal Patterns"; "Hill Notes" with `restrictSiteAccess: true` and "Mountain Air". Scenario 7 (OJS, OPS): "Tidal Patterns" and "Coral Reefs" published; the `enableOai` key is not used, the tab is driven. Scenario 8 (OJS): `sections: [{abbrev: 'ART', title: 'Articles', identifyType: 'Research Article'}]`, `issues: [{volume: 1, number: 2, year: 2026, published: true}]`; "Tidal Patterns" with `subtitle` "A Study", the abstract, `disciplines: ['Marine Science']`, `subjects: ['Oceanography']`, `articleNumber: 'e0142'`, its galley and that `issue`; "Loose Notes" published with no `issue`. Scenario 9 (OJS): "Tidal Patterns" with its PDF galley and "Marked Tides" with `galleys: [{label: 'XML', file: 'article.xml'}]` (the JATS fixture as an XML galley), both in no issue; no `plugins` key, so "JATS Metadata Format" is off and "JATS Template Plugin" on, as on every new journal (seed-facts). Scenario 10 (OJS): "Paid Letters" with `publishingMode: 'subscription'`, `plugins: {oaimetadataformatplugin_jats: {enabled: true}, driverplugin: {enabled: true}}` ("DRIVER" by its class name, lowercased) and `issues: [{volume: 1, number: 1, year: 2026, published: true, accessStatus: 'open'}, {volume: 1, number: 2, year: 2026, published: true}]` (an issue published under subscriptions is "Subscription"); "Open Tides" into the first issue, "Closed Tides" and "Opened Tides" (`accessStatus: 'open'`) into the second, each with its galley; "Print Letters" with `publishingMode: 'none'` and "Paper Tides" published with its galley. Scenario 11 (OJS): "Sea Letters" with `doiPrefix: '10.1234'` and `doiVersioning: true` (scenarios.md: DOIs on and "Default" as on every new journal, so the seeded version carries a DOI) and no `issues`, "Tidal Patterns" published with its galley; "Hill Notes" with "Mountain Air"; version 2.0 is created and published by the `manager` on the workflow screen and gets a DOI of its own there (scenarios.md). `publicknowledge` is never read or changed: it has no published item on a fresh fleet, and on a used fleet the suites publish into it and it holds deleted records on every app (on OMP a format set "Not Available" leaves one). Before pkp/pkp-lib#13566 (A1) every OJS journal's and OMP press's own lists showed them; since it, a journal's own lists hold its own deleted records alone (note q8a), so scenario 3 reads "Empty Shelf" as empty on any fleet, and the first journal's `driver` set is left out (Coverage, No seed). Scenario 11 alone seeds `doiVersioning: true`: before pkp/ojs#5947 (A22) every OJS OAI read failed while any OJS journal had "DOI Versioning" on, and the OJS suite shares one install, so scenario 11 reads a second journal and the site-wide address beside it. A context with more than one language answers its plain address with a redirect and the app remembers the last language a browser asked for, hence the fresh request context. The mail catcher is not read: nothing is emailed (Side effects). Live-probed 2026-09-26 (the preamble): every probe of this spec ran this way, all three apps; a signed-in staff browser reads a different `jats` answer from a harvester's (Actors), so the visitor stays signed out.
+**s** — Seeding for the scenarios. Each scenario runs on its own scratch contexts from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 3, 7, 9 and 11 and on scenario 5's "Odd Notes"; scenario 6's Site Administrator is the installer's `admin`. The visitor is a signed-out browser context of its own; the suites read the raw XML through a request (`page.request`) in a fresh request context, following redirects, and open the rendered page only for the browser-view checks (scenario 1's "The browser view", the Login pages of scenario 6). Items come from `POST scenarios/submission` by the `author` with `published: true` and no `datePublished` (so every record's datestamp and "Date" are the day of the run, UTC by the suites' configuration); galleys are `galleys: [{label: 'PDF', file: 'article.pdf'}]` on OJS and `preprint.pdf` on OPS; a press's format is `publicationFormats: [{name: 'PDF', file: 'article.pdf'}]`. A first section's `abbrev` is given as a bare string (a locale map stores "Array", scenarios.md). The OAI requests are typed addresses, scenario 1's four form requests aside; the unpublish, the second publish, scenario 3's first publish and title edit of "Late Tides", the second version, "Enable OAI", the plugin ticks, the JATS window and the Hosted Journals window are the screens'. Scenario 1: context `name` "Sea Letters", `contactName` "Pat Contact", `contactEmail` "pat.contact@example.org", `sections: [{abbrev: 'ART', title: 'Articles'}]` (OPS `{abbrev: 'PRE', title: 'Preprints'}`), on OJS `issues: [{volume: 1, number: 2, year: 2026}]` (unpublished); "Tidal Patterns" (`abstract` "Tides follow the moon.", OJS and OPS `keywords: ['tides', 'moon']`, published with its galley; OMP `publicationFormats: [{name: 'PDF', file: 'article.pdf'}, {name: 'EPUB'}]`, each left on the preselected "Publication Format" "Digital (on physical carrier) (DA)" (scenarios.md), and "Bare Book" published with no `publicationFormats`); OMP and OPS "Still Water" published (OMP with the one `PDF` format) and its abstract saved empty on its "Title & Abstract" page, since an empty `abstract` key gets the default (scenarios.md); "Draft Study" `submitted: true`, not published; on OJS "Future Tides" `published: true` with `issue` Vol. 1 No. 2 (2026), which schedules it; a second context, `name` "Far Notes" and `supportedLocales: ['en', 'fr_CA']` (the key alone makes `/en/` and `/fr_CA/` answer there), with "Elsewhere" published. The form: the page `<form method="post" action="{address}"><input name="verb" value="ListRecords"><input name="metadataPrefix" value="oai_dc"><button>Send</button></form>`, `{address}` the OAI address to send to, saved as an HTML file and opened in the browser (for Identify, without the second box); the suites post the same fields with a request and no browser. Live-probed 2027-01-01, all three apps, by such a request and by a form on a page of the app (part `form` of the script in note q23). The "Repository Identifier" is the install's (`ojs-test.localhost`, `omp-test.localhost`, `ops-test.localhost`, `config.test.inc.php`). Scenario 2: contexts "Sea Letters" with "Tidal Patterns" and "Hill Notes" with "Mountain Air", each one-language; the site's languages and its empty "Site Name" are the test install's (seed-facts). Scenario 3: "Tidal Patterns", then "Coral Reefs", published (OMP each with the one format); on OJS no `issues`, and "Late Tides" seeded last with `decisions: ['skipExternalReview', 'sendToProduction']` and no `published`, which leaves it in Production; on OJS and OMP a second context "Empty Shelf" with nothing; a `from` counts to the second, so on OJS the visit noted is taken at least a second after the last change before it; the unpublish and the second publish by the `manager` on the workflow screen, where on OMP the `manager` then creates and publishes version 2.0 of "Tidal Patterns". Scenario 4: "Sea Letters" with "Tidal Patterns" published; on OPS a second context "Empty Shelf" with nothing. Scenario 5: OJS and OPS `sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: 'REV', title: 'Reviews'}]`, "Tidal Patterns" (`section: 'ART'`) seeded and published before "Hill Review" (`section: 'REV'`); OMP `series: [{path: 'coast', title: 'Coastal Studies'}]`, "Tidal Patterns" seeded with `series: 'coast'` before "Hill Review" with none; on OJS and OPS a second context "Odd Notes", one-language, with `sections: [{abbrev: 'ART', title: 'Articles'}, {abbrev: '+', title: 'Plus Notes'}, {abbrev: '0', title: 'Zero Notes'}, {abbrev: 'BAR', title: 'Bare Notes'}]` (an `abbrev` "+" or "0" is stored as typed and resolves as a submission's `section` key), "Plus Tides" and "Lost Tides" (`section: '+'`), "Zero Tides" (`section: '0'`) and "Bare Tides" (`section: 'BAR'`) published; then the `abbrev` rows of "Bare Notes" deleted from `section_settings` through the app's query builder (PHP CLI), the state no screen makes (the section window refuses "Save" with the box empty), and "Lost Tides" unpublished ("Unpost" on OPS) by the `manager` on the workflow screen, as in scenario 3, before the visitor's reads; "today", "tomorrow" and "yesterday" are UTC dates. Scenario 6: "Sea Letters" with "Tidal Patterns"; "Hill Notes" with `restrictSiteAccess: true` and "Mountain Air". Scenario 7 (OJS, OPS): "Tidal Patterns" and "Coral Reefs" published; the `enableOai` key is not used, the tab is driven. Scenario 8 (OJS): `sections: [{abbrev: 'ART', title: 'Articles', identifyType: 'Research Article'}]`, `issues: [{volume: 1, number: 2, year: 2026, published: true}]`; "Tidal Patterns" with `subtitle` "A Study", the abstract, `disciplines: ['Marine Science']`, `subjects: ['Oceanography']`, `articleNumber: 'e0142'`, its galley and that `issue`; "Loose Notes" published with no `issue`. Scenario 9 (OJS): "Tidal Patterns" with its PDF galley and "Marked Tides" with `galleys: [{label: 'XML', file: 'article.xml'}]` (the JATS fixture as an XML galley) and "Filed Tides" with its PDF galley, `files: [{file: 'article.xml', list: 'productionReady'}]` and `decisions: ['skipExternalReview', 'sendToProduction']` (the list needs a submission in Production), all three in no issue; no `plugins` key, so "JATS Metadata Format" is off and "JATS Template Plugin" on, as on every new journal (seed-facts). Scenario 10 (OJS): "Paid Letters" with `publishingMode: 'subscription'`, `plugins: {oaimetadataformatplugin_jats: {enabled: true}, driverplugin: {enabled: true}}` ("DRIVER" by its class name, lowercased) and `issues: [{volume: 1, number: 1, year: 2026, published: true, accessStatus: 'open'}, {volume: 1, number: 2, year: 2026, published: true}]` (an issue published under subscriptions is "Subscription"); "Open Tides" into the first issue, "Closed Tides" and "Opened Tides" (`accessStatus: 'open'`) into the second, each with its galley; "Print Letters" with `publishingMode: 'none'` and "Paper Tides" published with its galley. Scenario 11 (OJS): "Sea Letters" with `doiPrefix: '10.1234'` and `doiVersioning: true` (scenarios.md: DOIs on and "Default" as on every new journal, so the seeded version carries a DOI) and no `issues`, "Tidal Patterns" published with its galley; "Hill Notes" with "Mountain Air"; version 2.0 is created and published by the `manager` on the workflow screen and gets a DOI of its own there (scenarios.md). `publicknowledge` is never read or changed: it has no published item on a fresh fleet, and on a used fleet the suites publish into it and it holds deleted records on every app (on OMP a format set "Not Available" leaves one). Before pkp/pkp-lib#13566 (A1) every OJS journal's and OMP press's own lists showed them; since it, a journal's own lists hold its own deleted records alone (note q8a), so scenario 3 reads "Empty Shelf" as empty on any fleet, and the first journal's `driver` set is left out (Coverage, No seed). Scenario 11 alone seeds `doiVersioning: true`: before pkp/ojs#5947 (A22) every OJS OAI read failed while any OJS journal had "DOI Versioning" on, and the OJS suite shares one install, so scenario 11 reads a second journal and the site-wide address beside it. A context with more than one language answers its plain address with a redirect and the app remembers the last language a browser asked for, hence the fresh request context. The mail catcher is not read: nothing is emailed (Side effects). Live-probed 2026-09-26 (the preamble): every probe of this spec ran this way, all three apps; a signed-in staff browser reads a different `jats` answer from a harvester's (Actors), so the visitor stays signed out.
 
 <a id="fn-t"></a>
 **t** — Configuration `[oai]` (`config.TEMPLATE.inc.php`): `oai = On` ("Enable OAI front-end to the site"), `repository_id` ("OAI Repository identifier. This setting forms part of OAI-PMH record IDs. Changing this setting may affect existing clients and is not recommended."), `oai_max_records = 100`. The installer (`lib/pkp/templates/install/install.tpl`, `InstallForm`) asks "Repository Identifier" under "OAI Settings", default `{application}.{server host}`. Off: OJS and OPS `OAIHandler::validate()` redirect to the context's (site's) `index`; OMP `authorize()` returns false → `handleAuthorizationFailure()` (Login signed out, else `user/authorizationDenied`). The test installs run with `oai = On`, `repository_id` `ojs-test.localhost` / `omp-test.localhost` / `ops-test.localhost`, `oai_max_records = 100`; PRINCIPLES D9 forbids editing the running configuration, and the validation-variant server (harness.md) flips no OAI key, so no suite reads the interface's off end (Rule 24; Actors row 1's condition). Live-probed 2026-09-26 (Settings bullet 14; Rule 24's last sentence), all three apps: Administration › "System Information" lists the group "oai" with "oai" 1, "repository_id" and "oai_max_records" 100, read-only; no settings page of a context, nor Site Settings, Hosted Journals or the Administration index, carries an OAI switch. Live-probed 2026-12-29 (Rule 24), on a server of the script's own with `oai = Off`: OMP `b02d83db0`, three runs, a signed-out request to the press's and the site's address went to the Login page, and the Press Manager and the Site Administrator got `user/authorizationDenied` with "Access denied."; OPS (three runs) and OJS (one) opened the home page. Kept script: `shared/playwright/checks/U19/SW19/sw19.js`, part `config`. The same script on a server with `repository_id = sw19.example` and `oai_max_records = 1` (Settings bullet 14), two runs on each app: every identifier began "oai:sw19.example:", ListRecords and ListSets came one item to an answer (the press had one set, so its ListSets did not page), and ListIdentifiers gave every header at once (`OAIConfig` keeps `maxIdentifiers` apart, 500).
@@ -2200,7 +2443,7 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **q8** — Live-probed 2026-09-26 (Rules 4, 4a, 4b; A1), all three apps, two sweep runs: "Unpublish" ("Unpost") on the workflow screen, and on OJS "Unpublish Issue" and "Delete" of a published issue, left at the site-wide address a record with the same identifier, a deleted header, the datestamp of the action, its set and no metadata, with "This record has been deleted." on the page; published again ("Schedule For Publication", "Publish", "Post"), the record was back with the same identifier. After "Unpublish" the workflow offered no "Delete" on any app. At the scratch journal's (press's) own address the deleted record was missing and GetRecord answered "No matching identifier in this repository" (OJS, OMP); OPS listed it at the server's address. OJS journals' own lists carried the three deleted records of `publicknowledge`, the install's first journal, and GetRecord at a scratch journal answered one of them; with a `set` (the journal's path, a section's, `nosuchset`, `publicknowledge`) its lists left them out; OPS showed none of them. The site-wide `set={journal path}` left the journal's deleted records out on OJS and OMP and listed them on OPS. 2026-09-29 (Rules 4b, 6, 15; A1), OMP and OPS, two runs, `publicknowledge` restored after each: with the only format of a `publicknowledge` book set "Not Available", an empty scratch press listed that deleted record in ListRecords and ListIdentifiers (setSpec `publicknowledge`, "This record has been deleted." on the page), answered it by GetRecord and gave its datestamp as "Earliest Datestamp", while its ListSets named only itself; a press with one published book listed it before its own record; with `set` of the press it was left out, and the empty press answered "No matching records in this repository" and the moment of the request before the format was changed and after the book was unpublished. OPS, with a `publicknowledge` preprint unposted, answered "No matching records in this repository" at an empty scratch server and "No matching identifier in this repository" for the preprint's identifier. OJS, with no deleted record on the install, answered "No matching records in this repository" and the moment of the request at an empty scratch journal. A format set "Not Available" in "Format Availability" became a deleted record; unpublishing a two-format book made two.
 
 <a id="fn-q8a"></a>
-**q8a** — Live-probed 2026-10-22 (Rules 4b, 8, 15, 23a; A1, A25, OMP9) after pkp/pkp-lib#13566, on PostgreSQL, each install freshly loaded from PKP's default test dataset, at each line's tip and again with only the fix taken out (`bin/try-fix.js` with the fix commit reversed): `main` OJS `3cf9aa91a8`, OMP `178e8b34b2`, OPS `5091e916d9`; `stable-3_5_0` OJS `0b1ae35f04`, OMP `a150eee76b`; the A1 issue report's kept walk (deleted with the report; in git). With the fix, a second journal `u19a1` given a copy of article 17 that it then unpublished listed `article/21` as deleted (setSpec `u19a1:ART`) in ListRecords and ListIdentifiers, with `set=u19a1` and `set=u19a1:ART`, and at the site-wide address with `set=u19a1`, and answered it by GetRecord; its "Earliest Datestamp" became that moment; after `publicknowledge` unpublished article 17, `u19a1` still listed only its own record and answered `article/17` with "No matching identifier in this repository". OMP the same with `publicationFormat/4` (setSpec `u19a1`); a copied book in the series `psy`, unpublished, was listed as `publicationFormat/5` under `set=u19a1:psy` at both addresses, while `set=u19a1` at both listed only `publicationFormat/4` (OMP9, since retired: note l). Without the fix, both lines gave the report's Observed. OPS on `main` listed its own deleted `preprint/20` (the control); on 3.5 the OPS run stopped at the unpost, the workflow's Title & Abstract form answering 500 (docs/tracking/incidentals.md, U40). `stable-3_4_0` (OJS `3bedd21383`, OMP `95fefd0cf0`), a shorter walk: a second context made by the kit (`lineScratchContext()`), then `publicknowledge`'s article 17 (OMP book 14, `publicationFormat/3`, series `psy`) unpublished on the workflow screen; with the fix, the second context's ListRecords, ListIdentifiers and the site-wide list with its `set` answered "No matching records in this repository"; without it, its two lists gave the first context's deleted record and Identify its datestamp. A context's own deleted record was not built on 3.4. A25, OJS `main`: "DRIVER" ticked in `publicknowledge` and in a second journal `u19a25`, then article 17 unpublished. `publicknowledge`'s `set=driver` listed `article/1` and the deleted `article/17` naming `driver`; at `u19a25`, `set=driver` (ListRecords and ListIdentifiers) and the plain list answered "No matching records in this repository" with the fix, and listed that deleted `article/17` without it. The 3.4 and A25 scripts were one-off and are not kept. OJS `ore` (`c232e19d6f`) still had the old closure (read on GitHub).
+**q8a** — Live-probed 2026-10-22 (Rules 4b, 8, 15, 23b; A1, A25, OMP9) after pkp/pkp-lib#13566, on PostgreSQL, each install freshly loaded from PKP's default test dataset, at each line's tip and again with only the fix taken out (`bin/try-fix.js` with the fix commit reversed): `main` OJS `3cf9aa91a8`, OMP `178e8b34b2`, OPS `5091e916d9`; `stable-3_5_0` OJS `0b1ae35f04`, OMP `a150eee76b`; the A1 issue report's kept walk (deleted with the report; in git). With the fix, a second journal `u19a1` given a copy of article 17 that it then unpublished listed `article/21` as deleted (setSpec `u19a1:ART`) in ListRecords and ListIdentifiers, with `set=u19a1` and `set=u19a1:ART`, and at the site-wide address with `set=u19a1`, and answered it by GetRecord; its "Earliest Datestamp" became that moment; after `publicknowledge` unpublished article 17, `u19a1` still listed only its own record and answered `article/17` with "No matching identifier in this repository". OMP the same with `publicationFormat/4` (setSpec `u19a1`); a copied book in the series `psy`, unpublished, was listed as `publicationFormat/5` under `set=u19a1:psy` at both addresses, while `set=u19a1` at both listed only `publicationFormat/4` (OMP9, since retired: note l). Without the fix, both lines gave the report's Observed. OPS on `main` listed its own deleted `preprint/20` (the control); on 3.5 the OPS run stopped at the unpost, the workflow's Title & Abstract form answering 500 (docs/tracking/incidentals.md, U40). `stable-3_4_0` (OJS `3bedd21383`, OMP `95fefd0cf0`), a shorter walk: a second context made by the kit (`lineScratchContext()`), then `publicknowledge`'s article 17 (OMP book 14, `publicationFormat/3`, series `psy`) unpublished on the workflow screen; with the fix, the second context's ListRecords, ListIdentifiers and the site-wide list with its `set` answered "No matching records in this repository"; without it, its two lists gave the first context's deleted record and Identify its datestamp. A context's own deleted record was not built on 3.4. A25, OJS `main`: "DRIVER" ticked in `publicknowledge` and in a second journal `u19a25`, then article 17 unpublished. `publicknowledge`'s `set=driver` listed `article/1` and the deleted `article/17` naming `driver`; at `u19a25`, `set=driver` (ListRecords and ListIdentifiers) and the plain list answered "No matching records in this repository" with the fix, and listed that deleted `article/17` without it. The 3.4 and A25 scripts were one-off and are not kept. OJS `ore` (`c232e19d6f`) still had the old closure (read on GitHub).
 
 <a id="fn-q9"></a>
 **q9** — Live-probed 2026-09-26 (Rules 5, 6; A18), all three apps: a context lists by submission ID (OJS, OPS) or format number (OMP). OJS: an article's datestamp moved when its issue's "Number" was saved on "Issue Data", when "Prefix" was saved on its published version, and to the moment it was published again. OMP and OPS: the datestamp did not move after "Prefix" was saved on the published version, and an item published again came back with its first datestamp, older than its deleted record's (twice on each app). The site-wide ListIdentifiers, walked in full, listed the contexts one after another and every deleted record at the end (OJS 741 headers, the deleted ones at 728–740).
@@ -2242,10 +2485,13 @@ Code read 2026-09-26 at the checkouts: ojs `71bb244152` (the working tree) and `
 **q20a** — Live-probed 2026-10-16 (Rules 20, 20b; A22, A27), OJS, at pkp/ojs#5947's head `dd219baf6d`, before its merge (`walk.js versions` and `neighbour`, each on a fresh copy of PKP's default dataset). As `dbarnes`, "DOI Versioning" "Yes" with no "DOI Prefix" stored; article 17's "Create New Version", "Major Revision", "Publish": publication 18 (VoR 1.0) and 22 (VoR 2.0, current), both published. ListRecords, ListIdentifiers and the site-wide ListRecords held `article/1`, `article/17/version/VoR/1` and `article/17`, in that order. GetRecord of `…/version/VoR/1`: "Date" 2026-10-12 (1.0's), "Resource Identifier" `…/article/view/17` only (no DOI: 1.0 never had one), "Relation" `…/article/view/17/3` (galley 3, publication 18's PDF). GetRecord of `article/17`: "Date" the day of the run, the DOI `10.1234/…` beside the address, "Relation" galley 4 and `…/article/view/17/version/18`. Identify answered. `neighbour`: at "No", article 17's "Unpublish" made it a deleted record in both lists, GetRecord and the site-wide list; "Yes" saved after it changed none of these answers. Live-probed 2026-12-29 (Rule 20a; A33), OJS, two runs (`shared/playwright/checks/U19/SW19/sw19.js`, part `versions`), on a scratch journal with versioning on: with 1.0, 1.1 and 2.0 published the lists gave `…/version/VoR/1` (1.1's title) and the plain identifier; after 1.1's "Unpublish" the first showed 1.0's title and stayed live; after 1.0's, it was a deleted record in ListRecords, ListIdentifiers and the site-wide list. "Unpublish" of 2.0 with 1.0 published (one run, `K5/k5.js`, part `versions`) gave the plain identifier to 1.0 and listed `…/version/VoR/1` as deleted.
 
 <a id="fn-q21"></a>
-**q21** — Live-probed 2026-09-26 (Rules 23, 23a; A11, A23, A24), OJS, two runs: "DRIVER" ticked on screen asked nothing and showed 'The plugin "DRIVER" has been enabled.'; ListSets added `driver` "Open Access DRIVERset". On an open journal an article with a galley and one with none were both members, each header naming "driver". On a subscription journal an article in an open issue and one marked "Open Access" in a subscription issue were members; one in a subscription issue, one past its open access date and one in no issue were not. "Users must be registered and log in to view open access content." (and the site box) ticked emptied the set; unticked, the members were back. `set=driver` said "There are more results." with "completeListSize" 5 for two members, and "Resume" returned the same two again. An article in no issue unpublished with the plugin on showed "Status: Unscheduled" and "Schedule For Publication", its page answered 404 signed out, and its deleted record carried no `driver` mark. No deleted record was listed in the set on these scratch journals, none of them the installation's first (A1), and the site-wide address had no `driver` set. On the first journal: note q22. Live-probed 2026-12-29 (Rule 23a; A24), OJS `8d2302c8f6`, two runs of the walks of issue reports A11 and A23 on `publicknowledge`: with every record of the journal in the set, `set=driver` ended with no token and no "There are more results."; with one deleted record outside it, the complete list carried a token, and "Resume" answered "No matching records in this repository".
+**q21** — Live-probed 2026-09-26 (Rules 23, 23a, 23b; A11, A23, A24), OJS, two runs: "DRIVER" ticked on screen asked nothing and showed 'The plugin "DRIVER" has been enabled.'; ListSets added `driver` "Open Access DRIVERset". On an open journal an article with a galley and one with none were both members, each header naming "driver". On a subscription journal an article in an open issue and one marked "Open Access" in a subscription issue were members; one in a subscription issue, one past its open access date and one in no issue were not. "Users must be registered and log in to view open access content." (and the site box) ticked emptied the set; unticked, the members were back. `set=driver` said "There are more results." with "completeListSize" 5 for two members, and "Resume" returned the same two again. An article in no issue unpublished with the plugin on showed "Status: Unscheduled" and "Schedule For Publication", its page answered 404 signed out, and its deleted record carried no `driver` mark. No deleted record was listed in the set on these scratch journals, none of them the installation's first (A1), and the site-wide address had no `driver` set. On the first journal: note q22. Live-probed 2026-12-29 (Rule 23a; A24), OJS `8d2302c8f6`, two runs of the walks of issue reports A11 and A23 on `publicknowledge`: with every record of the journal in the set, `set=driver` ended with no token and no "There are more results."; with one deleted record outside it, the complete list carried a token, and "Resume" answered "No matching records in this repository".
 
 <a id="fn-q22"></a>
-**q22** — Live-probed 2026-10-01 (Rule 23a; A1, A11), OJS, the walk of issue report A11, steps 4–6 ([docs/issues/U19-A11-oai-driver-set-misses-deleted-record-of-article-in-no-issue.md](../issues/U19-A11-oai-driver-set-misses-deleted-record-of-article-in-no-issue.md)): on `publicknowledge`, the test installs' first journal, with "DRIVER" enabled and article 17 unpublished from its issue, `set=driver` listed `article/1` and the deleted record of `article/17`, its header naming `publicknowledge:ART` and `driver`. Live-probed 2026-12-29 (Rule 23a), OJS, two runs (`shared/playwright/checks/U19/K5/k5.js`, part `driver`), on scratch journals that were not the install's first: an article unpublished from its issue stayed in `set=driver` as a deleted record, its header naming the section's set and `driver`.
+**q22** — Live-probed 2026-10-01 (Rule 23b; A1, A11), OJS, the walk of issue report A11, steps 4–6 ([docs/issues/U19-A11-oai-driver-set-misses-deleted-record-of-article-in-no-issue.md](../issues/U19-A11-oai-driver-set-misses-deleted-record-of-article-in-no-issue.md)): on `publicknowledge`, the test installs' first journal, with "DRIVER" enabled and article 17 unpublished from its issue, `set=driver` listed `article/1` and the deleted record of `article/17`, its header naming `publicknowledge:ART` and `driver`. Live-probed 2026-12-29 (Rule 23b), OJS, two runs (`shared/playwright/checks/U19/K5/k5.js`, part `driver`), on scratch journals that were not the install's first: an article unpublished from its issue stayed in `set=driver` as a deleted record, its header naming the section's set and `driver`.
+
+<a id="fn-q23"></a>
+**q23** — Live-probed 2027-01-01 (the two addresses; the Dublin Core and MARC tables; the JATS record; Rules 2a, 4a, 4d, 5–5b, 7, 7c, 7f, 7g, 9b, 22, 23a, 23b; the findings dated that day), OJS `8de502dab7`, OMP `767166696`, OPS `824447c283`, lib/pkp `df3295ba5e`, scratch contexts, two whole runs (`shared/playwright/checks/U19/I0101/i0101.js`; its header names the parts). URNs (part `record`): with the "URN" plugin on and URNs typed on the version's "Identifiers" page and in the galley's window, a journal's record had the article's under "Resource Identifier", after the article page's address, and the galley's under "Relation", after the galley's address; a press's had the book's under "Relation". OPS has no such plugin. JATS (part `jats`): an article with a PDF galley and `article.xml` in "Production Ready Files" gave the file's body and back matter, as one with the XML as a galley did; one with a PDF alone gave neither. With "Ignore uploaded JATS XML documents" ticked none had back matter, the XML galley's text was run together as the body, and the article whose XML was in "Production Ready Files" had no body; unticked, all as before. That the galley goes first is read in the code (note h). With the "JATS Template Plugin" off, every `jats` request was refused. Code: notes c, f, h.
 
 <a id="fn-f-a1"></a>
 **f-a1** — Live-probed 2026-09-26 and, on OMP, 2026-09-29: note q8. "Earliest Datestamp": OJS scratch journals with and without published items all gave 2026-09-26T05:20:08Z, a deleted record of `publicknowledge`; OMP gave the moment of the request, for an empty press and for one whose only book was unpublished, while `publicknowledge` held no deleted record; with one, the empty press gave that record's datestamp (2026-09-29); OPS gave the deleted record's datestamp. Code: note n; the OJS closure dates from `08c3cddc6c` (pkp/ojs#3134 for pkp/pkp-lib#6963, "Improve OAI performance", 2021-06-08), OMP's from its port `26edcaf788` (pkp/omp#983, 2021-06-11); the later `88aaa6b49f` (OJS) and `79302a1bd0` (OMP) only reformatted the line (git history, issue report A1 Evidence, 2026-10-01). The test installs' first context is `publicknowledge`.
@@ -2253,7 +2499,7 @@ Fix verified 2026-10-22 on `main`, `stable-3_5_0` and `stable-3_4_0`, OJS and OM
 Issue report: [pkp-e2e#254](https://github.com/pkp/e2e/issues/254), closed 2026-10-22 at the fix; the team's copy is `pkp/pkp-lib#13566`.
 
 <a id="fn-f-a3"></a>
-**f-a3** — Live-probed 2026-09-26: note q11, `2026-13-01` as `from` and `until`, "2026-02-30", `T25:00:00Z` and the roll-over of "2026-09-31". Code: note l.
+**f-a3** — Live-probed 2026-09-26: note q11, `2026-13-01` as `from` and `until`, "2026-02-30", `T25:00:00Z` and the roll-over of "2026-09-31". Code: note l. Live-probed 2027-01-01 (note q23), three apps, ListRecords, ListIdentifiers and the site-wide address alike: month 13, month 00, day 32 and day 00 did the same; `until=2026-13-01` alone listed nothing, with a time it was as if not given, and beside a real `from` both were refused with "until parameter must be greater than or equal to from parameter"; an impossible `from` beside a real `until` was dropped and the `until` counted; hour 25 and minute 60 did as month 13 with a time, in `until` too; "2026-02-30" read as 2 March in both; second 60 and "T24:00:00Z" read as the next midnight.
 Issue report: [pkp-e2e#301](https://github.com/pkp/e2e/issues/301) ([docs/issues/U19-A3-oai-impossible-date-accepted.md](../issues/U19-A3-oai-impossible-date-accepted.md)).
 
 <a id="fn-f-a4"></a>
@@ -2298,7 +2544,7 @@ Issue report: [pkp-e2e#228](https://github.com/pkp/e2e/issues/228) ([docs/issues
 **f-a14** — Live-probed 2026-09-26, OJS and OPS: an article with the galleys "PDF" (en) and "PDF FR" (fr_CA) read "Language" "en" and "fr_CA", and its French values `xml:lang="fr-CA"`. Code: note f (`dc:language` the galleys' stored `locale`; `xml:lang` turns `_` into `-`).
 
 <a id="fn-f-a15"></a>
-**f-a15** — Live-probed 2026-09-26, OJS: every `oai_marc` and `marcxml` record read `"%26%09%26 %2026                        eng  "`, quotes included. Code: note g (`datePublished|date_format:"%y%m%d %Y"`; the `%` signs are printed as they stand).
+**f-a15** — Live-probed 2026-09-26, OJS: every `oai_marc` and `marcxml` record read `"%26%09%26 %2026                        eng  "`, quotes included. Code: note g (`datePublished|date_format:"%y%m%d %Y"`; the `%` signs are printed as they stand). Live-probed 2027-01-01 (note q23), OJS: an article in French read "eng" in field 008 too, in both formats, where its field 546 read "fre"; the value in `marcxml` starts and ends with a quotation mark. Code: note g; "eng" is typed in both templates.
 Issue report: [pkp-e2e#306](https://github.com/pkp/e2e/issues/306) ([docs/issues/U19-A15-oai-marc-008-date-percent-signs.md](../issues/U19-A15-oai-marc-008-date-percent-signs.md)).
 
 <a id="fn-f-a17"></a>
@@ -2306,11 +2552,11 @@ Issue report: [pkp-e2e#306](https://github.com/pkp/e2e/issues/306) ([docs/issues
 Issue report: [pkp-e2e#290](https://github.com/pkp/e2e/issues/290) ([docs/issues/U19-A17-oai-malformed-identifier-answers-record.md](../issues/U19-A17-oai-malformed-identifier-answers-record.md)).
 
 <a id="fn-f-a18"></a>
-**f-a18** — Live-probed 2026-09-26: note q9. OMP: a format published at 08:28:23Z, deleted at 09:09:59Z and published again read 08:28:23Z; OPS the same with 08:28:36Z and 09:13:38Z; `submissions.last_modified` did not change. Code: note e (the datestamp is `ms.last_modified` on OMP, `a.last_modified` on OPS). Live-probed 2026-12-29, OMP `b02d83db0`, two runs: the formats of a book's "Version of Record 2.0" were listed with the datestamp the book had before it, four minutes older than the deleted records the publishing left (07:32:34Z against 07:36:48Z).
+**f-a18** — Live-probed 2026-09-26: note q9. OMP: a format published at 08:28:23Z, deleted at 09:09:59Z and published again read 08:28:23Z; OPS the same with 08:28:36Z and 09:13:38Z; `submissions.last_modified` did not change. Code: note e (the datestamp is `ms.last_modified` on OMP, `a.last_modified` on OPS). Live-probed 2026-12-29, OMP `b02d83db0`, two runs: the formats of a book's "Version of Record 2.0" were listed with the datestamp the book had before it, four minutes older than the deleted records the publishing left (07:32:34Z against 07:36:48Z). Live-probed 2027-01-01 (note q23), a book and a preprint submitted before, and published on screen after, a noted moment: each was listed with a datestamp from its submission (OPS: submitted 17:41:37Z, posted 17:41:52Z, listed 17:41:37Z), and `from` that moment answered "No matching records in this repository". A second version posted on OPS: the same; on OMP `from` held the first version's format, deleted, and not the new one. On OJS both were listed.
 Issue report: [pkp-e2e#280](https://github.com/pkp/e2e/issues/280) ([docs/issues/U19-A18-oai-datestamp-stays-after-edit-republish.md](../issues/U19-A18-oai-datestamp-stays-after-edit-republish.md)).
 
 <a id="fn-f-a19"></a>
-**f-a19** — Live-probed 2026-09-26, OJS and OPS: note q10; re-walked 2026-12-16, OJS and OPS, two runs, for a section named by its number and then given an abbreviation: note q10. Code: note j.
+**f-a19** — Live-probed 2026-09-26, OJS and OPS: note q10; re-walked 2026-12-16, OJS and OPS, two runs, for a section named by its number and then given an abbreviation: note q10. Code: note j. Live-probed 2027-01-01 (note q23), OMP: a series' "Path" changed after a book in it was unpublished left the old and the new set under one title, the old one listing nothing and the new one without the deleted record, at both addresses and in both lists; a series whose unpublished book was moved to another, and then deleted, stayed named and listed nothing.
 Issue report: [pkp-e2e#309](https://github.com/pkp/e2e/issues/309) ([docs/issues/U19-A19-oai-deleted-section-set-lists-nothing.md](../issues/U19-A19-oai-deleted-section-set-lists-nothing.md)).
 
 <a id="fn-f-a21"></a>
@@ -2321,7 +2567,7 @@ Issue report: [pkp-e2e#309](https://github.com/pkp/e2e/issues/309) ([docs/issues
 Issue report: [pkp-e2e#340](https://github.com/pkp/e2e/issues/340) ([docs/issues/U19-A23-oai-driver-set-lists-article-without-galley.md](../issues/U19-A23-oai-driver-set-lists-article-without-galley.md)).
 
 <a id="fn-f-a24"></a>
-**f-a24** — Live-probed 2026-09-26, OJS: note q21; a second walk of a two-member set answered the parts 1221 1222, 1221 1222, then 1222. Code: note i.
+**f-a24** — Live-probed 2026-09-26, OJS: note q21; a second walk of a two-member set answered the parts 1221 1222, 1221 1222, then 1222. Live-probed 2027-01-01 (note q23), OJS, on a server whose answers hold 5 records: with one article outside the set published first and seven members after it, the set's parts repeated records, and the "Resume" of a complete list answered "No matching records in this repository"; with five outside first and two members after them, ListRecords answered that at once, with no "Resume". ListIdentifiers, which holds 500 whatever that setting, listed the two, repeated. Code: note i.
 Issue report: [pkp-e2e#341](https://github.com/pkp/e2e/issues/341) ([docs/issues/U19-A24-oai-driver-list-says-more-results.md](../issues/U19-A24-oai-driver-list-says-more-results.md)).
 
 <a id="fn-f-a27"></a>
@@ -2347,6 +2593,19 @@ Issue report: [pkp-e2e#1321](https://github.com/pkp/e2e/issues/1321) ([docs/issu
 <a id="fn-f-a33"></a>
 **f-a33** — Live-probed 2026-12-29, OJS, two runs: note q20a; after 1.0 and 1.1 were unpublished, GetRecord of `…/version/VoR/1` answered `idDoesNotExist` while both lists held it as deleted; after 2.0 too, GetRecord of `article/24` answered the header of `article/24/version/VoR/1`. Code: `JournalOAI::versionToPublicationId()` looks among published versions only, so the versioned identifier resolves to nothing before the tombstones are read; for the plain one the tombstone query filters by `data_object_id` alone, and the first row wins.
 
+<a id="fn-f-a34"></a>
+**f-a34** — Live-probed 2027-01-01 (note q23), three apps: a form sent to the plain address of a context with English and French, to the plain address of the site, and to `…/en/oai` of a one-language context was answered with a 302 that carries nothing of the form; Identify, ListSets, ListIdentifiers, ListRecords and ListMetadataFormats then read "Illegal OAI verb". `…/en/oai` and `…/fr_CA/oai` of the two-language context, the plain address of the one-language one and the site's `…/en/oai` answered the form. Code: note c.
+
+<a id="fn-f-a35"></a>
+**f-a35** — Live-probed 2027-01-01 (note q23), OJS: a contributor added, edited and deleted changed "Author or Creator", and a galley deleted took its "Format" and "Relation" away, each under the datestamp of the save before, and `from` that moment answered "No matching records in this repository"; "Save" on "Title & Abstract" moved the datestamp and the record was listed (a galley added or replaced was not driven). Code: `PKP\author\Repository` and `PKP\galley\Repository` do not stamp the publication, whose date the datestamp reads (note e).
+Issue report (the contributor's case, pkp/pkp-lib#13074; the galley's is not in it): [pkp-e2e#1227](https://github.com/pkp/e2e/issues/1227) ([docs/issues/pkp-lib-13074-contributor-edit-keeps-last-modified.md](../issues/pkp-lib-13074-contributor-edit-keeps-last-modified.md)).
+
+<a id="fn-f-a36"></a>
+**f-a36** — Live-probed 2027-01-01 (note q23), OJS and OPS, on a context in English and French with a section "DEU" in English and "ZWE" in French: an article unpublished on English screens left `…/fr_CA/oai` naming the section twice, and one unpublished on French screens was missing from the set at `…/en/oai`; the site-wide address the same. The context's own set listed both, and a section abbreviated alike in both languages kept its deleted records. Code: note j.
+
+<a id="fn-f-a37"></a>
+**f-a37** — Live-probed 2027-01-01 (note q23), OJS: the issue's "Delete" answered 200; GetRecord and the journal's list gave its article's deleted record with no `driver` in the header, and `set=driver` left it out. An article unpublished from its issue, and one whose issue got "Unpublish Issue", stayed as deleted members, also once that issue was deleted. The server log had "Plugin APP\plugins\generic\driver\DRIVERPlugin failed to handle the hook ArticleTombstoneManager::insertArticleTombstone", a TypeError: `APP\issue\Repository::get()` was given null for its `int $id`. No crash word: the request itself succeeds. Code: note i (`isDRIVERArticle()`); the same call is behind A11, so one fix may close both.
+
 <a id="fn-f-omp1"></a>
 **f-omp1** — Live-probed 2026-09-26: note q7; a format set "Not Available" in its "Format Availability" window left the list and its GetRecord answered "No matching identifier in this repository"; "Available" again brought it back. Code: note e (`publication_formats`, `pf.is_available = 1`); the OMP Dublin Core adapter works on a publication format (note f).
 
@@ -2364,6 +2623,18 @@ Issue report: [pkp-e2e#334](https://github.com/pkp/e2e/issues/334) ([docs/issues
 <a id="fn-f-omp8"></a>
 **f-omp8** — Live-probed 2026-10-03 on OMP `main` (`3b0ecf794c`, lib/pkp `3dc90c81a6`), PKP's default test dataset (pkp/datasets `e8dafbc`), PostgreSQL: book 14 ("From Bricks to Brains: …"), published, returned with "Return to Workflow" › "Confirm" as `dbarnes`; the press's signed-out ListRecords in `oai_dc` then no longer carried the book, and held no deleted record for it. With omp `OAIDAO` reading the current publication's status in place of the submission's (the fix the issue report proposes, tried the same day), the book's record was listed again. Code: `ReturnToWorkflow::getNewStatus()` returns `PKPSubmission::STATUS_QUEUED` and the version keeps `PKPPublication::STATUS_PUBLISHED`; omp `OAIDAO` lists formats of submissions with `ms.status = STATUS_PUBLISHED`, and OMP writes format tombstones only on unpublish and on a format's availability or approval change (note n). OJS's `OAIDAO` selects on `p.status` (the publication), so a returned article stays listed (walked 2026-12-29 on OJS `8d2302c8f6`, two runs). Since: d52aa4c84b (pkp/pkp-lib#12881 for pkp/pkp-lib#12799, 2026-06-09), which created the decision. Kept walk: `shared/playwright/checks/issues/returned-item-gone-search-still-lists/walk.js` (step 4 reads the OAI list).
 Issue report (the Search spec's OMP3 and OPS4, this entry under its "Reach"): [docs/issues/U15-OMP3-OPS4-returned-item-gone-search-still-lists.md](../issues/U15-OMP3-OPS4-returned-item-gone-search-still-lists.md), filed as [pkp-e2e#709](https://github.com/pkp/e2e/issues/709).
+
+<a id="fn-f-omp10"></a>
+**f-omp10** — Live-probed 2027-01-01 (note q23), OMP: GetRecord answered "No matching identifier in this repository" for a format set "Not Available" and then its book unpublished, or its press unticked under Hosted Presses, and still after the book was published again or the press ticked; for the format of an unpublished book published again with the "Date Published" 2030-05-05, which read "Scheduled" and whose page was not found; for version 1's format once the press was unticked and ticked again, where an unpublished book's deleted record stayed; and for a format deleted on a published book. The press's and the site-wide address agreed (while the press was unticked, only the site-wide one was read). Code: note n; `PublicationFormatGridHandler::deleteFormat()`, `APP\publication\Repository::publish()`.
+
+<a id="fn-f-omp11"></a>
+**f-omp11** — Live-probed 2027-01-01 (note q23), OMP: a format set "Not Available" in a book never published, and in an unpublished version 2, was listed as deleted at both addresses; it was gone once the book, or that version, was published. Code: note n (`setAvailable()`).
+
+<a id="fn-f-omp12"></a>
+**f-omp12** — Live-probed 2027-01-01 (note q23), OMP: on a press renamed on "Masthead", and on one in English and French with a book unpublished on English and then on French screens, ListSets gave the press last and by the stored name, at both language addresses, while Identify gave the present one; with the last such book published again it was first, by its present name. A book in a series unpublished changed nothing. Code: note j (`getSets()`).
+
+<a id="fn-f-omp13"></a>
+**f-omp13** — Live-probed 2027-01-01 (note q23), OMP: with a copyright holder, year and license on the version, the book's page showed "Copyright (c) 2024" with the holder and the license, and the record had no "Rights Management" row; the same fields reached the record on OJS and OPS. The question and lean are judgment. Code: note f (`dc:rights`).
 
 <a id="fn-f-ops3"></a>
 **f-ops3** — Live-probed 2026-09-26: "Working Paper" typed in a section's "Identify items posted in this section as a(n)"; its preprint's record read the two eu-repo words only, and the preprint's page, signed out, did not show the words. Code: note f; ops `512707bc6d` "Additional changes to OAI in PPS" (2019-11-21) removed `getIdentifyType()` from the adapter; the section form still offers the field (`sectionForm.tpl`, `manager.sections.identifyType`).

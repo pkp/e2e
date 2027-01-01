@@ -22,7 +22,7 @@
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
  * A5, A6, A9, A11, A12, A13, A14, A18, A19, OPS3, OPS6, OPS7 (🐞); A1, A2, A3, A4, A7, A8,
- * A16, A17, OPS2, OPS4 (❓); OMP2, OMP3 (no preprint-server surface).
+ * A16, A17, A21, OPS2, OPS4 (❓); OMP2, OMP3 (no preprint-server surface).
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
  * are read-only (A1, A7). Every test seeds its own preprint with a unique
@@ -36,7 +36,9 @@
  * is `published: true`; the draft `submitted: false`. S14 and S16 run on
  * a scratch preprint server with a throwaway Manager and Author (S16's
  * seeded through the `metadata` key, fn-s 2026-11-19; S17's with a
- * throwaway Moderator as well, fn-s 2026-12-04). S14's "Declined"
+ * throwaway Moderator as well, fn-s 2026-12-04; S14's with a second
+ * account, Preprint Server Manager and Moderator, assigned to nothing,
+ * whose manager role the Manager ends in the test). S14's "Declined"
  * count is read from the side menu, and publicknowledge's count moves under
  * other suites' declined seeds (U49, this suite's S10), so the list must be
  * one the test alone feeds (the U22/U23 precedent; fn-s names
@@ -49,8 +51,10 @@
  */
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage, NO_ACCESS_TEXT, ACCESS_DENIED} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {closeTab} = require('../../../../shared/playwright/support/tabs.js');
 const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
 const {MySubmissionsPage} = require('../pages/MySubmissionsPage.js');
+const {UsersRolesPage, SendInvitationWizard} = require('../pages/UserInvitationPages.js');
 const {unpostPreprint, relationsControl} = require('../pages/PublicationPages.js');
 
 const SERVER = 'publicknowledge';
@@ -743,14 +747,19 @@ test.describe('workflow screen & stage access', () => {
         // A scratch preprint server the test alone feeds (the "Declined"
         // count is the side menu's): a throwaway Manager and Author, the
         // Author's declined preprint, their second, submitted one and an
-        // unfinished draft of theirs (fn-s, 2026-12-18).
+        // unfinished draft of theirs (fn-s, 2026-12-18), and a second
+        // account holding the Manager and Moderator roles, assigned to none
+        // of the three (two roles: a member's last one cannot be removed).
         const managerName = `${tag}mg`;
         const authorName = `${tag}au`;
+        const secondManagerName = `${tag}mx`;
+        const secondManagerGiven = `Xena${tag}`;
         const mailTo = `${authorName}@mail.test`;
         await opsApi.createContext({
             tag,
             users: [
                 user(managerName, 'Mira', 'Manager', ['manager']),
+                user(secondManagerName, secondManagerGiven, 'Second', ['manager', 'sectionEditor']),
                 user(authorName, 'Ada', 'Author', ['author']),
             ],
         });
@@ -806,10 +815,40 @@ test.describe('workflow screen & stage access', () => {
         await manager.workflow.expectOpen(declined.submissionId);
         await expect(manager.workflow.actionButton('Delete')).toBeVisible();
 
-        // "Delete", then "Confirm" (Rule 19; Side effects): the panel
-        // closes, the address loses the submission part, the list is back,
-        // the preprint is gone from "Declined" and the side menu's count is
-        // one lower within a few seconds.
+        // "Delete" after the manager role was ended (Rule 19): the second
+        // account has the same preprint open on "Production", "Delete"
+        // offered (the positive control: the panel loaded while the account
+        // was still a manager), when the Manager ends its Preprint Server
+        // Manager role on its "Edit" page in a second tab.
+        const secondManager = await workflowAs(asUser, appContext, secondManagerName, tag);
+        await secondManager.workflow.gotoEditorial(declined.submissionId);
+        await secondManager.workflow.selectStage('Production');
+        await expect(secondManager.workflow.actionButton('Delete')).toBeVisible({timeout: 30_000});
+
+        const secondTab = await manager.page.context().newPage();
+        const usersRoles = new UsersRolesPage(secondTab, tag);
+        await usersRoles.goto();
+        await usersRoles.openUserEdit(secondManagerGiven);
+        const wizard = new SendInvitationWizard(secondTab);
+        await wizard.removeRole(wizard.currentRoleRow('Preprint Server manager'));
+
+        // The second account's "Delete" and "Confirm", the panel untouched
+        // since: "Error" with the role sentence, "OK", no window and no
+        // panel left, and the list on screen. Which view it shows is not
+        // the spec's claim.
+        await secondManager.workflow.deleteSubmissionRefused(ACCESS_DENIED.role);
+        await expect(new EditorialDashboardPage(secondManager.page, tag).heading()).toBeVisible({timeout: 30_000});
+
+        // The refused submission (Rule 19): the Manager's second tab still
+        // lists it under "Declined".
+        await new EditorialDashboardPage(secondTab, tag).rowInView('declined', tag, declinedTitle);
+        await closeTab(secondTab);
+
+        // "Delete", then "Confirm" (Rule 19; Side effects), back in the
+        // first tab, its panel still open: the panel closes, the address
+        // loses the submission part, the list is back, the preprint is gone
+        // from "Declined" and the side menu's count is one lower within a
+        // few seconds.
         await manager.workflow.deleteSubmission();
         expect(manager.workflow.submissionIdFromUrl()).toBeNull();
         await expect(dash.heading()).toBeVisible({timeout: 30_000});

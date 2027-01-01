@@ -31,11 +31,12 @@
  * - A27 ❓: S11 does not read the earlier version's "Resource Identifier".
  * - A28 🐞: no two sections share a set name ("Odd Notes"' sets by
  *   number are read as three different ones).
+ * - A34 🐞: S1 sends no form to an address that sends it on.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
- * journals, each path the test's unique tag (plus a letter), one language,
- * with throwaway accounts (the username twice as password): an Author "Ada
+ * journals, each path the test's unique tag (plus a letter), one language
+ * (S1's "Far Notes" two, `supportedLocales`), with throwaway accounts (the username twice as password): an Author "Ada
  * Author" who submits every article, a Journal Manager in S3, S7, S9, S11
  * and on S5's "Odd Notes"; S6's Site Administrator is `admin`. Articles
  * are published by the submission scenario (`published`, no `datePublished`), so every datestamp and "Date"
@@ -48,7 +49,8 @@
  * the PHP CLI (`deleteSectionAbbrev`, as U63 does: no screen saves an
  * empty one, and there is no test-side database helper);
  * "Enable OAI" (S7), the plugin ticks and the JATS window (S9), the
- * unpublishes (S3, S5, S7), the second publish (S3, S7), the second
+ * unpublishes (S3, S5, S7), the second publish (S3, S7), S3's first
+ * publish and title edit of "Late Tides" (seeded in Production), the second
  * version (S11) and the
  * Hosted Journals window (S6) are the screens'. S6 seeds "Sea Letters" with
  * `context.country` and `acronym`: the Hosted Journals "Edit" refuses its
@@ -56,7 +58,8 @@
  *
  * Reading: the visitor is the fixture `page` (no user: signed out). The OAI
  * answers are read raw through OaiPages' OaiRepository, a fresh request
- * context per read (no session, no language cookie, redirects followed),
+ * context per read (no session, no language cookie, redirects followed;
+ * S1's forms posted the same way, none followed),
  * and the browser view ("OAI 2.0 Request Results") is opened in the
  * visitor's page where a scenario reads the page itself (S1, the refusals
  * of S4, the Login pages of S6, the deleted record of S3, the Identify
@@ -186,11 +189,29 @@ async function expectViewFrame(view, requestUrl) {
 }
 
 /**
- * Publish the version shown on the workflow again: the publish button, the
- * "Review Publishing Details" panel when it opens (its version selects
- * filled only when empty; "Don't Assign To An Issue" when offered), then
- * the window's "Publish". A press the page swallows is pressed again (U49
- * fn-k).
+ * A harvester's visit: the journal's ListRecords, read again until its
+ * "Datestamp of response" is later than every record's datestamp. Both are
+ * to the second and `from` takes its own second in (Rule 9a), so only then
+ * does a list `from` that visit leave out what had changed before it.
+ */
+async function settledVisit(oai) {
+    let visit;
+    await expect
+        .poll(async () => {
+            visit = await oai.listRecords();
+            const answered = Date.parse(String(visit.responseDate));
+            return visit.headers.length > 0 && visit.headers.every((h) => Date.parse(String(h.datestamp)) < answered);
+        }, {message: 'a visit later than every datestamp', timeout: 30_000})
+        .toBe(true);
+    return visit;
+}
+
+/**
+ * Publish the version shown on the workflow, for the first time or again:
+ * the publish button, the "Review Publishing Details" panel when it opens
+ * (its version selects filled only when empty; "Don't Assign To An Issue"
+ * when offered), then the window's "Publish". A press the page swallows is
+ * pressed again (U49 fn-k).
  *
  * @param {PublishScreen} pub
  */
@@ -281,7 +302,7 @@ test.describe('OAI-PMH', () => {
         });
         const draft = await seedArticle(ojsApi, tag, 'Draft Study');
         const future = await seedArticle(ojsApi, tag, 'Future Tides', {published: true, issue});
-        await seedJournal(ojsApi, other);
+        await seedJournal(ojsApi, other, {context: {name: 'Far Notes', supportedLocales: ['en', 'fr_CA']}});
         const elsewhere = await seedArticle(ojsApi, other, 'Elsewhere', {published: true});
         const oai = new OaiRepository(String(baseURL), tag);
         const address = oai.address();
@@ -394,6 +415,26 @@ test.describe('OAI-PMH', () => {
         expect(await view.recordIdentifiers()).toEqual([tidalId]);
         await expectViewFrame(view, address);
 
+        // Sent as a form: Identify and ListRecords, at "Sea Letters" and at
+        // the "/en/oai" address of "Far Notes", each the answer the same
+        // request gets in the address (Rule 2a). Nothing is sent to the
+        // plain address of "Far Notes", which sends it on (A34).
+        for (const [where, name, title] of [[tag, 'Sea Letters', 'Tidal Patterns'], [`${other}/en`, 'Far Notes', 'Elsewhere']]) {
+            const at = new OaiRepository(String(baseURL), where);
+            const formIdentify = await at.sendForm({verb: 'Identify'});
+            expect(formIdentify.status, `${name}: the Identify form answered where it was sent`).toBe(200);
+            expect(formIdentify.error, `${name}: the Identify form refused`).toBeNull();
+            expect(formIdentify.identify && formIdentify.identify.repositoryName).toBe(name);
+            expect(formIdentify.identify).toEqual((await at.identify()).identify);
+            const formList = await at.sendForm({verb: 'ListRecords', metadataPrefix: 'oai_dc'});
+            expect(formList.status, `${name}: the ListRecords form answered where it was sent`).toBe(200);
+            expect(formList.error, `${name}: the ListRecords form refused`).toBeNull();
+            expect(liveTitles(formList)).toEqual([title]);
+            const inAddress = await at.listRecords();
+            expect(formList.headers).toEqual(inAddress.headers);
+            expect(formList.records).toEqual(inAddress.records);
+        }
+
         // Control: the second journal's ListRecords lists "Elsewhere" (Rule 3).
         const second = await new OaiRepository(String(baseURL), other).listAll('ListRecords');
         expect(liveTitles(second)).toEqual(['Elsewhere']);
@@ -463,6 +504,7 @@ test.describe('OAI-PMH', () => {
         await seedJournal(ojsApi, tag, {manager: true});
         const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true});
         await seedArticle(ojsApi, tag, 'Coral Reefs', {published: true});
+        const late = await seedArticle(ojsApi, tag, 'Late Tides', {decisions: ['skipExternalReview', 'sendToProduction']});
         await seedJournal(ojsApi, empty, {context: {name: 'Empty Shelf'}});
         const oai = new OaiRepository(String(baseURL), tag);
         const site = new OaiRepository(String(baseURL), SITE_PATH);
@@ -566,6 +608,33 @@ test.describe('OAI-PMH', () => {
         const again = await oai.listAll('ListRecords');
         expect(liveTitles(again)).toEqual(['Tidal Patterns', 'Coral Reefs']);
         expect(identifierOfTitle(again, 'Tidal Patterns')).toBe(tidalId);
+
+        // Published after a harvester's visit: the first visit does not
+        // list "Late Tides"; published on its workflow, it is listed alone
+        // from that visit's "Datestamp of response" on (Rules 3, 5, 9a).
+        const firstVisit = await settledVisit(oai);
+        expect(liveTitles(firstVisit), 'the first visit').toEqual(['Tidal Patterns', 'Coral Reefs']);
+        await pub.gotoWorkflow(late.submissionId);
+        await pub.openEntry('Title & Abstract');
+        await publishShown(pub);
+        const sinceFirst = await oai.listRecords({from: String(firstVisit.responseDate)});
+        expect(sinceFirst.error).toBeNull();
+        expect(liveTitles(sinceFirst), 'published since the first visit').toEqual(['Late Tides']);
+        expect(sinceFirst.headers, 'nothing else since the first visit').toHaveLength(1);
+        const lateId = sinceFirst.headers[0].identifier;
+
+        // Edited after a harvester's visit: its title saved on "Title &
+        // Abstract", the article is listed alone from the second visit on,
+        // the same identifier with the new title (Rules 3, 5, 9a).
+        const secondVisit = await settledVisit(oai);
+        expect(liveTitles(secondVisit), 'the second visit').toEqual(['Tidal Patterns', 'Coral Reefs', 'Late Tides']);
+        await pub.openEntry('Title & Abstract');
+        await pub.setRichText('titleAbstract-title-control-en', 'Late Tides Revised');
+        await pub.save();
+        const sinceSecond = await oai.listRecords({from: String(secondVisit.responseDate)});
+        expect(sinceSecond.error).toBeNull();
+        expect(liveTitles(sinceSecond), 'edited since the second visit').toEqual(['Late Tides Revised']);
+        expect(sinceSecond.headers.map((h) => h.identifier), 'nothing else since the second visit').toEqual([lateId]);
 
         // Control: "Coral Reefs" throughout (Rule 3).
         expectLiveRecord(await site.getRecord(coralId), coralId, 'Coral Reefs', 'Control, published again');
@@ -994,11 +1063,18 @@ test.describe('OAI-PMH', () => {
         await seedJournal(ojsApi, tag, {manager: true, context: {name: 'Sea Letters'}});
         const tidal = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, galleys: PDF});
         const marked = await seedArticle(ojsApi, tag, 'Marked Tides', {published: true, galleys: XML});
+        const filed = await seedArticle(ojsApi, tag, 'Filed Tides', {
+            published: true,
+            galleys: PDF,
+            files: [{file: 'article.xml', list: 'productionReady'}],
+            decisions: ['skipExternalReview', 'sendToProduction'],
+        });
         const oai = new OaiRepository(String(baseURL), tag);
         const view = new OaiView(page);
         const repo = await repositoryIdentifierOf(oai);
         const tidalId = oaiIdentifier(repo, KIND, tidal.submissionId);
         const markedId = oaiIdentifier(repo, KIND, marked.submissionId);
+        const filedId = oaiIdentifier(repo, KIND, filed.submissionId);
         const authorEmail = `${tag}au@mail.test`;
         const jatsOf = async (identifier) => {
             const answer = await oai.getRecord(identifier, 'jats');
@@ -1046,11 +1122,15 @@ test.describe('OAI-PMH', () => {
         expect(tidalJats).not.toContain(authorEmail);
         expect(tidalJats).not.toContain('<email>');
 
-        // An XML galley: the body and back matter of the galley (Rule 22).
-        const markedJats = await jatsOf(markedId);
-        expect(bodyOf(markedJats)).toContain('<sec id="s1">');
-        expect(bodyOf(markedJats)).toContain('<p>The body text of the JATS fixture, one paragraph.</p>');
-        expect(markedJats).toMatch(/<back>[\s\S]*<ref-list>[\s\S]*Author A\. A cited work\.[\s\S]*<\/back>/);
+        // An XML galley, and a JATS file in "Production Ready Files": the
+        // body and back matter of that file (Rule 22).
+        for (const [title, identifier] of [['Marked Tides', markedId], ['Filed Tides', filedId]]) {
+            const jats = await jatsOf(identifier);
+            expect(bodyOf(jats), title).toContain('<sec id="s1">');
+            expect(bodyOf(jats), title).toContain('<p>The body text of the JATS fixture, one paragraph.</p>');
+            expect(jats, title).toMatch(/<back>[\s\S]*<ref-list>[\s\S]*Author A\. A cited work\.[\s\S]*<\/back>/);
+            expect(jats, title).toMatch(new RegExp(`<article-title[^>]*>${title}</article-title>`));
+        }
 
         // The window (Fields; Side effects).
         await grid.goto();
@@ -1078,6 +1158,13 @@ test.describe('OAI-PMH', () => {
         }
         expect(ignored).not.toContain('<back>');
         expect(ignored).toMatch(/<article-title[^>]*>Marked Tides<\/article-title>/);
+
+        // "Filed Tides": no body and no back matter, still its own title
+        // (Rule 22; Settings bullet 3).
+        const filedIgnored = await jatsOf(filedId);
+        expect(filedIgnored).not.toMatch(/<body[\s>/]/);
+        expect(filedIgnored).not.toMatch(/<back[\s>/]/);
+        expect(filedIgnored).toMatch(/<article-title[^>]*>Filed Tides<\/article-title>/);
 
         // The template switched off: `jats` refused, still offered (Rule 21b;
         // Settings bullet 4).
