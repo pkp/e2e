@@ -1817,7 +1817,7 @@ trips.
   contributor list 'Order' button not found" above, fixed there.
 
 - **A page answering 500 while another worker saves a theme** (every app and version, by far most often OJS `main` under Eidos: U76's S3 to S6 and S13, U11 S1). An app
-  fault, U76 A76 (pkp-e2e#1292): saving a journal's "Theme" tab (U76 S5, every Eidos seed) clears `cache/t_compile` for the
+  fault, U76 A76 (pkp-e2e#1292): saving a journal's "Theme" tab (U76 S1, S3, S5 and S10; until 2027-01-01 every `theme` and `themeOptions` seed too) clears `cache/t_compile` for the
   whole install, which holds the compiled Blade views and Smarty templates, so a page drawn in that moment
   answers 500: an Eidos page (`FileNotFoundException … cache/t_compile/<hash>…`, `Failed opening required`,
   `View [<hash>] not found`), or a backend one (`Smarty: Invalid compiled template for …`, the dashboard and
@@ -1843,8 +1843,14 @@ trips.
   flaky beside it; the worker logs hold the messages above), so the watch condition is met. S6 once more on 2027-01-01
   (configurations run 53065158271, PHP 8.2 PostgreSQL, green on the retry). A U76 S13 red with
   `1213 Deadlock` in its seed is "A serial file's seeding deadlocks on MySQL and MariaDB", not this.
-  **Watch condition**: a U76 first-attempt red whose worker log has none of these messages, or any red at
-  both tries.
+  **The seeds fixed 2027-01-01** (all three versions): a seed that saves a theme no longer empties the folder
+  (`KeptCompileCache`, patterns "Parallel-load lessons" rule 20). Under a lever that seeds Eidos journals
+  beside it, U76 S6 went from 5 red in 14 to 0 in 5, and the pages answering 500 from 12 in 261 to 0 in 198.
+  What is left are the tests that press the tab's "Save" themselves, which only the app's fix ends; they
+  stay parallel, since alone they would hide the fault. The first run with the fix in (53169737407, `main`): S4
+  and S13 on the retry, each page's 500 in the same second as the "Save" of S1 and S10, and of S5.
+  **Watch condition**: a U76 first-attempt red whose worker log has none of these messages; one of these
+  messages with no `POST …/contexts/<id>/theme` from another worker in the same second; any red at both tries.
 
 - **Settings › Workflow stops answering just after it loads** (OJS and OMP, `main`; four sightings, each green on
   the retry). The page answers nothing any more, its own snapshot included ("no snapshot: … Timeout 3000ms

@@ -572,6 +572,15 @@ over.
    `JatsPage.dropTogether()` does, and test both orders where the
    spec claims both. Never `route.fetch()` for an upload: it sends the
    file empty.
+20. **A seed never empties what the whole install shares.** An app action
+    a builder runs can do more than store its own rows: the "Theme" tab's
+    save deletes every compiled template and stylesheet of the checkout, and
+    each theme seed did so under the other workers' open pages (500s in U76
+    and U11). When a new seeding key runs an app action, read what the
+    action clears, drains or rebuilds beyond the context it is given, and
+    leave that part out with a wrapper around the action
+    (`KeptCompileCache`) and a parity-ledger line that says so. A test that
+    does the action on screen keeps the whole of it.
 
 ## Tag conventions
 

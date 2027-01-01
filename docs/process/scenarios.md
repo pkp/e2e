@@ -1678,6 +1678,9 @@ of its options as it shows them (`themeOptions` below replacing the given
 ones), through the same `editTheme` action, so Eidos's 33 option rows are
 stored at their shown values (an empty "Tagline" as `{"en":null}`) beside
 its `enabled` row, and the journal's `themePluginPath` reads `eidos`.
+Unlike the screen's save, the seed leaves the install's compiled templates
+and stylesheets alone (`KeptCompileCache`), since emptying them answers 500
+to the pages other workers are drawing (U76 A76); `themeOptions` the same.
 Parity fact: an Eidos journal's Login page is Eidos's panel (no
 `form#login`), so a probe or test signs in through the site's
 `index/login` (the kit's `signIn()` without `contextPath`), never the

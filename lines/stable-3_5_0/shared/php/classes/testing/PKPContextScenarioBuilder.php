@@ -1229,11 +1229,12 @@ abstract class PKPContextScenarioBuilder
      * (ApiCall, the context forced on the router as the Settings page's
      * request has it, the admin's roles set directly): a changed theme is
      * stored through PKPContextService::edit and its init() run, then the
-     * theme's validateOptions, saveOption per option, the template and CSS
-     * caches cleared. The options are registered again under the context
-     * first, since a default can depend on it (a journal's "Journal Content
-     * Organization" reads whether the journal has an issue; Eidos's block
-     * texts are in the context's primary locale), as the tab builds them.
+     * theme's validateOptions, saveOption per option; only the emptying of
+     * the install's template and CSS caches is left out (KeptCompileCache).
+     * The options are registered again under the context first, since a
+     * default can depend on it (a journal's "Journal Content Organization"
+     * reads whether the journal has an issue; Eidos's block texts are in
+     * the context's primary locale), as the tab builds them.
      */
     protected function applyThemeOptions(Context $context, array $plan, ?string $chosenTheme = null): void
     {
@@ -1283,7 +1284,10 @@ abstract class PKPContextScenarioBuilder
                 $specKey,
                 'The "Theme" tab\'s "Save" would be refused'
             );
-            ApiCall::answer($controller->editTheme($request), $specKey, 'The "Theme" tab\'s "Save" was refused');
+            // The install's compile cache stays as it is: emptying it would
+            // break the pages the other workers are drawing (KeptCompileCache).
+            $answer = KeptCompileCache::during(fn () => $controller->editTheme($request));
+            ApiCall::answer($answer, $specKey, 'The "Theme" tab\'s "Save" was refused');
         } finally {
             $restore();
         }

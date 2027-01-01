@@ -4,7 +4,7 @@
 {{tests}}         the tests in the class: app, spec file, test title, line; the helper the failing line sits in
 {{sightings}}     where it fired: CI job logs and run ids with the error's location, local final-run logs, error-context.md paths; counts from the CI tally (`.reports/ci-tally/ci-tally.md`); for a run green on the retry (no failed job for `--log-failed`), its artifact (`gh run download <run> -R <repo> -n playwright-artifacts-<app>-<shard>`, with the line's name added for a version's run: `…-stable-3_5_0`), whose trace is the retry's
 {{leads}}         what the session already read (a code path, a helper's assumption), or "none"; never a conclusion
-{{apps}}          the apps to reproduce and verify on
+{{apps}}          the apps to reproduce and verify on; with the tests of them that are red today for a known reason (the entries of ci-triage's "Flake watch" and today's CI: a defect that shows on the 1st of the month, for one), so that a verify run's red is not looked into twice
 {{ports}}         the base port per app for this agent's own suite runs, e.g. in slot 0 "OJS PLAYWRIGHT_BASE_PORT=17000, OMP 17100, OPS 17200, PLAYWRIGHT_WORKERS=4", plus 300 times the slot's number (bands clear of every fleet, the +90 validation server included: harness.md "PLAYWRIGHT_BASE_PORT")
 {{fleet_json}}    .reports/<feature>/fleet.json of the probe servers
 {{out_dir}}       .reports/flake-<date>/<slug>/

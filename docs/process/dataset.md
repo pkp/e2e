@@ -328,6 +328,6 @@ Acronym JPKPKP; languages en, fr_CA (primary en); sections Preprints (PRE). 25 u
 
 <!-- dataset-facts:end -->
 
-Not in the generated tables: on the OMP `main` dataset, book 5's only file belongs to a chapter, so its page has no side-column file list; book 14 has chapter files and two supplementary ones ("Table", "Other") in its side column. Both books' only version is dated the dataset's build day.
+Not in the generated tables: on the OMP `main` dataset, book 5's only file belongs to a chapter, so its page has no side-column file list; book 14 has chapter files and two supplementary ones ("Table", "Other") in its side column. Both books' only version is dated the dataset's build day. A declined OPS preprint (preprint 4) opens its workflow on "Title & Abstract", on 3.5 too; its decision buttons, "Revert Decline" among them, are under Workflow › "Production".
 
 On the 3.3 and 3.4 datasets, every OJS and OPS section holds its English abbreviation beside an empty French row, and keeps it through the upgrade to `main` (the U17 claim check of 2026-12-18, `shared/playwright/checks/U17/I1218/ds.js`).

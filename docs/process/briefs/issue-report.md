@@ -7,7 +7,7 @@
 {{fleet}}              this reporter's own dataset fleet on main: feature and dataset number, e.g. "feature issues-ir1, dataset fleet 1 (.reports/issues-ir1/fleet.json)"
 {{line_fleets}}        this reporter's dataset fleets on the stable lines to walk: "stable-3_5_0: feature issues-ir1-3_5, dataset fleet 1", plus stable-3_4_0 / stable-3_3_0 only when the team asked for this issue to be walked there; a line with no fleet says "none: <line> by code only" and why
 {{concurrent_agents}}  every other reporter of this slot at the same time and its entries, or "none"
-{{refresh}}            "none" for a new unit; for a refresh, the filed report and why it is out of step: "docs/issues/<file>.md (pkp-e2e#<n>): <the commit or PR and what it changed in the entry>" or "…: <who> asked on Mattermost, <date>: '<their words>'"
+{{refresh}}            "none" for a new unit; for a refresh, the filed report and why it is out of step: "docs/issues/<file>.md (pkp-e2e#<n>): <the commit or PR and what it changed in the entry>" or "…: <who> asked on Mattermost, <date>: '<their words>'"; with every copy's owed line on the report, from `grep -rn "refresh owed" docs/specs lines/*/docs/specs`, since a version's copy can owe a correction main's does not
 {{date}}               today's date, YYYY-MM-DD
 {{frame}}              docs/process/briefs/frame.md, pasted verbatim
 -->

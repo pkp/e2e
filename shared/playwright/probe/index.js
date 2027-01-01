@@ -1274,7 +1274,9 @@ function sql(app, query) {
  * `since(mark)` the lines written after it that match `match` (by default
  * an error, exception, fatal, warning or a 5xx request line, and the
  * "Plugin … failed to handle the hook …" line that names a plugin whose
- * failure the page swallowed, answering 200 with its part left out).
+ * failure the page swallowed, answering 200 with its part left out),
+ * less the version check's "Failed to retrieve the latest version info"
+ * every Administration page logs, the test install having no network.
  * `since(mark, {only})` also drops the lines of other agents' requests on
  * the same fleet: a line that carries a request address is kept only when
  * it matches `only` (a string such as the script's context path, or a
@@ -1300,7 +1302,7 @@ function serverLog(app, {match = /error|exception|fatal|warning|failed to handle
     const since = (from = 0, {only = null} = {}) =>
         fs.existsSync(file)
             ? fs.readFileSync(file).subarray(from).toString('utf8').split('\n')
-                .filter((line) => line && match.test(line))
+                .filter((line) => line && match.test(line) && !/Failed to retrieve the latest version info/.test(line))
                 .filter((line) => only === null || !addressed.test(line)
                     || (typeof only === 'string' ? line.includes(only) : only.test(line)))
             : [];
