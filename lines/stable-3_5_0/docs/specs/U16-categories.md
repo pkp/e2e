@@ -1268,7 +1268,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A22](#a22) | The picture address of a category with no picture shows a blank window instead of "404 Not Found" | 🐞 | low · crash: server | issues (claude), 2026-11-10 — re-verified |
 | [A23](#a23) | A category page number typed past the last page opens an empty page instead of "404 Not Found" | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
 | [A24](#a24) | A damaged PNG, or a WebP picture named ".png", as a category's "Cover Image" leaves the window stuck with no message, and an existing category loses its picture | 🐞 | medium · crash: server | — |
-| [A29](#a29) | A category's page read in Arabic, Hebrew or Persian scrolls sideways into empty page | 🐞 | minor | — |
+| [A29](#a29) | A category's page, the Search page and the site's home page read in Arabic, Hebrew or Persian scroll sideways into empty page | 🐞 | minor | — |
 | [A30](#a30) | Letters typed in the "Categories" typing box and left there choose the first suggested category | 🐞 | user-visible | — |
 | [A31](#a31) | A new submission whose only automatic assignment is a Funding Coordinator is announced to nobody | 🐞 | user-visible | — |
 | [A33](#a33) | "Cancel ordering" takes the "No Items" lines off the "Categories" tab until the page is reloaded | 🐞 | minor | — |
@@ -1453,14 +1453,18 @@ Basis: probe, 2026-10-13 and 2026-12-27. <sup>f-a24</sup>
 Report: refresh owed — the 3.5 drive of 2026-12-27 (OJS, OMP, OPS) widens the cause to a sound picture: a WebP file named ".png" passes the upload box and the size check and fails at "OK" as the damaged PNG does, with the same loss of a saved category's picture; the report's title, Summary and Steps name damaged PNGs only; "Delete" on the broken picture answers that the files could not be found and leaves its question open until Escape and a reload; it rests on `CategoryForm::validate()` and `execute()` (2026-12-27)
 
 <a id="a29"></a>
-**A29 — A category's page read from right to left scrolls sideways into empty page** · 🐞 · minor.
+**A29 — A category's page, the Search page and the site's home page read from right to left scroll sideways into empty page** · 🐞 · minor.
 A visitor who reads a journal or a preprint server in Arabic, Hebrew or
 Persian and opens a category's page should see a page as wide as the
 window. Instead, in a window 768 pixels wide or wider, it scrolls
 sideways into about 2000 pixels of empty page beside its content.
 Everything on the page can still be read, and at a phone's width the page
 fits. A press's page fits at every width.
-Basis: probe, 2026-12-27. <sup>f-a29</sup>
+The Search page of a journal or a preprint server does the same, with
+results or without; a press's fits. So does the site's home page, with
+its list of journals, presses or servers, in all three applications and
+in narrower windows too.
+Basis: probe, 2026-12-27 and 2027-01-01. <sup>f-a29</sup>
 
 <a id="a30"></a>
 **A30 — Letters typed in the "Categories" typing box and left there choose the first suggested category** · 🐞 · user-visible.
@@ -2308,7 +2312,14 @@ Issue report: [pkp-e2e#952](https://github.com/pkp/e2e/issues/952) ([docs/issues
 Persian: about 2000 px of empty page
 (`lines/stable-3_5_0/shared/playwright/checks/U13-stable-3_5_0/K6/k6.js`).
 The search results do the same there. Live-probed again 2026-12-27, with a
-press and at four widths: note td22.
+press and at four widths: note td22. Live-probed 2027-01-01 in Arabic, two
+runs, all three apps
+(`lines/stable-3_5_0/shared/playwright/checks/U57-stable-3_5_0/K4/k4.js`):
+at 1280 px the Search page on OJS and OPS 3220 px wide, before a search, with
+results and with none (1280 the one width measured), a press's fitting; the
+site's home on all three 3220 px at 1280, 2748 at 768 and 2767 at 767. Every
+other public page read fit. Read in the code, not tested by a change:
+`.pkp_screen_reader { left: -2000px }` in the default theme.
 
 <a id="fn-f-a30"></a>
 **f-a30** — Live-probed 2026-12-27, all three apps, in the wizard and in

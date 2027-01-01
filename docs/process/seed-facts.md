@@ -366,7 +366,7 @@ validation-variant server (harness.md) covers the config-file settings.
   Languages, "Submission Languages". A new context lists its primary language
   alone; another language comes in through "Add/Remove Languages" with every
   box unticked and counts once "Submissions" is ticked. The first list
-  ("Website Languages") has no Submissions column. OJS and OPS.
+  ("Website Languages") has no Submissions column. OJS, OMP and OPS.
 - `publicknowledge` has no block placed in its "Sidebar" on any app, so its
   public pages show no Language block although French is a UI language.
   Placed, the "Language Toggle Block" prints nothing on a context with one
