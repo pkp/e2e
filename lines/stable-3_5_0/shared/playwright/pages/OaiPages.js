@@ -23,7 +23,8 @@
  *   parseDc (a Dublin Core record by element), parseMarc (a MARC record,
  *   `marcxml` or `oai_marc`, by field number) and parseRfc (an RFC1807
  *   record by element). OaiRepository.listAll walks a list's parts
- *   ("Resume").
+ *   ("Resume"). OaiRepository.sendForm sends a request as a form (Rule 2a),
+ *   no redirect followed.
  * - OaiView — the browser view of an answer (the XSLT page "OAI 2.0
  *   Request Results"): its heading, the two rows of request links, the
  *   key/value rows, the error block, the "Set" and "Metadata Format"
@@ -301,9 +302,30 @@ function oaiPath(contextPath, params = '') {
  * @param {{as?: import('@playwright/test').APIRequestContext|null}} [options]
  */
 async function readOai(baseURL, contextPath, params = '', {as = null} = {}) {
+    return withHarvester((context) =>
+        context.get(`${baseURL}${oaiPath(contextPath, params)}`, {failOnStatusCode: false, timeout: T}), as);
+}
+
+/**
+ * Send a request to an OAI address as a form (POST, Rule 2a), as a page
+ * holding such a form does; read back as `readOai`. Redirects are not
+ * followed: an address that sends the request on loses the form on the way,
+ * and here answers its 302 instead of a refusal.
+ *
+ * @param {string} baseURL
+ * @param {string} contextPath
+ * @param {Record<string, string>} fields
+ */
+async function sendOaiForm(baseURL, contextPath, fields) {
+    return withHarvester((context) =>
+        context.post(`${baseURL}${oaiPath(contextPath)}`, {form: fields, maxRedirects: 0, failOnStatusCode: false, timeout: T}));
+}
+
+/** One request, of a fresh request context or of `as`, its answer read and parsed. */
+async function withHarvester(send, as = null) {
     const context = as || (await playwrightRequest.newContext());
     try {
-        const response = await context.get(`${baseURL}${oaiPath(contextPath, params)}`, {failOnStatusCode: false, timeout: T});
+        const response = await send(context);
         const body = await response.text();
         const contentType = response.headers()['content-type'] || '';
         return {
@@ -357,6 +379,11 @@ class OaiRepository {
     /** Any request (an object of arguments or a query string as typed). */
     read(params = '') {
         return readOai(this.baseURL, this.contextPath, params, {as: this.as});
+    }
+
+    /** The same request sent as a form instead of in the address (Rule 2a), no redirect followed. */
+    sendForm(fields) {
+        return sendOaiForm(this.baseURL, this.contextPath, fields);
     }
 
     identify() {

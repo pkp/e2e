@@ -24,7 +24,8 @@
  * never in CI. With `PLAYWRIGHT_HOLD_ANSWER=1` the request goes out at once
  * and its answer is held instead: for a race with a reload, since a held
  * request reaches the server after the next save and brings the new state
- * early (U46 S1, 2026-12-23).
+ * early (U46 S1, 2026-12-23). Not for an upload: `route.fetch()`
+ * sends the file empty.
  *
  * `PLAYWRIGHT_IFRAME_HOLD=<regex>` with `PLAYWRIGHT_IFRAME_HOLD_MS=<ms>` is
  * the fourth: every "load" listener added to an iframe whose id matches is

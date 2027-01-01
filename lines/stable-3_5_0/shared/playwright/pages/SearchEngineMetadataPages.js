@@ -21,6 +21,9 @@
  * - downloadFrom / followOffSite — an address that saves a file, and one that
  *   leads on to another site, which is answered on the machine.
  * - expectNotFound — the "404 Not Found" page, on a source already read.
+ * - readNotFound — that page's source, its status and heading checked.
+ * - leadsTo — where an entry that leads on to another site ends, read from
+ *   the answers and never opened (a remote galley).
  * - typePrefixAndItalicWord — the workflow's "Title & Abstract": "Prefix"
  *   typed and one word of "Title" put in italics (the suite presses "Save").
  * - SearchIndexingForm — the "Search Indexing" form (Settings ›
@@ -224,6 +227,42 @@ async function sourceOf(page, response) {
         metas,
         links,
     };
+}
+
+/**
+ * Open an address that names no page: the answer is a 404 and the page's
+ * one heading reads "404 Not Found". Returns its source (readSource's shape).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url
+ */
+async function readNotFound(page, url) {
+    const source = await readSource(page, url);
+    expect(source.status, `${url} answers 404`).toBe(404);
+    await expect(page.getByRole('heading', {level: 1})).toHaveText(TEXT.notFound);
+    return source;
+}
+
+/**
+ * Where an address of this site leads on to another site: its answers are
+ * followed one by one, as the page's own visitor, and the first address
+ * outside the site is returned without being opened (a test never reaches a
+ * real site). Returns null when an answer leads nowhere.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url
+ */
+async function leadsTo(page, url) {
+    let next = pathOf(url);
+    for (let hop = 0; hop < 5; hop++) {
+        const response = await page.request.get(next, {failOnStatusCode: false, maxRedirects: 0});
+        const location = response.headers()['location'];
+        if (response.status() < 300 || response.status() > 399 || !location) return null;
+        const path = pathOf(location);
+        if (!path.startsWith('/index.php/')) return location;
+        next = path;
+    }
+    return null;
 }
 
 /** The contents of a source's `<meta name="…">` tags of one name, in order. */
@@ -439,6 +478,22 @@ class SearchIndexingForm extends BasePage {
     async ready() {
         await expect(this.description).toBeVisible({timeout: T});
         await expect(this.saveButton).toBeEnabled({timeout: T});
+    }
+
+    /**
+     * Press a language's button above the form ("French") and return the form
+     * with that language's boxes, on screen; the other language's stay.
+     *
+     * @param {string} label the button's word
+     * @param {string} locale the language's code (`fr_CA`)
+     */
+    async showLanguage(label, locale) {
+        const other = new SearchIndexingForm(this.page, {locale});
+        await expect(other.description).toBeHidden();
+        await this.form.locator('.pkpFormLocales').getByRole('button', {name: label, exact: true}).click();
+        await other.ready();
+        await expect(other.customTags).toBeVisible({timeout: T});
+        return other;
     }
 
     /** Hover a help icon and return the help text that shows. */
@@ -817,6 +872,8 @@ module.exports = {
     readSitemapPair,
     readSource,
     sourceOf,
+    readNotFound,
+    leadsTo,
     metaContents,
     metasMatching,
     linksOf,
