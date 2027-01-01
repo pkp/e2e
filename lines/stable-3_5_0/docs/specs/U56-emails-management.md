@@ -1,6 +1,6 @@
 ---
 name: emails-management
-status: draft
+status: verified
 ---
 
 # Emails management
@@ -1087,7 +1087,6 @@ Left out of the scenarios above, by reason:
 - **Nothing new to test**:
   - the signature at the end of the other emails Rule 2 lists: the same
     placeholder as in the "Submission Confirmation" scenario 4 reads
-  - the search and a filter applied together (Rule 7)
   - Escape, or emptying the box, ending the search (Rule 7): the same end
     as the "×" of scenario 1
   - the Editor whose role has "Permit changes to Settings" ticked, and the
@@ -1097,8 +1096,11 @@ Left out of the scenarios above, by reason:
   - "Name" longer than 255 characters refused (Rule 13): the same refused
     save as the empty fields of scenario 3
 - **Register carries it**:
-  - A2 (the ORCID emails listed under code names; Rule 6; scenario 1
+  - A1 (the "Editorial statistics" description speaking of "the journal"
+    on a press and a preprint server; Fields, the "Emails" tab; scenario 2
     passes it)
+  - A2 (the ORCID emails listed under code names; Rule 6; scenarios 1
+    and 5 pass it)
   - A3 (two filters of one block narrowing each other; Rule 8)
   - A4 (the "Add Template" window titled "Edit Template"; Rule 12;
     scenario 3 passes it)
@@ -1115,7 +1117,7 @@ Left out of the scenarios above, by reason:
     confirmation among them, speaking of "la revue"; Rule 20; scenario 4
     passes it)
   - A12 (the rows' "Edit" left in English in the French "Manage
-    Emails"; Rule 6a)
+    Emails"; Rule 6a; scenario 5 passes it)
   - A13 (the installed signature keeping the name and the address the
     journal was created with; Rule 2; scenario 4 passes it)
   - A14 (the "Signature" field gone from the tab for good after an
@@ -1143,11 +1145,11 @@ Left out of the scenarios above, by reason:
     same
 - **Owned by another feature**:
   - a manager-level role without "Permit changes to Settings", and every
-    other role, refused the Settings pages (Actors row 1; *[Journal
-    identity & about pages](U07-journal-identity-and-about-pages.md)*,
-    scenarios 2 and 11)
-  - sending with an edited or an added template (Actors row 8; Side
-    effects bullet 1; *[Editorial decision
+    other role but the Section Editor of scenario 1, refused the Settings
+    pages (Actors row 1; *[Journal identity & about
+    pages](U07-journal-identity-and-about-pages.md)*, scenarios 2 and 11)
+  - a sending window that opens with an edited template and offers an
+    added one (Actors row 8; Side effects bullet 1; *[Editorial decision
     recording](U34-editorial-decision-recording.md)*, scenario 7)
   - who receives the submission confirmation at each "Submission
     Confirmation" choice, and the copies "Notify Primary Contact" and
