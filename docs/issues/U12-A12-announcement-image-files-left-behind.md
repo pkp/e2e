@@ -10,27 +10,18 @@
   - 3.4: none (code)
   - 3.3: none (code; no announcement picture)
 - **Introduced** `pkp/pkp-lib#10787` for `pkp/pkp-lib#10668` · [0b2ca57ed8](https://github.com/pkp/pkp-lib/commit/0b2ca57ed84822c48eb23c13de3726371623a02e) · 2025-01-09 · Touhidur Rahman (touhidurabir); the file left by a replacement since `pkp/pkp-lib#10382` for `pkp/pkp-lib#10328` · [070aa6f77b](https://github.com/pkp/pkp-lib/commit/070aa6f77b2b14e31b9089b5f82a48e8ba11c329) · 2024-09-30 · Vitalii Bezsheiko (Vitaliy-1)
-- **Upstream** none found (2026-10-23)
+- **Upstream** pkp/pkp-lib#10060 (open), covering only the pictures a removed announcement type leaves (searched 2027-01-01)
 - **Tracked in** spec U12 [A12](https://github.com/pkp/e2e/blob/main/docs/specs/U12-announcements.md#a12)
-- **Checked** 2026-10-29, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2027-01-01, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
 
-Update 2026-10-27: an edit whose new picture is refused is now stopped
-before anything is written, by the fix for
-[pkp-e2e#1076](https://github.com/pkp/e2e/issues/1076),
-merged in pkp-lib as
-[334906a436](https://github.com/pkp/pkp-lib/commit/334906a43628e679b4f57d2f47b0244b5c8a30a9) (`main`)
-and [c31cbe60f8](https://github.com/pkp/pkp-lib/commit/c31cbe60f8b81b6d584e3938b277273d8721bcc6)
-(`stable-3_5_0`), Alec Smecher (asmecher); see Reach. Walked again on
-`main` and 3.5: deletes and replacements still leave their files. The
-report now also says what a failed file copy on an edit leaves.
-
-Update 2026-10-29: on a press or a preprint server, a site announcement
-with a picture already takes the site's public pages down with a server
-error; that is its own report,
-[U12 A22](https://github.com/pkp/e2e/blob/main/docs/issues/U12-A22-site-announcement-picture-breaks-site-pages.md).
-The two fixes are independent: either can land alone, and both diffs
-apply together.
+Update 2027-01-01: removing an announcement type leaves the pictures of
+the announcements deleted with it, which the fix for
+[pkp-e2e#762](https://github.com/pkp/e2e/issues/762) closes, not this
+one. This report had said that deleting a whole journal leaves pictures
+too; it does not. The fix now also removes the stored picture when
+copying a new one fails, and it was tried again on `main`, the site's
+announcements on all three apps.
 
 ## Summary
 
@@ -45,27 +36,38 @@ example a GIF in place of a PNG, the old file stays beside the new one
 in the same way. A new picture of the same type overwrites the old file,
 as it should.
 
-Nothing on screen shows these files, so the manager is not told. The
-site's announcements leave their pictures the same way. There "Remove"
-then "Save" leaves the file too, and on a press or preprint server that
-save fails with a server error and the picture stays on the
-announcement.
+Removing an announcement type deletes the announcements of that type,
+and their pictures stay online too, with no warning in the log.
+
+The site's announcements leave their pictures in the same ways, and one
+more: "Remove" then "Save", which works on a journal, press or server.
+On a journal site that save goes through but leaves the file. On a press
+or a preprint server it fails with a server error, and the picture stays
+on the announcement.
+
+The fix here closes all of this but the type's removal. That one closes
+with [pkp-e2e#762](https://github.com/pkp/e2e/issues/762), whose fix
+keeps the announcements when their type goes, and their pictures with
+them.
 
 ## Impact
 
-- **Lost:** nothing on any page. A picture the journal took down with
-  its announcement is still online.
+- **Lost:** nothing on any page. A picture the journal took down is
+  still online, and nothing on screen says so.
 - **Who:** every journal, press and server that deletes an announcement
-  with a picture, or changes a picture's type; and the site
-  administrator, for the site's announcements.
+  with a picture, changes a picture's type, or removes an announcement
+  type whose announcements have pictures; and the site administrator,
+  for the site's announcements and types.
 - **Way round:** on a journal, press or server, "Edit" › "Remove" ›
-  "Save" before "Delete" removes the file. None for the site's
-  announcements: on OMP and OPS that save answers 500 (a `TypeError`),
-  keeps the rest of the edit and keeps the picture; the fix mends it.
-  Files already left behind can only be removed on the server.
+  "Save" before "Delete", or before the type's "Remove", removes the
+  file. None for the site's announcements, where that save leaves the
+  file on a journal site and answers 500 on a press or a preprint server
+  (a `TypeError`; the rest of the edit is kept). Files already left
+  behind can only be removed on the server.
 
 Medium: the delete looks complete, but the deleted announcement's
-picture stays public at an address anyone can work out. It would be low if the files left behind were not served.
+picture stays public at an address anyone can work out. It would be low
+if the files left behind were not served.
 
 ## Steps to reproduce
 
@@ -118,8 +120,9 @@ Every delete logs this line: an announcement added without a picture
 Control: on a second announcement with `photo.png`, "Edit" › "Remove" ›
 "Save" deletes its file.
 
-The site's announcements (the site shows its "Announcements" tab once
-it hosts a second journal, press or server):
+The site's announcements (on the dataset freshly loaded; the site shows
+its "Announcements" tab once it hosts a second journal, press or
+server):
 
 1. Sign in as `admin`.
 2. Administration › Hosted Journals › "Create Journal" (OMP "Hosted
@@ -150,6 +153,32 @@ open, and the announcement keeps both its new title and its picture:
 ```
 {"error":"APP\\file\\PublicFileManager::getContextFilesPath(): Argument #1 ($contextId) must be of type int, null given, called in …/lib/pkp/classes/announcement/Announcement.php on line 306"}
 ```
+
+Removing an announcement type (on the dataset freshly loaded):
+
+1. Sign in as `rvaca` and turn announcements on, as in steps 1 and 2 of
+   the first group.
+2. Open the Announcements page by its address
+   (`/index.php/publicknowledge/en/management/settings/announcements`),
+   tab "Announcement Types". "Add Announcement Type": Name `u12r2 Event`;
+   "Save".
+3. Reload, tab "Announcements". "Add Announcement": Title
+   `u12r2 Typed notice`, "Announcement Type" "u12r2 Event", `photo.png`;
+   "Save". The folder holds `1.png`.
+4. Open the announcement's page and note its picture's address.
+5. Tab "Announcement Types": the arrow on "u12r2 Event", "Remove", "OK".
+6. Reload the page and open the picture's address from step 4.
+
+**Expected:** no picture is left without its announcement. (That the
+removal deletes the announcement at all is
+[pkp-e2e#762](https://github.com/pkp/e2e/issues/762), and its fix, not
+the one below, closes this group.)
+
+**Observed:** the announcement is gone, the folder still holds `1.png`,
+and step 6 still serves it (`200`, `image/png`). The server log has no
+new line. A type of the site's own, removed in Administration › Site
+Settings › "Announcements" › "Announcement Types", leaves the picture in
+`public/site/announcements/` in the same way.
 
 ## Cause
 
@@ -184,12 +213,11 @@ History. Until 3.4, `PKP\announcement\Repository` deleted the file from
 the announcement as loaded, before the edit or the delete. PR
 `pkp/pkp-lib#10382` (2024) moved the image handling into the model,
 where `deleteImage()` read the current attribute after the write. Within
-that PR, 070aa6f77b made a new picture on an edit reach the
-`deleteImage()` call in `save()`'s edit branch, and
-replacements stopped removing the old file. 0b2ca57ed8
-(`pkp/pkp-lib#10787`) added the "Remove" branch and switched
-`deleteImage()` to `fresh()`, which stopped the delete from removing the
-file.
+that PR, 070aa6f77b made an edit handle a new picture at all: from then
+on `save()` called `deleteImage()` for it, but on the new picture's data,
+so the old file stayed. 0b2ca57ed8 (`pkp/pkp-lib#10787`) added the
+"Remove" branch and switched `deleteImage()` to `fresh()`, which stopped
+the delete from removing the file.
 
 Reach:
 
@@ -202,19 +230,24 @@ Reach:
   looks in `public/journals/0` and leaves the file, OMP and OPS throw
   the `TypeError` above (on screen).
 - An edit whose new picture is refused never reaches `save()`:
-  `PKP\announcement\Repository::validate()` refuses it first (the fix
-  for pkp-e2e#1076, merged after this report was first filed), so the
+  `PKP\announcement\Repository::validate()` refuses it first, since the
+  fix for [pkp-e2e#1076](https://github.com/pkp/e2e/issues/1076), so the
   stored picture, its file and the page stay as they were (on screen).
-  That fix changed only `Repository::validate()`, so it and this one do
-  not overlap.
-- Removing an announcement type, and deleting a journal, delete the
-  announcements with a query (`Announcement::withTypeIds()->delete()` in
-  `AnnouncementTypeDAO::deleteById()`, `Announcement::withContextIds()->delete()`
-  in `PKPContextService::delete()`), which never calls the model's
-  `delete()`, so their files stay too (code). In 3.4 both went through
-  `Repo::announcement()->deleteMany()`, which removes each file, so this
-  is the same regression from `pkp/pkp-lib#10382`. Both are left out of
-  the fix (below).
+- A new picture that passes but cannot be copied into the public files
+  folder (a full disk, the folder's permissions): `handleImageUpload()`
+  then deletes the whole announcement, and the stored picture stays on
+  the server (on screen, the copy made to fail).
+- Removing an announcement type, a journal's or the site's (on screen).
+  `AnnouncementTypeDAO::deleteById()` deletes the announcements with a
+  query (`Announcement::withTypeIds([$typeId])->delete()`), which never
+  calls the model's `delete()`, so the files stay and nothing is logged.
+  The call was `Repo::announcement()->deleteMany()`, which removed each
+  file, until `pkp/pkp-lib#10382` rewrote it. It is left out of the fix
+  (below).
+- Deleting a journal leaves no picture (on screen).
+  `PKPContextService::delete()` deletes its announcements with such a
+  query too, but each app's `ContextService::afterDeleteContext()` then
+  removes the journal's whole public folder.
 - Highlights keep the 3.4 pattern (`PKP\highlight\Repository::edit()`
   and `delete()` take the file name from the highlight as loaded), and
   are not affected (code).
@@ -245,8 +278,11 @@ folder the way `storeTemporaryFile()` does
   `$this->fresh()->image` in the "Remove" condition.
 - `handleImageUpload(?object $storedImage)` removes the stored file
   only once the new file is copied, and only when its name differs
-  (a new picture of the same type has just overwritten it). A failed
-  copy removes no file (what it does to the announcement is below).
+  (a new picture of the same type has just overwritten it). When the
+  copy fails it deletes the announcement, as today, and now the stored
+  file with it. It has to name the file there: `parent::save()` has
+  already put the upload's temporary data in the model's originals, so
+  `delete()` would find no file name.
 - `deleteImage(?object $image)` takes the picture to remove and no
   longer calls `fresh()`, so a delete logs no warning.
 - `deleteImage()` picks the folder with
@@ -254,35 +290,26 @@ folder the way `storeTemporaryFile()` does
   `storeTemporaryFile()` does. Today it tests
   `$this->hasAttribute('assocId')`, which is always true because the
   schema casts declare `assocId`, so a site announcement's folder is
-  picked wrong (Reach, the site's "Remove" then "Save"). Today only the
-  site's "Remove" then "Save" gets that far. With the `getOriginal()`
-  changes the site's delete and replacement do too, so the folder test
-  must change with them.
+  picked wrong (Reach, the site's "Remove" then "Save"). Today only
+  that save gets as far as the folder test. With the `getOriginal()`
+  changes the site's delete and replacement get there too, and would
+  throw on OMP and OPS without this change.
 
 `getOriginal()` returns the picture as the announcement was loaded with
 `find()`, which is how the edit and delete endpoints load it. After a
 save, Eloquent re-syncs the originals, so on an instance that was just
-saved it returns the new data. Two paths inside `handleImageUpload()`
-call `save()` or `delete()` again on such an instance. The nested
-`save()` after a good copy has no new picture, so it removes nothing.
-A failed copy calls `$this->delete()`, whose original is by then the
-temporary data. On an edit this deletes the whole announcement and
-leaves its stored file on disk: the same leftover this report is about,
-on a path the fix does not cover. It is left out for two reasons. The
-copy into the public files folder fails only on a server-side fault (a
-full disk, the folder's permissions). And whether a failed copy on an
-edit should delete the announcement at all is a separate question,
-which the report on refused pictures (pkp-e2e#1076) raised; if that
-`delete()` stays, it should also remove `$storedImage`.
+saved it returns the new data; the nested `save()` after a good copy
+therefore has no new picture and removes nothing.
 
-Tried on `main` in all three apps: the Steps then showed the Expected,
-and the delete logged no warning. A refused edit (Reach) kept `1.png`,
-with the fix in and out. As a neighbour check, a same-type replacement kept the
-new file, a title-only edit kept the file, and "Remove" then "Save"
-still deleted it, with the fix in and out. On the site's announcements
-(walked on OMP) the replacement left `1.gif` alone, the delete emptied
-the folder, and "Remove" then "Save" answered 200, kept the new title
-and removed `2.png`.
+Whether a failed copy on an edit should delete the announcement at all
+is a separate question, raised in pkp-e2e#1076, and is left as it is.
+
+Tried on `main` in all three apps: the journal's and the site's Steps
+then showed the Expected, and no delete logged a warning. The third
+group, a type's removal, needs the fix for pkp-e2e#762. A failed copy
+left no file behind. As a neighbour check, a refused edit (Reach) kept
+`1.png`, a same-type replacement kept the new file, a title-only edit
+kept the file, and "Remove" then "Save" still deleted it.
 
 **Alternatives:**
 
@@ -291,8 +318,9 @@ and removed `2.png`.
   file even when the write then fails, and keeps a database read per
   call.
 - Remove the old file before `handleImageUpload()` copies the new one,
-  where `save()` calls `deleteImage()` today. Simpler, but a failed
-  copy then removes the old file as well.
+  where `save()` calls `deleteImage()` today. Simpler, and the same
+  result while a failed copy deletes the announcement, but it loses the
+  picture once a failed copy keeps it.
 - Delete every `{id}.*` file in the folder. This would also clean up
   after past replacements, but it guesses at file names instead of
   reading the stored one.
@@ -303,22 +331,24 @@ and removed `2.png`.
   after a replacement of another type, on a journal and on the site. Or
   a unit test of `Announcement::delete()` and `save()` with a stored
   picture.
-- The type removal and the journal delete are left out. The type
-  removal belongs to the report on removing an announcement type, which
-  asks whether it should delete announcements at all. Both would load
-  the announcements and call `delete()` on each
-  (`->get()->each->delete()`) to remove the files.
+- The type removal is left to the fix for
+  [pkp-e2e#762](https://github.com/pkp/e2e/issues/762), which keeps the
+  announcements and so leaves no file behind (tried on `main`, all three
+  apps; the two diffs apply together). If the team chooses there to keep
+  deleting them, `deleteById()` must load them and call `delete()` on
+  each (`->get()->each->delete()`), which with this fix removes the
+  files.
 - `imageUrl()` builds the picture's address with the same
   `hasAttribute('assocId')` test: that is
   [U12 A22](https://github.com/pkp/e2e/blob/main/docs/issues/U12-A22-site-announcement-picture-breaks-site-pages.md),
   whose diff changes only `imageUrl()`.
 - Files left by earlier deletes and replacements stay. A cleanup would
   compare each `announcements/` folder with the stored `uploadName`s.
-  It is not needed for the fix.
 - 3.5 takes the diff as written.
 
-Small: three call sites, two signatures and the folder test in one
-class, with a test.
+Small: one class. The deletes, the replacements and the site's failing
+save all come from `deleteImage()`, so they are mended together, with a
+test.
 
 ## Evidence
 
@@ -333,42 +363,33 @@ class, with a test.
   announcement without a picture follow the Steps. `MODE=neighbour`
   runs the neighbour check (a PNG replacing the PNG, a title-only edit,
   then "Remove" and "Save"). `MODE=site` takes the site Steps, listing
-  `public/site/announcements/`.
+  `public/site/announcements/`. `MODE=type` takes the Steps of a type's
+  removal, then the same on the site's types, then removes a second
+  journal that has an announcement with a picture.
 - `MODE=refused` walks the refused edit of Reach (`renamed.jpg`, a copy
   of `photo.png`): the answer, the folder, the stored `image` setting
   and the announcement's page.
-- 2026-10-23, on PostgreSQL with pkp/datasets 300c68e (2026-10-22): the
-  journal Steps, the Control and the delete without a picture walked on
-  `main` and `stable-3_5_0` (OJS, OMP, OPS; `main` lib/pkp 1f415a07ca,
-  3.5 lib/pkp 5b54f59ed7). The
-  site Steps walked on `main` (OJS, OMP, OPS). The fix tried on `main`:
-  the journal Steps, the neighbour check and `MODE=refused` on all
-  three apps, the site Steps on OMP only (OPS runs the same code); the
-  neighbour check and `MODE=refused` also without the fix.
-- 2026-10-03, with pkp/datasets 566bb1f: the site's add, replacement
-  and delete walked on `stable-3_5_0`. The site's "Remove" then "Save"
-  was not walked on 3.5.
-- 2026-10-27, on PostgreSQL with pkp/datasets accd72de (2026-10-26):
-  the journal Steps, the Control, the delete without a picture and
-  `MODE=refused` walked again on `main` and `stable-3_5_0` (OJS, OMP,
-  OPS); OMP and OPS with the #1076 fix applied, which their pkp-lib
-  pointers do not carry yet. The fix tried again on `main`: the journal Steps, the
-  neighbour check and `MODE=refused` on all three apps and the site
-  Steps on OMP, the neighbour check and `MODE=refused` also without
-  it.
-- 2026-10-29, on PostgreSQL with pkp/datasets 2f0edb08 (2026-10-28):
-  the journal Steps, the Control and the delete without a picture
-  walked again on `main` and `stable-3_5_0` (OJS, OMP, OPS), with the
-  Observed above. The warning names line 301 on `main` and 302 on 3.5,
-  whose file has one more `use` line. The fix was not tried again:
-  `Announcement.php` on `main` has not changed in the methods it
-  touches, and the diff applies as it stands.
-- Tips (2026-10-29): `main` OJS 7705b2aeb8, OMP 3583c1bfd, OPS
-  815fbaad1b (lib/pkp df42984b46); `stable-3_5_0` OJS 851416bc2d, OMP
-  50b83d1e6, OPS bd0ef09fd6 (lib/pkp a6ed3df00a). Read in the code:
-  lib/pkp `stable-3_4_0` cbf5446d1b (its
-  `PKP\announcement\Repository::delete()` and `edit()` still remove the
-  file of the announcement as loaded) and `stable-3_3_0` fc94a53416
+- 2027-01-01, on PostgreSQL with pkp/datasets 36523b5 (2026-12-31): the
+  three groups of Steps, the Control and the delete without a picture
+  walked on `main` and `stable-3_5_0`, OJS, OMP and OPS. The warning
+  names line 301 on `main` and 302 on 3.5, whose file has one more `use`
+  line; the site's `TypeError` names line 306 and 307.
+- `MODE=failedcopy` makes the copy fail (a folder named `1.gif` stands
+  where the new file goes) on an edit that replaces `photo.png`. Without
+  the fix, on OMP `main`, the save answers 400 ("There was an error
+  uploading this image."), the announcement is gone and `1.png` stays;
+  with it, `1.png` is gone too.
+- The fix, 2027-01-01, on `main`, all three apps: the journal's and the
+  site's Steps, `MODE=neighbour`, `MODE=refused` and `MODE=failedcopy`.
+  Not tried on 3.5, where the diff applies (dry run).
+- `MODE=type` with the fix for pkp-e2e#762 in, on `main`, all three apps
+  (2027-01-01): the announcement stayed, its picture with it.
+- Tips: `main` OJS 8de502dab7, OMP 7671666964, OPS 824447c283 (lib/pkp
+  df3295ba5e); `stable-3_5_0` OJS 1838d13871, OMP 079b6c4f89, OPS
+  807f78b9f5 (lib/pkp 8b5600c3fc). Read in the code: lib/pkp
+  `stable-3_4_0` 9291a7c93e (its `PKP\announcement\Repository::delete()`
+  and `edit()` still remove the file of the announcement as loaded, and a
+  type's removal keeps its announcements) and `stable-3_3_0` 5dcf8d6e51
   (its announcement schema has no image).
 - Introduced: `git blame` on `deleteImage()`'s `fresh()` line gives
   0b2ca57ed8 (PR `pkp/pkp-lib#10787`, merged 2025-01-23). At its parent,
@@ -379,6 +400,7 @@ class, with a test.
   which the panel never sends; 070aa6f77b read `temporaryFileId` from
   the picture instead.
 - Upstream: searched by symptom words, by `deleteImage` and by the
-  warning's text. `pkp/pkp-lib#12744` (open) quotes the warning in its
+  warning's text. `pkp/pkp-lib#10060` was reported on 3.4, and its
+  thread turned to keeping the announcements, which pkp-e2e#762 reports. `pkp/pkp-lib#12744` (open) quotes the warning in its
   server log, but it is about `.jpeg` pictures being refused, not about
   the files or the warning.

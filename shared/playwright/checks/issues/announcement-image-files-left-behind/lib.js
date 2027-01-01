@@ -77,11 +77,21 @@ function announcementsFolder(app, contextId) {
     return path.join(publicDir(app), CONTEXT_DIR[app.name], String(contextId), 'announcements');
 }
 
+/** The fleet config's public_files_dir. */
+function publicSetting(app) {
+    const m = fs.readFileSync(app.configFile, 'utf8').match(/^\s*public_files_dir\s*=\s*"?([^"\n]+?)"?\s*$/m);
+    return m ? m[1] : 'public';
+}
+
+/** The web address of a file in that folder, as the pages print it. */
+function publicAddress(app, contextId, file) {
+    const where = contextId === 'site' ? 'site' : `${CONTEXT_DIR[app.name]}/${contextId}`;
+    return `/${publicSetting(app)}/${where}/announcements/${file}`;
+}
+
 /** The fleet's public files directory. */
 function publicDir(app) {
-    const cfg = fs.readFileSync(app.configFile, 'utf8');
-    const m = cfg.match(/^\s*public_files_dir\s*=\s*"?([^"\n]+?)"?\s*$/m);
-    const pub = m ? m[1] : 'public';
+    const pub = publicSetting(app);
     return path.isAbsolute(pub) ? pub : path.join(app.root, pub);
 }
 
@@ -177,12 +187,13 @@ async function pressSave(page, dialog) {
     return out;
 }
 
-/** "Add Announcement" with a title and, optionally, a picture; "Save". Returns the save and the new id. */
-async function addAnnouncement(page, {title, picture}) {
+/** "Add Announcement" with a title and, optionally, a picture and a type; "Save". Returns the save and the new id. */
+async function addAnnouncement(page, {title, picture, type}) {
     await panel(page).getByRole('button', {name: 'Add Announcement', exact: true}).click();
     const dialog = page.getByRole('dialog', {name: 'Add Announcement'});
     await dialog.getByRole('button', {name: 'Save', exact: true}).waitFor({state: 'visible', timeout: T});
     await dialog.locator('input[name="title-en"]').fill(title);
+    if (type) await dialog.getByRole('radio', {name: type, exact: true}).check();
     const upload = picture ? await uploadImage(page, dialog, picture) : null;
     const save = await pressSave(page, dialog);
     if (save.dialogOpen) {
@@ -299,8 +310,83 @@ async function enableSiteAnnouncements(app, page) {
     return {tickedBefore: before, saved};
 }
 
+// The types table ("Announcement Types"), copied from the walk of the report on removing a type.
+const typesGrid = (page) => page.locator(siteScope ? '#announcementTypeGridContainer:visible' : '#announcementTypes:visible').first();
+
+/** The "Announcement Types" tab of the screen the scope names (the page is loaded anew). */
+async function openTypes(app, page) {
+    if (siteScope) {
+        await page.goto(app.url('/index.php/index/en/admin/settings'));
+        await idle(page).catch(() => {});
+        await page.locator('#announcements-button').click();
+        await page.locator('#announcements #announcement-types-button').click();
+    } else {
+        await page.goto(app.url(`/index.php/${app.contextPath}/en/management/settings/announcements`));
+        await idle(page).catch(() => {});
+        await page.locator('main').getByRole('tab', {name: 'Announcement Types', exact: true}).click();
+    }
+    await typesGrid(page).getByRole('link', {name: /Add Announcement Type/}).waitFor({state: 'visible', timeout: T});
+    await idle(page).catch(() => {});
+}
+
+/** The types grid's row names, in order. */
+async function typeNames(page) {
+    return typesGrid(page).locator('tr.gridRow').evaluateAll((rows) =>
+        rows.map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim().replace(/^Settings\s+/, '')));
+}
+
+/** "Add Announcement Type": Name, "Save". Returns the save's status and the grid's names. */
+async function addType(page, name) {
+    const grid = typesGrid(page);
+    await grid.getByRole('link', {name: /Add Announcement Type/}).click();
+    const win = page.locator('[role="dialog"]:visible').last();
+    const box = win.locator('input[name="name[en]"]');
+    await box.waitFor({state: 'visible', timeout: T});
+    await box.fill(name);
+    const [r] = await Promise.all([
+        page.waitForResponse((x) => /update-announcement-type/.test(x.url()) && x.request().method() === 'POST', {timeout: T}).catch(() => null),
+        win.getByRole('button', {name: 'Save', exact: true}).click(),
+    ]);
+    await idle(page).catch(() => {});
+    await pause(600);
+    return {name, status: r ? r.status() : null, names: await typeNames(page)};
+}
+
+/**
+ * The type row's arrow, then "Remove": returns the confirmation's title, text and buttons,
+ * and the dialog locator, without answering it.
+ */
+async function openRemoveType(page, name) {
+    const grid = typesGrid(page);
+    const row = grid.locator('tr.gridRow').filter({hasText: new RegExp(`(^|\\s)${esc(name)}\\s*$`)});
+    await row.locator('a.show_extras').click();
+    const controls = row.locator('xpath=following-sibling::tr[1]');
+    await controls.getByRole('link', {name: 'Remove', exact: true}).click();
+    const dialog = page.locator('[role="dialog"]:visible').filter({has: page.getByRole('button', {name: 'OK', exact: true})}).last();
+    await dialog.waitFor({state: 'visible', timeout: T});
+    await pause(300);
+    const read = await dialog.evaluate((d) => ({
+        title: (d.getAttribute('aria-label') || (d.querySelector('h1,h2,h3,.ui-dialog-title') || {}).innerText || '').trim(),
+        text: (d.innerText || '').replace(/\s+/g, ' ').trim(),
+        buttons: [...d.querySelectorAll('button, a.cancelButton, input[type=submit]')].map((b) => (b.innerText || b.value || '').trim()).filter(Boolean),
+    }));
+    return {dialog, read};
+}
+
+/** Press "OK" in the confirmation: the delete request's status. */
+async function confirmOk(page, dialog) {
+    const [r] = await Promise.all([
+        page.waitForResponse((x) => /delete-announcement-type/.test(x.url()) && x.request().method() === 'POST', {timeout: T}).catch(() => null),
+        dialog.getByRole('button', {name: 'OK', exact: true}).click(),
+    ]);
+    await idle(page).catch(() => {});
+    await pause(600);
+    return {status: r ? r.status() : null, url: r ? rel(r.url()) : null};
+}
+
 module.exports = {
-    PICTURES, enableAnnouncements, openAnnouncementsFromMenu, reloadAnnouncements, useSiteScope, openSiteAnnouncements, announcementsFolder, listFolder,
+    PICTURES, enableAnnouncements, openAnnouncementsFromMenu, reloadAnnouncements, useSiteScope, openSiteAnnouncements, announcementsFolder, publicAddress, listFolder,
     rowTitles, row, uploadImage, removeImage, pressSave, addAnnouncement, openEdit, closeDialog, deleteAnnouncement,
     visit, storedImage, createContext, enableSiteAnnouncements, flat, rel, pause,
+    WORDS, openTypes, typeNames, addType, openRemoveType, confirmOk,
 };

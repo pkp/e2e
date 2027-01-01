@@ -22,6 +22,9 @@
 //                     "Upload File" renamed.jpg (a PNG named .jpg, which
 //                     the upload check refuses), "Save"; the answer, the
 //                     folder, the stored image and the announcement's page.
+// MODE=failedcopy     an edit whose new picture cannot be copied into
+//                     the public files folder (a folder of that name
+//                     stands in the way): the answer, the folder, the row.
 // MODE=site           the site's announcements: as `admin`, a second
 //                     journal (press, server) created on screen so the
 //                     Site Settings show the "Announcements" tab; then
@@ -29,19 +32,31 @@
 //                     the site's folder (`public/site/announcements/`)
 //                     listed after each; then "Remove" and "Save" on a
 //                     second site announcement (S7, S8).
+// MODE=type           an announcement type's removal: as `rvaca`, a type
+//                     "u12r2 Event", an announcement of it with photo.png,
+//                     the type's "Remove" › "OK", the folder and the
+//                     picture's address as a signed-out visitor gets it;
+//                     then the same on the site's own types as `admin`,
+//                     with a second journal (press, server) made on
+//                     screen; then that journal, given an announcement
+//                     with a picture, removed under Hosted Journals and
+//                     its public folder listed.
 //
 // Run (main, then stable-3_5_0):
 //   npm run fleet-prep -- --feature <feature> --dataset <n> --reset
 //   PROBE_FEATURE=<feature> PROBE_AGENT=walk node bin/probe.js all shared/playwright/checks/issues/announcement-image-files-left-behind/walk.js
 //   PKP_E2E_LINE=stable-3_5_0 npm run fleet-prep -- --feature <feature>-3_5 --dataset <n> --reset
 //   PKP_E2E_LINE=stable-3_5_0 PROBE_RUN=r35 PROBE_FEATURE=<feature>-3_5 PROBE_AGENT=walk node bin/probe.js all shared/playwright/checks/issues/announcement-image-files-left-behind/walk.js
-const {forEachApp, launch, signIn, screen, shot, record, sql, serverLog} = require('../../../probe');
+const fs = require('fs');
+const path = require('path');
+const {forEachApp, launch, signIn, signOut, screen, shot, record, sql, serverLog} = require('../../../probe');
 const L = require('./lib.js');
 
 const MODE = process.env.MODE || 'walk';
 
 forEachApp(async (app) => {
     if (MODE === 'site') return siteWalk(app);
+    if (MODE === 'type') return typeWalk(app);
     if (!app.dataset) throw new Error('walk.js drives a dataset fleet (fleet-prep --dataset n --reset)');
     const facts = {mode: MODE, line: app.line || 'main'};
     const fact = (k, v) => { facts[k] = v; console.log(`[${app.name}] ${k}: ${JSON.stringify(v).slice(0, 500)}`); };
@@ -136,6 +151,17 @@ forEachApp(async (app) => {
                 return {...v, images: imgs.map((i) => ({...i, src: L.rel(i.src)}))};
             });
             ls('R2', id);
+        } else if (MODE === 'failedcopy') {
+            // The copy of the new picture fails: a folder stands where 1.gif would go (a full disk or a
+            // folder's permissions do the same on a real server).
+            fs.mkdirSync(path.join(folder, `${id}.gif`));
+            try {
+                await step('F1 Edit, Remove, Upload File photo.gif (its copy fails), Save', () => editImage('u12r2 Spring notice', L.PICTURES.gif));
+            } finally {
+                fs.rmdirSync(path.join(folder, `${id}.gif`));
+            }
+            ls('F1', id);
+            fact('F1 stored', L.storedImage(app, sql, id));
         } else {
             await step('N1 Edit, Remove, Upload File photo.png (same type), Save', () => editImage('u12r2 Spring notice', L.PICTURES.png));
             ls('N1', id);
@@ -235,6 +261,96 @@ async function siteWalk(app) {
     } finally {
         L.useSiteScope(false);
         record(`${key}-facts`, facts);
+        await close();
+    }
+}
+
+/** MODE=type: a type's removal leaves the pictures of the announcements deleted with it. */
+async function typeWalk(app) {
+    if (!app.dataset) throw new Error('walk.js drives a dataset fleet (fleet-prep --dataset n --reset)');
+    const facts = {mode: MODE, line: app.line || 'main'};
+    const fact = (k, v) => { facts[k] = v; console.log(`[${app.name}] ${k}: ${JSON.stringify(v).slice(0, 600)}`); };
+    const log = serverLog(app);
+    const {page, close} = await launch(app);
+    const step = async (label, fn) => {
+        const from = log.mark();
+        let v;
+        try { v = await fn(); fact(label, v); } catch (e) { fact(label, {threw: String(e.message || e).split('\n')[0]}); }
+        const lines = log.since(from).filter((l) => !/Unable/.test(l) && !/PluginGallery|plugins\.xml/.test(l)).map((l) => l.slice(0, 300));
+        if (lines.length || /Remove/.test(label)) fact(`${label} server log`, lines);
+        return v;
+    };
+    const ctxId = (p) => Number(sql(app, `SELECT ${app.contextTables.id} FROM ${app.contextTables.table} WHERE path = '${p}'`));
+    // A file is no page: its address is asked for without a session, as a signed-out visitor.
+    const fetchPicture = async (address) => {
+        const r = await fetch(app.url(address));
+        return {address, status: r.status, type: r.headers.get('content-type')};
+    };
+    // One scope's walk; `k` leads the fact keys.
+    const removeType = async (k, {contextId, typeName, title}) => {
+        const folder = L.announcementsFolder(app, contextId);
+        await step(`${k}2 "Announcement Types", "Add Announcement Type" "${typeName}"`, async () => { await L.openTypes(app, page); return L.addType(page, typeName); });
+        await step(`${k}3 "Announcements" after a reload`, () => L.reloadAnnouncements(app, page));
+        const a = await step(`${k}3 Add Announcement "${title}", type "${typeName}", photo.png`, () => L.addAnnouncement(page, {title, picture: L.PICTURES.png, type: typeName}));
+        const id = a && a.id;
+        fact(`${k}3 folder`, L.listFolder(folder, id));
+        let address = L.publicAddress(app, contextId, `${id}.png`);
+        if (contextId !== 'site') {
+            // The address as the announcement's page prints it (a site announcement's page prints a wrong one or fails: pkp-e2e#1077).
+            await step(`${k}4 the announcement's page and its picture`, async () => {
+                const v = await L.visit(app, page, `/index.php/${app.contextPath}/announcement/view/${id}`);
+                const srcs = await page.locator('main img, .pkp_structure_main img').evaluateAll((els) => els.map((i) => i.getAttribute('src') || ''));
+                const src = srcs.find((x) => /announcements\//.test(x));
+                if (src) address = L.rel(src).replace(/\?.*$/, '');
+                return {...v, src: L.rel(src)};
+            });
+        }
+        await step(`${k}4 the picture's address before`, () => fetchPicture(address));
+        await step(`${k}5 "Remove" on "${typeName}", "OK"`, async () => {
+            await L.openTypes(app, page);
+            const o = await L.openRemoveType(page, typeName);
+            return {dialog: o.read, ok: await L.confirmOk(page, o.dialog)};
+        });
+        record(`a12-type-${k}-after-remove`, await screen(page));
+        fact(`${k}5 rows after a reload`, await L.reloadAnnouncements(app, page));
+        fact(`${k}5 stored`, L.storedImage(app, sql, id));
+        fact(`${k}5 folder`, L.listFolder(folder, id));
+        await step(`${k}6 the picture's address after`, () => fetchPicture(address));
+    };
+    try {
+        await step('T1 sign in as rvaca', async () => { await signIn(page, 'rvaca'); return true; });
+        await step('T1 Enable announcements', () => L.enableAnnouncements(app, page));
+        await removeType('T', {contextId: ctxId(app.contextPath), typeName: 'u12r2 Event', title: 'u12r2 Typed notice'});
+
+        // The site's own types.
+        await signOut(page);
+        await step('U1 sign in as admin', async () => { await signIn(page, 'admin'); return true; });
+        await step('U1 Create a second context "u12r2 Second"', () => L.createContext(page, app, {name: 'u12r2 Second', initials: 'U12R2', path: 'u12r2second', email: 'u12r2second@mailinator.com'}));
+        await step('U1 the site: Enable announcements', () => L.enableSiteAnnouncements(app, page));
+        L.useSiteScope(true);
+        await removeType('U', {contextId: 'site', typeName: 'u12r2 Site event', title: 'u12r2 Site typed'});
+        L.useSiteScope(false);
+
+        // A journal removed with its announcements: what is left of its public folder.
+        const second = {...app, contextPath: 'u12r2second'};
+        const cid = ctxId('u12r2second');
+        await step('V1 the second context: Enable announcements', () => L.enableAnnouncements(second, page));
+        await step('V2 its Announcements page', () => L.reloadAnnouncements(second, page));
+        const v = await step('V2 Add Announcement "u12r2 Second notice" with photo.png', () => L.addAnnouncement(page, {title: 'u12r2 Second notice', picture: L.PICTURES.png}));
+        fact('V2 folder', L.listFolder(L.announcementsFolder(app, cid)));
+        await step('V3 Hosted Journals, "Remove", "OK"', async () => {
+            const {HostedJournalsPage} = require('../../../pages/HostedJournalsPages.js');
+            const hosted = new HostedJournalsPage(page, L.WORDS[app.name]);
+            await page.goto(app.url('/index.php/index/en/admin/contexts'));
+            await hosted.expectOpen();
+            const dialog = await hosted.openRemove('u12r2second');
+            return {status: (await hosted.confirmRemove(dialog)).status(), paths: await hosted.paths()};
+        });
+        fact('V3 folder', L.listFolder(L.announcementsFolder(app, cid)));
+        fact('V3 stored', L.storedImage(app, sql, v && v.id));
+    } finally {
+        L.useSiteScope(false);
+        record('a12-type-facts', facts);
         await close();
     }
 }

@@ -1239,7 +1239,7 @@ on spec review.
 | [A15](#a15) | A journal's Atom and RSS 1.0 announcement feeds write every date with "%" signs ("%2026-%10-%03UTC%UTC%275") {OJS} | 🐞 | medium | issues (claude), 2026-10-03 — re-verified |
 | [A19](#a19) | Through the programming interface, an announcement's own address points at the site, which refuses it | 🐞 | low | issues (claude), 2026-10-15 — re-verified |
 | [A20](#a20) | REST API: an announcement added without the email choice writes a warning to the server's error log | 🐞 | low | issues (claude), 2026-10-23 — re-verified |
-| [A22](#a22) | A site announcement with a picture takes down the site's home and Announcements pages and a press's home page | 🐞 | high · crash: server | issues (claude), 2026-10-29 — re-verified |
+| [A22](#a22) | A site announcement with a picture takes down the site's home and Announcements pages | 🐞 | high · crash: server | issues (claude), 2026-10-29 — re-verified |
 | [A24](#a24) | Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb | 🐞 | low | issues (claude), 2026-12-02 — re-verified |
 | [A25](#a25) | In a formatted-text box, words typed after a press on "Bold", "Italic", "Superscript" or "Subscript" land at the start of the text when a space stands just before the caret | 🐞 | user-visible | — |
 | [A27](#a27) | From page 2 on, a long Announcements list loses its page controls | 🐞 | user-visible | — |
@@ -1259,7 +1259,8 @@ on spec review.
 
 <a id="a1"></a>
 **A1 — Removing an announcement type deletes every announcement of that type, behind a dialog that names neither the type nor its announcements** · 🐞 · high.
-A manager who presses "Remove" on an announcement type reads "Are you
+A manager who presses "Remove" on an announcement type, or the Site
+Administrator on one of the site's own, reads "Are you
 sure you wish to delete this item? This action cannot be undone." and
 expects the type alone to go. "OK" also deletes every announcement of
 that type, from the list and the public site, and the only message is
@@ -1267,11 +1268,11 @@ that type, from the list and the public site, and the only message is
 the deleted announcements until the page is reloaded.
 The application carries the warning "Warning! All announcements with this announcement type will also be deleted…", but no screen shows it.
 A code reading shows the deletion is not what the code base intends today: since 3.4 the database is set up to keep the announcements and clear their type, and 3.4 did keep them; deleting them was once meant only with that warning.
-The deleted announcements cannot be brought back. It reaches only
+The deleted announcements cannot be brought back; giving each another
+type first keeps them. It reaches only
 journals, presses, preprint servers and sites that give their
 announcements a type.
-Basis: probe, 2026-10-03; 2026-12-31. <sup>f-a1</sup>
-Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) removed one of the site's own types (Administration › Site Settings › "Announcements" › "Announcement Types") and lost the site's announcements of that type, still listed until a reload; the report's Summary and Impact name a manager's journal, press or server alone; its Cause (`AnnouncementTypeDAO::deleteById()`) is not touched (2026-12-31)
+Basis: probe, 2026-10-03; 2026-12-31; issue report refresh walk, 2027-01-01. <sup>f-a1</sup>
 
 <a id="a3"></a>
 **A3 — "Edit Announcement" shows the expiry date in a format "Save" refuses, or one day early, which "Save" then stores** · 🐞 · medium.
@@ -1395,8 +1396,7 @@ then "Save" leaves the file too, and on a press or preprint server that
 save fails with a server error and the picture stays on the
 announcement. The same cause breaks a site announcement's picture on
 the site's public pages: [A22](#a22).
-Basis: probe, 2026-10-27; 2026-12-31; issue report refresh walk, 2026-10-29. <sup>f-a12</sup>
-Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) saw a third way to leave a picture behind: after an announcement type is removed, the picture of an announcement deleted with it still opens at its address, and the removal writes no PHP warning, where the report's Summary and Impact name "Delete Announcement" and a replaced picture alone; that removal is `AnnouncementTypeDAO::deleteById()`, a query delete that does not run `Announcement::deleteImage()`; neither is changed (2026-12-31)
+Basis: probe, 2026-10-27; 2026-12-31; issue report refresh walks, 2026-10-29 and 2027-01-01. <sup>f-a12</sup>
 
 <a id="a13"></a>
 **A13 — An edited announcement type keeps its old name in the Announcement Types table until a reload** · 🐞 · low · crash: server.
@@ -1517,24 +1517,27 @@ Basis: probe, 2026-10-23; 2026-12-31. <sup>f-a20</sup>
 Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) added a site announcement by program without `sendEmail` and saw the same warning, which the report's Summary has "by the code" alone; `PKPAnnouncementController::add()` is not touched (2026-12-31)
 
 <a id="a22"></a>
-**A22 — A site announcement with a picture takes down the site's home and Announcements pages and a press's home page** · 🐞 · high · crash: server.
+**A22 — A site announcement with a picture takes down the site's home and Announcements pages** · 🐞 · high · crash: server.
 On a site that hosts two or more presses or preprint servers, a site
 announcement with a picture makes the site's home page, the site's
 Announcements page and the announcement's own page fail with a server
 error, and the visitor gets the browser's own error page ("This page
 isn't working", "HTTP ERROR 500" in Chrome). The home page fails while
-that announcement is the newest. Visitors meet it, and so does the Site
-Administrator, who lands on the site's home page after signing in. A
+it shows announcements ("Display on Homepage" holds a number) and that
+one is the newest. Visitors meet it, and so does everyone who signs in on
+the site's own Login page, the Site Administrator included, since they
+land on the home page. A
 press's own home page stays up: it no longer shows the site's
 announcements (Rule 11).
 On a site that hosts journals the pages open, but the picture's address
 answers "not found", so no picture shows.
 Deleting the announcement, or adding it again without a picture, brings
 the pages back. The announcement list in Site Settings shows no
-pictures, so nothing there points to the cause.
+pictures, so nothing there points to the cause. A site that goes back to
+one press or server keeps the failing Announcements page and loses the
+tab to delete the announcement from.
 Read from the code, the cause is the one behind the site's failed "Remove" in [A12](#a12), a different loss: there files stay on the server, here the site's public pages go down.
-Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; 2026-12-31; issue report walk, 2026-10-29. <sup>f-a22</sup>
-Report: refresh owed — the drive of 2026-12-31 (OJS, OMP, OPS on `main`) found a press's home page open in every state of its announcements, where the report's title and Summary have it fail, so the title must drop "and a press's home page" (this entry's title and summary row follow it): since pkp/pkp-lib#13242 (lib/pkp `7c9ea6c85a`, `PKPIndexHandler::_setupAnnouncements()`) a press no longer shows the site's announcements, so on `main` only the site's own pages fail; and an ordinary Chrome shows its own error page ("This page isn't working … HTTP ERROR 500") where the report says "a blank page"; its Cause (`Announcement::imageUrl()`) is not touched (2026-12-31)
+Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; 2026-12-31; issue report walks, 2026-10-29 and 2027-01-01. <sup>f-a22</sup>
 
 <a id="a24"></a>
 **A24 — Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb** · 🐞 · low.
@@ -2675,6 +2678,9 @@ once and from the list after a reload.
 Live-probed 2026-12-31 (A1), on the site's own types too: "Remove" on a
 type of the site took the site's announcement of that type, still listed
 until a reload.
+The fix proposed in the issue report keeps the announcements and clears
+their type; whether to do that or to refuse the removal (pkp/pkp-lib#10096)
+is the team's choice.
 Issue report: [pkp-e2e#762](https://github.com/pkp/e2e/issues/762) ([docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md](../issues/U12-A1-remove-announcement-type-deletes-announcements.md)).
 
 <a id="fn-f-a3"></a>
@@ -2802,6 +2808,8 @@ query delete, code). A site announcement's "Remove" then "Save" answered
 index/api/v1/announcements/{id}` answered 500 with the notice "An
 unexpected error has occurred. Please reload the page and try again." and
 the picture stayed.
+The pictures of announcements deleted with their type are closed by the fix
+for [A1](#a1), not by this entry's (issue report, 2027-01-01).
 Issue report: [pkp-e2e#771](https://github.com/pkp/e2e/issues/771) ([docs/issues/U12-A12-announcement-image-files-left-behind.md](../issues/U12-A12-announcement-image-files-left-behind.md)).
 
 <a id="fn-f-a13"></a>
@@ -3077,6 +3085,9 @@ with the type answered 404, "The announcement you requested was not
 found.". With the first type added, the panel had no "Announcement Type"
 until a reload. The panel's types and the list's rows are the page's own
 data, read when it loads (note c).
+The fix proposed for [A1](#a1), tried on `main` 2027-01-01, turns the first
+failure into a message on the field and ends the two others, since the
+announcements are kept; the removed type is still offered until a reload.
 
 <a id="fn-f-a29"></a>
 **f-a29 — A29 evidence.** Live-probed 2026-12-31 (Rule 14; Side effects;

@@ -342,7 +342,53 @@ async function visitPublic(app, page, address) {
     }
 }
 
+/** The tabs Administration › Site Settings shows, by name. */
+async function siteSettingsTabs(app, page) {
+    await page.goto(app.url('/index.php/index/en/admin/settings'));
+    await idle(page).catch(() => {});
+    await page.getByRole('tab').first().waitFor({state: 'visible', timeout: T});
+    return page.getByRole('tab').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => e.innerText.trim()));
+}
+
+/** Administration › Hosted Journals (Presses, Servers): the row's "Remove", then "OK". */
+async function removeContext(page, app, urlPath) {
+    const {HostedJournalsPage} = require('../../../pages/HostedJournalsPages.js');
+    const hosted = new HostedJournalsPage(page, WORDS[app.name]);
+    await page.goto(app.url('/index.php/index/en/admin/contexts'));
+    await hosted.expectOpen();
+    const dialog = await hosted.openRemove(urlPath);
+    const r = await hosted.confirmRemove(dialog);
+    return {status: r.status(), paths: await hosted.paths()};
+}
+
+/**
+ * The addresses in a full Chrome, signed out: the answer and the text the
+ * browser shows. The headless browser of the other steps draws an empty
+ * page where Chrome draws its own error page.
+ */
+async function visitInChrome(app, addresses) {
+    const {chromium} = require('@playwright/test');
+    const browser = await chromium.launch({channel: 'chromium'});
+    const out = [];
+    try {
+        const page = await browser.newPage();
+        for (const address of addresses) {
+            let status = null;
+            const onResp = (r) => { if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) status = r.status(); };
+            page.on('response', onResp);
+            await page.goto(app.url(address)).catch(() => {});
+            await pause(1500);
+            page.off('response', onResp);
+            out.push({address, status, text: flat(await page.locator('body').innerText({timeout: 5000}).catch((e) => e.message), 200)});
+        }
+    } finally {
+        await browser.close();
+    }
+    return out;
+}
+
 module.exports = {
+    siteSettingsTabs, removeContext, visitInChrome,
     PICTURES, enableAnnouncements, openAnnouncementsFromMenu, reloadAnnouncements, useSiteScope, openSiteAnnouncements, announcementsFolder, listFolder,
     rowTitles, row, uploadImage, removeImage, pressSave, addAnnouncement, openEdit, closeDialog, deleteAnnouncement,
     visit, visitPublic, storedImage, createContext, enableSiteAnnouncements, flat, rel, pause,

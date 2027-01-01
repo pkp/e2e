@@ -13,6 +13,15 @@
 // MODE=walk (default) Steps 1–10, then the Control: a site announcement
 //                     without a picture added, and its page and the
 //                     site's home page read signed out.
+//                     Around them, the opposite of each condition the
+//                     report names: O1 the Site Settings' tabs while the
+//                     site hosts one journal (press, server); O2 the pages
+//                     with "Display on Homepage" empty; O3 the context's
+//                     home page with its own announcements on, first with
+//                     no number, then with one;
+//                     O4 the pages once the second context is removed
+//                     again. CHROME=1 adds V: the pages in full Chrome,
+//                     which draws an error page of its own.
 // MODE=neighbour      the fix's neighbour, which runs alone: a journal's
 //                     (press's, server's) own announcement with a picture,
 //                     as its manager `rvaca` (announcements on, "Display on
@@ -74,6 +83,7 @@ forEachApp(async (app) => {
     async function walk() {
         await step('1 sign in as admin', () => signInLanding('admin'));
         fact('2 contexts before', contexts());
+        await step('O1 Site Settings tabs with one context', () => L.siteSettingsTabs(app, page));
         if (contexts().length < 2) {
             await step('2 Create a second journal (press, server) "h29d Second"', () =>
                 L.createContext(page, app, {name: 'h29d Second', initials: 'H29D', path: 'h29dsecond', email: 'h29dsecond@mailinator.com'}));
@@ -100,8 +110,28 @@ forEachApp(async (app) => {
             await step(label, () => L.visitPublic(app, page, address));
             await snap(label.replace(/[^a-z0-9]+/gi, '-').toLowerCase());
         }
+        if (process.env.CHROME) await step('V the same pages in full Chrome', () => L.visitInChrome(app, pages.map((p) => p[1])));
         await step('10 sign in as admin again', () => signInLanding('admin'));
         await snap('after-sign-in');
+
+        // O2: no number in "Display on Homepage"; then 3 again.
+        await step('O2 "Display on Homepage" emptied, Save', () => L.enableSiteAnnouncements(app, page, ''));
+        await step('O2 sign out', async () => { await signOut(page); return true; });
+        await step('O2 site home page', () => L.visitPublic(app, page, '/index.php/index'));
+        await step('O2 site Announcements page', () => L.visitPublic(app, page, '/index.php/index/announcement'));
+        await step('O2 sign in as admin', () => signInLanding('admin'));
+        await step('O2 "Display on Homepage" 3 again, Save', () => L.enableSiteAnnouncements(app, page, 3));
+        await step('O2 sign out again', async () => { await signOut(page); return true; });
+        // O3: the context's own announcements on, with a number.
+        await step('O3 sign in as rvaca', () => signInLanding('rvaca'));
+        await step('O3 Website › Setup › Announcements: Enable announcements, Display on Homepage empty, Save', () => L.enableAnnouncements(app, page, ''));
+        await step('O3 sign out (no number)', async () => { await signOut(page); return true; });
+        await step(`O3 ${app.contextPath}'s home page, announcements on, no number`, () => L.visitPublic(app, page, `/index.php/${app.contextPath}`));
+        await step('O3 sign in as rvaca again', () => signInLanding('rvaca'));
+        await step('O3 Website › Setup › Announcements: Enable announcements, Display on Homepage 1, Save', () => L.enableAnnouncements(app, page, 1));
+        await step('O3 sign out', async () => { await signOut(page); return true; });
+        await step(`O3 ${app.contextPath}'s home page`, () => L.visitPublic(app, page, `/index.php/${app.contextPath}`));
+        await step('O3 sign in as admin', () => signInLanding('admin'));
 
         // Control: a site announcement without a picture.
         const c = await step('C1 Add Announcement "h29d Site plain" (no picture)', async () => {
@@ -112,6 +142,13 @@ forEachApp(async (app) => {
         if (c && c.id) await step('C3 the plain announcement\'s page', () => L.visitPublic(app, page, `/index.php/index/announcement/view/${c.id}`));
         await step('C4 site home page (the plain one newest)', () => L.visitPublic(app, page, '/index.php/index'));
         await step('C5 site Announcements page', () => L.visitPublic(app, page, '/index.php/index/announcement'));
+        // O4: back to one context, the site's announcement with a picture still there.
+        await step('O4 sign in as admin', () => signInLanding('admin'));
+        await step('O4 Hosted Journals, "Remove" on h29dsecond, "OK"', () => L.removeContext(page, app, 'h29dsecond'));
+        await step('O4 Site Settings tabs', () => L.siteSettingsTabs(app, page));
+        await step('O4 sign out', async () => { await signOut(page); return true; });
+        await step('O4 site home page', () => L.visitPublic(app, page, '/index.php/index'));
+        await step('O4 site Announcements page', () => L.visitPublic(app, page, '/index.php/index/announcement'));
         L.useSiteScope(false);
     }
 

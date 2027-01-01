@@ -27,7 +27,7 @@ async function openTab(page, name) {
 }
 
 function typesGrid(page) {
-    return page.locator('#announcementTypes:visible').first();
+    return page.locator(siteScope ? '#announcementTypeGridContainer:visible' : '#announcementTypes:visible').first();
 }
 
 /** The types grid's row names, in order. */
@@ -87,7 +87,7 @@ async function confirmOk(page, dialog) {
 
 /** The "Announcements" tab's row titles. */
 async function listTitles(page) {
-    return page.locator('main .listPanel').first().locator('.listPanel__itemTitle').allInnerTexts().then((a) => a.map((s) => flat(s)));
+    return listPanel(page).locator('.listPanel__itemTitle').allInnerTexts().then((a) => a.map((s) => flat(s)));
 }
 
 /**
@@ -95,7 +95,7 @@ async function listTitles(page) {
  * Returns the save's status, the types the panel offered and the row's number.
  */
 async function addAnnouncement(page, {title, type}) {
-    const list = page.locator('main .listPanel').first();
+    const list = listPanel(page);
     await list.getByRole('button', {name: 'Add Announcement', exact: true}).click();
     const dialog = page.getByRole('dialog', {name: 'Add Announcement'});
     const save = dialog.getByRole('button', {name: 'Save', exact: true});
@@ -140,4 +140,154 @@ async function follow(app, page, address) {
     return {address, redirects: chain, status: res && res.status(), landed: rel(page.url()), heading: flat(heading)};
 }
 
-module.exports = {T, sleep, flat, rel, openManagement, openTab, typeNames, addType, openRemoveType, confirmOk, listTitles, addAnnouncement, readPublicList, follow};
+// Copied from the walk of the U12 A12 report (announcement-image-files-left-behind/lib.js).
+/**
+ * Settings › Website › Setup › "Announcements": tick "Enable announcements"
+ * and press "Save". Returns whether the box was ticked before, and "Saved".
+ */
+async function enableAnnouncements(app, page) {
+    await page.goto(app.url(`/index.php/${app.contextPath}/en/management/settings/website`));
+    await idle(page).catch(() => {});
+    const setupTab = page.locator('#setup-button').first();
+    await setupTab.waitFor({state: 'visible', timeout: T});
+    if ((await setupTab.getAttribute('aria-selected')) !== 'true') await setupTab.click();
+    await page.locator('#setup').first().getByRole('tab', {name: 'Announcements', exact: true}).click();
+    const panel = page.locator('#setup').first().locator('[role="tabpanel"]:visible').first();
+    const box = panel.getByRole('checkbox', {name: 'Enable announcements', exact: true});
+    await box.waitFor({state: 'visible', timeout: T});
+    const before = await box.isChecked();
+    await box.check();
+    await panel.getByRole('button', {name: 'Save', exact: true}).click();
+    const saved = await panel.locator('[role="status"]').filter({hasText: 'Saved'}).first()
+        .waitFor({state: 'visible', timeout: T}).then(() => true, () => false);
+    return {tickedBefore: before, saved};
+}
+
+/** Per-app screen words of Administration's context list. */
+const WORDS = {
+    ojs: {noun: 'Journal', hosted: 'Hosted Journals', table: 'Journals', create: 'Create Journal'},
+    omp: {noun: 'Press', hosted: 'Hosted Presses', table: 'Presses', create: 'Create Press'},
+    ops: {noun: 'Server', hosted: 'Hosted Servers', table: 'Servers', create: 'Create Server'},
+};
+
+/**
+ * Administration › Hosted Journals (Presses, Servers) › "Create Journal" (…), filled and saved:
+ * name, initials, contact, country Canada, path, English, enabled. Returns the save's status.
+ */
+async function createContext(page, app, {name, initials, path: urlPath, email}) {
+    const {HostedJournalsPage} = require('../../../pages/HostedJournalsPages.js');
+    const hosted = new HostedJournalsPage(page, WORDS[app.name]);
+    await page.goto(app.url('/index.php/index/en/admin/contexts'));
+    await hosted.expectOpen();
+    const win = await hosted.openCreate();
+    await win.type(win.title('en'), name);
+    await win.type(win.initials('en'), initials);
+    await win.type(win.contactName, name);
+    await win.type(win.contactEmail, email);
+    await win.country.selectOption({label: 'Canada'});
+    await win.type(win.path, urlPath);
+    if (await win.languageBox('en').count()) {
+        await win.setBox(win.languageBox('en'), true);
+        await win.setBox(win.primaryChoice('en'), true);
+    }
+    await win.setBox(win.enableBox, true);
+    const r = await win.pressSave();
+    await page.waitForURL(/\/admin\/wizard\/\d+/, {timeout: T}).catch(() => {});
+    return r.status();
+}
+
+/**
+ * Administration › Site Settings › "Announcements" › "Settings": tick "Enable announcements" and
+ * press "Save". Returns whether it was ticked before and whether "Saved" showed.
+ */
+async function enableSiteAnnouncements(app, page) {
+    await page.goto(app.url('/index.php/index/en/admin/settings'));
+    await idle(page).catch(() => {});
+    const top = page.getByRole('tab', {name: 'Announcements', exact: true}).first();
+    await top.waitFor({state: 'visible', timeout: T});
+    await top.click();
+    await page.getByRole('tab', {name: 'Settings', exact: true}).first().click();
+    const panel = page.locator('#announcement-settings');
+    const box = panel.getByRole('checkbox', {name: 'Enable announcements', exact: true});
+    await box.waitFor({state: 'visible', timeout: T});
+    const before = await box.isChecked();
+    await box.check();
+    await panel.getByRole('button', {name: 'Save', exact: true}).click();
+    const saved = await panel.locator('[role="status"]').filter({hasText: 'Saved'}).first()
+        .waitFor({state: 'visible', timeout: T}).then(() => true, () => false);
+    return {tickedBefore: before, saved};
+}
+
+// The screen the helpers work in: the context's Announcements page by default; useSiteScope()
+// switches to Administration › Site Settings › "Announcements".
+let siteScope = false;
+const useSiteScope = (on = true) => { siteScope = on; };
+const listPanel = (page) => (siteScope
+    ? page.locator('#announcements [role="tabpanel"]:visible .listPanel').first()
+    : page.locator('main .listPanel').first());
+
+/** Administration › Site Settings › "Announcements" › its side tab "Announcements" or "Announcement Types". */
+async function openSiteTab(app, page, name, {reload = true} = {}) {
+    if (reload) {
+        await page.goto(app.url('/index.php/index/en/admin/settings'));
+        await idle(page).catch(() => {});
+        const top = page.locator('#announcements-button');
+        await top.waitFor({state: 'visible', timeout: T});
+        await top.click();
+    }
+    const side = page.locator(name === 'Announcement Types' ? '#announcements #announcement-types-button' : '#announcements #announcement-items-button');
+    await side.waitFor({state: 'visible', timeout: T});
+    await side.click();
+    await (name === 'Announcement Types' ? typesGrid(page).getByRole('link', {name: /Add Announcement Type/}) : listPanel(page)).waitFor({state: 'visible', timeout: T});
+    await idle(page).catch(() => {});
+}
+
+/** "Edit" on a row, another "Announcement Type", "Save": the save's status. */
+async function changeType(page, title, type) {
+    const row = listPanel(page).locator('.listPanel__item').filter({has: page.locator('.listPanel__itemTitle', {hasText: title})});
+    await row.getByRole('button', {name: 'Edit', exact: true}).click();
+    const dialog = page.getByRole('dialog', {name: 'Edit Announcement'});
+    const save = dialog.getByRole('button', {name: 'Save', exact: true});
+    await save.waitFor({state: 'visible', timeout: T});
+    await dialog.getByRole('radio', {name: type, exact: true}).check();
+    const [r] = await Promise.all([
+        page.waitForResponse((x) => /\/api\/v1\/announcements\/\d+$/.test(x.url()) && x.request().method() !== 'GET', {timeout: T}).catch(() => null),
+        save.click(),
+    ]);
+    await dialog.waitFor({state: 'detached', timeout: T}).catch(() => {});
+    return {title, type, status: r ? r.status() : null};
+}
+
+/** "Edit" on a row, or "Add Announcement" when no title is given: the open dialog. */
+async function openPanel(page, title = null) {
+    const list = listPanel(page);
+    if (title) {
+        const row = list.locator('.listPanel__item').filter({has: page.locator('.listPanel__itemTitle', {hasText: title})});
+        await row.getByRole('button', {name: 'Edit', exact: true}).click();
+    } else {
+        await list.getByRole('button', {name: 'Add Announcement', exact: true}).click();
+    }
+    const dialog = page.getByRole('dialog', {name: title ? 'Edit Announcement' : 'Add Announcement'});
+    await dialog.getByRole('button', {name: 'Save', exact: true}).waitFor({state: 'visible', timeout: T});
+    return dialog;
+}
+
+/** "Save" in that dialog: the answer, the typeId sent, whether the dialog stayed open and the reasons it shows. */
+async function pressSave(page, dialog) {
+    const [r] = await Promise.all([
+        page.waitForResponse((x) => /\/api\/v1\/announcements(\/\d+)?$/.test(x.url()) && x.request().method() !== 'GET', {timeout: T}).catch(() => null),
+        dialog.getByRole('button', {name: 'Save', exact: true}).click(),
+    ]);
+    const out = {status: r ? r.status() : null, sent: r ? ((r.request().postData() || '').match(/"?typeId"?[^,&}]*/) || [null])[0] : null};
+    if (r && r.status() >= 400) out.answer = flat(await r.text().catch(() => null), 300);
+    await dialog.waitFor({state: 'detached', timeout: 5000}).catch(() => {});
+    out.dialogOpen = await dialog.isVisible().catch(() => false);
+    if (out.dialogOpen) out.errors = [...new Set((await dialog.locator('.pkpFieldError, .pkpFormPage__status').allInnerTexts().catch(() => [])).map((s) => flat(s)).filter(Boolean))];
+    return out;
+}
+
+module.exports = {
+    openPanel, pressSave,
+    T, sleep, flat, rel, WORDS, openManagement, openTab, typeNames, addType, openRemoveType, confirmOk, listTitles, addAnnouncement, readPublicList, follow,
+    enableAnnouncements, createContext, enableSiteAnnouncements, useSiteScope, openSiteTab, changeType,
+};

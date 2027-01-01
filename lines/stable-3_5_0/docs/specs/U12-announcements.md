@@ -1283,7 +1283,6 @@ The deleted announcements cannot be brought back. It reaches only
 journals, presses, preprint servers and sites that give their
 announcements a type.
 Basis: probe, 2026-10-03; 2026-12-25. <sup>f-a1</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-25 (OJS, OMP, OPS) removed one of the site's own types (Administration › Site Settings › "Announcements" › "Announcement Types") and lost the site's announcements of that type behind the same dialog; the report's Summary and Impact name journals, presses and preprint servers alone; its Cause (`AnnouncementTypeDAO::deleteById()`, `AnnouncementTypeGridRow::initialize()`) is the same (2026-12-25)
 
 <a id="a3"></a>
 **A3 — "Edit Announcement" shows the expiry date in a format "Save" refuses, or one day early, which "Save" then stores** · 🐞 · medium.
@@ -1408,7 +1407,6 @@ save fails with a server error and the picture stays on the
 announcement. The same cause breaks a site announcement's picture on
 the site's public pages: [A22](#a22).
 Basis: probe, 2026-10-27; 2026-12-25; issue report refresh walk, 2026-10-29. <sup>f-a12</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-25 (OJS, OMP, OPS) saw what the report has from the code alone: after an announcement type is removed (`AnnouncementTypeDAO::deleteById()`, a query delete that never calls `Announcement::delete()`) the deleted announcement's picture still opens at its address, and the removal writes no PHP warning; the Summary and Impact name "Delete Announcement" alone (2026-12-25)
 
 <a id="a13"></a>
 **A13 — An edited announcement type keeps its old name in the Announcement Types table until a reload** · 🐞 · low · crash: server.
@@ -1551,7 +1549,6 @@ the pages back. The announcement list in Site Settings shows no
 pictures, so nothing there points to the cause.
 Read from the code, the cause is the one behind the site's failed "Remove" in [A12](#a12), a different loss: there files stay on the server, here the site's public pages go down.
 Since: 2024-09-30 (the commit, read from the code) · Basis: probe, 2026-10-29; 2026-12-25; issue report walk, 2026-10-29. <sup>f-a22</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-25 adds a press the report leaves out: one with its own announcements on and "Display on Homepage" empty loses its home page too, where the Summary names a press with announcements off alone; and an ordinary Chrome shows its own error page ("This page isn't working … HTTP ERROR 500") where the report says "a blank page", which only a headless browser draws; its Cause (`Announcement::imageUrl()`) is not touched (2026-12-25)
 
 <a id="a24"></a>
 **A24 — Visitors see an announcement title's "&", "<", ">" and quotes as HTML codes in its page's breadcrumb** · 🐞 · low.
@@ -2889,6 +2886,9 @@ once and from the list after a reload.
 Live-probed 2026-12-25 (A1): the same on the journal's tab; on the site's,
 "Site typed", an announcement of the removed type, was gone after a reload,
 behind the same dialog.
+The fix proposed in the issue report keeps the announcements and clears
+their type; whether to do that or to refuse the removal (pkp/pkp-lib#10096)
+is the team's choice.
 Issue report: [pkp-e2e#762](https://github.com/pkp/e2e/issues/762) ([docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md](../../../../docs/issues/U12-A1-remove-announcement-type-deletes-announcements.md)).
 
 <a id="fn-f-a3"></a>
@@ -3037,6 +3037,8 @@ on OMP and OPS that save answered 500 to
 (`getContextFilesPath(): Argument #1 ($contextId) must be of type int, null given`),
 with the notice "An
 unexpected error has occurred. Please reload the page and try again.".
+The pictures of announcements deleted with their type are closed by the fix
+for [A1](#a1), not by this entry's (issue report, 2027-01-01).
 Issue report: [pkp-e2e#771](https://github.com/pkp/e2e/issues/771) ([docs/issues/U12-A12-announcement-image-files-left-behind.md](../../../../docs/issues/U12-A12-announcement-image-files-left-behind.md)).
 
 <a id="fn-f-a13"></a>
@@ -3323,6 +3325,9 @@ foreign key on `announcements.type_id`), and nothing was stored; the edit and
 the delete of an announcement deleted with the type were answered "The
 announcement you requested was not found.". The panel's types and the list's
 rows are the page's own data, read when it loads (note c).
+The fix proposed for [A1](#a1), tried on `main` 2027-01-01, turns the first
+failure into a message on the field and ends the two others, since the
+announcements are kept; the removed type is still offered until a reload.
 
 <a id="fn-f-a29"></a>
 **f-a29 — A29 evidence.** Live-probed 2026-12-25 (Rule 14; Side effects; A29),

@@ -9,7 +9,7 @@
 {{agent}}              PROBE_AGENT, e.g. ccK2 (outputs land in .reports/{{feature}}/{{agent}}/)
 {{tag_prefix}}         scratch tag prefix, e.g. u03k2
 {{fleet_json}}         .reports/{{feature}}/fleet.json, and the prepared fleet.json of every other line or dataset fleet the chunk's lines name (a 3.5 claim, a dataset user or submission); a line no fleet serves is named here as left undriven
-{{concurrent_agents}}  the other checker(s) on the fleets at the same time and their chunks, or "none"
+{{concurrent_agents}}  the other checker(s) on the fleets at the same time and their chunks, or "none"; with how many of its parts may run at once and the free memory to start one with (on the VM: one process per app, 2 GB in `free -m`), and whether a fix trial holds the app locks meanwhile
 {{report_path}}        .reports/{{feature}}/cc-{{chunk}}.md
 {{frame}}              docs/process/briefs/frame.md, pasted verbatim
 {{rerun}}              "none" (a build), or the outputs of the chunk's kept script re-run at the tips (an upstream sync or a drift sweep; a sweep also names the feature's suites)

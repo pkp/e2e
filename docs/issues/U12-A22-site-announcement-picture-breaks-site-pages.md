@@ -1,4 +1,4 @@
-# A site announcement with a picture takes down the site's home and Announcements pages and a press's home page
+# A site announcement with a picture takes down the site's home and Announcements pages
 
 - **Severity** high
 - **Effort** small
@@ -10,24 +10,36 @@
   - 3.4: none (code)
   - 3.3: none (code; no announcement picture)
 - **Introduced** `pkp/pkp-lib#10382` for `pkp/pkp-lib#10328` · [c9cda06979](https://github.com/pkp/pkp-lib/commit/c9cda06979e415401d2b420fcdf86957349d7dba) · 2024-09-30 · Vitalii Bezsheiko (Vitaliy-1)
-- **Upstream** none found (2026-10-29)
+- **Upstream** none found (2027-01-01)
 - **Tracked in** spec U12 [A22](https://github.com/pkp/e2e/blob/main/docs/specs/U12-announcements.md#a22)
-- **Checked** 2026-10-29, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2027-01-01, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2027-01-01: on `main` a press's home page no longer fails,
+because a press no longer shows the site's announcements
+(`pkp/pkp-lib#13242`, [7c9ea6c85a](https://github.com/pkp/pkp-lib/commit/7c9ea6c85aba499c192aa0b832123b7d3c431fda)).
+On 3.5 it still fails, also on a press that has its own announcements
+on and "Display on Homepage" empty. The fix, now tried on 3.5 too (OMP),
+opens it.
 
 ## Summary
 
 On a site that hosts two or more presses or preprint servers, a site
-announcement with a picture makes the site's home page, the site's
-Announcements page and the announcement's own page fail with a server
-error and a blank page. The home page fails while that announcement is
-the newest. Visitors meet it, and so does the Site Administrator, who
-lands on the site's home page after signing in. A press whose own
-announcements are off, as on a new press, shows the site's announcements
-on its home page, so that page fails too.
+announcement with a picture makes the site's Announcements page and the
+announcement's own page fail with a server error. The visitor gets the
+browser's own error page ("This page isn't working", "HTTP ERROR 500" in
+Chrome). The site's home page fails the same way while it shows
+announcements and this one is the newest, because it prints only the
+newest with its picture and the others as titles. Visitors meet it, and
+so does everyone who signs in on the site's own Login page, the Site
+Administrator included, since they land on the home page.
 
-On a site that hosts journals the pages open, but the picture's address
-answers "not found", so no picture shows.
+On a site that hosts journals the same fault costs only the picture: the
+pages open, but the picture's address answers "not found".
+
+On 3.5 a press's own home page fails too, until the press has its own
+announcements on with a number under "Display on Homepage". Without them
+it shows the site's announcements.
 
 Deleting the announcement, or adding it again without a picture, brings
 the pages back. The announcement list in Site Settings shows no
@@ -36,27 +48,23 @@ pictures, so nothing there points to the cause.
 ## Impact
 
 - **Lost:** those pages, for every visitor, until the announcement
-  goes, and nobody is told why. On a journal site, only the picture.
+  goes, and nobody is told why.
 - **Who:** every OMP or OPS install with two or more presses or
   servers that turns the site's announcements on and gives one a
-  picture. Site Settings offers the "Announcements" tab only on a site
-  with a second journal, press or server, and with a single one the
-  site's home page sends visitors to it, so an install with one press,
-  server or journal cannot add a site announcement and is safe (code).
-  A preprint server's own home page shows only the server's
-  announcements and stays up.
-- **Way round:** a newer announcement without a picture brings the
-  site's home page back, but not the Announcements page. Removing only
-  the picture ("Edit", "Remove", "Save") fails with a server error on a
-  press or a preprint server
-  ([pkp-e2e#771](https://github.com/pkp/e2e/issues/771)).
-  A press takes the site's block off its home page by turning its own
-  announcements on with a number under "Display on Homepage"
-  ([pkp-e2e#764](https://github.com/pkp/e2e/issues/764)).
-  A journal site has no way to show the picture.
+  picture. A site with a single press or server has no "Announcements"
+  tab in Site Settings and is safe. If the second press is removed
+  later, the Announcements page keeps failing and the tab to delete the
+  announcement from is gone until a second press is added again.
+- **Way round:** delete the announcement, or delete it and add it again
+  without a picture: every page opens again. A newer announcement
+  without a picture, or an empty "Display on Homepage", brings back only
+  the site's home page. Removing just the picture ("Edit", "Remove",
+  "Save") fails with a server error on a press or a preprint server
+  ([pkp-e2e#771](https://github.com/pkp/e2e/issues/771)). On a journal
+  site nothing makes the picture show.
 
-High for presses and preprint servers, whose public pages fail for
-every visitor in an ordinary multi-context setup; the journal-site half
+High for presses and preprint servers, whose site pages fail for every
+visitor in an ordinary multi-context setup; the journal-site half
 alone, a missing picture, would be low.
 
 ## Steps to reproduce
@@ -75,8 +83,8 @@ Preconditions:
    English; tick "Enable this journal to appear publicly on the site"
    (OMP "… press …", OPS "… preprint server …"); "Save". The Site
    Settings show their "Announcements" tab once the site hosts a second
-   journal, press or server; left disabled, it does not count for the
-   site's home page, which then sends visitors to `publicknowledge`.
+   journal, press or server. Without the tick, the site's address sends
+   visitors straight to `publicknowledge`, and step 6 cannot be taken.
 3. Administration › Site Settings › "Announcements" › "Settings": tick
    "Enable announcements", enter `3` in "Display on Homepage", "Save".
 4. Reload, open "Announcements" › the "Announcements" side tab, and
@@ -95,8 +103,10 @@ step 9 shows the press's home page, and step 10 lands on the site's home
 page.
 
 **Observed:** on OMP and OPS, steps 6, 7 and 8 answer 500 with an empty
-page, and so does the site's home page step 10 lands on. On OMP step 9
-answers 500 as well. Each logs:
+body, for which Chrome draws its own error page ("This page isn't
+working … HTTP ERROR 500"). So does the site's home page step 10 lands
+on. Step 9 opens [3.5: answers 500 as well]. Each failure logs, on PHP
+8.3:
 
 ```
 PHP Fatal error:  Uncaught TypeError: APP\file\PublicFileManager::getContextFilesPath(): Argument #1 ($contextId) must be of type int, null given, called in …/lib/pkp/classes/announcement/Announcement.php on line 277 and defined in …/classes/file/PublicFileManager.php:27
@@ -111,7 +121,9 @@ Control: a site announcement without a picture opens on all three apps.
 Added as the newest, it brings the site's home page back, since the
 home page prints only its newest announcement in full and the others as
 titles; the site's Announcements page, which prints each in full, still
-answers 500 on OMP and OPS.
+answers 500 on OMP and OPS. With "Display on Homepage" emptied instead,
+the home page opens without the announcements, and the site's
+Announcements page still fails.
 
 ## Cause
 
@@ -151,21 +163,25 @@ the site's folder while the pages look for it elsewhere.
 
 Reach:
 
-- A press's home page. OMP's `pages/index/IndexHandler.php` line 69
-  calls `$this->_setupAnnouncements($journal ?? $request->getSite(), $templateMgr)`
+- A press's home page, on 3.5 (on screen). OMP's
+  `pages/index/IndexHandler.php` calls
+  `$this->_setupAnnouncements($journal ?? $request->getSite(), $templateMgr)`
   with a `$journal` OMP never defines, so the site's announcements are
-  assigned for every press, and `_displayPressIndexPage()` replaces them
+  assigned for every press. `_displayPressIndexPage()` then calls it
+  again for the press, and 3.5's `_setupAnnouncements()` replaces them
   only when the press's own announcements are on with a number under
-  "Display on Homepage"
-  ([pkp-e2e#764](https://github.com/pkp/e2e/issues/764)).
-  The newest is printed with its picture (on screen, OMP). OPS's and
-  OJS's `IndexHandler` pass the `$server` and `$journal` they define, so
-  a server's and a journal's home page show only their own and stay up
-  (on screen).
+  "Display on Homepage". With them off, or on and the number left empty,
+  the site's newest is printed with its picture and the page fails.
+- On `main` that second call always replaces them, since 7c9ea6c85a
+  (`pkp/pkp-lib#13242`), so the press's home page opens (on screen). The
+  first call still reads the site's announcements, but nothing prints
+  them.
+- A server's and a journal's home page show only their own announcements
+  and stay up on both versions (on screen).
 - `Announcement::deleteImage()` makes the same folder test, so the
   site's "Remove" then "Save" fails on OMP and OPS. That is part of
-  [pkp-e2e#771](https://github.com/pkp/e2e/issues/771),
-  whose fix already changes it (code).
+  [pkp-e2e#771](https://github.com/pkp/e2e/issues/771), whose fix
+  changes it.
 
 ## Proposed fix
 
@@ -193,17 +209,26 @@ In `Announcement::imageUrl()`, test the values, as
 The fix belongs in the model, the one place that builds the address,
 so every page and theme that prints `imageUrl` is covered.
 `hasAttribute()` is used nowhere else in pkp-lib's classes but in
-`deleteImage()`, which the fix for pkp-e2e#771 changes. The two fixes
-touch different methods: either can land alone, and both diffs apply
-together. The diff's paths start at the app root (`a/lib/pkp/…`), so in
+`deleteImage()`, which the fix for pkp-e2e#771 changes; the two diffs
+apply alone or together. The diff's paths start at the app root (`a/lib/pkp/…`), so in
 a pkp-lib checkout it applies with `git apply -p3`; on 3.5 its hunks
 land one line lower.
 
-Tried on `main` in all three apps: the Steps then showed the Expected,
-with nothing in the server log. As a neighbour check, a journal's,
-press's and server's own announcement with a picture, as `rvaca`, still
-showed its picture from the context's folder on its home page,
-Announcements page and own page, with the fix in and out.
+Tried on `main` in all three apps (2026-10-29; the code it changes is
+unchanged since) and on 3.5 on OMP (2027-01-01): the Steps then showed
+the Expected, with nothing in the server log. As a neighbour check, a
+journal's, press's and server's own announcement with a picture, as
+`rvaca`, still showed its picture from the context's folder on its home
+page, Announcements page and own page.
+
+On 3.5 the press's home page opens with the fix, but still shows the
+site's announcement, now with its picture, where the press has no
+number of its own set (on screen). That is a fault of its own, the
+undefined `$journal` above: its "Read More" and title link to an address
+under the press that does not hold the announcement
+([pkp-e2e#764](https://github.com/pkp/e2e/issues/764), closed, mended on
+`main` by 7c9ea6c85a). This fix leaves it; a 3.5 release that wants it
+gone also needs that commit's `_setupAnnouncements()` change.
 
 **Alternatives:**
 
@@ -220,7 +245,7 @@ Announcements page and own page, with the fix in and out.
   picture, signed out and after signing in as the Site Administrator.
   Or a unit test of `imageUrl` for a site and a context announcement.
 - No data repair: the files are already in the site's folder.
-- 3.4 and 3.3 need nothing.
+- 3.5 takes the diff as written.
 
 Small: two conditions in one method, tried, plus the test.
 
@@ -233,23 +258,37 @@ Small: two conditions in one method, tried, plus the test.
   `node bin/probe.js all shared/playwright/checks/issues/site-announcement-picture-breaks-site-pages/walk.js`.
   It records each page's answer, the pictures it printed and the answer
   to each picture request, and the server log lines of each step; the
-  Control follows the Steps. `MODE=neighbour` runs the neighbour check.
-  It opens Administration's pages by their addresses rather than
-  through the menu.
-- 2026-10-29, on PostgreSQL with pkp/datasets 2f0edb08 (2026-10-28): the
-  Steps and the Control walked on `main` and `stable-3_5_0`, OJS, OMP and
-  OPS; on 3.5 the log names line 278.
-- Tips: `main` OJS 7705b2aeb8, OMP 3583c1bfd, OPS 815fbaad1b (lib/pkp
-  df42984b46 in all three); `stable-3_5_0` OJS 851416bc2d, OMP 50b83d1e6,
-  OPS bd0ef09fd6 (lib/pkp a6ed3df00a); read in the code, lib/pkp
-  `stable-3_4_0` cbf5446d1b and `stable-3_3_0` fc94a53416, whose
-  announcement schema has no image.
+  Control follows the Steps. Around them it tries the opposite of each
+  condition: one context, an empty "Display on Homepage", the context's
+  own announcements on without a number and with one, the second context
+  removed again. `CHROME=1`
+  adds the pages in full Chrome. `MODE=neighbour` runs the neighbour
+  check.check.
+- 2027-01-01, on PostgreSQL with pkp/datasets 36523b5 (2026-12-31): the
+  Steps, the Control and the opposites walked on `main` and
+  `stable-3_5_0`, OJS, OMP and OPS; the full Chrome read on OMP `main`.
+  On 3.5 the log names line 278.
+- 2026-10-29, lib/pkp df42984b46: the fix tried on `main`, all three
+  apps. Since then the two templates gained `|escape` around
+  `imageUrl`, and `Announcement.php` has not changed; the diff applies
+  to both branches' tips (dry run, 2027-01-01).
+- 2027-01-01, 3.5 on OMP: the walk with the fix out and in, and the
+  neighbour check with it in. With the fix out, `publicknowledge`'s home
+  page answered 500 with the press's announcements off, and on without a
+  number; with the fix in, both answered 200 and printed "h29d Site
+  notice" with its picture. Not tried on 3.5 on OJS and OPS.
+- Tips: `main` OJS 8de502dab7, OMP 7671666964, OPS 824447c283 (lib/pkp
+  df3295ba5e in all three); `stable-3_5_0` OJS 1838d13871, OMP
+  079b6c4f89, OPS 807f78b9f5 (lib/pkp 8b5600c3fc); read in the code,
+  lib/pkp `stable-3_4_0` 9291a7c93e (`getImageUrl()` still tests
+  `getAssocId()`) and `stable-3_3_0` 5dcf8d6e51, whose announcement
+  schema has no image.
 - OMP's and OPS's `getContextFilesPath()` are typed `int` since
   16703bcda8 and 4e0c352b85 (2024-07), before the rewrite, so both have
   crashed since c9cda06979. That commit is the accessor's first version,
   and `ModelWithSettings` merged the schema's casts in the same commit.
-- The single-context case (Who) is read in the code, not walked:
-  `AdminHandler` shows the site's "Announcements" tab only when the
-  context count is not 1, and `PKPHandler::getTargetContext()` sends the
-  site's home page to the only enabled context.
+- The tab hidden on a site with one context is `AdminHandler`'s rule
+  (shown when the context count is not 1), and
+  `PKPHandler::getTargetContext()` sends the site's home page to the only
+  enabled context.
 - MySQL not checked; the fault does not depend on the database.

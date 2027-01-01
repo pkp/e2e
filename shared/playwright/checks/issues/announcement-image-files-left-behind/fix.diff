@@ -77,7 +77,7 @@
      {
          $image = $this->getAttribute('image');
  
-@@ -338,6 +344,10 @@
+@@ -338,12 +344,18 @@
          }
  
          if ($this->storeTemporaryFile($temporaryFile, $filePath, $user->getId())) {
@@ -88,3 +88,11 @@
              $this->setAttribute(
                  'image',
                  $this->getImageData($temporaryFile)
+             );
+             $this->save();
+         } else {
++            // delete() finds the unsaved upload's data here, so the stored file goes first
++            $this->deleteImage($storedImage);
+             $this->delete();
+             throw new StoreTemporaryFileException($temporaryFile, $filePath, $user, $this);
+         }
