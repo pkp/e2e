@@ -14,16 +14,25 @@
  *   top tabs and each one's side tabs, the editorial header's site name,
  *   and one form object per side tab this feature owns (`settings`,
  *   `information`, `bulkEmails`, `theme`, `appearanceSetup`),
- *   plus U64's `statistics` ("Site Setup" › "Statistics", SiteStatisticsForm).
+ *   plus U64's `statistics` ("Site Setup" › "Statistics", SiteStatisticsForm);
+ *   a top tab pressed back to (`pressTop`); Administration itself
+ *   (`gotoAdministration`) and its editorial header, in plain text or as a
+ *   link (`expectPlainHeader`, `expectHeaderLink`).
  * - SiteForm — the shared base of those forms (U07's SettingsForm: "Save",
  *   "Saved", the red reasons, the error line with "Jump to next error", the
- *   rich-text boxes), saving through the site's own request.
+ *   rich-text boxes), saving through the site's own request; the line beside
+ *   "Save" as the screen shows it (`expectRefusedLine`), a language's boxes
+ *   opened and closed (`showLanguage`, `hideLanguage`) and opened by "Jump to
+ *   next error" (`jumpOpens`), the reasons on screen (`shownReasons`), the
+ *   fields' labels (`fieldLabels`).
  * - SiteThemeForm, SiteAppearanceSetupForm — "Appearance" › "Theme" and
  *   "Setup", built on U10's ThemeForm, UploadBox and OrderableList.
  * - SitePublicPage — a public page at the site's address (U10's PublicLook
  *   at the `index` path): the header's name, logo and look, the hidden
  *   heading, "About the Site", the list of journals, the footer, the
- *   sidebar's language block, the style sheets.
+ *   sidebar's language block, the style sheets; the logo's shown size is
+ *   PublicLook's `logoShown`. A language is chosen with `LanguageBlock.choose`
+ *   (LanguagesPages.js): the block's links leave out a worker server's port.
  * - putSite() — the site's own save (`PUT index/api/v1/site[/theme]`) sent
  *   from the Site Administrator's page, for a test's `finally` that puts
  *   back what it changed (spec footnote s); `SITE_INSTALL` holds the
@@ -116,6 +125,58 @@ class SiteForm extends SettingsForm {
     /** The form's language button ("French"). */
     languageButton(label) {
         return this.form.locator('.pkpFormLocales button').filter({hasText: label});
+    }
+
+    /** Press a language's button, which opens that language's boxes; `box` is one of them. */
+    async showLanguage(label, box) {
+        await expect(box).toBeHidden();
+        await this.languageButton(label).click();
+        await expect(box).toBeVisible({timeout: T});
+    }
+
+    /** Press the button of an open language, which closes its boxes; `box` is one of them. */
+    async hideLanguage(label, box) {
+        await expect(box).toBeVisible();
+        await this.languageButton(label).click();
+        await expect(box).toBeHidden({timeout: T});
+    }
+
+    /** The red reasons on screen, those in a closed language's boxes left out. */
+    shownReasons() {
+        return this.form.locator('.pkpFieldError').filter({visible: true});
+    }
+
+    /**
+     * The line beside "Save" after a refusal, as the screen shows it: the
+     * count's sentence and the button "Jump to next error", "Save" grayed
+     * out. The "Go to …" list, which only a screen reader meets, is left out.
+     */
+    async expectRefusedLine(sentence = 'Please correct one error.') {
+        await expect(this.errorSummary).toBeVisible({timeout: T});
+        await expect
+            .poll(() =>
+                this.errorSummary.evaluate((el) => {
+                    const copy = /** @type {HTMLElement} */ (el.cloneNode(true));
+                    copy.querySelectorAll('.-screenReader').forEach((n) => n.remove());
+                    return (copy.textContent || '').replace(/\s+/g, ' ').trim();
+                })
+            )
+            .toBe(`${sentence} Jump to next error`);
+        await expect(this.jumpToErrorButton).toBeVisible();
+        await expect(this.saveButton).toBeDisabled();
+    }
+
+    /** Press "Jump to next error" while the flagged box's language is closed: the box opens and comes into view. */
+    async jumpOpens(box) {
+        await expect(box).toBeHidden();
+        await this.jumpToErrorButton.click();
+        await expect(box).toBeVisible({timeout: T});
+        await expect(box).toBeInViewport({ratio: 1, timeout: T});
+    }
+
+    /** The labels of the fields on screen, top to bottom (U10's reader). */
+    async fieldLabels() {
+        return AppearanceForm.prototype.fieldLabels.call(this);
     }
 }
 
@@ -298,9 +359,11 @@ class SiteSettingsPage extends BasePage {
         // The editorial header's site name: plain text without a Site Name,
         // a link to the site's home page with one.
         this.contextTitle = page.locator('.app__contextTitle').first();
+        this.headerLink = page.locator('a.app__contextTitle');
+        this.headerImages = page.locator('header.app__header img');
     }
 
-    /** The page's address, optionally with a tab hash ('#security'). */
+    /** The page's address, optionally with a tab hash ('#info'). */
     url(hash = '') {
         return this.siteUrl(`/en/admin/settings${hash}`);
     }
@@ -317,6 +380,24 @@ class SiteSettingsPage extends BasePage {
         await this.page.getByRole('link', {name: 'Site Settings', exact: true}).first().click();
         await this.page.waitForURL(/\/admin\/settings/, {timeout: T, waitUntil: 'commit'});
         await this.expectOpen();
+    }
+
+    /** Administration itself, its links shown. */
+    async gotoAdministration() {
+        await this.page.goto(this.siteUrl('/en/admin'));
+        await expect(this.main.getByRole('link', {name: 'Site Settings', exact: true})).toBeVisible({timeout: T});
+    }
+
+    /** The editorial header without a Site Name: `name` (the application's) in plain text, no link and no logo. */
+    async expectPlainHeader(name) {
+        await expect(this.contextTitle).toHaveText(name, {timeout: T});
+        await expect(this.headerLink).toHaveCount(0);
+        await expect(this.headerImages).toHaveCount(0);
+    }
+
+    /** The editorial header with a Site Name: `name` as a link. */
+    async expectHeaderLink(name) {
+        await expect(this.headerLink).toHaveText(name, {timeout: T});
     }
 
     /** The page is up: its heading and its tab row. */
@@ -363,8 +444,23 @@ class SiteSettingsPage extends BasePage {
     }
 
     /**
+     * Press a top tab that is not the open one and wait until its own
+     * address is written (`#setup`, by the same debounce), so that a reload
+     * reads it; the side tab left open there shows again.
+     */
+    async pressTop(top) {
+        const tab = this.topTab(top);
+        await expect(tab).toHaveAttribute('aria-selected', 'false', {timeout: T});
+        await tab.click();
+        await expect(tab).toHaveAttribute('aria-selected', 'true', {timeout: T});
+        const panel = await tab.getAttribute('aria-controls');
+        await expect(this.page).toHaveURL(new RegExp(`#${panel}$`), {timeout: T});
+        await expect(this.sideTabs(top).first()).toBeVisible({timeout: T});
+    }
+
+    /**
      * Press a top tab, then one of its side tabs. A pressed side tab writes
-     * its address (`#security`) about 100 ms later (the tabs' debounced
+     * its address (`#info`) about 100 ms later (the tabs' debounced
      * `updateUrl`); the press returns once it has, so a reload keeps it.
      */
     async open(top, side) {

@@ -4,7 +4,7 @@
  *
  * Site settings — OJS suite: scenarios 1–11 (1–9 common, 10 {OJS OMP},
  * 11 {OJS OPS}).
- * Spec: docs/specs/U60-site-settings.md
+ * Spec: lines/stable-3_5_0/docs/specs/U60-site-settings.md
  *
  * Serial project, alone (PRINCIPLES A7, A9): every scenario reads or
  * changes the site's settings, one record every worker, fleet page and
@@ -17,11 +17,11 @@
  * Administrator's page (`putSite`, spec footnote s). Scenario 7's ticked
  * journal stays ticked until the fleet is reset (footnote s).
  *
- * Not asserted here, by register ID: A3, A4, A5, A7, A8 (every one
- * carried by the register alone, the spec's Coverage section); A6 is
- * passed by scenario 11, which reads the pages' link to the removed sheet,
- * never the file; A9 by scenario 8, whose visitor opens the site only after
- * the save.
+ * Not asserted here, by register ID: A3, A4, A5, A7, A8, A10, A11, A12,
+ * A13, A15, A16, A18, A19, OPS1. Passed by, with the scenario that meets
+ * them: A1 (S2), A6 (S11, which reads the pages' link to the removed sheet,
+ * never the file), A9 (S8, whose visitor opens the site only after the
+ * save), A17 (S3, which ends the redirect with the blank first choice).
  *
  * Seeding (footnote s): scratch journals from `POST scenarios/context`
  * with throwaway `users[]` (the username twice as password unless given,
@@ -30,12 +30,12 @@
  * Administrator is `admin`. Every signed-in actor is opened through
  * `asUser`; a signed-out visitor is a browser context with an empty
  * storage state (patterns.md "Fixture selection", parallel lesson 8).
- * Scenario 4 asks Have I Been Pwned over the network (footnote g).
- * It also makes the account Milo Bekele on "Add User", under a username and
- * an address of its own per run (footnote s).
+ * Scenario 4 makes the account Milo Bekele on "Add User", under a username
+ * and an address of its own per run (footnote s). Scenarios 5 and 6 count
+ * and read mail in Mailpit, scoped by the throwaway account's address
+ * (PRINCIPLES A8).
  */
-const fs = require('fs');
-const path = require('path');
+const zlib = require('zlib');
 const {test: base, expect} = require('../../support/fixtures.js');
 const {LoginPage} = require('../../../../../shared/playwright/pages/LoginPage.js');
 const {ProfilePage, SAVED_MESSAGE} = require('../../../../../shared/playwright/pages/ProfilePage.js');
@@ -47,8 +47,10 @@ const {
     SITE_INSTALL,
     putSite,
 } = require('../../../../../shared/playwright/pages/SiteSettingsPages.js');
+const {LanguageBlock} = require('../../../../../shared/playwright/pages/LanguagesPages.js');
+const {HostedJournalsPage} = require('../../../../../shared/playwright/pages/HostedJournalsPages.js');
 const {HostedContextsPage, UserDetailsWindow} = require('../../../../../shared/playwright/pages/UsersManagementPages.js');
-const {ChangePasswordPage} = require('../../pages/LoginSessionsPages.js');
+const {ChangePasswordPage, LostPasswordPage} = require('../../pages/LoginSessionsPages.js');
 const {WorkflowPage, openAddReviewerModal, searchReviewerList, closeSideWindow} = require('../../pages/ReviewStagePages.js');
 
 const T = 30_000;
@@ -59,6 +61,11 @@ const REDIRECT_LABEL = 'Journal redirect';
 const REDIRECT_DESCRIPTION =
     'Requests to the main site will be redirected to this journal. This may be useful if the site is hosting only a single journal, for example.';
 const HOSTED = 'Hosted Journals';
+const HOSTED_LABELS = {hosted: HOSTED, table: 'Journals', create: 'Create Journal'};
+const ENABLE = 'Enable this journal to appear publicly on the site';
+const SITE_NAME = 'Harbour Scholarly Site';
+/** The fields of "Site Setup" › "Settings", top to bottom. */
+const SETTINGS_FIELDS = ['Site Name', REDIRECT_LABEL, 'Minimum password length (characters)', 'Reviewer statistics'];
 const BULK_END =
     'Further restrictions on this feature can be enabled for each journal by visiting its settings wizard in the list of Hosted Journals.';
 const THEME_DESCRIPTION = 'New themes may be installed from the Plugins tab at the top of this page.';
@@ -75,20 +82,21 @@ const THEME_INSTALL = {
 
 const TOP_TABS = ['Site Setup', 'Appearance', 'Announcements', 'Plugins'];
 const SIDE_TABS = {
-    'Site Setup': ['Settings', 'Security', 'Information', 'Languages', 'Navigation', 'Highlights', 'Bulk Emails', 'Statistics', 'ORCID'],
+    'Site Setup': ['Settings', 'Information', 'Languages', 'Navigation', 'Highlights', 'Bulk Emails', 'Statistics', 'ORCID'],
     Appearance: ['Theme', 'Setup'],
     Announcements: ['Settings', 'Announcements', 'Announcement Types'],
     Plugins: ['Installed Plugins', 'Plugin Gallery'],
 };
 
 const REQUIRED = 'This field is required.';
-const ONE_ERROR = 'Please correct one error.';
 const NOT_SAVED_ONE = 'The form was not saved because 1 error(s) were encountered. Please correct these errors and try again.';
 const ACCESS_DENIED_JOURNAL = 'Access denied.';
 const NO_CONTEXT = 'You cannot call this operation without a context (press, journal, conference, etc).';
 const LOGIN_REFUSED = 'Invalid username/email or password. Please try again.';
 const TOO_SHORT = 'The password must be at least 8 characters.';
-const LEAKED = 'This password has appeared in data leaks. Please choose a different, strong password.';
+const RESET_SUBJECT = 'Password Reset Confirmation';
+/** A password known from data leaks (footnote s). */
+const LEAKED_PASSWORD = 'qwerty123456';
 const CONSENT = 'Yes, I agree to have my data collected and stored according to the privacy statement.';
 const LATO = 'Lato: A popular modern sans-serif font.';
 const DARK_RED = 'rgb(139, 0, 0)';
@@ -100,17 +108,46 @@ const SITE = {
     about: '/index.php/index/en/about',
     privacy: '/index.php/index/en/about/privacy',
     register: '/index.php/index/en/user/register',
-    profile: '/index.php/index/en/user/profile',
+    frenchReset: '/index.php/index/fr_CA/login/lostPassword',
 };
 /** A link or address that opens the site's home page. */
 const SITE_HOME = /\/index\.php\/index(\/en)?(\/index)?\/?$/;
 
+/** A one-colour RGB PNG of w × h pixels. */
+function png(w, h) {
+    const crc32 = (buf) => {
+        let crc = 0xffffffff;
+        for (const b of buf) {
+            crc ^= b;
+            for (let k = 0; k < 8; k++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+    };
+    const chunk = (type, data) => {
+        const body = Buffer.concat([Buffer.from(type), data]);
+        const length = Buffer.alloc(4);
+        length.writeUInt32BE(data.length);
+        const crc = Buffer.alloc(4);
+        crc.writeUInt32BE(crc32(body));
+        return Buffer.concat([length, body, crc]);
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0);
+    ihdr.writeUInt32BE(h, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 2;
+    const raw = Buffer.alloc((w * 3 + 1) * h, 90);
+    for (let y = 0; y < h; y++) raw[y * (w * 3 + 1)] = 0;
+    return Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        chunk('IHDR', ihdr),
+        chunk('IDAT', zlib.deflateSync(raw)),
+        chunk('IEND', Buffer.alloc(0)),
+    ]);
+}
+
 /** The files of scenarios 9 and 11. */
-const LOGO_FILE = {
-    name: 'logo.png',
-    mimeType: 'image/png',
-    buffer: fs.readFileSync(path.join(__dirname, '..', '..', 'fixtures', 'files', 'figure.png')),
-};
+const LOGO_FILE = {name: 'logo.png', mimeType: 'image/png', buffer: png(1600, 160)};
 const CSS_FILE = {name: 'site.css', mimeType: 'text/css', buffer: Buffer.from('h1 { color: rgb(200, 0, 0); }\n')};
 
 /** A signed-out visitor: a browser context with no session at all (parallel lesson 8). */
@@ -176,11 +213,21 @@ test.describe('site settings', () => {
                 await expect(site.sideTabs(top)).toHaveText(sides);
             }
 
-            // A reload on "Site Setup" › "Security" opens "Security" again (Rule 1).
-            await site.open('Site Setup', 'Security');
+            // A reload on "Site Setup" › "Information" opens it again (Rule 1).
+            await site.open('Site Setup', 'Information');
             await site.reload();
-            await expect(site.sideTab('Site Setup', 'Security')).toHaveAttribute('aria-selected', 'true');
+            await expect(site.sideTab('Site Setup', 'Information')).toHaveAttribute('aria-selected', 'true');
             await expect(site.sideTab('Site Setup', 'Settings')).toHaveAttribute('aria-selected', 'false');
+
+            // Back to "Site Setup" from "Appearance": "Information", left
+            // open there; a reload then opens "Settings" (Rule 1).
+            await site.pressTop('Appearance');
+            await site.pressTop('Site Setup');
+            await expect(site.sideTab('Site Setup', 'Information')).toHaveAttribute('aria-selected', 'true');
+            await expect(site.sideTab('Site Setup', 'Settings')).toHaveAttribute('aria-selected', 'false');
+            await site.reload();
+            await expect(site.sideTab('Site Setup', 'Settings')).toHaveAttribute('aria-selected', 'true');
+            await expect(site.sideTab('Site Setup', 'Information')).toHaveAttribute('aria-selected', 'false');
 
             // A journal's path in the address: "Access denied." (Rule 3).
             await ap.goto(address.replace('/index.php/index/', `/index.php/${tag}/`));
@@ -199,7 +246,7 @@ test.describe('site settings', () => {
             const token = await mp.evaluate(() => window.pkp.currentUser.csrfToken);
             const direct = await mp.request.post('/index.php/index/api/v1/site', {
                 headers: {'X-Csrf-Token': token, 'X-Http-Method-Override': 'PUT'},
-                form: {'title[en]': 'Not the site', 'title[fr_CA]': '', redirectContextId: '', disableSharedReviewerStatistics: 'false'},
+                form: {'title[en]': 'Not the site', 'title[fr_CA]': '', redirectContextId: '', minPasswordLength: '6', disableSharedReviewerStatistics: 'false'},
             });
             expect(direct.status(), `the Journal Manager's save answers ${direct.status()} ${await direct.text()}`).toBeGreaterThanOrEqual(400);
             expect(direct.status()).toBeLessThan(500);
@@ -221,7 +268,6 @@ test.describe('site settings', () => {
     test('S2: the Site Name @solo', async ({asUser, ojsApi}, testInfo) => {
         test.slow();
         const tag = makeTag(2, testInfo);
-        const NAME = 'Harbour Scholarly Site';
         await ojsApi.createContext({tag});
         const ap = await signedIn(asUser, 'admin');
         const site = new SiteSettingsPage(ap);
@@ -236,8 +282,7 @@ test.describe('site settings', () => {
             await expect(home.logo).toHaveAttribute('alt', APP_NAME);
             await expect(home.textNameLink).toHaveCount(0);
             await site.gotoFromAdministration();
-            await expect(site.contextTitle).toHaveText(APP_NAME);
-            await expect(ap.locator('a.app__contextTitle')).toHaveCount(0);
+            await site.expectPlainHeader(APP_NAME);
             await expect(ap).toHaveTitle(`Site Settings | ${APP_NAME}`);
 
             // Refused while empty: nothing sent; reloaded, the redirect is
@@ -246,35 +291,41 @@ test.describe('site settings', () => {
             await expect(form.siteName()).toHaveValue('');
             await form.redirect.selectOption({label: scratchName(tag)});
             expect(await form.saveRefusedInBrowser('siteConfig-title-control', REQUIRED)).toEqual([]);
-            await expect(form.errorSummary).toContainText(ONE_ERROR);
-            await expect(form.goToButton(`Go to Site Name: ${REQUIRED}`)).toHaveCount(1);
-            await expect(form.jumpToErrorButton).toBeVisible();
+            await form.expectRefusedLine();
             await site.reload();
             form = await site.settings();
             await expect(form.siteName()).toHaveValue('');
             expect(await form.redirectChosen()).toBeNull();
 
-            // Saved (Rule 4).
-            await form.siteName().fill(NAME);
+            // Saved; the page's own header changes only on its next load
+            // (Rules 4, 7).
+            await form.siteName().fill(SITE_NAME);
             await form.save();
+            await site.expectPlainHeader(APP_NAME);
 
             // The site's home page: the title, the hidden heading, the name as
             // a link to the site's home page (Rule 7).
             await home.goto();
-            await expect(ap).toHaveTitle(NAME);
-            await expect(home.hiddenHeading).toHaveText(NAME);
-            await expect(home.textNameLink).toHaveText(NAME);
+            await expect(ap).toHaveTitle(SITE_NAME);
+            await expect(home.hiddenHeading).toHaveText(SITE_NAME);
+            await expect(home.textNameLink).toHaveText(SITE_NAME);
             await expect(home.logoLink).toHaveCount(0);
             expect(await home.nameLinkHref()).toMatch(SITE_HOME);
 
             // The Administration screens: the header links to the site's home
             // page; the browser tab carries the name (Rule 7).
             await site.gotoFromAdministration();
-            await expect(ap).toHaveTitle(`Site Settings | ${NAME}`);
-            const headerLink = ap.locator('a.app__contextTitle');
-            await expect(headerLink).toHaveText(NAME);
-            await headerLink.click();
-            await expect(home.hiddenHeading).toHaveText(NAME, {timeout: T});
+            await expect(ap).toHaveTitle(`Site Settings | ${SITE_NAME}`);
+            await site.expectHeaderLink(SITE_NAME);
+            await site.headerLink.click();
+            await expect(home.hiddenHeading).toHaveText(SITE_NAME, {timeout: T});
+            await expect(home.contextList).toBeVisible();
+
+            // The Profile page at the site's address: the same link (Rule 7).
+            await new ProfilePage(ap, null).goto();
+            await site.expectHeaderLink(SITE_NAME);
+            await site.headerLink.click();
+            await expect(home.hiddenHeading).toHaveText(SITE_NAME, {timeout: T});
             await expect(home.contextList).toBeVisible();
 
             // Emptied: refused; reloaded, the name stands (Rules 4a, 6).
@@ -284,7 +335,7 @@ test.describe('site settings', () => {
             expect(await form.saveRefusedInBrowser('siteConfig-title-control', REQUIRED)).toEqual([]);
             await site.reload();
             form = await site.settings();
-            await expect(form.siteName()).toHaveValue(NAME);
+            await expect(form.siteName()).toHaveValue(SITE_NAME);
 
             // Control: the scratch journal's header shows its own name (Rule 18).
             const journal = new PublicLook(ap, tag);
@@ -299,12 +350,15 @@ test.describe('site settings', () => {
         test.slow();
         const tagA = makeTag('3a', testInfo);
         const tagB = makeTag('3b', testInfo);
+        const tagC = makeTag('3c', testInfo);
         const reader = `r${tagA}`;
         await ojsApi.createContext({tag: tagA, users: [user(reader, 'Rosa', 'Scratchreader', ['reader'])]});
         await ojsApi.createContext({tag: tagB, context: {enabled: false}});
-        await ojsApi.setSite({title: 'Harbour Scholarly Site'});
+        await ojsApi.createContext({tag: tagC, context: {country: 'CA', acronym: 'TC'}});
+        await ojsApi.setSite({title: SITE_NAME});
         const ap = await signedIn(asUser, 'admin');
         const vp = await newVisitor();
+        const vp2 = await newVisitor();
         const site = new SiteSettingsPage(ap);
         const home = new SitePublicPage(vp);
         let redirected = false;
@@ -324,8 +378,8 @@ test.describe('site settings', () => {
 
             // A journal chosen (Rules 4, 8).
             await form.redirect.selectOption({label: scratchName(tagA)});
-            await form.save();
             redirected = true;
+            await form.save();
 
             // The site's address opens the first journal's home page (Rule 8).
             await vp.goto(SITE.address);
@@ -350,6 +404,38 @@ test.describe('site settings', () => {
             await expect(home.contextList).toBeVisible({timeout: T});
             await expect(vp).toHaveURL(/\/index\.php\/index(\/|$)/);
 
+            // The third journal chosen, then taken off the site: the redirect
+            // holds (Rule 8b; U59 Rule 11).
+            await form.redirect.selectOption({label: scratchName(tagC)});
+            redirected = true;
+            await form.save();
+            const hosted = new HostedJournalsPage(ap, HOSTED_LABELS);
+            await hosted.gotoFromAdministration();
+            const edit = await hosted.openEdit(tagC);
+            await expect(edit.form.getByRole('checkbox', {name: ENABLE, exact: true})).toBeChecked();
+            await edit.setBox(edit.enableBox, false);
+            expect((await edit.pressSave()).status()).toBe(200);
+            await expect(edit.savedStatus).toBeVisible({timeout: T});
+            // The third browser, signed out: that journal's Login page.
+            await vp2.goto(SITE.address);
+            await expect(vp2).toHaveURL(new RegExp(`/index\\.php/${tagC}/([a-z]{2}(_[A-Z]{2})?/)?login`));
+            await expect(vp2.locator('form#login')).toBeVisible({timeout: T});
+            // The Reader, with no role in that journal: its home page.
+            await vp.goto(SITE.address);
+            await expect(vp).toHaveURL(journalHome(tagC));
+            await expect(new PublicLook(vp, tagC).textNameLink).toHaveText(scratchName(tagC));
+
+            // That redirect ended: the list reads blank already ⚠ A17, its
+            // blank first choice is chosen and saved (Rule 8c).
+            form = await site.goto().then(() => site.settings());
+            expect(await form.redirectChosen()).toBeNull();
+            await form.redirect.selectOption({index: 0});
+            await form.save();
+            redirected = false;
+            await vp2.goto(SITE.address);
+            await expect(new SitePublicPage(vp2).contextList).toBeVisible({timeout: T});
+            await expect(vp2).toHaveURL(SITE_HOME);
+
             // Control: the list offers the first journal, not the second,
             // which is not enabled publicly (Fields).
             const choices = await form.redirectChoices();
@@ -363,7 +449,7 @@ test.describe('site settings', () => {
         }
     });
 
-    test('S4: the password rules @solo', async ({asUser, ojsApi, newVisitor}, testInfo) => {
+    test('S4: the minimum password length @solo', async ({asUser, ojsApi, newVisitor}, testInfo) => {
         test.slow();
         const tag = makeTag(4, testInfo);
         const quinn = `q${tag}`;
@@ -372,6 +458,7 @@ test.describe('site settings', () => {
         const milo = `mbekele${tag}`;
         const miloEmail = `${milo}@mail.test`;
         await ojsApi.createContext({tag, users: [user(quinn, 'Quinn', 'Ashdown', ['reader'], {password: quinnPassword})]});
+        await ojsApi.setSite({title: SITE_NAME});
         const ap = await signedIn(asUser, 'admin');
         const qp = await newVisitor();
         const site = new SiteSettingsPage(ap);
@@ -380,22 +467,29 @@ test.describe('site settings', () => {
             // Numbers refused: 3, 4.5 by the server; an empty box by the page
             // (Fields; Rule 4a).
             await site.goto();
-            let form = await site.security();
+            let form = await site.settings();
             await expect(form.minPasswordLength).toHaveValue('6');
             await form.minPasswordLength.fill('3');
             let answer = await form.pressSave();
             expect(answer.status()).toBe(400);
             await expect(ap.getByText(NOT_SAVED_ONE)).toBeVisible();
-            await expect(form.fieldError('siteSecurity-minPasswordLength-control')).toHaveText('This must be at least 4.');
-            await expect(form.errorSummary).toContainText(ONE_ERROR);
-            await expect(form.goToButton('Go to Minimum password length (characters): This must be at least 4.')).toHaveCount(1);
-            await expect(form.jumpToErrorButton).toBeVisible();
+            await expect(form.fieldError('siteConfig-minPasswordLength-control')).toHaveText('This must be at least 4.');
+            await form.expectRefusedLine();
             await form.minPasswordLength.fill('4.5');
             answer = await form.pressSave();
             expect(answer.status()).toBe(400);
-            await expect(form.fieldError('siteSecurity-minPasswordLength-control')).toHaveText('This is not a valid integer.');
+            await expect(form.fieldError('siteConfig-minPasswordLength-control')).toHaveText('This is not a valid integer.');
             await form.minPasswordLength.fill('');
-            expect(await form.saveRefusedInBrowser('siteSecurity-minPasswordLength-control', REQUIRED)).toEqual([]);
+            expect(await form.saveRefusedInBrowser('siteConfig-minPasswordLength-control', REQUIRED)).toEqual([]);
+
+            // An empty number sent directly with the Site Administrator's own
+            // session, a save the page does not send: refused; reloaded, the
+            // box reads 6 (Rules 4a, 22).
+            const sent = await putSite(ap, {'title[en]': SITE_NAME, 'title[fr_CA]': '', ...SITE_INSTALL.settings, minPasswordLength: ''});
+            expect(sent).toBe(400);
+            await site.reload();
+            form = await site.settings();
+            await expect(form.minPasswordLength).toHaveValue('6');
 
             // 8 saved (Rule 4).
             await form.minPasswordLength.fill('8');
@@ -454,10 +548,11 @@ test.describe('site settings', () => {
             await miloLogin.submitCredentials(milo, 'Added123');
             const change = new ChangePasswordPage(mp);
             await change.expectForm(milo);
-            await expect(change.refusal(TOO_SHORT)).toHaveCount(0);
+            // (the same sentence stands under "New password" as its hint, so
+            // the refusal is read in the form's error list)
+            await expect(change.form.locator('#formErrors')).toHaveCount(0);
             await change.change('Added123', 'abcdefg');
-            await expect(change.refusal(TOO_SHORT)).toBeVisible();
-            await expect(change.form).toBeVisible();
+            await change.expectRefused(TOO_SHORT);
             await change.change('Added123', 'Changed1');
             await mp.waitForURL((url) => url.pathname.endsWith(`/${tag}/dashboard/mySubmissions`), {waitUntil: 'commit', timeout: T});
             await expect(mp.getByRole('heading', {name: /^Active submissions/})).toBeVisible({timeout: T});
@@ -483,108 +578,79 @@ test.describe('site settings', () => {
             await again.gotoContext(tag);
             await again.signIn(milo, 'Edited12');
 
-            // A leaked password, with the check ticked (Rule 11).
-            await site.goto();
-            form = await site.security();
-            await expect(form.minPasswordLength).toHaveValue('8');
-            await expect(form.compromisedCheck).not.toBeChecked();
-            await form.compromisedCheck.check();
-            await form.save();
-            await profile.fillPasswords({current: quinnPassword, next: 'qwerty123456'});
+            // A leaked password, long enough, is accepted (Rule 11; U03 Rule 10b).
+            await profile.goto('password');
+            await profile.fillPasswords({current: quinnPassword, next: LEAKED_PASSWORD});
             await profile.save();
-            await expect(profile.passwordErrorNotice()).toContainText(LEAKED);
+            await expect(profile.toast).toContainText(SAVED_MESSAGE);
+            await expect(profile.passwordErrorNotice()).toHaveCount(0);
 
-            // Control: unticked and back to 6, the same password is accepted
-            // (Rules 10, 11).
-            await form.compromisedCheck.uncheck();
+            // Control: back to 6, the password refused before is accepted
+            // (Rule 10).
+            await site.goto();
+            form = await site.settings();
+            await expect(form.minPasswordLength).toHaveValue('8');
             await form.minPasswordLength.fill('6');
             await form.save();
             changed = false;
-            await profile.fillPasswords({current: quinnPassword, next: 'qwerty123456'});
+            await profile.goto('password');
+            await profile.fillPasswords({current: LEAKED_PASSWORD, next: 'abcdefg'});
             await profile.save();
             await expect(profile.toast).toContainText(SAVED_MESSAGE);
             await expect(profile.passwordErrorNotice()).toHaveCount(0);
         } finally {
             if (changed) {
-                await putSite(ap, SITE_INSTALL.security);
+                await putSite(ap, SITE_INSTALL.settings);
             }
+            await ojsApi.setSite({title: ''});
         }
     });
 
-    test('S5: rate limiting @solo', async ({asUser, ojsApi, newVisitor}, testInfo) => {
+    test('S5: no limit on failed sign-ins or reset requests @solo', async ({asUser, ojsApi, pkpMail, newVisitor}, testInfo) => {
         test.slow();
         const tag = makeTag(5, testInfo);
         const rui = `r${tag}`;
-        const nova = `n${tag}`;
-        await ojsApi.createContext({
-            tag,
-            users: [user(rui, 'Rui', 'Tanaka', ['reader']), user(nova, 'Nova', 'Reyes', ['reader'])],
-        });
+        const ruiEmail = `${rui}@mail.test`;
+        await ojsApi.createContext({tag, users: [user(rui, 'Rui', 'Tanaka', ['reader'])]});
         const ap = await signedIn(asUser, 'admin');
         const vp = await newVisitor();
         const site = new SiteSettingsPage(ap);
-        let changed = false;
-        try {
-            // The boxes: shown only while ticked, with 5 and 300 (Rule 12).
-            await site.goto();
-            let form = await site.security();
-            await expect(form.rateLimiting).not.toBeChecked();
-            await expect(form.maxAttempts).toHaveCount(0);
-            await form.rateLimiting.check();
-            await expect(form.maxAttempts).toHaveValue('5');
-            await expect(form.lockout).toHaveValue('300');
-            await form.rateLimiting.uncheck();
-            await expect(form.maxAttempts).toHaveCount(0);
-            await expect(form.lockout).toHaveCount(0);
-            await expect(form.minPasswordLength).toBeVisible();
-            await form.rateLimiting.check();
 
-            // Numbers refused (Fields; Rule 4a).
-            await form.maxAttempts.fill('0');
-            await form.lockout.fill('59');
-            const refused = await form.pressSave();
-            expect(refused.status()).toBe(400);
-            await expect(form.fieldError('siteSecurity-rateLimitMaxAttempts-control')).toHaveText('This must be at least 1.');
-            await expect(form.fieldError('siteSecurity-rateLimitDecaySeconds-control')).toHaveText('This must be at least 60.');
+        // The tab's fields, all four of them, and its one box: no limit, no
+        // check for leaked passwords (Fields; Rules 11, 12).
+        await site.goto();
+        const form = await site.settings();
+        expect(await form.fieldLabels()).toEqual(SETTINGS_FIELDS);
+        await expect(form.form.getByRole('checkbox')).toHaveCount(1);
+        await expect(form.reviewerStatistics).toBeVisible();
 
-            // Both emptied: saved; reloaded, ticked with 5 and 300 (Rule 12).
-            await form.maxAttempts.fill('');
-            await form.lockout.fill('');
-            changed = true;
-            await form.save();
-            await site.reload();
-            form = await site.security();
-            await expect(form.rateLimiting).toBeChecked();
-            await expect(form.maxAttempts).toHaveValue('5');
-            await expect(form.lockout).toHaveValue('300');
-
-            // The lockout: two wrong passwords, then the right one, each
-            // refused on the Login page (Rule 12a).
-            await form.maxAttempts.fill('2');
-            await form.lockout.fill('60');
-            await form.save();
-            const login = new LoginPage(vp);
-            for (const attempt of ['wrong-password', 'wrong-password', password(rui)]) {
-                await login.goto();
-                const answered = vp.waitForResponse((r) => /\/login\/signIn/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
-                await login.submitCredentials(rui, attempt);
-                await answered;
-                await expect(vp.getByText(LOGIN_REFUSED, {exact: true})).toBeVisible({timeout: T});
-                await login.expectForm();
-                await expect(vp).toHaveURL(/\/login/);
-            }
-            await vp.goto(SITE.profile);
-            await login.expectForm();
-
-            // Control: Nova signs in from the same browser (Rule 12a).
+        // Six reset requests in a row: six emails (Rule 12a; U01 Rule 7).
+        const login = new LoginPage(vp);
+        const lost = new LostPasswordPage(vp);
+        for (let n = 1; n <= 6; n++) {
             await login.goto();
-            await login.signIn(nova, password(nova));
-            await expect(vp).not.toHaveURL(/\/login/);
-        } finally {
-            if (changed) {
-                await putSite(ap, SITE_INSTALL.security);
-            }
+            await lost.openFromLogin();
+            await lost.expectForm();
+            await lost.request(ruiEmail);
         }
+        await expect.poll(() => pkpMail.count({to: ruiEmail, subject: RESET_SUBJECT}), {timeout: T}).toBe(6);
+
+        // Six failed sign-ins in a row, each refused the same way (Rule 12a;
+        // U01 Rule 2).
+        for (let n = 1; n <= 6; n++) {
+            await login.goto();
+            const answered = vp.waitForResponse((r) => /\/login\/signIn/.test(r.url()) && r.request().method() === 'POST', {timeout: T});
+            await login.submitCredentials(rui, 'wrong-password');
+            await answered;
+            await expect(vp.getByText(LOGIN_REFUSED, {exact: true})).toBeVisible({timeout: T});
+            await login.expectForm();
+            await expect(vp.getByRole('navigation').getByRole('link', {name: 'Login', exact: true})).toBeVisible();
+        }
+
+        // Control: straight after the sixth, the right password signs in
+        // (Rule 12a).
+        await login.signIn(rui, password(rui));
+        await new ProfilePage(vp, null).goto();
     });
 
     test("S6: the site's information @solo", async ({asUser, ojsApi, pkpMail, newVisitor}, testInfo) => {
@@ -595,6 +661,7 @@ test.describe('site settings', () => {
         await ojsApi.createContext({tag, users: [user(quinn, 'Quinn', 'Ashdown', ['reader'])]});
         const ap = await signedIn(asUser, 'admin');
         const vp = await newVisitor();
+        const qp = await signedIn(asUser, quinn);
         const site = new SiteSettingsPage(ap);
         const home = new SitePublicPage(vp);
         let changed = false;
@@ -612,13 +679,28 @@ test.describe('site settings', () => {
             expect(refused.status()).toBe(400);
             await expect(ap.getByText(NOT_SAVED_ONE)).toBeVisible();
             await expect(form.fieldError('siteInfo-contactEmail-control')).toHaveText('This is not a valid email address.');
-            await expect(form.errorSummary).toContainText(ONE_ERROR);
-            await expect(form.goToButton('Go to Email of principal contact: This is not a valid email address.')).toHaveCount(1);
-            await expect(form.jumpToErrorButton).toBeVisible();
+            await form.expectRefusedLine();
             await site.reload();
             form = await site.information();
             await expect(form.contactName()).toHaveValue(APP_NAME);
             await expect(form.contactEmail()).toHaveValue('admin@mail.test');
+
+            // Refused in a closed language: the line, the button and the page
+            // notice, no message under any box; "Jump to next error" opens the
+            // French boxes with the message (Rule 4b).
+            const frenchEmail = 'siteInfo-contactEmail-control-fr_CA';
+            await form.showLanguage('French', form.contactEmail('fr_CA'));
+            await form.contactEmail('fr_CA').fill('not-an-address');
+            await form.hideLanguage('French', form.contactEmail('fr_CA'));
+            expect((await form.pressSave()).status()).toBe(400);
+            await form.expectRefusedLine();
+            await expect(ap.getByText(NOT_SAVED_ONE)).toBeVisible();
+            await expect(form.shownReasons()).toHaveCount(0);
+            await form.jumpOpens(form.contactEmail('fr_CA'));
+            await expect(form.fieldError(frenchEmail)).toHaveText('This is not a valid email address.');
+            await expect(form.shownReasons()).toHaveCount(1);
+            await site.reload();
+            form = await site.information();
 
             // Saved (Rule 4).
             await form.typeRich(form.aboutId(), 'Welcome to the test site.');
@@ -634,12 +716,15 @@ test.describe('site settings', () => {
             expect(await home.aboutBeforeList()).toBe(true);
 
             // The site's About address: the Login page signed out, the
-            // access-denied page for the Site Administrator (Rule 13).
+            // access-denied page for the Site Administrator and for Quinn
+            // (Rule 13).
             await vp.goto(SITE.about);
             await expect(home.loginForm).toBeVisible({timeout: T});
             await expect(vp).toHaveURL(/\/login/);
-            await ap.goto(SITE.about);
-            await expect(ap.getByText(NO_CONTEXT, {exact: true})).toBeVisible({timeout: T});
+            for (const signed of [ap, qp]) {
+                await signed.goto(SITE.about);
+                await expect(signed.getByText(NO_CONTEXT, {exact: true})).toBeVisible({timeout: T});
+            }
 
             // The privacy statement: the Register page's consent, the Privacy
             // Statement page (Rule 15).
@@ -650,23 +735,38 @@ test.describe('site settings', () => {
             await expect(vp.locator('.pkp_structure_main')).toContainText('We keep your data private.');
 
             // The password-reset email comes from the contact (Rule 14).
-            const login = new LoginPage(vp);
-            await login.goto();
-            await login.forgotPasswordLink.click();
-            await vp.locator('form#lostPasswordForm input#email').fill(quinnEmail);
-            await vp.locator('form#lostPasswordForm button[type="submit"]').click();
-            const summary = await pkpMail.find({to: quinnEmail, subject: 'Password Reset Confirmation'});
-            const message = await pkpMail.fullMessage(summary.ID);
+            const lost = new LostPasswordPage(vp);
+            let since = new Date();
+            await new LoginPage(vp).goto();
+            await lost.openFromLogin();
+            await lost.request(quinnEmail);
+            let message = await pkpMail.fullMessage((await pkpMail.find({to: quinnEmail, subject: RESET_SUBJECT, since})).ID);
             expect(message.From).toEqual(expect.objectContaining({Name: 'Site Help Desk', Address: 'helpdesk@mail.test'}));
+
+            // Asked for on the French page, it comes from the French contact
+            // (Rule 14).
+            await site.goto();
+            form = await site.information();
+            await form.showLanguage('French', form.contactName('fr_CA'));
+            await form.contactName('fr_CA').fill('Soutien du site');
+            await form.contactEmail('fr_CA').fill('soutien@mail.test');
+            await form.save();
+            await vp.goto(SITE.frenchReset);
+            await expect(vp.locator('html')).toHaveAttribute('lang', /^fr/);
+            since = new Date();
+            await lost.emailInput.fill(quinnEmail);
+            await lost.submitButton.click();
+            message = await pkpMail.fullMessage((await pkpMail.find({to: quinnEmail, since})).ID);
+            expect(message.From).toEqual(expect.objectContaining({Name: 'Soutien du site', Address: 'soutien@mail.test'}));
 
             // Control: emptied and put back; no text above the list, and the
             // Privacy Statement page answers 404 (Rules 13, 15).
-            await site.goto();
-            form = await site.information();
             await form.typeRich(form.aboutId(), '');
             await form.typeRich(form.privacyId(), '');
             await form.contactName().fill(APP_NAME);
             await form.contactEmail().fill('admin@mail.test');
+            await form.contactName('fr_CA').fill(APP_NAME);
+            await form.contactEmail('fr_CA').fill('');
             await form.save();
             changed = false;
             await home.goto();
@@ -701,8 +801,9 @@ test.describe('site settings', () => {
         const form = await site.bulkEmails();
         const labels = await form.boxLabels();
         expect(labels).toEqual(expect.arrayContaining([scratchName(tagA), scratchName(tagB), 'Journal of Public Knowledge']));
-        expect(labels.filter((l) => !l)).toEqual([]);
-        // One box per journal: each of the two appears once (the fleet repeats other suites' names).
+        // One box per journal: each of the two appears once (the fleet repeats
+        // other suites' names, and a journal another suite seeded without a
+        // name in its own primary language has a blank label, Rule 16).
         expect(labels.filter((l) => l === scratchName(tagA))).toHaveLength(1);
         expect(labels.filter((l) => l === scratchName(tagB))).toHaveLength(1);
         await expect(form.box(scratchName(tagA))).not.toBeChecked();
@@ -795,7 +896,7 @@ test.describe('site settings', () => {
         try {
             // Set (Rules 4, 18–20).
             await site.goto();
-            const setup = await site.appearanceSetup();
+            let setup = await site.appearanceSetup();
             const logo = setup.logo('en');
             expect(await logo.choose(LOGO_FILE)).toBe(200);
             await logo.altText.fill('Site logo');
@@ -808,11 +909,18 @@ test.describe('site settings', () => {
             // language block (Rules 18–20).
             for (const pathname of ['', '/login']) {
                 await home.goto(pathname);
-                await expect(home.logo).toHaveAttribute('alt', 'Site logo');
+                expect(await home.logoShown()).toMatchObject({height: 80, alt: 'Site logo'});
                 expect(((await home.logoLink.getAttribute('href')) || '').trim()).toMatch(SITE_HOME);
                 await expect(home.footerContent).toContainText(FOOTER);
                 await expect(home.languageBlock).toBeVisible();
             }
+
+            // The Administration screens: the application's name in plain text,
+            // no logo, no site footer, no language block (Rules 7, 18–20).
+            await site.gotoAdministration();
+            await site.expectPlainHeader(APP_NAME);
+            await expect(ap.getByText(FOOTER)).toHaveCount(0);
+            await expect(ap.locator('.block_language')).toHaveCount(0);
 
             // A journal's pages: its own name, no site logo, no site footer
             // (Rules 18, 19).
@@ -824,7 +932,7 @@ test.describe('site settings', () => {
 
             // The site's French pages: the same logo and footer (Rule 5).
             await home.goto();
-            await home.languageLink('français').click();
+            await new LanguageBlock(vp).choose('français');
             await expect(vp.locator('html')).toHaveAttribute('lang', /^fr/, {timeout: T});
             await expect(home.logo).toHaveAttribute('alt', 'Site logo');
             await expect(home.footerContent).toContainText(FOOTER);
@@ -832,7 +940,9 @@ test.describe('site settings', () => {
             // Control: removed, emptied, unticked; the site's home page shows
             // the application's logo, no footer, no language block (Rules 7,
             // 18–20).
-            await logo.removeButton.click();
+            await site.goto();
+            setup = await site.appearanceSetup();
+            await setup.logo('en').removeButton.click();
             await setup.typeFooter('');
             await setup.sidebar.box('Language Toggle Block').uncheck();
             await setup.save();
@@ -878,7 +988,7 @@ test.describe('site settings', () => {
             ],
         });
         const {submissionId} = await ojsApi.createSubmission({tag: `${tagB}s`, context: tagB, submitter: authorB, decisions: ['sendExternalReview']});
-        await ojsApi.setSite({title: 'Harbour Scholarly Site'});
+        await ojsApi.setSite({title: SITE_NAME});
         const ap = await signedIn(asUser, 'admin');
         const mp = await signedIn(asUser, manager);
         const site = new SiteSettingsPage(ap);
