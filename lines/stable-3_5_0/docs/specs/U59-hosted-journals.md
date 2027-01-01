@@ -26,8 +26,9 @@ covers the site's side. <sup>a</sup>
 Hosted Journals and the Settings Wizard are Administration pages, so
 they open as the rest of Administration does
 ([System administration & jobs](U61-system-administration.md), Actors
-row 1 and Rule 3), after the Confirm Access gate where the installation
-asks for it ([Login & sessions](U01-login-and-sessions.md), Rule 16).
+row 1 and Rule 3), and no setting makes them ask the Site Administrator
+for the password again ([Login & sessions](U01-login-and-sessions.md),
+Rule 16). <sup>p</sup> <sup>q1</sup>
 "Every other account" below means every signed-in account without the
 Site Administrator role, a Journal Manager's included. A journal is
 *enabled publicly* while its box "Enable this journal to appear publicly
@@ -57,11 +58,11 @@ language too, where the journal's own primary language is expected
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
-| "Journal Title" ("Press Name", "Server Title") | yes, per language | Plain text. Empty in the primary language: "This field is required." |
-| "Journal Initials" ("Press Initials", "Server Initials") | yes, per language | A short box. Empty in the primary language: "This field is required." |
+| "Journal title" ("Press Name", "Server title") | yes, per language | Plain text. Empty in the primary language: "This field is required." <sup>q2</sup> |
+| "Journal initials" ("Press Initials", "Server initials") | yes, per language | A short box. Empty in the primary language: "This field is required." <sup>q2</sup> |
 | "Journal Abbreviation" {OJS}; "Server Abbreviation" {OPS} | no, per language | Plain text. A press has no such field |
 | "Principal Contact Name" | yes | Plain text. Empty: "This field is required." |
-| "Principal Contact Email address" | yes | An email address: "This is not a valid email address."; empty: "This field is required." |
+| "Principal Contact Email address" | yes | An email address: "This is not a valid email address."; empty: "This field is required." Some installs label it "Principal Contact Email" ([Contributors & affiliations](U41-contributors-and-affiliations.md#a19), A19) <sup>q2</sup> |
 | "Country" | carries no mark, yet refused empty ⚠ [A1](#a1) | A list of 249 countries by name, none selected when the window opens and no way back to none once one is picked; a name with an accented letter sorts after its plain neighbours ("Czechia" then "Côte d'Ivoire", "Åland Islands" last). It stands under "Select the country where this journal is located, or the country of the mailing address for the journal or publisher." ("press", "server"). Empty: "This is not a valid string." and "This is not a valid country." |
 | "Journal description" ("Press description", "Server description") | no, per language | Formatted text. Readers see it as the journal's summary (Rules 9, 20) |
 | "Path" | yes | The site's base address and "/" stand in front of the box ⚠ [A3](#a3). Letters, digits, "_" and "-" only, beginning and ending with a letter or digit, otherwise "The path can only include letters, numbers and the characters _ and -. It must begin and end with a letter or number."; a path another journal has: "The path you provided is already in use by another journal." ("The selected path is already in use by another press.", "The path you provided is already in use by another server."); the path "0": "A path is required." [OPS1](#ops1); the path "00" draws the same refusal, as if no path had been typed ⚠ [A11](#a11) <sup>td3</sup> |
@@ -115,14 +116,17 @@ language too, where the journal's own primary language is expected
    "Jump to next error" ⚠ [A6](#a6); a screen reader also hears a "Go
    to {field}" per refused field. An empty required field is refused
    before anything is sent; the server refuses one sent empty too
-   ("Journal Initials" apart), but not one a request leaves out
+   ("Journal initials" apart), but not one a request leaves out
    ⚠ [A12](#a12). The "Path", email and "Country" refusals,
    and a "Primary locale" not ticked under "Languages", come back from
    the server and also show the notice "The form was not saved because
    {n} error(s) were encountered. Please correct these errors and try
    again." at the top right. A field's message goes once that field is
    changed, and "Save" stays disabled until every refused field has been
-   changed. <sup>d</sup> <sup>td3</sup>
+   changed. The message under "Primary locale" stands until a choice is
+   made there; where the choice was refused for not being ticked under
+   "Languages", ticking it there takes the message away too.
+   <sup>d</sup> <sup>td3</sup> <sup>q3</sup>
 5. **An accepted save.** The browser leaves the list for the new
    journal's Settings Wizard (Rule 16). The journal takes the last place
    in the site's order (Rule 13). It is enabled publicly only if
@@ -181,7 +185,7 @@ language too, where the journal's own primary language is expected
    "Journal" tab and the journal's own Settings show and save the same
    values. A save in one shows in the others the next time they open:
    <sup>g</sup> <sup>td6</sup>
-   - "Journal Title", "Journal Initials", "Journal Abbreviation" and
+   - "Journal title", "Journal initials", "Journal Abbreviation" and
      "Country" are the fields of the same names on Settings › Journal ›
      "Masthead", and "Journal description" is the "Journal Summary"
      there;
@@ -252,14 +256,26 @@ language too, where the journal's own primary language is expected
     the journal then answers "404 Not Found". Nothing brings it back.
     <sup>k</sup> <sup>td10</sup>
 
+    {OJS} A journal that has an article with a galley file is not
+    removed: "OK" makes the app fail, and the "Confirm" window stays open
+    with no message, its "OK" and "Cancel" greyed out, until the page is
+    reloaded. The journal is then still listed, and its home page still
+    opens for anyone, but everyone has lost their roles in it, its
+    articles have lost their contributors, and its navigation menus and
+    uploaded files are gone. A second "Remove" fails the same way
+    ⚠ [A15](#a15). A journal whose articles have no galley file is
+    removed, and so is a press or a preprint server holding an item with
+    a file. <sup>q4</sup>
+
     {OMP OPS} A press (preprint server) that holds an institution is not
-    removed: "OK" makes the app fail, the "Confirm" window stays open with
-    no message until its "Cancel" is pressed, and the row stays, also
-    after a reload. The press is left with no roles: its Settings pages
+    removed: "OK" makes the app fail, and the "Confirm" window stays open
+    with no message, its "OK" and "Cancel" greyed out, until the page is
+    reloaded. The row stays. The press is left with no roles: its
+    Settings pages
     answer "The current role does not have access to this operation." even
     to the Site Administrator, while its home page still opens for anyone
     and its row's "Settings wizard" still opens. A second "Remove" fails
-    the same way ⚠ [A10](#a10). <sup>td10</sup>
+    the same way ⚠ [A10](#a10). <sup>td10</sup> <sup>q5</sup>
 15. **The accounts stay.** Removing a journal deletes no account. Its
     users lose their roles in it and keep the rest. An account whose
     only roles were in the removed journal still signs in and lands on
@@ -285,6 +301,10 @@ language too, where the journal's own primary language is expected
     | | "Restrict Bulk Emails" | [Notify users](U55-notify-users.md), Rules 11–13 |
     | "Plugins" | "Installed Plugins", "Plugin Gallery" | [Plugins management](U62-plugins-management.md), Rule 3 |
     | "Users" | — | [Users management](U53-users-management.md), Rule 19 |
+
+    "Installed Plugins" lists the journal's plugins, each with its
+    "Enabled" box, and the "Settings" windows of those that have one open
+    from there. <sup>q6</sup>
 
 17. **The "Journal" tab.** It holds the "Edit" window's form (Rule 8;
     ⚠ [A14](#a14)) with "Save"; an accepted save shows "Saved" beside the button and the
@@ -318,7 +338,7 @@ language too, where the journal's own primary language is expected
     are no journals available." ("There are no presses available.",
     "There are no servers available."); these words are read from the
     code, since the test installs always keep the seeded journal enabled
-    publicly. <sup>o</sup>
+    publicly. <sup>o</sup> <sup>q8</sup>
 20. **The list.** Below "About the Site" and the announcements
     ([Site settings](U60-site-settings.md), Rule 13), the heading
     "Journals" ("Presses", "Servers") tops one entry per journal enabled
@@ -353,8 +373,9 @@ language too, where the journal's own primary language is expected
   come back to, or leave, the site-wide harvesting address, where each
   one reads as a deleted record while it is out
   ([OAI-PMH](U19-oai-pmh.md), Rule 16b). <sup>i</sup>
-- **Removing a journal** (Rule 14): everything the journal holds is
-  deleted with it: its submissions and their files, {OJS} its issues and
+- **Removing a journal** (Rule 14): {OJS} unless one of its articles has
+  a galley file ([A15](#a15)), everything the journal holds is deleted
+  with it: its submissions and their files, {OJS} its issues and
   subscriptions, its sections or series, its roles and every user's
   roles in it, its components, announcements, highlights, navigation
   menus, edited email templates, review forms, {OJS} institutions (a
@@ -365,6 +386,7 @@ language too, where the journal's own primary language is expected
   deleted record at the site-wide harvesting address
   ([OAI-PMH](U19-oai-pmh.md), Rule 4b); a removed preprint server leaves
   none ([OAI-PMH](U19-oai-pmh.md#ops4), OPS4). <sup>k</sup>
+  <sup>q4</sup>
 - No action on these screens sends an email or a notification.
   <sup>k</sup> <sup>td14</sup>
 
@@ -402,18 +424,12 @@ describe, and the ones below change what this spec's screens do.
    "Restrict Bulk Emails" tab holds its form; unticked, a line sending
    the Site Administrator to Site Settings ([Notify users](U55-notify-users.md),
    Rules 11–13).
-8. **The re-authentication window** (the configuration file, which no
-   screen shows; off, as on the test installs). Set: the Confirm Access
-   gate stands before these pages
-   ([Login & sessions](U01-login-and-sessions.md), Rule 16); that end
-   needs a change to the configuration file and is read from the code.
-   <sup>p</sup>
 
 ## Cross-feature interactions
 
 - [System administration & jobs](U61-system-administration.md) owns the
-  Administration page the "Hosted Journals" button sits on, the gate in
-  front of every Administration page, and the notice of a newer release.
+  Administration page the "Hosted Journals" button sits on, who may open
+  an Administration page, and the notice of a newer release.
 - [Site settings](U60-site-settings.md) owns the site's own texts around
   the list on the site's home page, the "Journal redirect", and the
   "Bulk Emails" list that decides the wizard's "Restrict Bulk Emails"
@@ -940,8 +956,9 @@ Left out of the scenarios above, by reason:
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-27), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-27 and 2027-01-01),
+unreviewed unless an entry notes otherwise; the team settles them on spec
+review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|------------------------------|------|--------|--------|
@@ -957,6 +974,7 @@ an entry notes otherwise; the team settles them on spec review.
 | [A12](#a12) | A program adding a journal through the API without required fields gets a server error, or a journal whose submissions fail | 🐞 | medium · crash: server | issues (claude), 2026-11-30 — re-verified |
 | [A13](#a13) | A new journal or press now and then gives the Site Administrator who created it "Production editor" instead of its manager role {OJS OMP} | 🐞 | minor | — |
 | [A14](#a14) | Hosted Journals' Settings Wizard and "Edit" use the site's language as the journal's, hiding its name boxes | 🐞 | medium | — |
+| [A15](#a15) | A journal that has an article with a galley file cannot be removed and is left half deleted {OJS} | 🐞 | user-visible · crash: server | — |
 | [OPS1](#ops1) | Hosted Servers: a path of zeros ("0", "00") on a preprint server is refused with a raw code | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A5](#a5) | A changed path leaves the default "For Readers" and "For Authors" texts linking to the old address {OJS OMP} | ❓ | minor | — |
 | [A9](#a9) | On the Login page of a journal not enabled publicly, "Register" and "Home" load the Login page again | ❓ | minor | — |
@@ -1040,7 +1058,7 @@ nothing on the form warns of it.
 Question: should a path change update, or warn about, the texts that name
 the old address? Lean: warn in the "Path" field's description; rewriting
 texts a manager may have edited is riskier than the dead links.
-Basis: probe. <sup>f-a5</sup>
+Basis: probe. <sup>f-a5</sup> <sup>q10</sup>
 
 <a id="a6"></a>
 **A6 — "Jump to next error" on a refused form always scrolls to the first refused field, never on to the next** · 🐞 · low.
@@ -1055,9 +1073,7 @@ way.
 Every settings and workflow form that shows "Please correct {n}
 errors." beside its "Save" has the same fault, so editors and journal
 managers meet it too. The button has gone to the first error since it
-was added in 2019. On `main` it does not reach the first field either
-when that is a highlight's "Title"
-([Highlights A13](U11-highlights.md#a13)).
+was added in 2019.
 Basis: probe, 2026-10-02. <sup>f-a6</sup>
 
 <a id="a7"></a>
@@ -1101,7 +1117,7 @@ happens; only "Forgot your password?" leads on (Rule 11).
 Question: should that Login page offer "Register" and "Home" at all?
 Lean: hide them; a journal not yet public takes no registrations, and a
 link that reloads the page it is on explains nothing.
-Basis: probe. <sup>f-a9</sup>
+Basis: probe. <sup>f-a9</sup> <sup>q11</sup>
 
 <a id="a10"></a>
 **A10 — A press or preprint server that holds an institution cannot be removed** · 🐞 · medium · crash: server.
@@ -1109,12 +1125,14 @@ Basis: probe. <sup>f-a9</sup>
 Hosted Presses (Hosted Servers) for a press that holds an institution
 and expects it deleted, as a journal with institutions and a press
 without one are. The app fails on the server instead: the "Confirm"
-window stays open with no message, every new try fails the same way,
-the press stays listed, and it is left half deleted, with no roles
-and its Settings pages closed even to the Site Administrator (Rule 14). The Institutions spec's
+window stays open with no message, its "OK" and "Cancel" greyed out until
+the page is reloaded, every new try fails the same way, the press stays
+listed, and it is left half deleted, with no roles and its Settings
+pages closed even to the Site Administrator (Rule 14). The Institutions
+spec's
 [A8](U66-institutions.md#a8) records the same failure from the
 institutions' side.
-Basis: probe, 2026-10-02. <sup>f-a10</sup>
+Basis: probe, 2026-10-02. <sup>f-a10</sup> <sup>q5</sup>
 
 <a id="a11"></a>
 **A11 — Journal form: a path of zeros such as "00" is refused with "A path is required."** · 🐞 · low.
@@ -1143,7 +1161,7 @@ empty one. Instead, the API accepts a request with required fields left
 out, and checks only the fields the request carries.
 
 Without "Path" the server fails, with a database error in its answer,
-and no journal is stored. Without "Journal Title" the journal is stored
+and no journal is stored. Without "Journal title" the journal is stored
 and Administration › "Hosted Journals" lists it as "Untitled". Without
 "Principal Contact Name" and "Principal Contact Email address" the
 journal is stored with no principal contact, and then every author's
@@ -1166,7 +1184,7 @@ journal's Settings › Users & Roles lists them as "Production editor",
 "Start Date" empty, and the "Merge user" window opened from a row's
 "…" there names that role alone under "Roles". The same cause can give
 "Journal editor" ("Press editor") instead. Nothing on screen says
-anything went wrong.
+anything went wrong. <sup>q9</sup>
 
 A tester cannot bring it about on demand. It was seen on PostgreSQL,
 where the database can store a new journal's roles out of the order
@@ -1186,21 +1204,41 @@ treat the site's language as the journal's. If the journal has both
 under "Forms", the form shows the English boxes, with the French ones
 behind a "French" button, and "Save" asks for the English values alone:
 it says "Saved" without asking for initials the journal lacks in French.
+<sup>q7</sup>
 
 If the site's language is not among the journal's "Forms" languages, the
-wizard's "Journal" tab and the "Edit" window show no "Journal Title",
-"Journal Initials", "Journal Abbreviation" or "Journal description" in
+wizard's "Journal" tab and the "Edit" window show no "Journal title",
+"Journal initials", "Journal Abbreviation" or "Journal description" in
 any language, and no button that brings them back. The wizard's "Search
-Indexing" tab shows none of its fields. Nothing says why. Every journal
+Indexing" tab shows none of its fields, and its "Save" says "Saved" all
+the same. Nothing says why. Every journal
 created with a "Primary locale" other than the site's starts this way
 (Rule 3), so the Site Administrator who has just created one lands on a
-"Journal" tab without its name.
+"Journal" tab without its name. Where the journal has no title or
+initials stored in the site's language, "Save" on "Journal" and on "Edit"
+is refused over boxes the form does not show. <sup>q7</sup>
 
 No save from these forms blanks or overwrites a stored value, and the
 journal's own Settings pages show its language and every box.
 
 Since: 2019-01-09 (pkp/pkp-lib#3594) · Basis: test run, 2026-12-22. <sup>f-a14</sup>
 Report: refresh owed — walk the case the report leaves out: on a journal with no stored title or initials in the site's language, is every save of the wizard's "Journal" tab and of "Edit" refused over boxes the form does not show? Read in the code (`Form.vue` `validateRequired()`), not driven (2026-12-22)
+
+<a id="a15"></a>
+**A15 — A journal that has an article with a galley file cannot be removed, and is left half deleted** · 🐞 · user-visible · crash: server.
+{OJS} The Site Administrator presses "Remove" and then "OK" on Hosted
+Journals for a journal that has an article with a galley file, as a
+journal that publishes has, and expects it deleted with its contents, as
+one without such a file is. The app fails on the server instead: the
+"Confirm" window stays open with no message, its "OK" and "Cancel" greyed
+out until the page is reloaded. The journal is still listed and still
+open to readers, but half deleted (Rule 14): nobody has a role there any
+more, and no screen gives the roles, the contributors, the menus or the
+files back. Every new try fails the same way. <sup>q4</sup>
+
+At the site-wide harvesting address the journal's published articles then
+stand twice, live and deleted ([OAI-PMH](U19-oai-pmh.md), Side effects).
+Basis: probe, 2026-12-28. <sup>f-a15</sup>
 
 ### OPS
 
@@ -1221,9 +1259,14 @@ Basis: probe, 2026-10-02. <sup>f-ops1</sup>
 <a id="footnotes"></a>
 ## Footnotes — mechanism & evidence
 
-Code read 2026-09-27 on checkouts ojs `72b85f4ba0`, omp `3cd59e944`, ops
-`e2111e3aae`, lib/pkp `26ae6431b5` (OJS) and `17a1f01fed` (OMP, OPS; every
-lib/pkp file this spec cites is identical at both), ui-library `03d1cee2`.
+Code in these notes is read on `stable-3_5_0` on 2027-01-01: OJS
+`1838d13871`, OMP `079b6c4f8` and OPS `807f78b9f5`, each with lib/pkp
+`8b5600c3fc`; lib/ui-library `0f33b2fc` (OJS, OMP) and `71c96fb7` (OPS),
+which differ in nothing these notes cite. A probe or test run dated before
+2027-01-01 was made on the apps' development line, unless its note names
+`stable-3_5_0`; it is kept where the code it passed through reads the same
+here. The walks for the issue reports cited under the findings were made
+on `stable-3_5_0` too, at the commits each report names.
 No app overrides `PKP\controllers\grid\admin\context\ContextGridHandler`,
 `ContextGridRow`, `PKP\pages\admin\AdminHandler`,
 `templates/admin/contexts.tpl`, `editContext.tpl`, `contextSettings.tpl`
@@ -1233,13 +1276,15 @@ path (multi-app rule 8). The app seams are each app's
 `classes/components/forms/context/ContextForm.php` (the abbreviation and
 the "Enable" label), `classes/services/ContextService.php` (the hooks on
 add, edit, delete), `pages/index/IndexHandler.php` and
-`templates/frontend/pages/indexSite.tpl`. The draft was written from the
-code; every claim a screen reaches was then live-probed on 2026-09-27 on
+`templates/frontend/pages/indexSite.tpl`. Every claim a screen reaches was
+live-probed on the development line on 2026-09-27 on
 all three apps, as the Site Administrator, as every other level and
 signed out, on scratch journals with the seeded journal only read, and
 each block below names what the probe saw. Every Settings Wizard and
 Site Settings load answered a server error for the plugin gallery's list
-(the Plugins management spec's A1); no other request failed, and no page
+(the Plugins management spec's A1), as every wizard load did on
+`stable-3_5_0` on 2026-12-31 (the Users management spec's note k); no
+other request failed, and no page
 script error was seen beyond the Languages & locales spec's A7 (note c).
 The suites' traced test runs of 2026-09-28 then caught this spec's own
 A7 on the three apps (note f-a7).
@@ -1247,9 +1292,9 @@ A7 on the three apps (note f-a7).
 <a id="fn-a"></a>
 **a** — `AdminHandler::__construct()` assigns `contexts` and `wizard`
 (with every other Administration op) to `ROLE_ID_SITE_ADMIN` alone;
-`authorize()` adds `PKPSiteAccessPolicy`, `ReauthenticationRequiredPolicy`
-(the Confirm Access gate) and returns false when the request carries a
-context. The list itself is the grid `ContextGridHandler`, whose
+`authorize()` adds `PKPSiteAccessPolicy` and returns false when the
+request carries a context; nothing in it asks for the password again
+(note p). The list itself is the grid `ContextGridHandler`, whose
 constructor grants `fetchGrid`, `fetchRow`, `createContext`,
 `editContext`, `updateContext`, `users`, `deleteContext` and
 `saveSequence` to `ROLE_ID_SITE_ADMIN` alone. The journal form saves
@@ -1270,8 +1315,8 @@ Copyeditor (OPS), a Reviewer (OJS, OMP), an Author and a Reader, the
 site's address followed by "admin/contexts" and by "admin/wizard/1" went
 to `user/authorizationDenied?message=user.authorization.roleBasedAccessDenied`,
 "The current role does not have access to this operation."; signed out,
-to the Login page; the Site Administrator reached both with no Confirm
-Access form. With "publicknowledge" in place of "index", the Site
+to the Login page; the Site Administrator reached both, asked for
+nothing more. With "publicknowledge" in place of "index", the Site
 Administrator got "Access denied.", the other accounts the role message,
 and a signed-out visitor publicknowledge's Login page. A Journal
 Manager's Settings › Journal held "Masthead", "Contact", "Sections"
@@ -1291,12 +1336,15 @@ to that address with the new id. The window is an `AjaxModal` titled
 `admin.contexts.create` ("Create Journal" / "Create Press" / "Create
 Server", each app's `locale/en/admin.po`) with `closeOnFormSuccessId`
 `context`. Fields: `PKPContextForm::__construct()` adds `name`
-(`manager.setup.contextTitle`: "Journal Title", "Press Name", "Server
-Title"), `acronym` (`manager.setup.contextInitials`: "Journal Initials",
-"Press Initials", "Server Initials"; `isRequired`), `contactName` and
+(`manager.setup.contextTitle`: "Journal title", "Press Name", "Server
+title"), `acronym` (`manager.setup.contextInitials`: "Journal initials",
+"Press Initials", "Server initials"; `isRequired`), `contactName` and
 `contactEmail` (`manager.setup.principalContact` "Principal Contact" + a
-space + `common.name` "Name" / `user.email` "Email address"; both
-`isRequired`), `country` (`FieldSelect`, `common.country`, description
+space + `common.name` "Name" / `user.email` "Email address"; that last key
+is defined twice, as "Email address" in lib/pkp's `common.po` and as
+"Email" in its `user.po`, and an install prints one of the two, the
+Contributors & affiliations spec's A19; both `isRequired`), `country`
+(`FieldSelect`, `common.country`, description
 `manager.setup.selectCountry`, options `Locale::getCountries()` sorted by
 local name; not `isRequired`), `description`
 (`admin.contexts.contextDescription`: "Journal description", "Press
@@ -1359,12 +1407,10 @@ both messages (2026-09-27, U57 claim check K2); "Edit" refused with
 required." until the initials were typed, then with the two country
 messages (2026-09-26, U20 claim check K1).
 Live-probed 2026-09-27 (Fields; Rule 4): note td3.
-The title and initials labels read "Journal Title" / "Journal Initials"
-and "Server Title" / "Server Initials" since pkp/ojs#5608 and
-pkp/ops#1315, seen 2026-10-01 at the PR heads `b5504f9f74` (OJS) and
-`8c4a7b7597` (OPS), before their merge; the sightings above and the
-notes dated earlier quote them as they read then ("Journal title",
-"Journal initials", "Server title", "Server initials").
+The title and initials labels are "Journal title" / "Journal initials"
+and "Server title" / "Server initials" in OJS's and OPS's
+`locale/en/manager.po`, and "Press Name" / "Press Initials" in OMP's: note
+q2.
 
 <a id="fn-td3"></a>
 **td3** — Live-probed 2026-09-27 (Fields; Rules 3–4), three apps, the
@@ -1388,24 +1434,16 @@ title"/"Server initials") removed those two messages, while those under
 "Principal Contact Name", "Principal Contact Email address", "Path" and
 "Languages" stayed and "Save" stayed disabled (on OJS and OMP rendered
 disabled for the whole 10 s wait); it was enabled once every refused
-field had been changed. Test runs 2026-11-27 (scenario 2, three apps;
-OJS three runs, OMP two, OPS one): at that point the message under
-"Primary locale" had gone too, with neither "English" nor "French"
-chosen under it; the line beside "Save" read "Please correct 4 errors."
-with "Go to …" buttons for the four fields above alone. The
-ui-library's `FormPage.vue` disables the button while the form holds
-any error
+field had been changed. The ui-library's `FormPage.vue` disables the
+button while the form holds any error
 (`isSaving || !canSubmit || (isLastPage && !!Object.keys(errors).length)`),
 and `Form.vue`'s `removeError()` drops only the changed field's.
-"Primary locale"'s went with the title's through `AddContextForm.vue`'s
-watch on the posted values, which drops that message once
-`supportedLocales` includes `primaryLocale`: with nothing ticked the
-posted "Languages" is `''`, and the radio without a value was `''` too
-(pkp/pkp-lib 87999c45b5), so `''.includes('')` held at the first change
-of any field. pkp/pkp-lib#14016 sends a radio without a value as `null`
-(driven at the PR head `3e7bb74b5c`, before its merge, scenario 2 on
-all three apps): the message stands until a choice is made under
-"Primary locale".
+`AddContextForm.vue`'s watch on the posted values drops the message under
+"Primary locale" once `supportedLocales` includes `primaryLocale`. With
+nothing ticked the posted "Languages" is `''`, and a radio without a value
+is posted as `null` (`FormComponent` and `Field::getConfig()` give it no
+value of its own), so `''.includes(null)` does not hold: by the code the
+message stands until a choice is made under "Primary locale" (note q3).
 With "Primary locale" French and only the French title and initials
 typed, "This field is required." stood under both English boxes and
 nothing was sent; the same with the page read in French ("Ce champ est
@@ -1498,15 +1536,13 @@ schema defaults with `localeParams` (`indexUrl`, `contextPath`,
 sets `supportedFormLocales` to the primary locale; inserts the context
 with `setSequence(REALLY_BIG_NUMBER)` and `ContextDAO::resequence()`
 (so it is last); installs genres, the user groups of
-`registry/userGroups.xml`, the navigation menus, the alternate email
-templates and contributor roles; creates a `UserUserGroup` for the
+`registry/userGroups.xml`, the navigation menus and the alternate email
+templates; creates a `UserUserGroup` for the
 current user, `dateStart` null, in whichever default manager-role group
 an unordered read returns first (note f-a13); loads
-every plugin; calls `Context::add`. `PKPContextController::add()` then
-calls `Repo::editorialTask()->installTaskTemplates()`. App hooks
-(`afterAddContext`): OJS adds the default reviewer recommendations and
-one section `section.default.title` "Articles"; OPS one section
-"Preprints"; OMP only its chapter contributor roles, no series. No
+every plugin; calls `Context::add`. App hooks (`afterAddContext`): OJS
+adds one section `section.default.title` "Articles"; OPS one section
+"Preprints"; OMP has no such hook, so a new press has no series. No
 mailable is sent. `ContextGridHandler::getPublishChangeEvents()` returns
 `updateHeader` (the switcher); `PKPSiteBulkEmailsForm` lists every
 context through `getManySummary()`. Sightings: scratch contexts, made by
@@ -1515,6 +1551,13 @@ with an empty start date (seed-facts, 2026-08-25 and 2026-09-25); a
 journal created on Hosted Journals has the principal contact typed and no
 technical support contact, and is not enabled when the box was left
 unticked (seed-facts, 2026-09-23 and 2026-09-27).
+Live-probed 2026-12-28 on `stable-3_5_0`, three apps, two runs
+(`lines/stable-3_5_0/shared/playwright/checks/U20-stable-3_5_0/K1/k1.js`):
+"Create Journal" ("Create Press", "Create Server") opened with no language
+ticked, no primary locale chosen and "Enable…" unticked; saved so, with
+English picked, the browser landed on `index/en/admin/wizard/{id}`, the
+journal was stored not enabled, its home and About pages sent a signed-out
+visitor to Login, and "Edit" opened with the box unticked.
 Live-probed 2026-09-27 (Rules 5–6; Side effects, creating): note td4;
 a journal created on screen joined the Site Administrator's journals
 switcher and Site Settings' "Bulk Emails" list at once, and the site's
@@ -1694,12 +1737,14 @@ genres, announcements, highlights, institutions, email templates
 (`restoreDefaults`), plugin settings, review forms, navigation menus and
 items, the context's files directory, the context; app hooks: OJS
 (`beforeDeleteContext` tombstones, genres; `afterDeleteContext`
-sections, issues, reviewer recommendations, subscriptions and
-subscription types, submissions, public files), OMP (tombstones for the
+sections, issues, subscriptions and subscription types, submissions,
+public files), OMP (tombstones for the
 formats; series, submissions, features, new releases, public files), OPS
 (`afterDeleteContext` sections, submissions, public files; its
 `beforeDeleteContext` is never registered, so no tombstones: the OAI-PMH
-spec's OPS4). No user record is deleted. No mailable or notification is
+spec's OPS4). On OJS a galley's file stops the context's own delete, after
+everything listed before it is gone (note f-a15). No user record is
+deleted. No mailable or notification is
 created by `add()`, `edit()`, `delete()` or `saveSequence`.
 Live-probed 2026-09-27 (Rules 14–15; Side effects, removing): note
 td10; the removed journal also left the journals switcher, and its task
@@ -1727,8 +1772,12 @@ Users & Roles addresses and its home page answered "404 Not Found". OMP
 and OPS: "OK" answered 500 on
 `POST index/$$$call$$$/grid/admin/context/context-grid/delete-context?rowId={id}`;
 the "Confirm" window stayed open with its question, no message, page
-notice or browser dialog; its "Cancel" closed it and the row stayed, on
-the page and after a reload. The database kept the press (server) and
+notice or browser dialog; the row stayed, on the page and after a reload.
+On that line the window's "Cancel" still closed it. On `stable-3_5_0`
+`Dialog.vue`'s `fireCallback` marks the window as loading and greys "OK"
+and "Cancel" until the request's callback ends, which it does not on a
+failure: the two stayed greyed until a reload in the walk for the issue
+report (note f-a10). The database kept the press (server) and
 its institution with no user groups. As the Site Administrator its
 Settings › Press (Server), Institutions and Users & Roles addresses
 answered the access-denied page; its home page opened (200, its name as
@@ -1755,12 +1804,16 @@ existing context, otherwise `NotFoundHttpException`; the trail is
 `{if $bulkEmailsEnabled}`, else
 `admin.settings.disableBulkEmailRoles.contextDisabled` with a link to
 Site Settings); `plugins` (`common.plugins`) with `installed` and
-`gallery` (`{if $canSeePluginGallery}`,
-`PluginHelper::isGalleryAllowed()`); `users` (`manager.users`, the
+`gallery`, both always there; `users` (`manager.users`, the
 legacy `UserGridHandler`). The journal's name is not printed on the page
 outside the form's values. The Appearance & theming spec's Rule 34 lists
 the same tabs (probed there).
-Live-probed 2026-09-27 (Rules 16–18): notes td11 and td12.
+Live-probed 2026-09-27 (Rules 16–18): notes td11 and td12. Live-probed
+2026-12-28 on `stable-3_5_0`, three apps
+(`lines/stable-3_5_0/shared/playwright/checks/U18-stable-3_5_0/K4/k4.js`):
+"Installed Plugins" listed the journal's plugins with their boxes, and the
+"Settings" windows opened from there. Live-probed 2026-12-31 on
+`stable-3_5_0`: the "Users" tab (the Users management spec's note k).
 
 <a id="fn-td11"></a>
 **td11** — Live-probed 2026-09-27 (Rules 16–17), three apps. "Settings
@@ -1841,17 +1894,103 @@ catcher was read by time rather than emptied, since another check was
 reading it.
 
 <a id="fn-p"></a>
-**p** — `[security] password_timeout` in the configuration file
-(commented out in `config.TEMPLATE.inc.php` and the test installs'
-`config.test.inc.php`, so 0, off) sets the window
-`ReauthenticationRequiredPolicy` enforces (the Login & sessions spec,
-Rule 16). Live-probed 2026-09-27: no Confirm Access form before Hosted
-Journals or the Settings Wizard on any app. The window set is read from
-the code, since the configuration is shared by every test. The wizard's
-"Plugin Gallery" tab is not a setting here: `PluginHelper::getCapabilities()`
-keeps `canSeeGallery` true on every install policy (the Plugins
-management spec, Settings bullet 1), and the tab showed on all three
-apps.
+**p** — No handler, policy or setting of this version asks a signed-in
+user for the password again: `AdminHandler` and `ContextGridHandler`
+authorize by role alone (note a), and `config.TEMPLATE.inc.php`'s
+`[security]` section has no such entry (the Login & sessions spec,
+Rule 16).
+
+<a id="fn-q1"></a>
+**q1** — to drive: as the Site Administrator, three apps, press
+Administration › "Hosted Journals" right after signing in, then a row's
+"Settings wizard"; repeat both at the end of the run, and press "Create
+Journal", "Edit" and "Remove" (then "Cancel") too. Record whether any
+page or window asks for the password.
+
+<a id="fn-q2"></a>
+**q2** — to drive: as the Site Administrator, three apps, read every
+field label in "Create Journal", in a row's "Edit" and on the wizard's
+"Journal" tab, and on the journal's Settings › "Masthead" and "Contact".
+Record the exact words and capitals of the title, the initials and the
+abbreviation, whether the email box reads "Principal Contact Email
+address" or "Principal Contact Email", and the "Go to {field}" wording
+after an empty "Save".
+
+<a id="fn-q3"></a>
+**q3** — to drive: as the Site Administrator, three apps, on "Create
+Journal" press "Save" with everything empty; type the title, then the
+initials, then each other box, leaving "Languages" and "Primary locale"
+for last. After each, record which messages remain, the count beside
+"Save" and whether "Save" is enabled. Then tick "English" under
+"Languages" alone and record the "Primary locale" message; then choose
+"English" under "Primary locale". In a second window, choose "French" as
+primary with "English" alone ticked, press "Save", then tick "French" and
+record whether the message goes.
+
+<a id="fn-q4"></a>
+**q4** — to drive: as the Site Administrator, press "Remove" › "OK" on
+scratch journals (OJS) whose one article has (1) a published PDF galley,
+(2) a PDF galley on an unpublished article, (3) a remote-address galley
+with no file, (4) no galley; and on a press and a preprint server whose
+item has a file. For each record the window ("OK" and "Cancel" greyed or
+not, any message, whether Escape closes it), the row before and after a
+reload, and a second "Remove". For a journal that stays, record signed
+out its home page, menus, article page (contributors) and galley file;
+as the Site Administrator its Settings, Users & Roles and "Settings
+wizard"; and as its former Journal Manager what signing in shows.
+
+<a id="fn-q5"></a>
+**q5** — to drive: as the Site Administrator, OMP and OPS, press
+"Remove" › "OK" on a scratch press (preprint server) holding one
+institution, and on one holding none. Record whether "OK" and "Cancel"
+are greyed and for how long, whether Escape closes the window, any
+message, the row after a reload, a second try, and what the Site
+Administrator gets at its Settings and its home page; on OJS, that a
+journal holding an institution and no galley file is removed.
+
+<a id="fn-q6"></a>
+**q6** — to drive: as the Site Administrator, three apps, open a row's
+"Settings wizard" on a journal where they hold a manager role and on one
+where they hold none. Record every tab and side tab, that "Plugin
+Gallery" is there and what it shows, whether "Installed Plugins" lists
+plugins with "Enabled" boxes, whether a box can be changed in each of the
+two journals, and that a plugin's "Settings" under its row's arrow opens
+a window.
+
+<a id="fn-q7"></a>
+**q7** — to drive: as the Site Administrator with English as the site's
+primary language, three apps, on a journal with French as its primary and
+only form language, no English title or initials: on the wizard's
+"Journal" tab and in "Edit" record the boxes shown, press "Save" and
+record "Saved" or the refusal and the "Go to" wording; on "Search
+Indexing" record the boxes and what "Save" says. Repeat on a journal that
+has an English title and initials stored.
+
+<a id="fn-q8"></a>
+**q8** — to drive: on a private copy of each app's install, as the Site
+Administrator untick "Enable…" in "Edit" on every journal, then open the
+site's address signed out and as the Site Administrator. Record the page
+each lands on and the sentence in the list's place.
+
+<a id="fn-q9"></a>
+**q9** — to drive: as the Site Administrator, three apps, after every
+journal, press or server created on "Create Journal" during the run, open
+its Users & Roles and record which role the Site Administrator holds
+there, and the start date.
+
+<a id="fn-q10"></a>
+**q10** — to drive: as the Site Administrator, OJS and OMP, on a scratch
+journal created on "Create Journal" change "Path" in "Edit" and save;
+signed out, open "For Readers" and "For Authors" at the new path and
+record where each link leads and what "Register" answers; record the same
+pages before the change. On OPS record what the two addresses answer.
+
+<a id="fn-q11"></a>
+**q11** — to drive: signed out, three apps, open the home page of a
+journal not enabled publicly; on the Login page press "Register" in the
+header, "Register" under the form, "Home" in the trail and "Forgot your
+password?". Record the page each opens; repeat on a journal enabled
+publicly.
 
 <a id="fn-s"></a>
 **s** — Scenario seeding. Every scenario runs on OJS, OMP and OPS, the
@@ -1991,11 +2130,13 @@ footer is shared by every form built on it. Live-probed 2026-09-27, three
 apps, two runs each: after "Save" on an empty "Create Journal" ("Please
 correct 7 errors."), each of five presses left "Journal title" at the top
 of the window and the focus on the link.
+Walked for the issue report on `stable-3_5_0` too, three apps, with the
+same result.
 Issue report: [pkp-e2e#500](https://github.com/pkp/e2e/issues/500) ([docs/issues/U59-A6-jump-to-next-error-stays-on-first-field.md](../../../../docs/issues/U59-A6-jump-to-next-error-stays-on-first-field.md)).
 
 <a id="fn-f-a7"></a>
 **f-a7** — `lib/ui-library/src/components/Form/fields/FieldText.vue`
-`mounted()` (lines 164–212, ui-library `03d1cee2`): a field with a
+`mounted()` (ui-library `0f33b2fc`): a field with a
 prefix, here "Path" with the site's address in front (A3), measures
 `this.$refs.prefix.clientWidth` in a `setTimeout(…, 700)`; a window
 closed before the timer fires leaves it measuring a box that is gone.
@@ -2006,7 +2147,9 @@ about 0.4 s, after the form shows raises the error. Timed 2026-10-02 on
 `main`, three apps (the `timing` mode of
 `shared/playwright/checks/issues/journal-form-quick-close-script-error/walk.js`):
 a "Close" on "Edit" 182–283 ms after the "Path" box showed raised it,
-one 381 ms or later (up to 692 ms) did not.
+one 381 ms or later (up to 692 ms) did not. The same walk on
+`stable-3_5_0`, three apps, raised the error and was not timed; the 700 ms
+and the 300 ms read the same there.
 The field is shared by the three apps' forms. Test runs 2026-09-28,
 traced (OJS two serial runs; OMP and OPS one serial and one solo run
 each; all green), read from the traces' page errors: "TypeError: Cannot
@@ -2052,7 +2195,9 @@ groups and genres before its institutions; on OMP and OPS the
 institutions' delete fails (the Institutions spec's note f-a8 traces
 it), so the request dies after the roles are gone and before the context
 is. First seen 2026-09-28 (the Institutions spec's A8). Live-probed
-2026-09-29, three apps, two runs each: note td10.
+2026-09-29, three apps, two runs each: note td10. Walked for the issue
+report on `stable-3_5_0`, OMP and OPS: the same failure, "OK" and "Cancel"
+staying greyed until the page was reloaded.
 Issue report: [pkp-e2e#1](https://github.com/pkp/e2e/issues/1) ([docs/issues/U66-A3-A8-omp-ops-institution-delete-fails.md](../../../../docs/issues/U66-A3-A8-omp-ops-institution-delete-fails.md)).
 
 <a id="fn-f-a11"></a>
@@ -2069,6 +2214,8 @@ is required." and OPS "##admin.contexts.form.pathRequired##" under
 "Path"; with "Path" left empty the browser refused the save with "This
 field is required." and sent nothing. OMP was read in the code only:
 the check is lib/pkp's, and OMP defines the key with OJS's sentence.
+Walked again 2026-10-20 for this entry's own report, on `stable-3_5_0`
+too, three apps: every app refused the zeros with 400.
 Issue report: [pkp-e2e#1057](https://github.com/pkp/e2e/issues/1057) ([docs/issues/U59-A11-journal-path-zeros-refused-as-empty.md](../../../../docs/issues/U59-A11-journal-path-zeros-refused-as-empty.md)).
 
 <a id="fn-f-a12"></a>
@@ -2174,7 +2321,40 @@ initials empty; with "Forms" unticked for English, the wizard's
 "Search Indexing" its heading, help text and "Save", and Settings ›
 Journal the French boxes. That a save changes no stored value is read
 from the code (`Form.vue` `submitValues()`, `SchemaDAO::updateObject()`).
+Live-probed 2026-12-28 on `stable-3_5_0` (the Search engine metadata
+spec's note q30), on a French-primary context: with French alone under
+"Forms", "Search Indexing" showed no box, and "Save" said "Saved" and
+changed nothing stored.
 Issue report: [pkp-e2e#1244](https://github.com/pkp/e2e/issues/1244) ([docs/issues/pkp-lib-12537-wizard-forms-site-primary-language.md](../../../../docs/issues/pkp-lib-12537-wizard-forms-site-primary-language.md)).
+
+<a id="fn-f-a15"></a>
+**f-a15** — `publication_galleys.submission_file_id` references
+`submission_files` with no delete rule (OJS's
+`classes/migration/install/OJSMigration.php`), so it blocks deleting a
+file a galley still names. `PKPContextService::delete()` removes the
+roles, genres, announcements, highlights, institutions, email templates,
+plugin settings, review forms, navigation menus and the journal's files
+directory, then calls `ContextDAO::deleteObject()`, whose cascade from the
+journal through its submissions to `submission_files` meets that
+reference and fails; `afterDeleteContext`, which deletes the submissions,
+runs only afterwards. Nothing rolls back what went before. The roles take
+with them, by cascade, the contributors (`authors.user_group_id`) and the
+stage assignments. By the code any galley with a file does it, its
+article published or not. OPS's `OPSMigration.php` declares the same
+reference to be emptied when the file goes, and OMP's tables hold no such
+one.
+Live-probed 2026-12-28 on `stable-3_5_0`, PostgreSQL
+(`lines/stable-3_5_0/shared/playwright/checks/U19-stable-3_5_0/K2/k2.js`,
+facts `removal.withFile` and `removal.bare`): on OJS, a journal with a
+published article and its PDF galley, 5 tries of 5: "OK" answered 500 on
+`POST index/$$$call$$$/grid/admin/context/context-grid/delete-context`;
+the window stayed with its two buttons greyed, a spinner and no message;
+after a reload the journal was listed and its home page opened; its 18
+user groups were 0; the article stood at the site-wide harvesting address
+twice, live and deleted. With no galley the journal was removed, and so
+were a press and a preprint server whose item had a file. The
+contributors, menus and files are read from the code. MySQL and MariaDB
+were not tried.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — `PKPContextService::validate()` adds
@@ -2217,7 +2397,8 @@ Issue report: [pkp-e2e#503](https://github.com/pkp/e2e/issues/503) ([docs/issues
   `lib/pkp/classes/controllers/grid/feature/OrderGridItemsFeature.php`,
   `OrderItemsFeature.php`;
   `lib/pkp/templates/controllers/grid/feature/gridOrderFinishControls.tpl`;
-  `lib/pkp/js/controllers/modal/ModalHandler.js`.
+  `lib/pkp/js/controllers/modal/ModalHandler.js`;
+  `lib/ui-library/src/components/Modal/Dialog.vue`.
 - **Form**: `lib/pkp/classes/components/forms/context/PKPContextForm.php`;
   `<app>/classes/components/forms/context/ContextForm.php`;
   `lib/pkp/classes/components/forms/context/PKPSearchIndexingForm.php`;
@@ -2231,7 +2412,8 @@ Issue report: [pkp-e2e#503](https://github.com/pkp/e2e/issues/503) ([docs/issues
   `lib/pkp/classes/context/ContextDAO.php` (`getAll()`, `getByPath()`,
   `resequence()`); `lib/pkp/classes/validation/ValidatorFactory.php`;
   `lib/pkp/schemas/context.json`, `<app>/schemas/context.json`;
-  `lib/pkp/classes/middleware/SetupContextBasedOnRequestUrl.php`.
+  `lib/pkp/classes/middleware/SetupContextBasedOnRequestUrl.php`;
+  `ojs/classes/migration/install/OJSMigration.php`.
 - **The site's home page**: `<app>/pages/index/IndexHandler.php`;
   `lib/pkp/classes/handler/PKPHandler.php` (`getTargetContext()`);
   `<app>/templates/frontend/pages/indexSite.tpl`;
