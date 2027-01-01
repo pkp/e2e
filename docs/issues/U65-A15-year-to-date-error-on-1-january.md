@@ -4,15 +4,19 @@
 - **Effort** small
 - **Kind** defect
 - **Affects**
-  - main: OJS, OMP, OPS (code; a normal day walked)
-  - 3.5: OJS, OMP, OPS (code; a normal day walked)
+  - main: OJS, OMP, OPS
+  - 3.5: OJS, OMP, OPS
   - 3.4: OJS, OMP, OPS (code)
   - 3.3: OJS, OMP, OPS (code)
 - **Introduced** `pkp/pkp-lib#5342` for `pkp/pkp-lib#4844` · [8d4e08c4ae](https://github.com/pkp/pkp-lib/commit/8d4e08c4aeb07f2e9abd8259d51b3b67e72c2b97) · 2019-12-04 · Nate Wright (NateWr)
-- **Upstream** none found (2026-10-21)
+- **Upstream** none found (2027-01-01)
 - **Tracked in** spec U65 [A15](https://github.com/pkp/e2e/blob/main/docs/specs/U65-editorial-statistics.md#a15)
-- **Checked** 2026-10-21, each branch's tip (the commits in Evidence)
-- **Model** claude-opus-5-5
+- **Checked** 2027-01-01, each branch's tip (the commits in Evidence)
+- **Model** claude-opus-5-5, parts on claude-opus-5-6
+
+Update 2027-01-01: the steps were walked on 1 January itself, on `main`
+and 3.5, and the fix was tried that day: the fault shows as filed, and
+the fix removes it.
 
 ## Summary
 
@@ -23,10 +27,6 @@ middle column of the "Trends" table "{this year}-01-01 — {last
 year}-12-31" and opens an "Error" window; after "OK" the table still
 shows the figures of the range chosen before.
 
-The 1 January outcome is read in the code, since the test installs
-could not be put on that date. In a browser, on 21 October, "Year to
-date" loaded its figures with no window.
-
 Nothing is lost: "Last year" gives the figures that day.
 
 ## Impact
@@ -36,11 +36,7 @@ Nothing is lost: "Last year" gives the figures that day.
 - **Who**: managers and editors who choose "Year to date" on that day.
 - **Way round**: "OK" closes the window; "Last year" loads the figures.
 
-Low: one day a year, and the window says that something went wrong. The
-old figures stay under the new heading, but a heading whose end comes
-before its start does not pass for a real range; if users could take
-those figures for the new range, the result would mislead and this
-would be medium.
+Low: one day a year, and the window says that something went wrong.
 
 ## Steps to reproduce
 
@@ -49,9 +45,10 @@ Preconditions:
 - PKP's default test dataset, OJS `main` (OMP and OPS the same).
 - It is 1 January in the install's time zone, which PHP's `date()`
   follows: `config.inc.php` `[general] time_zone` (`UTC` by default).
-  Either set the test machine's clock to 1 January, or, on 31 December
-  after 10:00 UTC, set `time_zone = "Pacific/Kiritimati"` (UTC+14),
-  where it is then already 1 January.
+  On another day, set the test machine's clock to 1 January; on
+  31 December after 10:00 UTC, setting
+  `time_zone = "Pacific/Kiritimati"` (UTC+14) is enough, since it is
+  then already 1 January there.
 - Step 2 is taken on that day: the presets are built when the page
   loads, so a page opened the day before keeps its valid range.
 
@@ -66,8 +63,8 @@ Preconditions:
 starts no later than it ends, and shows that range's figures; no window
 opens.
 
-**Observed** (read in the code for 1 January 2027): the middle column is
-renamed "2027-01-01 — 2026-12-31", the page asks for
+**Observed** (1 January 2027): the middle column is renamed
+"2027-01-01 — 2026-12-31", the page asks for
 
 ```text
 GET /index.php/publicknowledge/api/v1/stats/editorial?dateStart=2027-01-01&dateEnd=2026-12-31
@@ -79,11 +76,14 @@ and an "Error" window opens reading "api.stats.400.wrongDateRange" (on
 raw code is reported apart, in
 [U64 A14](https://github.com/pkp/e2e/blob/main/docs/issues/U64-A14-stats-refusal-raw-code.md)).
 After "OK" the rows keep the "Last 90 days" figures under the renamed
-column.
+column. On the default dataset the other ranges have the same figures
+that day, so go by the heading, the request and the window, not by the
+rows.
 
-Control, walked on 21 October 2026: "Year to date" asks for
-`dateStart=2026-01-01&dateEnd=2026-10-20`, the server answers 200, the
-column reads "2026-01-01 — 2026-10-20" and no window opens.
+Control: with `time_zone = "Pacific/Pago_Pago"` (UTC-11), where it was
+still 31 December 2026 at that moment, "Year to date" asks for
+`dateStart=2026-01-01&dateEnd=2026-12-30`, the server answers 200, the
+column reads "2026-01-01 — 2026-12-30" and no window opens.
 
 ## Cause
 
@@ -122,10 +122,11 @@ Reach, checked in the code:
 
 - The other presets of the page are valid on every day: "Last 90 days"
   ends yesterday, "Last year" and "Last two years" end on 31 December of
-  last year (driven on 21 October as well).
-- The usage pages of Statistics (`PKPStatsHandler`'s other methods)
-  offer "Last 30 days", "Last 90 days", "Last 12 months" and "All
-  dates", all counted back from yesterday; none starts on 1 January.
+  last year. All three loaded their figures on 1 January.
+- The other pages of Statistics (`PKPStatsHandler`'s other methods, and
+  OJS's `StatsHandler::issues()`) offer "Last 30 days", "Last 90 days"
+  and "Last 12 months", which start a number of days or months back, and
+  "All dates", which sends no dates; none starts on 1 January.
 - No app overrides `editorial()` (`pages/stats/StatsHandler.php` of
   OJS, OMP and OPS extend `PKPStatsHandler`), and no other
   `date('Y') . '-01-01'` start exists in pkp-lib, the apps or
@@ -154,13 +155,11 @@ page's figures always describe. Two presets giving the same range on
 that one day is the price of keeping "Year to date" usable; the first
 alternative below avoids it at the cost of the preset itself.
 
-Tried on `main` on the three apps, on 21 October: with the fix in,
-"Year to date" asked for the same range as before, and the other three
-presets asked for the same ranges with the fix in and out. The
-1 January outcome was checked by evaluating the old and new expressions
-in PHP for 1 January 2027 at 00:00:05 and 23:59 (old 2027-01-01 —
-2026-12-31, new 2026-01-01 — 2026-12-31) and for 2 January (both
-2027-01-01 — 2027-01-01); it was not seen on a screen.
+Tried on `main` on the three apps, on 1 January 2027: with the fix in,
+"Year to date" asked for 2026-01-01 to 2026-12-31, the server answered
+200, the column took that range and no window opened. The other three
+presets asked for the same ranges, and were answered 200, with the fix
+in and out.
 
 **Alternatives**:
 
@@ -182,7 +181,7 @@ in PHP for 1 January 2027 at 00:00:05 and 23:59 (old 2027-01-01 —
   `SchedulerTest` does, once the presets are built from `Carbon`).
   Without that refactor, the guard is an e2e check of "Year to date" on 1 January
   (listed in spec U65 as waiting for a test install that can be set to
-  that date), run on such an install.
+  that date), which an ordinary run meets only on that day.
 
 Small: one line in one shared method; a unit test, with the refactor it
 needs, is the larger part.
@@ -195,36 +194,51 @@ needs, is the larger part.
   runs and records the requested range, its answer, any window and the
   table, and whether the server was on 1 January; a second mode drives
   the other three presets. The command is in its header.
-- Fix trial on `main`, OJS, OMP and OPS: with the fix in, "Year to
-  date" asked for 2026-01-01 to 2026-10-20 (200, no window); "Last
-  year" 2025-01-01 to 2025-12-31, "Last two years" 2024-01-01 to
-  2025-12-31 and "Last 90 days" 2026-07-22 to 2026-10-20 answered 200
-  the same with the fix in and out.
-- Not driven: 1 January itself, on any version. The test machine's
-  clock is not moved, and on 21 October no time zone reaches 1 January,
-  so the Steps were walked on 21 October 2026 (the control, on `main`
-  and `stable-3_5_0`, the three apps, PostgreSQL) and the 1 January
-  Observed is read in the code: `PKPStatsHandler::editorial()`,
+- Walked on 1 January 2027 between 04:05 and 04:10 UTC, on PostgreSQL,
+  `time_zone = UTC`: the Steps and the other three presets, on `main`
+  and `stable-3_5_0`, OJS, OMP and OPS, with the same outcome on all
+  six. The 400 came back each time, and the rows after "OK" were the
+  ones read before the choice.
+- Control: the same Steps on the same six with
+  `[general] time_zone = "Pacific/Pago_Pago"` in the config. The
+  Kiritimati setting the Steps offer for 31 December was not walked; it
+  moves the app's day the same way, in the other direction.
+- On the default dataset "Last 90 days", "Last year" and "Last two
+  years" give the same figures on 1 January 2027, so the rows alone do
+  not tell the ranges apart; the requests and the column heading do.
+- Fix trial on `main`, OJS, OMP and OPS, the same day:
+  `node bin/try-fix.js apply shared/playwright/checks/issues/year-to-date-error-on-1-january/fix.diff ojs omp ops`,
+  the walk, the `neighbour` mode, then `revert` and the `neighbour` mode
+  again. "Last year" asked for 2026-01-01 to 2026-12-31, "Last two
+  years" 2025-01-01 to 2026-12-31 and "Last 90 days" 2026-10-02 to
+  2026-12-31, all 200, the same with the fix in and out. The diff also
+  applies cleanly to `stable-3_5_0` (a dry run; not walked there).
+- Ordinary days: the trial of 21 October 2026 asked for 2026-01-01 to
+  2026-10-20 with the fix in, as without it. For 2 January the old and
+  new expressions, evaluated in PHP, both give 2027-01-01 — 2027-01-01;
+  that day was not walked.
+- Cause read in `PKPStatsHandler::editorial()`,
   `PKPBaseController::_validateStatDates()`,
   `PKPStatsEditorialController::get()`, `StatsPage.vue`
   (`setDateRange()`), `StatsEditorialPage.vue` (`get()`,
   `setCurrentDateRange()`), `DateRange.vue`, `mixins/ajaxError.js`.
-- Tips: `main` ojs `3109a59114` (lib/pkp `f37a174626`), omp
-  `5777025bec` and ops `f048e747b4` (lib/pkp `042726ebf6`), ui-library
-  `99abe252`; `stable-3_5_0` ojs `1e78ca0c2b`, omp `cce424e5e`, ops
-  `5eca7fd603`, lib/pkp `68512b5fda`, ui-library `2576e00a`. The
-  handler file is identical in the three apps on each line.
-- 3.4 and 3.3 (code): `git show origin/stable-3_4_0:pages/stats/PKPStatsHandler.php`
-  (lib/pkp `85f47442cf`) and
+- Tips: `main` ojs `8de502dab7`, omp `7671666964`, ops `824447c283`,
+  lib/pkp `df3295ba5e`, ui-library `2d8999b932` (ojs) and `f8f56a674f`
+  (omp, ops); `stable-3_5_0` ojs `1838d13871`, omp `079b6c4f89`, ops
+  `807f78b9f5`, lib/pkp `8b5600c3fc`, ui-library `0f33b2fca9` (ojs, omp)
+  and `71c96fb7a6` (ops). The handler file is identical in the three
+  apps on each line.
+- Not driven: 3.4 and 3.3. Read in the code:
+  `git show origin/stable-3_4_0:pages/stats/PKPStatsHandler.php`
+  (lib/pkp `9291a7c93e`) and
   `origin/stable-3_3_0:pages/stats/PKPStatsHandler.inc.php` (lib/pkp
-  `867ce82d8e`) carry the same preset, and so does the file at each
-  app's lib/pkp pointer (`a71d6bd2ca` on 3.4; `5e84acd11b`,
-  `d446601ebe` on 3.3). Their `APIHandler::_validateStatDates()` refuses
+  `5dcf8d6e51`) carry the same preset; each app's lib/pkp pointer is
+  that same commit. Their `APIHandler::_validateStatDates()` refuses
   the range the same way and the editorial handler answers 400 with the
-  translated sentence; ui-library `ee684b34` and `96959f9e`
+  translated sentence; ui-library `a82664be` and `7f29ba6b`
   `StatsEditorialPage.vue` show it through `ajaxErrorCallback()`. App
-  tips ojs `0012bd1022` / `d7d9dd14ec`, omp `e30fa7e38` / `8e72fc883`,
-  ops `0f1e21a117` / `c5532e2161`; no app overrides `editorial()`.
+  tips ojs `de05379a4d` / `6cf2a862e6`, omp `6647ac79c9` / `a7c77286ce`,
+  ops `41b29a3db3` / `7d64ebd691`; no app overrides `editorial()`.
 - Introduced: `git blame` on line 178 names `e3f570bc37` (PSR-12
   reformat, 2021); `git log -S"stats.dateRange.thisYear"` gives
   8d4e08c4ae, the commit that added the page, where the line reads the

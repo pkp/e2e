@@ -234,6 +234,12 @@ preprint server the links' addresses carry the English language code
    There is no "All dates". Choosing a range renames the middle column
    "{first date} — {last date}" and recounts it; the "Total" column
    keeps its figures.
+
+   On 1 January, "Year to date" ends the day before it starts (31
+   December of last year): the column is renamed, but an "Error" window
+   opens and the figures stay those of the range chosen before (the
+   campaign's report of it is
+   [pkp-e2e#1053](https://github.com/pkp/e2e/issues/1053)).
 4. **Filters.** "Filters" shows under the same conditions as on the
    "Articles" page of
    [Statistics — usage](U64-usage-statistics.md#filters), whose panel,
@@ -784,7 +790,8 @@ other suite's run. <sup>sc</sup>
      (Rules 3, 7).
    - **Control**: choose "Year to date": "Submissions Received" reads 0
      in the middle column, since the range ends yesterday and "Zeta"
-     arrived today (Rules 3, 7). <sup>sc</sup>
+     arrived today (Rules 3, 7); on 1 January the page shows an "Error"
+     window instead (Rule 3). <sup>sc</sup>
 
 6. **Reading "Editorial Activity"** {OJS OMP}
 

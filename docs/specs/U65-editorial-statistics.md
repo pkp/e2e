@@ -1088,7 +1088,8 @@ Left out of the scenarios above, by reason:
 - **No seed**:
   - "Year to date" chosen on 1 January, showing figures (the guard for
     A15, once fixed; Rule 3): the test installs' date cannot be set to
-    1 January
+    1 January, and a server time zone reaches it only within hours of
+    the day
 - **Owned by another feature**:
   - "COUNTER Reports" {OJS} opening its page (Rule 19;
     *[Statistics — usage](U64-usage-statistics.md)*, scenario 12)
@@ -1110,7 +1111,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A8](#a8) | A report address with an unknown or missing report name lands on "404 Not Found", not on "Reports" | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A11](#a11) | A press's monthly statistics email reads "Login to the the press" ("the the preprint server" on a preprint server) | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A14](#a14) | Saving Profile › "Notifications" while it hides the statistics row stops that editor's monthly statistics email | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
-| [A15](#a15) | On 1 January, choosing "Year to date" on "Editorial Activity" opens an "Error" window instead of figures | 🐞 | low | issues (claude), 2026-10-21 — re-verified |
+| [A15](#a15) | On 1 January, choosing "Year to date" on "Editorial Activity" opens an "Error" window instead of figures | 🐞 | low | issues (claude), 2027-01-01 — re-verified |
 | [A16](#a16) | A name, title or comment holding a backslash followed by a double quote splits its cell in the users export and the report files | 🐞 | medium | issues (claude), 2026-12-02 — re-verified |
 | [OJS1](#ojs1) | "Articles Report" leaves "Supporting Agencies" empty for every submission, though the agencies are filled in | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [OJS2](#ojs2) | "Articles Report" writes article titles holding "&", an apostrophe or italics with web codes ("&amp;") | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
@@ -1334,11 +1335,9 @@ of this year to yesterday, so on 1 January it ends on 31 December of
 last year, the day before it starts. Choosing it that day renames the
 middle column of the "Trends" table "{this year}-01-01 — {last
 year}-12-31" and opens an "Error" window; after "OK" the table still
-shows the figures of the range chosen before. The 1 January outcome is
-read in the code, since the test installs could not be put on that date.
-In a browser, on 21 October, "Year to date" loaded its figures with no
-window. Nothing is lost: "Last year" gives the figures that day.
-Basis: probe, 2026-10-21. <sup>f-a15</sup>
+shows the figures of the range chosen before. Nothing is lost: "Last
+year" gives the figures that day.
+Basis: probe, 2027-01-01. <sup>f-a15</sup>
 
 <a id="a16"></a>
 **A16 — A name, title or comment holding a backslash followed by a double quote splits its cell in the users export and the report files** · 🐞 · medium.
@@ -2329,8 +2328,11 @@ returns `api.stats.400.wrongDateRange` and
 `PKPStatsEditorialController` answers 400 with that key as its `error`;
 `ajaxErrorCallback()` opens the "Error" dialog with that
 message, and the rejected `Promise.all()` leaves `tableRows` as they
-were. Not driven: the test installs' server date cannot be moved. The
-raw key is *Statistics — usage*'s A14, whose issue report
+were. Walked on 1 January 2027 on OJS, OMP and OPS, `main` and
+`stable-3_5_0`: the request for 2027-01-01 to 2026-12-31 answered 400,
+the column renamed, the window open, the old rows kept after "OK"; with
+the server's `time_zone` still on 31 December the same steps loaded
+figures. The raw key is *Statistics — usage*'s A14, whose issue report
 ([docs/issues/U64-A14-stats-refusal-raw-code.md](../issues/U64-A14-stats-refusal-raw-code.md))
 already names this case.
 Issue report: [pkp-e2e#1053](https://github.com/pkp/e2e/issues/1053) ([docs/issues/U65-A15-year-to-date-error-on-1-january.md](../issues/U65-A15-year-to-date-error-on-1-january.md)).

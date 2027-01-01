@@ -7,7 +7,8 @@
 // windows and the table, and says in `facts.serverToday` / `facts.firstOfJanuary` which day the
 // server was on (the day after the end of the server-rendered "Last 90 days" range). On any other
 // day the Steps' walk is the report's control; on 1 January it is the Steps' Observed (and, with
-// the fix in, its Expected).
+// the fix in, its Expected). Walked on 1 January 2027 (main and stable-3_5_0). For the control on
+// that same day, set `time_zone = "Pacific/Pago_Pago"` in the fleet's config after the reset.
 //
 // Default mode, as `dbarnes`: Statistics › "Editorial Activity", the table under "Last 90 days";
 //   the calendar button › "Year to date": the request's range and answer, any window, the table;
