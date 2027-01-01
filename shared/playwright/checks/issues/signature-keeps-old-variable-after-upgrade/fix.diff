@@ -1,0 +1,37 @@
+--- a/lib/pkp/classes/migration/upgrade/v3_5_0/I10962_UpdateEmailTemplateVariables.php
++++ b/lib/pkp/classes/migration/upgrade/v3_5_0/I10962_UpdateEmailTemplateVariables.php
+@@ -9,7 +9,8 @@
+  *
+  * @class I10962_UpdateEmailTemplateVariables
+  *
+- * @brief Remap legacy {journal|press|server}* tokens to {context*} in email template subjects and bodies.
++ * @brief Remap legacy {journal|press|server}* tokens to {context*} in email template subjects and bodies and in the
++ *   contexts' email signatures.
+  */
+ 
+ namespace PKP\migration\upgrade\v3_5_0;
+@@ -55,6 +56,8 @@
+ 
+     public function up(): void
+     {
++        $contextSettingsTable = Application::getContextDAO()->settingsTableName;
++
+         foreach ($this->getMappings() as $old => $new) {
+             $oldToken = '{$' . $old . '}';
+             $newToken = '{$' . $new . '}';
+@@ -75,6 +78,15 @@
+                     AND setting_value LIKE ?',
+                 [$oldToken, $newToken, 'subject', 'body', $like]
+             );
++
++            // The signature is rendered with the same variables, see ContextEmailVariable::getContextSignature()
++            DB::update(
++                "UPDATE {$contextSettingsTable}
++                    SET setting_value = replace(setting_value, ?, ?)
++                  WHERE setting_name = ?
++                    AND setting_value LIKE ?",
++                [$oldToken, $newToken, 'emailSignature', $like]
++            );
+         }
+     }
+ 
