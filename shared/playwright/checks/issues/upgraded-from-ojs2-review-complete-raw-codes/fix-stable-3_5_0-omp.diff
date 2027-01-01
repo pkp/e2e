@@ -1,0 +1,109 @@
+--- a/dbscripts/xml/upgrade.xml
++++ b/dbscripts/xml/upgrade.xml
+@@ -170,6 +170,7 @@
+ 		<migration class="APP\migration\upgrade\v3_5_0\I11241_MissingDecisionConstantsUpdate"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I11125_UpdateEmailTemplateVariables"/>
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I10962_UpdateEmailTemplateVariables"/>
++		<migration class="PKP\migration\upgrade\v3_5_0\I13211_ReviewCompleteOldTemplate"/>
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I12133_FixCategorySort"/>
+         <migration class="PKP\migration\upgrade\v3_5_0\I13283_RestoreDegradedOrcidFunctionality"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13617_FixSeriesSort"/>
+@@ -190,6 +191,7 @@
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I12133_FixCategorySort"/>
+ 		<migration class="PKP\migration\upgrade\v3_5_0\I12792_FixInvitationEmailButtons"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13128_FixEmailUrlLinks"/>
++		<migration class="PKP\migration\upgrade\v3_5_0\I13211_ReviewCompleteOldTemplate"/>
+         <migration class="PKP\migration\upgrade\v3_5_0\I13283_RestoreDegradedOrcidFunctionality"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13617_FixSeriesSort"/>
+ 		<migration class="APP\migration\upgrade\v3_5_0\I13646_ReviewCompleteEmailTemplate"/>
+--- /dev/null
++++ b/lib/pkp/classes/migration/upgrade/v3_5_0/I13211_ReviewCompleteOldTemplate.php
+@@ -0,0 +1,88 @@
++<?php
++
++/**
++ * @file classes/migration/upgrade/v3_5_0/I13211_ReviewCompleteOldTemplate.php
++ *
++ * Copyright (c) 2027 Simon Fraser University
++ * Copyright (c) 2027 John Willinsky
++ * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
++ *
++ * @class I13211_ReviewCompleteOldTemplate
++ *
++ * @brief Replace the REVIEW_COMPLETE template that OJS 2 and OMP 1 installed, whose key 3.4 uses for another email.
++ * Only texts that still hold one of the old variables are changed, so the migration can run more than once.
++ */
++
++namespace PKP\migration\upgrade\v3_5_0;
++
++use APP\facades\Repo;
++use Illuminate\Support\Facades\DB;
++use PKP\facades\Locale;
++use PKP\install\DowngradeNotSupportedException;
++use PKP\migration\Migration;
++
++class I13211_ReviewCompleteOldTemplate extends Migration
++{
++    protected const KEY = 'REVIEW_COMPLETE';
++
++    protected const VARIABLES = [
++        '{$editorialContactName}' => '{$recipientName}',
++        '{$recommendation}' => '{$reviewRecommendation}',
++    ];
++
++    public function up(): void
++    {
++        $dao = Repo::emailTemplate()->dao;
++
++        // The default texts: the new one where it is translated, otherwise the old one with the new variables
++        foreach (DB::table('email_templates_default_data')->where('email_key', self::KEY)->get() as $row) {
++            $body = $this->rename((string) $row->body);
++            if ($body === (string) $row->body) {
++                continue;
++            }
++            if ($this->isTranslated($row->locale)) {
++                $dao->installEmailTemplateLocaleData($dao->getMainEmailTemplatesFilename(), [$row->locale], self::KEY);
++                continue;
++            }
++            DB::table('email_templates_default_data')
++                ->where('email_key', self::KEY)
++                ->where('locale', $row->locale)
++                ->update(['body' => $body]);
++        }
++
++        // The journals' and presses' own copies keep their wording
++        $settings = DB::table('email_templates_settings')
++            ->whereIn('email_id', DB::table('email_templates')->where('email_key', self::KEY)->select('email_id'))
++            ->whereIn('setting_name', ['subject', 'body'])
++            ->get();
++        foreach ($settings as $setting) {
++            DB::table('email_templates_settings')
++                ->where('email_template_setting_id', $setting->email_template_setting_id)
++                ->update(['setting_value' => $this->rename((string) $setting->setting_value)]);
++        }
++    }
++
++    protected function rename(string $text): string
++    {
++        return strtr($text, self::VARIABLES);
++    }
++
++    protected function isTranslated(string $locale): bool
++    {
++        $previous = Locale::getMissingKeyHandler();
++        Locale::setMissingKeyHandler(fn (string $key): string => '');
++        try {
++            return __('emails.reviewComplete.subject', [], $locale) !== '' && __('emails.reviewComplete.body', [], $locale) !== '';
++        } finally {
++            Locale::setMissingKeyHandler($previous);
++        }
++    }
++
++    /**
++     * @throws DowngradeNotSupportedException
++     */
++    public function down(): void
++    {
++        throw new DowngradeNotSupportedException();
++    }
++}

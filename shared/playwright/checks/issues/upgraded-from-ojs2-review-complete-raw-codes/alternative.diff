@@ -1,0 +1,32 @@
+--- a/lib/pkp/classes/mail/mailables/ReviewCompleteNotifyEditors.php
++++ b/lib/pkp/classes/mail/mailables/ReviewCompleteNotifyEditors.php
+@@ -20,6 +20,8 @@
+ use PKP\mail\traits\Configurable;
+ use PKP\mail\traits\Recipient;
+ use PKP\mail\traits\Unsubscribe;
++use PKP\mail\variables\RecipientEmailVariable;
++use PKP\mail\variables\ReviewAssignmentEmailVariable;
+ use PKP\security\Role;
+ use PKP\submission\reviewAssignment\ReviewAssignment;
+ 
+@@ -50,6 +52,20 @@
+         $this->context = $context;
+     }
+ 
++    /**
++     * @copydoc Mailable::setData()
++     */
++    public function setData(?string $locale = null): void
++    {
++        parent::setData($locale);
++
++        // See pkp/pkp-lib#13211: the names in the REVIEW_COMPLETE template that OJS 2 and OMP 1 installed
++        $this->addData([
++            'editorialContactName' => $this->viewData[RecipientEmailVariable::RECIPIENT_FULL_NAME],
++            'recommendation' => $this->viewData[ReviewAssignmentEmailVariable::REVIEW_RECOMMENDATION],
++        ]);
++    }
++
+     protected function addFooter(string $locale): self
+     {
+         $this->setupUnsubscribeFooter($locale, $this->context, 'emails.footer.unsubscribe.automated');

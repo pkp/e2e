@@ -1,0 +1,13 @@
+--- a/lib/pkp/classes/migration/upgrade/v3_5_0/I13128_FixEmailUrlLinks.php
++++ b/lib/pkp/classes/migration/upgrade/v3_5_0/I13128_FixEmailUrlLinks.php
+@@ -91,6 +91,10 @@
+         $this->replace('REVIEW_CONFIRM', '{ $authorsShort}', '{$authorsShort}');
+         $this->replace('REVIEW_CONFIRM', '{$ reviewDueDate}', '{$reviewDueDate}');
+         $this->replace('SUBMISSION_ACK', '{ $contextSignature}', '{$contextSignature}');
++
++        // pkp/pkp-lib#13211: the REVIEW_COMPLETE text that OJS 2 and OMP 1 installed
++        $this->replace('REVIEW_COMPLETE', '{$editorialContactName}', '{$recipientName}');
++        $this->replace('REVIEW_COMPLETE', '{$recommendation}', '{$reviewRecommendation}');
+     }
+ 
+     public function down(): void
