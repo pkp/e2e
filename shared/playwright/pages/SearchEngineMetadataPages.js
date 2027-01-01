@@ -18,22 +18,33 @@
  * - readSource / metaContents / metasMatching / linksOf / headAsBuilt — a
  *   page's source as "view source" shows it (the navigation's raw answer),
  *   its `<meta>` and `<link>` tags, and the head as the browser built it.
+ * - readNotFound — the "404 Not Found" page's source, its status and
+ *   heading checked.
+ * - leadsTo — where an entry that leads on to another site ends, read from
+ *   the answers and never opened (a remote galley).
  * - SearchIndexingForm — the "Search Indexing" form (Settings ›
  *   Distribution, or the Settings Wizard's side tab): its intro, the
- *   "sitemap" link, the two boxes, their help texts, "Save" and "Saved".
+ *   "sitemap" link, the two boxes, their help texts, "Save" and "Saved",
+ *   and the language button that shows another language's boxes.
  * - PluginRow — one row of Settings › Website › "Plugins" › "Installed
  *   Plugins" by plugin id: its category, its box (with the "Disable"
  *   question), the page's notice, the arrow and the links under it.
  * - GoogleAnalyticsWindow — the plugin's "Settings" window.
  * - HostedContexts — Administration › "Hosted Journals" and the Settings
  *   Wizard's "Search Indexing" side tab.
+ * - createVersion / addContributor — two workflow steps the scenarios' givens
+ *   need in all three apps: "Create New Version" with its "Revision
+ *   Significance" chosen, and an organization or an anonymous contributor.
  *
  * DOM shapes from the U20 claim check (.reports/U20/screen-notes.md, the
  * kept scripts under shared/playwright/checks/U20/) and the OJS suite's
- * runs, 2026-09-26.
+ * runs, 2026-09-26; the language button, the two workflow steps, the "404
+ * Not Found" page and the remote galley from the kept scripts SW1231 and
+ * I0101 and the OJS suite's runs, 2027-01-01.
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
+const {WorkflowPage} = require('./WorkflowPage.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
 
 const T = 30_000;
@@ -59,6 +70,8 @@ const TEXT = {
     requiredNote: 'Required fields are marked with an asterisk: *',
     required: 'This field is required.',
     gtagScript: 'https://www.googletagmanager.com/gtag/js?id=',
+    notFound: '404 Not Found',
+    versionQuestion: 'Which version should metadata be copied from?',
     xmlViewer: 'This XML file does not appear to have any style information associated with it.',
 };
 
@@ -218,6 +231,42 @@ async function sourceOf(page, response) {
     };
 }
 
+/**
+ * Open an address that names no page: the answer is a 404 and the page's
+ * one heading reads "404 Not Found". Returns its source (readSource's shape).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url
+ */
+async function readNotFound(page, url) {
+    const source = await readSource(page, url);
+    expect(source.status, `${url} answers 404`).toBe(404);
+    await expect(page.getByRole('heading', {level: 1})).toHaveText(TEXT.notFound);
+    return source;
+}
+
+/**
+ * Where an address of this site leads on to another site: its answers are
+ * followed one by one, as the page's own visitor, and the first address
+ * outside the site is returned without being opened (a test never reaches a
+ * real site). Returns null when an answer leads nowhere.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url
+ */
+async function leadsTo(page, url) {
+    let next = pathOf(url);
+    for (let hop = 0; hop < 5; hop++) {
+        const response = await page.request.get(next, {failOnStatusCode: false, maxRedirects: 0});
+        const location = response.headers()['location'];
+        if (response.status() < 300 || response.status() > 399 || !location) return null;
+        const path = pathOf(location);
+        if (!path.startsWith('/index.php/')) return location;
+        next = path;
+    }
+    return null;
+}
+
 /** The contents of a source's `<meta name="…">` tags of one name, in order. */
 function metaContents(source, name) {
     return source.metas.filter((m) => m.name === name).map((m) => m.content);
@@ -317,6 +366,22 @@ class SearchIndexingForm extends BasePage {
     async ready() {
         await expect(this.description).toBeVisible({timeout: T});
         await expect(this.saveButton).toBeEnabled({timeout: T});
+    }
+
+    /**
+     * Press a language's button above the form ("French") and return the form
+     * with that language's boxes, on screen; the other language's stay.
+     *
+     * @param {string} label the button's word
+     * @param {string} locale the language's code (`fr_CA`)
+     */
+    async showLanguage(label, locale) {
+        const other = new SearchIndexingForm(this.page, {locale});
+        await expect(other.description).toBeHidden();
+        await this.form.locator('.pkpFormLocales').getByRole('button', {name: label, exact: true}).click();
+        await other.ready();
+        await expect(other.customTags).toBeVisible({timeout: T});
+        return other;
     }
 
     /** Hover a help icon and return the help text that shows. */
@@ -642,6 +707,77 @@ class HostedContexts extends BasePage {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Two workflow steps the scenarios' givens need
+// ---------------------------------------------------------------------------
+
+/**
+ * On a publication page of an open workflow (the shown version the one to
+ * copy), press "Create New Version", choose a "Revision Significance" and
+ * press "Confirm"; the "Publication Stage" stays as the window brings it.
+ * Returns the new version's publication id, which its pages' addresses are
+ * built from (`workflowMenuKey=publication_{id}_titleAbstract`).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {'Major Revision'|'Minor Revision'} significance
+ * @returns {Promise<number>}
+ */
+async function createVersion(page, significance) {
+    const frame = new WorkflowPage(page, null);
+    const entry = await frame.revealPublicationEntry('Create New Version');
+    // The window takes its stage from the loaded version as it opens.
+    await frame.expectVersionLoaded();
+    await entry.click();
+    const dialog = page.getByRole('dialog').filter({hasText: TEXT.versionQuestion});
+    const stage = dialog.locator('select[name="versionStage"]');
+    await expect(stage).toBeVisible({timeout: T});
+    await expect(stage).not.toHaveValue('');
+    const kind = dialog.locator('select[name="versionIsMinor"]');
+    await kind.selectOption({label: significance});
+    await expect(kind.locator('option:checked')).toHaveText(significance);
+    const created = page.waitForResponse(
+        (r) => /\/publications\/\d+\/version/.test(r.url()) && r.request().method() === 'POST',
+        {timeout: T}
+    );
+    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
+    const response = await created;
+    expect(response.ok(), `the new version answered ${response.status()}`).toBe(true);
+    const publication = await response.json();
+    await expect(dialog).toHaveCount(0, {timeout: T});
+    return publication.id;
+}
+
+/**
+ * On the workflow's "Contributors" page, add a contributor that is not a
+ * person, with the role "Author": "Add Contributor", the "Contributor Type",
+ * the "Organization Name" when given, "Email" and "Country" when given,
+ * "Save". Returns once the list shows the contributor.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {'Organization or group'|'Anonymous'} type
+ * @param {{organizationName?: string, email?: string, country?: string}} [fields]
+ */
+async function addContributor(page, type, {organizationName, email, country} = {}) {
+    await page.getByRole('button', {name: 'Add Contributor', exact: true}).click();
+    const dialog = page.getByRole('dialog', {name: 'Add Contributor'});
+    await dialog.getByRole('radio', {name: type, exact: true}).check();
+    // The form draws the chosen type's boxes: a person's are gone.
+    await expect(dialog.locator('input[name="givenName-en"]')).toHaveCount(0);
+    if (organizationName) await dialog.locator('input[name="organizationName-en"]').fill(organizationName);
+    if (email) await dialog.locator('input[name="email"]').fill(email);
+    if (country) await dialog.locator('select[name="country"]').selectOption({label: country});
+    await dialog.getByRole('checkbox', {name: 'Author', exact: true}).check();
+    const saved = page.waitForResponse(
+        (r) => r.url().includes('/contributors') && r.request().method() === 'POST',
+        {timeout: T}
+    );
+    await dialog.getByRole('button', {name: 'Save', exact: true}).click();
+    const response = await saved;
+    expect(response.ok(), `the contributor save answered ${response.status()}`).toBe(true);
+    await expect(dialog).toHaveCount(0, {timeout: T});
+    await expect(page.locator('.listPanel__item').filter({hasText: organizationName || type})).toBeVisible({timeout: T});
+}
+
 /**
  * Wait out the modal store's close window (patterns.md pitfall 4): a page
  * timer longer than the app's 450 ms slot, so an opener pressed next opens
@@ -689,6 +825,8 @@ module.exports = {
     readSitemapPair,
     readSource,
     sourceOf,
+    readNotFound,
+    leadsTo,
     metaContents,
     metasMatching,
     linksOf,
@@ -698,5 +836,7 @@ module.exports = {
     PluginRow,
     GoogleAnalyticsWindow,
     HostedContexts,
+    createVersion,
+    addContributor,
     pastCloseWindow,
 };

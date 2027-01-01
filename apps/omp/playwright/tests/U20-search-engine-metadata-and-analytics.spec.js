@@ -3,60 +3,50 @@
  * @file playwright/tests/U20-search-engine-metadata-and-analytics.spec.js
  *
  * Search-engine metadata & analytics — OMP suite, one test per canonical
- * scenario: S1–S8, common to the three apps, in the press's own words
- * (Press Manager, a book's page at `catalog/book/{id}`, the wizard's first
- * tab "Setup", "…of the press…"), with the {OMP} and {OMP OPS} bullets
- * inline ("Catalog", "New Releases", the series and category pages in the
- * sitemap, the book's chapter page and "PDF" file entries, the unpublish
- * and publish-again reads of S2, "citation_publisher" and
- * "citation_publication_date", the file for sale, the book's several
- * files and the book's file page in S6, the earlier version's file page
- * and the chapter in the sitemap in S7), and S9 {OMP}, a
- * chapter's page and the book's file view pages. The
- * {OJS} bullets (issues, "Search", "Current", "Archive", the journal's
- * issue, section and keyword tags) and the {OPS} one (no Dublin Core
- * plugin) have no press end and are not run here.
+ * scenario: S1–S8, S10 and S11, common to the three apps, in the press's own
+ * words (Press Manager, a book's page at `catalog/book/{id}`, the wizard's
+ * first tab "Setup", "…of the press…"), with the {OMP} bullets inline
+ * ("Catalog", "New Releases", the series and category pages, the chapter
+ * pages and the book files in the sitemap, the file for sale, the remote
+ * format, the sign-in asked for open access content, the earlier version's
+ * file and chapter pages), and S9 {OMP}, a chapter's page and the book's
+ * file view pages. The {OJS}, {OPS} and {OJS OPS} bullets have no press end
+ * and are not run here.
  * Spec: docs/specs/U20-search-engine-metadata-and-analytics.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - OMP3 🐞, OMP5 🐞: no page's "DC.Type" is read but the book's
- *   ("Text.Book"), and no file view page's "DC.Identifier.URI".
- * - OMP7 🐞: no URN is assigned.
- * - A1 🐞, A5 🐞, A6 🐞, A7 🐞: no description with a quote mark or
- *   markup, no expired announcement, no contributor without names in the
- *   submission's language, no "&" in an abstract.
- * - A2 🐞: S8 never reads the plugin's description on a press nor the
- *   "Check Status" paragraph; the window's first sentence only.
- * - A3 ❓: the site's own Plugins list is never opened. A4 ❓ is read where
- *   S1 and S2 state it (a press lists "Catalog", "New Releases" and its
- *   category pages).
- * - A8 ❓: S7 reads the book page's date tags while the new version is
- *   unpublished only; once it is published they are not read.
- * - OJS1 🐞, OPS1 🐞: a journal's and a preprint server's, in
- *   those suites.
+ * - A1 🐞, A2 🐞 (S8 reads the window's first sentence only), A5 🐞, A6 🐞,
+ *   A7 🐞, OMP3 🐞 (no "DC.Type" is read but the book page's), OMP5 🐞 (no
+ *   file view page's "DC.Identifier.URI"), OMP7 🐞, OMP8 🐞.
+ * - A3 ❓, A4 ❓ (read where S1 and S2 state it), A8 ❓ (S7 reads no date tag
+ *   once the new version is published), A9 ❓, A10 ❓.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read (S4, signed out). Every other scenario
  * runs on its own scratch presses, their paths the test's unique tag,
  * with throwaway accounts (the username twice as password): an Author
  * (Ada Author) who submits every book, a Press Manager in S1, S2 and
- * S5–S8, a Reader and a Press Manager in S3. The Site Administrator of S5
- * is the installer's `admin`, whom every scratch press enrols as a
- * manager. The formats (approved, available, their files open access, or
- * "Direct Sales" with `price`, and S9's "URL Path" `urlPath`) come from the
- * submission scenario's `publicationFormats[]`, the chapters from
+ * S5–S11 (in S9 only to finish the seed), a Reader in S3 and S6. The Site
+ * Administrator of S5 is the installer's `admin`, whom every scratch press
+ * enrols as a manager. The formats (approved, available, their files open
+ * access, or "Direct Sales" with `price`, and S9's "URL Path" `urlPath`)
+ * come from the submission scenario's `publicationFormats[]`, the chapters from
  * `chapters[]`, Ben Writer from `contributors[]`, the book's "URL Path" from
- * `urlPath`; the category "Cat One" from the context's `categories[]`, the
- * series (S9's with their "Print ISSN" / "Online ISSN") from `series[]`.
+ * `urlPath`, the DOIs from the context's DOI keys (books alone in S6, books
+ * and chapters in S7 and S9); the category "Cat One" from the context's
+ * `categories[]`, the series (S9's with their "Print ISSN" / "Online ISSN")
+ * from `series[]`.
  * The series page's heading is empty on `main` (U17 OMP9), so S2 knows the
  * series page by its address and its "0 Titles". No test passes
  * `plugins`: the plugins are as a new press has them and S6 and S8 change
  * them on screen; "Description", "Custom Tags" and the Google Analytics
  * number are typed on their own screens. The unpublish, the second
- * publish and the second version (S2, S7) are the screens' (U49's). Every
- * signed-in actor gets its own `asUser` context; the visitor is a browser
+ * publish and the later versions (S2, S7, S10) are the screens' (U49's), and
+ * so are the "Prefix", the two contributors that are no persons and the
+ * publish of S6's "Salt and sea", and the second file of S9's "Tide Atlas",
+ * which no key covers. Every signed-in actor gets its own `asUser` context; the visitor is a browser
  * context with an empty storage state (patterns.md, parallel lesson 8).
  * A page's source is the navigation's raw answer (what "view source"
  * shows), and the sitemap is read the same way and taken apart; the
@@ -64,9 +54,9 @@
  * worker's port, so every address is compared by its path. Every Settings
  * › Website › "Plugins" load fires the Plugin Gallery grid's server 500
  * (U62's finding), and a file page's viewer logs "PDFJS is not defined"
- * (U69 A23): neither is asserted here. S6 follows the book pages'
- * "citation_pdf_url"; no file entry of the sitemap is followed, and S6, S7
- * and S9 read the file page's source only, never its viewer. Every absence is read settled and paired with a
+ * (U69 A23): neither is asserted here. S6, S7 and S9 read the file page's
+ * source only, never its viewer, and S6's remote format names example.org,
+ * which is never opened. Every absence is read settled and paired with a
  * positive control taken the same way (M4, M6): a sitemap's missing
  * entries beside the entries it lists, a missing tag beside the tags the
  * same source carries or carried one step earlier, a missing arrow beside
@@ -79,6 +69,7 @@
  * browser's request for the loader, and never the report to
  * google-analytics.com, which Rule 19 ties to Google's script loading.
  */
+const path = require('path');
 const {test: base, expect} = require('../support/fixtures.js');
 const {
     SEM_TEXT: X,
@@ -92,6 +83,7 @@ const {
     readSitemapPair,
     readSource,
     sourceOf,
+    readNotFound,
     metaContents,
     metasMatching,
     linksOf,
@@ -99,11 +91,19 @@ const {
     DistributionSettings,
     PluginRow,
     HostedContexts,
+    createVersion,
+    addContributor,
 } = require('../../../../shared/playwright/pages/SearchEngineMetadataPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
+const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {DoiSettings} = require('../../../../shared/playwright/pages/DoisPages.js');
+const {SiteAccessTab} = require('../../../../shared/playwright/pages/RolesConfigurationPages.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {captureDownload} = require('../../../../shared/playwright/pages/SubmissionFilesPages.js');
+const {MonographLandingPage} = require('../pages/MonographLandingPages.js');
+const {ChaptersPage} = require('../pages/ChapterPages.js');
+const {PublicationFormatsPage} = require('../pages/PublicationFormatPages.js');
 
 const DESCRIPTION_HELP =
     'Provide a brief description (50-300 characters) of the press which search engines can display when listing the press in search results.';
@@ -111,12 +111,26 @@ const WIZARD_FIRST_TAB = 'Setup';
 const GENERATOR = /^Open Monograph Press \d+\.\d+\.\d+\.\d+$/;
 const CUSTOM_TAG = '<meta name="u20-check" content="custom">';
 const PDF_FORMAT = [{name: 'PDF', file: 'article.pdf'}];
-/** S6's "Tide Tables": two PDF files, an HTML file and a Markdown file, each open access, no ISBN. */
+const REMOTE_PDF = 'https://example.org/remote.pdf';
+const FRENCH_TAG = '<meta name="u20-french" content="oui">';
+const ISBN = '9780306406157';
+const REPLACEMENT_PDF = path.resolve(__dirname, '../fixtures/files/replacement.pdf');
+const OPEN_ACCESS_BOX = 'Users must be registered and log in to view open access content.';
+/** S7's and S9's press: DOIs for books and chapters, made at the publish, the same for every version. */
+const CHAPTER_DOIS = {
+    enableDois: true,
+    doiPrefix: '10.1234',
+    enabledDoiTypes: ['publication', 'chapter'],
+    doiCreationTime: 'publication',
+    doiVersioning: false,
+};
+/** S6's "Tide Tables": two PDF files, an HTML file and a Markdown file, each open access, no ISBN, and a remote format. */
 const TABLES_FORMATS = [
     {name: 'PDF', file: 'article.pdf'},
     {name: 'PDF Two', file: 'replacement.pdf'},
     {name: 'HTML', file: 'article.html'},
     {name: 'Notes', file: 'notes.md'},
+    {name: 'Remote', urlRemote: REMOTE_PDF},
 ];
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
@@ -203,6 +217,36 @@ async function openPdfFormat(page, submissionId) {
     return followLink(page, page.locator(`a[href*="/catalog/view/${submissionId}/"]`).filter({hasText: 'PDF'}), /\/catalog\/view\//);
 }
 
+/** The DOI the open book or chapter page shows after "DOI:", from "10.1234/" on. */
+async function doiShown(page, contextPath) {
+    const link = new MonographLandingPage(page, contextPath).doiLink();
+    await expect(link).toHaveText(/10\.1234\/\S+/, {timeout: 30_000});
+    return flat(await link.innerText()).replace(/^.*?(?=10\.1234\/)/, '');
+}
+
+/** Open an address signed out: the press's Login page opens in its place. */
+async function expectLoginAt(page, contextPath, address) {
+    await page.goto(address);
+    await expect(page, address).toHaveURL(new RegExp(`/index\\.php/${contextPath}/login\\?source=`));
+    await expect(new LoginPage(page).form).toBeVisible({timeout: 30_000});
+}
+
+/** Open an address that saves a file; returns the saved file's name. */
+async function savedFileName(page, address) {
+    const {download} = await captureDownload(page, () => page.goto(address).catch(() => {}));
+    return download.suggestedFilename();
+}
+
+/** The tags of a source that carry the press's name, by tag. */
+function nameTags(source) {
+    return {citation_publisher: metaContents(source, 'citation_publisher'), 'DC.Source': metaContents(source, 'DC.Source')};
+}
+
+/** What nameTags reads under a press's name. */
+function named(name) {
+    return {citation_publisher: [name], 'DC.Source': [name]};
+}
+
 /** A format's download link (the file's link) on a book or chapter page, by the format's name. */
 function formatLink(page, name) {
     return page.locator('a.cmp_download_link').filter({hasText: new RegExp(`^\\s*${name}\\s*$`)});
@@ -272,22 +316,10 @@ async function unpublishShown(page) {
     await expect(page.getByRole('button', {name: 'Publish', exact: true})).toBeVisible({timeout: 30_000});
 }
 
-/** "Create New Version" and its "Confirm"; returns the new publication's id. */
-async function createVersion(page, contextPath) {
-    const item = await new WorkflowPage(page, contextPath).revealPublicationEntry('Create New Version');
-    await new WorkflowPage(page, contextPath).expectVersionLoaded();
-    await item.click();
-    const dialog = page.getByRole('dialog', {name: 'Create New Version'});
-    await expect(dialog).toBeVisible({timeout: 30_000});
-    await expect(dialog.getByLabel('Publication Stage')).toBeVisible({timeout: 30_000});
-    const created = page.waitForResponse(
-        (r) => /\/publications\/\d+\/version/.test(r.url()) && r.request().method() === 'POST' && r.ok(),
-        {timeout: 30_000}
-    );
-    await dialog.getByRole('button', {name: 'Confirm', exact: true}).click();
-    const body = await (await created).json();
-    await expect(dialog).toHaveCount(0, {timeout: 30_000});
-    return body.id;
+/** Open a version's "Title & Abstract" page by address. */
+async function openTitlePage(page, contextPath, submissionId, publicationId) {
+    await openWorkflow(page, contextPath, submissionId, {menuKey: `publication_${publicationId}_titleAbstract`});
+    await expect(page.getByRole('heading', {name: 'Publication: Title & Abstract'})).toBeVisible({timeout: 30_000});
 }
 
 /** Replace a TinyMCE box's content (the editor initialized first) and let the form see the change. */
@@ -389,7 +421,7 @@ test.describe('Search-engine metadata & analytics', () => {
         const [pdf] = tidal.publicationFormats;
         const [chapterOne, chapterTwo] = tidal.chapters;
         const chapterPath = bookPath(tag, tidalId) + `/chapter/${chapterOne.id}`;
-        const draft = await seedBook(ompApi, tag, 'Draft Study', {submitted: true});
+        const draft = await seedBook(ompApi, tag, 'Draft Study', {submitted: true, publicationFormats: PDF_FORMAT});
         await seedPress(ompApi, other, {manager: false});
         const elsewhere = await seedBook(ompApi, other, 'Elsewhere', {published: true});
         const page = await actorPage(asUser, `${tag}mg`);
@@ -437,25 +469,33 @@ test.describe('Search-engine metadata & analytics', () => {
         await expect(visitor.getByRole('heading', {name: 'Chapter Two Calm'})).toHaveCount(0);
 
         // A series: the entry after "New Releases" opens the page of "Sea
-        // Series", its book-less list (Fields, "What the sitemap lists").
+        // Series": "0 Titles", "All Books" and "No titles have been
+        // published yet." (Fields, "What the sitemap lists").
         // The page's heading is empty on `main` (U17 OMP9), so the page is
         // known by its address and its list, never by the heading.
         await visitor.goto(sitemap.paths[releases + 1]);
         await expect(visitor).toHaveURL(new RegExp(`/index\\.php/${tag}/catalog/series/sea-series$`));
         await expect(visitor.locator('.page_catalog_series')).toBeVisible({timeout: 30_000});
         await expect(visitor.locator('.page_catalog_series')).toContainText('0 Titles');
+        await expect(visitor.locator('.page_catalog_series').getByRole('heading', {name: 'All Books', exact: true})).toBeVisible();
+        await expect(visitor.locator('.page_catalog_series')).toContainText('No titles have been published yet.');
 
-        // Not in the sitemap: no entry opens "Draft Study", and none lies
-        // under the second press's address (Rule 2), beside the book it lists.
+        // Not in the sitemap: no entry opens "Draft Study" or is its "PDF"
+        // file's download address, and none lies under the second press's
+        // address (Rule 2), beside the book and the file it lists.
+        const ofBook = (list, id) => list.paths.filter((p) => new RegExp(`/catalog/(book|view|download)/${id}(/|$)`).test(p));
+        const tidalEntries = [bookPath(tag, tidalId), chapterPath, fileDownloadPath(tag, tidalId, pdf)];
+        expect(draft.publicationFormats[0].submissionFileId).toBeTruthy();
+        expect(ofBook(sitemap, draft.submissionId)).toEqual([]);
+        expect(ofBook(sitemap, tidalId)).toEqual(tidalEntries);
         for (const path of sitemap.paths) {
-            expect(path, 'no entry of the draft').not.toMatch(new RegExp(`/catalog/(book|view)/${draft.submissionId}(/|$)`));
             expect(path, 'no entry under the second press').not.toMatch(new RegExp(`^/index\\.php/${other}(/|$)`));
         }
-        expect(sitemap.paths).toContain(bookPath(tag, tidalId));
 
         // Unpublished: the Press Manager unpublishes "Tidal Patterns" on its
-        // workflow; the reloaded sitemap holds none of its entries, beside
-        // the entries it still lists (Rule 2).
+        // workflow; the reloaded sitemap holds none of its entries (its page,
+        // its chapter's page, its file's download address), beside the
+        // entries it still lists (Rule 2).
         await openWorkflow(page, tag, tidalId);
         await openPublicationPage(page, 'Title & Abstract');
         await expectStatus(page, 'Published');
@@ -465,15 +505,15 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(unpublished.paths).toContain(at(tag, '/catalog'));
         expect(unpublished.paths).toContain(at(tag, '/catalog/category/cat-one'));
         expect(unpublished.paths).toContain(at(tag, '/catalog/series/sea-series'));
-        for (const path of unpublished.paths) {
-            expect(path, 'no entry of the unpublished book').not.toMatch(new RegExp(`/catalog/(book|view)/${tidalId}(/|$)`));
-        }
+        expect(ofBook(unpublished, tidalId)).toEqual([]);
 
-        // Published again: the entry of its page is back (Rule 2).
+        // Published again: the entry of its page is back, and with it the
+        // file's download address (Rule 2).
         await publishShown(page);
         const again = await readSitemap(visitor, sitemapPath(tag));
         expect(again.status).toBe(200);
         expect(again.paths).toContain(bookPath(tag, tidalId));
+        expect(again.paths).toContain(fileDownloadPath(tag, tidalId, pdf));
 
         // Control: the second press's own sitemap lists the page of
         // "Elsewhere", its home page first (Rule 2).
@@ -623,6 +663,23 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(pathOf(siteHome.url)).toMatch(/^\/index\.php\/index(\/en)?$/);
         expect(metaContents(siteHome, 'generator')[0]).toMatch(GENERATOR);
 
+        // The "404 Not Found" page: neither a "generator" tag nor an
+        // "alternate" link, which the home page above carries (Rule 7).
+        const missing = await readNotFound(visitor, at(pk, '/en/no-such-page'));
+        expect(metaContents(missing, 'generator')).toEqual([]);
+        expect(linksOf(missing, 'alternate')).toEqual([]);
+
+        // The site's index in English, then in French: the seeded press's
+        // sitemap in that language, the scratch press's with none (Rule 5;
+        // Settings bullet 14). Other tests' presses are listed beside them.
+        for (const locale of ['en', 'fr_CA']) {
+            const index = await readSitemap(visitor, sitemapPath('index', {locale}));
+            expect(index.status, locale).toBe(200);
+            expect(index.root, locale).toBe('sitemapindex');
+            expect(index.paths.filter((p) => p.startsWith(`${at(pk)}/`)), locale).toEqual([sitemapPath(pk, {locale})]);
+            expect(index.paths.filter((p) => p.startsWith(`${at(tag)}/`)), locale).toEqual([sitemapPath(tag)]);
+        }
+
         // Control: the one-language scratch press's home page carries no
         // "alternate" language link, beside its generator tag (Rule 8).
         const scratch = await readSource(visitor, at(tag));
@@ -734,12 +791,20 @@ test.describe('Search-engine metadata & analytics', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s6', testInfo);
-        await seedPress(ompApi, tag, {context: {name: 'Sea Letters', acronym: 'SL'}});
+        // Without `enabledDoiTypes` the press gives DOIs to its books alone.
+        await seedPress(ompApi, tag, {
+            context: {name: 'Sea Letters', acronym: 'SL'},
+            enableDois: true,
+            doiPrefix: '10.1234',
+            doiCreationTime: 'publication',
+            extra: [user(`${tag}rd`, 'Rita', 'Reader', ['reader'])],
+        });
         const book = await seedBook(ompApi, tag, 'Tidal Patterns', {
             abstract: 'Tides follow the moon.',
             citationsRaw: ['Moon, A. (2001). Tides.', 'Shore, B. (2010). Waves.'],
             datePublished: '2024-03-05',
             publicationFormats: PDF_FORMAT,
+            chapters: [{title: 'Chapter One Tides', page: true}],
             published: true,
         });
         const bookId = book.submissionId;
@@ -752,8 +817,26 @@ test.describe('Search-engine metadata & analytics', () => {
         const tables = await seedBook(ompApi, tag, 'Tide Tables', {
             published: true,
             publicationFormats: TABLES_FORMATS,
+            mediaFiles: [{file: 'figure.png'}],
         });
         const page = await actorPage(asUser, `${tag}mg`);
+
+        // The given "Salt and sea", finished on screen: an organization and
+        // an anonymous contributor after Ada Author, "The" in "Prefix", then
+        // published (no key covers them; footnote s).
+        const salt = await seedBook(ompApi, tag, 'Salt and sea', {title: 'Salt and <em>sea</em>'});
+        for (const [type, fields] of [
+            ['Organization or group', {organizationName: 'Tide Collective', country: 'Canada'}],
+            ['Anonymous', {}],
+        ]) {
+            await openWorkflow(page, tag, salt.submissionId, {menuKey: `publication_${salt.publicationId}_contributors`});
+            await addContributor(page, type, fields);
+        }
+        await openTitlePage(page, tag, salt.submissionId, salt.publicationId);
+        await page.locator('input[name="prefix-en"]').fill('The');
+        await savePublicationForm(page);
+        await publishShown(page);
+
         const dublinCore = new PluginRow(page, tag, PLUGIN_IDS.dublinCore);
         const scholar = new PluginRow(page, tag, PLUGIN_IDS.googleScholar);
         const analytics = new PluginRow(page, tag, PLUGIN_IDS.googleAnalytics);
@@ -802,12 +885,28 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metaContents(source, 'DC.Source')).toEqual(['Sea Letters']);
         expect(metaContents(source, 'DC.Type')).toEqual(['Text.Book']);
 
+        // The DOI: "citation_doi" and "DC.Identifier.DOI" hold the one the
+        // page shows after "DOI:" (Fields, the two tag tables).
+        const doi = await doiShown(visitor, tag);
+        expect(metaContents(source, 'citation_doi')).toEqual([doi]);
+        expect(metaContents(source, 'DC.Identifier.DOI')).toEqual([doi]);
+
+        // A prefix, formatting and other contributors: both titles read "The
+        // Salt and sea" with no markup, and the author tags the three names
+        // in the list's order (Fields, the two tag tables).
+        const saltSource = await readSource(visitor, bookPath(tag, salt.submissionId));
+        expect(saltSource.status).toBe(200);
+        const names = ['Ada Author', 'Tide Collective', 'Anonymous'];
+        expect(metaContents(saltSource, 'citation_title')).toEqual(['The Salt and sea']);
+        expect(metaContents(saltSource, 'citation_author')).toEqual(names);
+        expect(metaContents(saltSource, 'DC.Title')).toEqual(['The Salt and sea']);
+        expect(metaContents(saltSource, 'DC.Creator.PersonalName')).toEqual(names);
+
         // The PDF address: the visitor opens the address "citation_pdf_url"
         // gives (by its path, the tags carry the install's base URL) and
         // the browser saves the "PDF" format's file, article.pdf (Rule 12).
-        const [pdfUrl] = metaContents(source, 'citation_pdf_url');
-        const {download: saved} = await captureDownload(visitor, () => visitor.goto(pathOf(pdfUrl)).catch(() => {}));
-        expect(saved.suggestedFilename()).toBe('article.pdf');
+        const tidalPdf = pathOf(metaContents(source, 'citation_pdf_url')[0]);
+        expect(await savedFileName(visitor, tidalPdf)).toBe('article.pdf');
 
         // A file for sale: the book's page of "Sale Tides" carries one
         // "citation_pdf_url"; its address lands the visitor on Login, where
@@ -818,17 +917,15 @@ test.describe('Search-engine metadata & analytics', () => {
         const salePdf = metaContents(saleSource, 'citation_pdf_url');
         expect(salePdf).toHaveLength(1);
         expect(pathOf(salePdf[0])).toMatch(new RegExp(`/catalog/download/${sale.submissionId}/`));
-        await visitor.goto(pathOf(salePdf[0]));
-        await expect(visitor).toHaveURL(new RegExp(`/index\\.php/${tag}/login\\?source=`));
-        await expect(new LoginPage(visitor).form).toBeVisible({timeout: 30_000});
+        await expectLoginAt(visitor, tag, pathOf(salePdf[0]));
 
         // A book's several files: the book's page of "Tide Tables" carries
         // two "citation_pdf_url", each a different address, the download
         // addresses of "PDF" and "PDF Two", and one
         // "citation_fulltext_html_url", that of "HTML"; opened, the two PDF
         // addresses save article.pdf and replacement.pdf, one each, and the
-        // HTML one opens article.html (Rule 12). No tag leads to the "Notes" format's notes.md, beside the "Notes"
-        // link the same page shows (Rule 12; Fields, "citation_pdf_url",
+        // HTML one opens article.html (Rule 12). No tag leads to the "Notes"
+        // format's notes.md, beside the "Notes" link the same page shows (Rule 12; Fields, "citation_pdf_url",
         // "citation_fulltext_html_url").
         const tablesId = tables.submissionId;
         const tablesFormat = (name) => tables.publicationFormats.find((f) => f.name === name);
@@ -847,11 +944,9 @@ test.describe('Search-engine metadata & analytics', () => {
         await expect(formatLink(visitor, 'Notes')).toHaveCount(1);
         await expect(formatLink(visitor, 'Notes')).toHaveAttribute('href', new RegExp(`/${tablesFormat('Notes').id}/${tablesFormat('Notes').submissionFileId}$`));
         expect([...tablesPdfs, ...tablesHtml]).not.toContain(notesPath);
+        await expect(visitor.locator('a.remote_resource').filter({hasText: /^\s*Remote\s*$/})).toHaveAttribute('href', REMOTE_PDF);
         const savedPdfs = [];
-        for (const address of tablesPdfs) {
-            const {download} = await captureDownload(visitor, () => visitor.goto(address).catch(() => {}));
-            savedPdfs.push(download.suggestedFilename());
-        }
+        for (const address of tablesPdfs) savedPdfs.push(await savedFileName(visitor, address));
         expect(savedPdfs.sort()).toEqual(['article.pdf', 'replacement.pdf']);
         // The HTML address shows the HTML file in the browser rather than
         // saving it ("HTML Monograph File" serves it; Rule 12).
@@ -860,6 +955,32 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(pathOf(shownHtml.url)).toBe(tablesHtml[0]);
         await expect(visitor.getByRole('heading', {name: 'Article', level: 1})).toBeVisible({timeout: 30_000});
         await expect(visitor.getByText('A small HTML file for the "Dependent Files" scenario (U36).')).toBeVisible();
+
+        // The sale file and a remote format in the sitemap: the page of
+        // "Sale Tides" is followed by the address its "citation_pdf_url"
+        // gives, which opens Login; that of "Tide Tables" by four file
+        // addresses, a PDF's its download address and any other file's its
+        // view address, and none for "Remote" (Rules 4, 12b; Fields, "What
+        // the sitemap lists").
+        const sitemap = await readSitemap(visitor, sitemapPath(tag));
+        expect(sitemap.status).toBe(200);
+        const saleAt = sitemap.paths.indexOf(bookPath(tag, sale.submissionId));
+        expect(saleAt).toBeGreaterThan(0);
+        expect(sitemap.paths[saleAt + 1]).toBe(pathOf(salePdf[0]));
+        const tablesAt = sitemap.paths.indexOf(bookPath(tag, tablesId));
+        expect(tablesAt).toBeGreaterThan(0);
+        const tablesFiles = [
+            fileDownloadPath(tag, tablesId, tablesFormat('PDF')),
+            fileDownloadPath(tag, tablesId, tablesFormat('PDF Two')),
+            filePath(tag, tablesId, tablesFormat('HTML')),
+            filePath(tag, tablesId, tablesFormat('Notes')),
+        ];
+        expect(sitemap.paths.slice(tablesAt + 1, tablesAt + 5).sort()).toEqual([...tablesFiles].sort());
+        const tablesListed = sitemap.paths.filter((p) => new RegExp(`/catalog/(book|view|download)/${tablesId}(/|$)`).test(p));
+        expect(tablesListed).toHaveLength(5);
+        expect(tablesListed.filter((p) => p.includes(`/${tablesId}/${tablesFormat('Remote').id}/`))).toEqual([]);
+        expect(sitemap.locs.filter((loc) => loc.includes('example.org'))).toEqual([]);
+        await expectLoginAt(visitor, tag, sitemap.paths[saleAt + 1]);
         await visitor.goto(bookPage);
 
         // The book's file page: the "PDF" format's link on the book's page
@@ -875,6 +996,16 @@ test.describe('Search-engine metadata & analytics', () => {
         const numbers = pathOf(file.url).split('/').slice(-3).join('/');
         expect(numbers).toBe(`${bookId}/${pdf.id}/${pdf.submissionFileId}`);
         expect(metaContents(file, 'DC.Identifier')).toEqual([numbers]);
+
+        // A chapter without a DOI: its page carries the book's DOI in
+        // "citation_doi" and no "DC.Identifier.DOI", beside its own title
+        // (Rule 16).
+        await visitor.goto(bookPage);
+        const chapter = await followLink(visitor, visitor.getByRole('link', {name: 'Chapter One Tides', exact: true}), /\/chapter\//);
+        expect(chapter.status).toBe(200);
+        expect(metaContents(chapter, 'DC.Title')).toEqual(['Chapter One Tides']);
+        expect(metaContents(chapter, 'citation_doi')).toEqual([doi]);
+        expect(metaContents(chapter, 'DC.Identifier.DOI')).toEqual([]);
 
         // Dublin Core off: the "Disable" window asks; "OK" and the notice.
         // The book's page carries no "DC." tag, the "citation_" tags stay;
@@ -919,13 +1050,38 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metaContents(gsBack, 'gs_meta_revision')).toEqual(['1.1']);
         expect(metaContents(gsBack, 'citation_title')).toEqual(['Tidal Patterns']);
         expect(metaContents(gsBack, 'citation_reference')).toHaveLength(2);
+
+        // Sign-in asked for open access content: the box saved, the book's
+        // page of "Tide Tables" still shows with its file tags; each of the
+        // three addresses, which opened signed out above, opens Login; the
+        // Reader, signed in there, is served the file (Rule 12b; Settings
+        // bullet 16).
+        const access = new SiteAccessTab(page, tag);
+        await access.goto();
+        const openAccessBox = access.group('View Monograph Content').getByRole('checkbox', {name: OPEN_ACCESS_BOX, exact: true});
+        await expect(openAccessBox).not.toBeChecked();
+        await openAccessBox.check();
+        expect((await access.save()).status()).toBe(200);
+        const closed = await readSource(visitor, bookPath(tag, tablesId));
+        expect(closed.status).toBe(200);
+        expect(pathOf(closed.url)).toBe(bookPath(tag, tablesId));
+        expect(metaContents(closed, 'citation_title')).toEqual(['Tide Tables']);
+        const closedPdfs = metaContents(closed, 'citation_pdf_url').map(pathOf);
+        const closedHtml = metaContents(closed, 'citation_fulltext_html_url').map(pathOf);
+        expect([...closedPdfs].sort()).toEqual([...tablesPdfs].sort());
+        expect(closedHtml).toEqual(tablesHtml);
+        // The HTML file's last: signed in there, the browser shows the file.
+        for (const address of [...closedPdfs, ...closedHtml]) await expectLoginAt(visitor, tag, address);
+        await new LoginPage(visitor).signIn(`${tag}rd`, getPassword(`${tag}rd`));
+        await expect(visitor.getByRole('heading', {name: 'Article', level: 1})).toBeVisible({timeout: 30_000});
+        expect(await savedFileName(visitor, tidalPdf)).toBe('article.pdf');
     });
 
     test("S7: An earlier version's page", async ({asUser, ompApi, visitor}, testInfo) => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s7', testInfo);
-        await seedPress(ompApi, tag);
+        await seedPress(ompApi, tag, CHAPTER_DOIS);
         const book = await seedBook(ompApi, tag, 'Tidal Patterns', {
             published: true,
             datePublished: '2024-03-05',
@@ -948,9 +1104,8 @@ test.describe('Search-engine metadata & analytics', () => {
         await openWorkflow(page, tag, bookId);
         await openPublicationPage(page, 'Title & Abstract');
         await expectStatus(page, 'Published');
-        const newPubId = await createVersion(page, tag);
-        await openWorkflow(page, tag, bookId, {menuKey: `publication_${newPubId}_titleAbstract`});
-        await expect(page.getByRole('heading', {name: 'Publication: Title & Abstract'})).toBeVisible({timeout: 30_000});
+        const newPubId = await createVersion(page, 'Minor Revision');
+        await openTitlePage(page, tag, bookId, newPubId);
         await expectStatus(page, 'Unpublished');
         await setRichText(page, 'titleAbstract-title-control-en', 'Tidal Patterns Revisited');
         await savePublicationForm(page);
@@ -1000,6 +1155,20 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metasMatching(oldFile, /^DC\./)).toEqual([]);
         expect(metaContents(oldFile, 'robots')).toEqual([]);
 
+        // The earlier version's chapter page: "Chapter One Tides" in that
+        // page's table of contents; "robots" "noindex", a "canonical" link to
+        // the current book page, no "citation_" and no "DC." tag (Rule 13).
+        await visitor.goto(pathOf(earlier.url));
+        const oldChapter = await followLink(visitor, visitor.getByRole('link', {name: 'Chapter One Tides', exact: true}), /\/chapter\//);
+        expect(oldChapter.status).toBe(200);
+        expect(pathOf(oldChapter.url)).toBe(`${pathOf(earlier.url)}/chapter/${book.chapters[0].id}`);
+        await expect(visitor.getByRole('heading', {name: 'Chapter One Tides', level: 1})).toBeVisible({timeout: 30_000});
+        expect(metaContents(oldChapter, 'generator')).toHaveLength(1);
+        expect(metaContents(oldChapter, 'robots')).toEqual(['noindex']);
+        expect(linksOf(oldChapter, 'canonical').map((l) => pathOf(l.href))).toEqual([bookPage]);
+        expect(metasMatching(oldChapter, /^citation_/)).toEqual([]);
+        expect(metasMatching(oldChapter, /^DC\./)).toEqual([]);
+
         // The chapter in the sitemap: the book's page follows "Catalog", and
         // the entry after it is the address "Chapter One Tides" in the book
         // page's table of contents leads to, the one it had before the new
@@ -1020,6 +1189,29 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(chapterPage.status).toBe(200);
         await expect(visitor.getByRole('heading', {name: 'Chapter One Tides', level: 1})).toBeVisible({timeout: 30_000});
         expect(pathOf(chapterPage.url)).toBe(chapterPath);
+
+        // A chapter with a DOI, its box unticked: the window's note beside
+        // the box; unticked and saved, the chapter's entry stays and still
+        // opens its page, and the window opens ticked again (Settings
+        // bullet 15).
+        const chapters = new ChaptersPage(page, tag);
+        await chapters.gotoEditorial(bookId, newPubId);
+        let chapterWindow = await chapters.list.openEdit('Chapter One Tides');
+        await expect(chapterWindow.doiNote()).toBeVisible();
+        await expect(chapterWindow.chapterPageBox()).toBeChecked();
+        await chapterWindow.chapterPageBox().uncheck();
+        await chapterWindow.save();
+        const unticked = await readSitemap(visitor, sitemapPath(tag));
+        expect(unticked.status).toBe(200);
+        expect(unticked.paths.filter((p) => p.includes('/chapter/'))).toEqual([chapterPath]);
+        const stillThere = await readSource(visitor, chapterPath);
+        expect(stillThere.status).toBe(200);
+        expect(pathOf(stillThere.url)).toBe(chapterPath);
+        await expect(visitor.getByRole('heading', {name: 'Chapter One Tides', level: 1})).toBeVisible({timeout: 30_000});
+        await chapters.gotoEditorial(bookId, newPubId);
+        chapterWindow = await chapters.list.openEdit('Chapter One Tides');
+        await expect(chapterWindow.chapterPageBox()).toBeChecked();
+        await chapterWindow.cancel();
     });
 
     test('S8: "Google Analytics Plugin": the number and the script', async ({asUser, ompApi, visitor}, testInfo) => {
@@ -1134,6 +1326,11 @@ test.describe('Search-engine metadata & analytics', () => {
             expect(source.body, path).not.toContain('googletagmanager');
         }
 
+        // The "404 Not Found" page: no "googletagmanager", with the number
+        // the home page above carries still saved (Rules 7, 19).
+        const missing = await readNotFound(visitor, at(tag, '/no-such-page'));
+        expect(missing.body).not.toContain('googletagmanager');
+
         // Disabled again: the "Disable" window, "OK", the notice, no arrow;
         // the home page holds no "googletagmanager" (Rules 15, 21).
         await analytics.goto();
@@ -1155,11 +1352,12 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(again.body).toContain("'G-TEST12345'");
     });
 
-    test("S9: A chapter's page and a book's file view pages", async ({ompApi, visitor}, testInfo) => {
+    test("S9: A chapter's page and a book's file view pages", async ({asUser, ompApi, visitor}, testInfo) => {
         test.slow();
+        test.setTimeout(300_000);
         const tag = makeTag('s9', testInfo);
         await seedPress(ompApi, tag, {
-            manager: false,
+            ...CHAPTER_DOIS,
             series: [
                 {path: 'print-series', title: 'Print Series', printIssn: '0317-8471'},
                 {path: 'online-series', title: 'Online Series', onlineIssn: '1234-5679'},
@@ -1168,31 +1366,49 @@ test.describe('Search-engine metadata & analytics', () => {
         const tidal = await seedBook(ompApi, tag, 'Tidal Patterns', {
             published: true,
             series: 'print-series',
+            datePublished: '2024-03-05',
+            enableChapterPublicationDates: true,
             urlPath: 'sea-study',
             abstract: 'Tides follow the moon.',
             contributors: [{givenName: 'Ben', familyName: 'Writer', email: `${tag}bw@mail.test`}],
             publicationFormats: [
                 {name: 'PDF', file: 'article.pdf', urlPath: 'pdf'},
                 {name: 'Chapter PDF', file: 'article.pdf'},
+                {name: 'Chapter Two PDF', file: 'replacement.pdf'},
             ],
             chapters: [
                 {
                     title: 'Chapter One Tides',
                     abstract: 'Tides turn twice a day.',
+                    datePublished: '2024-04-01',
                     page: true,
                     authors: [`${tag}au`],
                     files: ['publicationFormats.1'],
                 },
+                {title: 'Chapter Two Calm', authors: [`${tag}au`], files: ['publicationFormats.2']},
             ],
         });
-        const [pdf, chapterPdf] = tidal.publicationFormats;
+        const [pdf, chapterPdf, chapterTwoPdf] = tidal.publicationFormats;
         const coastal = await seedBook(ompApi, tag, 'Coastal Notes', {
             published: true,
             series: 'online-series',
             publicationFormats: PDF_FORMAT,
         });
+        const atlas = await seedBook(ompApi, tag, 'Tide Atlas', {
+            published: true,
+            publicationFormats: [{name: 'PDF', file: 'article.pdf', identificationCodes: [{type: 'ISBN-13 (15)', value: ISBN}]}],
+        });
         const bookPage = bookPath(tag, 'sea-study');
         const viewAddress = /\/catalog\/view\//;
+
+        // The given "Tide Atlas", finished on screen: a second file in its
+        // one format, open access (a format's seed takes one file).
+        const formats = new PublicationFormatsPage(await actorPage(asUser, `${tag}mg`), tag);
+        await formats.gotoEditorial(atlas.submissionId, atlas.publicationId);
+        await formats.uploadWithChangeFile('PDF', REPLACEMENT_PDF);
+        const terms = await formats.openTerms('PDF', 'replacement.pdf');
+        await terms.choose('openAccess');
+        await terms.save();
 
         // Control: the book's page of "Tidal Patterns" carries
         // "citation_title" "Tidal Patterns" and two "citation_author" tags
@@ -1201,6 +1417,7 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(book.status).toBe(200);
         expect(metaContents(book, 'citation_title')).toEqual(['Tidal Patterns']);
         expect(metaContents(book, 'citation_author')).toEqual(['Ada Author', 'Ben Writer']);
+        const bookDoi = await doiShown(visitor, tag);
 
         // The chapter's page: "Chapter One Tides" in the table of contents
         // opens it; its tags name the chapter (title, one author, its
@@ -1220,6 +1437,13 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metaContents(chapter, 'DC.Identifier')).toEqual(['sea-study']);
         expect(metaContents(chapter, 'DC.Identifier.URI').map(pathOf)).toEqual([bookPage]);
 
+        // The DOIs, on the chapter's page: "citation_doi" the book's,
+        // "DC.Identifier.DOI" the chapter's, the one the page shows (Rule 16).
+        const chapterDoi = await doiShown(visitor, tag);
+        expect(chapterDoi).not.toBe(bookDoi);
+        expect(metaContents(chapter, 'citation_doi')).toEqual([bookDoi]);
+        expect(metaContents(chapter, 'DC.Identifier.DOI')).toEqual([chapterDoi]);
+
         // The whole book's file page: back on the book's page, the "PDF"
         // format's link opens `catalog/view/sea-study/pdf/{file}`; the
         // book's title, both authors and abstract; "DC.Identifier" keeps the
@@ -1236,19 +1460,66 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metaContents(whole, 'DC.Identifier')).toEqual([`sea-study/${pdf.id}/${fileNumber}`]);
         expect(metaContents(whole, 'DC.Identifier')[0]).toMatch(/^sea-study\/\d+\/\d+$/);
         expect(metaContents(whole, 'DC.Source.ISSN')).toEqual([]);
+        expect(metaContents(whole, 'DC.Date.created')).toEqual(['2024-03-05']);
+        expect(metaContents(whole, 'DC.Identifier.DOI')).toEqual([bookDoi]);
 
         // The chapter's file page: on the chapter's page, the "Chapter PDF"
-        // format's link; the chapter's title and its one author, no
-        // "DC.Description" holding the book's abstract, no "DC.Source.ISSN"
-        // (Rule 17).
+        // format's link; the chapter's title, its one author, its abstract
+        // and never the book's, its own date where the "PDF" format's page
+        // above reads the book's, its DOI, no "DC.Source.ISSN" (Rules 16,
+        // 17).
         await visitor.goto(pathOf(chapter.url));
         const chapterFile = await followLink(visitor, formatLink(visitor, 'Chapter PDF'), viewAddress);
         expect(chapterFile.status).toBe(200);
         expect(pathOf(chapterFile.url)).toBe(at(tag, `/catalog/view/sea-study/${chapterPdf.id}/${chapterPdf.submissionFileId}`));
         expect(metaContents(chapterFile, 'DC.Title')).toEqual(['Chapter One Tides']);
         expect(metaContents(chapterFile, 'DC.Creator.PersonalName')).toEqual(['Ada Author']);
-        expect(metaContents(chapterFile, 'DC.Description')).not.toContain('Tides follow the moon.');
+        expect(metaContents(chapterFile, 'DC.Description')).toEqual(['Tides turn twice a day.']);
+        expect(metaContents(chapterFile, 'DC.Date.created')).toEqual(['2024-04-01']);
+        expect(metaContents(chapterFile, 'DC.Identifier.DOI')).toEqual([chapterDoi]);
         expect(metaContents(chapterFile, 'DC.Source.ISSN')).toEqual([]);
+
+        // A chapter without a page of its own: the book's page lists its
+        // "Chapter Two PDF" link under "Chapter Two Calm", while the one
+        // "citation_pdf_url" is the "PDF" format's (its file page's address
+        // with "download" for "view") and no "citation_" tag names the
+        // chapter's file; that file's view page carries the chapter's title
+        // and no "DC.Identifier.DOI" (Rules 16, 17).
+        await visitor.goto(bookPage);
+        const landing = new MonographLandingPage(visitor, tag);
+        await expect(landing.tocTitleLink('Chapter One Tides')).toHaveCount(1);
+        await expect(landing.tocTitleLink('Chapter Two Calm')).toHaveCount(0);
+        await expect(landing.tocFileLinks('Chapter Two Calm')).toHaveText([/^\s*Chapter Two PDF\s*$/]);
+        expect(metaContents(book, 'citation_pdf_url').map(pathOf)).toEqual([pathOf(whole.url).replace('/catalog/view/', '/catalog/download/')]);
+        const citationTags = book.metas.filter((m) => m.name && m.name.startsWith('citation_'));
+        expect(citationTags.filter((m) => `${m.content}`.endsWith(`/${chapterTwoPdf.submissionFileId}`))).toEqual([]);
+        const pageless = await followLink(visitor, landing.tocFileLinks('Chapter Two Calm'), viewAddress);
+        expect(pageless.status).toBe(200);
+        expect(pathOf(pageless.url)).toBe(at(tag, `/catalog/view/sea-study/${chapterTwoPdf.id}/${chapterTwoPdf.submissionFileId}`));
+        expect(metaContents(pageless, 'DC.Title')).toEqual(['Chapter Two Calm']);
+        expect(metaContents(pageless, 'DC.Identifier.DOI')).toEqual([]);
+
+        // A format with an ISBN and two files: the book's page of "Tide
+        // Atlas" gives the ISBN and a "citation_pdf_url" for each file; each
+        // file's view page, by its link, gives the ISBN (Fields,
+        // "citation_isbn"; Rule 17).
+        const atlasPage = bookPath(tag, atlas.submissionId);
+        const atlasSource = await readSource(visitor, atlasPage);
+        expect(atlasSource.status).toBe(200);
+        expect(metaContents(atlasSource, 'citation_title')).toEqual(['Tide Atlas']);
+        expect(metaContents(atlasSource, 'citation_isbn')).toEqual([ISBN, ISBN]);
+        expect(new Set(metaContents(atlasSource, 'citation_pdf_url')).size).toBe(2);
+        expect(metaContents(atlasSource, 'citation_pdf_url')).toHaveLength(2);
+        const atlasFiles = [];
+        for (const name of ['article.pdf', 'replacement.pdf']) {
+            await visitor.goto(atlasPage);
+            const view = await followLink(visitor, formatLink(visitor, name), viewAddress);
+            expect(view.status, name).toBe(200);
+            expect(metaContents(view, 'DC.Title'), name).toEqual(['Tide Atlas']);
+            expect(metaContents(view, 'DC.Identifier.ISBN'), name).toEqual([ISBN]);
+            atlasFiles.push(pathOf(view.url));
+        }
+        expect(new Set(atlasFiles).size).toBe(2);
 
         // A series with an "Online ISSN": the "PDF" link on the book's page
         // of "Coastal Notes" opens a view page carrying "DC.Source.ISSN"
@@ -1258,5 +1529,132 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(online.status).toBe(200);
         expect(metaContents(online, 'DC.Title')).toEqual(['Coastal Notes']);
         expect(metaContents(online, 'DC.Source.ISSN')).toEqual(['1234-5679']);
+    });
+
+    test('S10: The press renamed after publication', async ({asUser, ompApi, visitor}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s10', testInfo);
+        // "Masthead" refuses a "Save" without a country, "DOIs" one without
+        // a prefix (footnote s).
+        await seedPress(ompApi, tag, {
+            context: {name: 'Old Tides', acronym: 'OTD', country: 'CA'},
+            doiPrefix: '10.1234',
+            doiVersioning: false,
+        });
+        const tidal = await seedBook(ompApi, tag, 'Tidal Patterns', {published: true});
+        const later = await seedBook(ompApi, tag, 'Later Tides');
+        const bookPage = bookPath(tag, tidal.submissionId);
+        const page = await actorPage(asUser, `${tag}mg`);
+        const versionNode = (label) => new WorkflowPage(page, tag).versionItem(label);
+
+        // Control: before the press was renamed, the tags of its name read
+        // "Old Tides" (Rule 12c).
+        const before = await readSource(visitor, bookPage);
+        expect(before.status).toBe(200);
+        expect(nameTags(before)).toEqual(named('Old Tides'));
+
+        // Renamed: "Masthead", the name and the initials, "Save".
+        const masthead = await new SettingsPages(page, tag).openJournalTab('Masthead');
+        await expect(masthead.control('masthead-name-control')).toHaveValue('Old Tides');
+        await expect(masthead.control('masthead-acronym-control')).toHaveValue('OTD');
+        await masthead.control('masthead-name-control').fill('New Tides');
+        await masthead.control('masthead-acronym-control').fill('NTD');
+        await masthead.save();
+
+        // The book published before keeps the old name (Rule 12c).
+        expect(nameTags(await readSource(visitor, bookPage))).toEqual(named('Old Tides'));
+
+        // A book published after carries the new one (Rule 12c).
+        await openTitlePage(page, tag, later.submissionId, later.publicationId);
+        await publishShown(page);
+        const laterSource = await readSource(visitor, bookPath(tag, later.submissionId));
+        expect(metaContents(laterSource, 'citation_title')).toEqual(['Later Tides']);
+        expect(nameTags(laterSource)).toEqual(named('New Tides'));
+
+        // A major version, "DOI Versioning" "No": retitled and published,
+        // it reads its own title and still the old name (Rule 12c; Settings
+        // bullet 17).
+        await openTitlePage(page, tag, tidal.submissionId, tidal.publicationId);
+        await expectStatus(page, 'Published');
+        const second = await createVersion(page, 'Major Revision');
+        await openTitlePage(page, tag, tidal.submissionId, second);
+        await setRichText(page, 'titleAbstract-title-control-en', 'Tidal Patterns Revisited');
+        await savePublicationForm(page);
+        await publishShown(page);
+        await expect(versionNode('Version of Record 2.0')).toBeVisible();
+        const major = await readSource(visitor, bookPage);
+        expect(metaContents(major, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
+        expect(nameTags(major)).toEqual(named('Old Tides'));
+
+        // A major version, "DOI Versioning" "Yes": the setting saved on
+        // "DOIs", the next major version carries the new name (Rule 12c;
+        // Settings bullet 17).
+        const dois = new DoiSettings(page, tag);
+        await dois.goto('Setup');
+        await expect(dois.versioningRadio('No')).toBeChecked();
+        await dois.versioningRadio('Yes').check();
+        await dois.save(dois.setup);
+        await openTitlePage(page, tag, tidal.submissionId, second);
+        await expectStatus(page, 'Published');
+        const third = await createVersion(page, 'Major Revision');
+        await openTitlePage(page, tag, tidal.submissionId, third);
+        await publishShown(page);
+        await expect(versionNode('Version of Record 3.0')).toBeVisible();
+        const versioned = await readSource(visitor, bookPage);
+        expect(metaContents(versioned, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
+        expect(nameTags(versioned)).toEqual(named('New Tides'));
+    });
+
+    test('S11: A press in English and French', async ({asUser, ompApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s11', testInfo);
+        const both = ['en', 'fr_CA'];
+        await seedPress(ompApi, tag, {context: {primaryLocale: 'en', supportedLocales: both, supportedFormLocales: both}});
+        const {submissionId: bookId} = await seedBook(ompApi, tag, 'Tidal Patterns', {
+            copyrightHolder: 'Tide Society',
+            copyrightYear: 2024,
+            published: true,
+        });
+        const page = await actorPage(asUser, `${tag}mg`);
+
+        // Control: before the "Save", the English home page carries neither
+        // tag, beside its generator tag (Rules 9, 10).
+        const before = await readSource(visitor, at(tag, '/en'));
+        expect(before.status).toBe(200);
+        expect(metaContents(before, 'generator')).toHaveLength(1);
+        expect(metaContents(before, 'description')).toEqual([]);
+        expect(metaContents(before, 'u20-french')).toEqual([]);
+
+        // The French boxes alone: "French" above the form, its two boxes
+        // typed, the English ones left empty, "Saved" (Fields; Rule 24).
+        const form = await new DistributionSettings(page, tag).openSearchIndexing();
+        const french = await form.showLanguage('French', 'fr_CA');
+        await french.description.fill('Lettres sur les eaux calmes.');
+        await french.customTags.fill(FRENCH_TAG);
+        await expect(form.description).toHaveValue('');
+        await expect(form.customTags).toHaveValue('');
+        expect(await french.save()).toBe(200);
+
+        // The English home page carries the French description and the
+        // French custom tag as typed (Rules 9, 10).
+        const home = await readSource(visitor, at(tag, '/en'));
+        expect(home.status).toBe(200);
+        expect(metaContents(home, 'description')).toEqual(['Lettres sur les eaux calmes.']);
+        expect(home.head).toContain(FRENCH_TAG);
+        expect(metaContents(home, 'u20-french')).toEqual(['oui']);
+
+        // The copyright sentence, in English and in French (Rule 14; Fields,
+        // "DC.Rights").
+        for (const [locale, sentence] of [
+            ['en', 'Copyright (c) 2024 Tide Society'],
+            ['fr_CA', '© Tide Society 2024'],
+        ]) {
+            const address = at(tag, `/${locale}/catalog/book/${bookId}`);
+            const source = await readSource(visitor, address);
+            expect(source.status, locale).toBe(200);
+            expect(pathOf(source.url)).toBe(address);
+            expect(metaContents(source, 'DC.Rights'), locale).toEqual([sentence]);
+        }
     });
 });

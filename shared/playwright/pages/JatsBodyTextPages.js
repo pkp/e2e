@@ -50,6 +50,7 @@
  * is the exception: its own Escape handler restores the page).
  */
 const fs = require('fs');
+const path = require('path');
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {captureDownload, InformationCenter} = require('./SubmissionFilesPages.js');
@@ -148,6 +149,9 @@ async function readDownload(download) {
     return {name: download.suggestedFilename(), text: file ? fs.readFileSync(file, 'utf8') : ''};
 }
 exports.readDownload = readDownload;
+
+/** A call to a version's JATS file (`…/publications/{m}/jats`), the tick box's `…/jats/visibility` not. */
+const isJatsCall = (/** @type {string} */ url) => /\/publications\/\d+\/jats$/.test(new URL(url).pathname);
 
 // -------------------------------------------------------------------------
 // The "JATS XML" page
@@ -264,6 +268,110 @@ exports.JatsPage = class JatsPage extends BasePage {
         const response = await uploaded;
         await expect(this.ready()).toBeVisible({timeout: 30_000});
         return response;
+    }
+
+    // --- files dragged from the computer ----------------------------------
+
+    /** The drop area. */
+    dropArea() {
+        return this.panel().locator('.fileUploader');
+    }
+
+    /** The part of the workflow below its header, which scrolls. */
+    scrolledPart() {
+        return this.frame.dialog().locator('.pkp-modal-scroll-container').first();
+    }
+
+    /** The middle of an element on screen. */
+    async middleOf(locator) {
+        const box = await locator.boundingBox();
+        if (!box) {
+            throw new Error('the workflow is not on screen');
+        }
+        return {x: box.x + box.width / 2, y: box.y + box.height / 2};
+    }
+
+    /** The middle of the workflow below its header, where a drop is the page's. */
+    async pagePoint() {
+        return this.middleOf(this.scrolledPart());
+    }
+
+    /**
+     * Drag files from the computer over the page, scrolled to its top: the
+     * drop area shows. Returns `drop(point)`, which lets go there.
+     *
+     * @param {string|string[]} files absolute paths; the browser hands them over in this order
+     */
+    async dragOver(files) {
+        const session = await this.page.context().newCDPSession(this.page);
+        const data = {items: [], files: [].concat(/** @type {any} */ (files)), dragOperationsMask: 1};
+        const send = (/** @type {'dragEnter'|'dragOver'|'drop'} */ type, /** @type {{x: number, y: number}} */ at) =>
+            session.send('Input.dispatchDragEvent', {type, ...at, data});
+        await this.scrolledPart().evaluate((el) => el.scrollTo(0, 0));
+        const start = await this.pagePoint();
+        await send('dragEnter', start);
+        await send('dragOver', start);
+        await expect(this.dropArea()).toHaveClass(/-isDragging/, {timeout: 30_000});
+        return {
+            drop: async (/** @type {{x: number, y: number}} */ at) => {
+                await send('dragOver', at);
+                await send('drop', at);
+                await session.detach();
+            },
+        };
+    }
+
+    /**
+     * Drop two files on the page together and have the server take `taken`
+     * before the other: the two answers, `taken`'s first. Both are taken
+     * (200), the later one the version's file. The page sends both at once
+     * on two connections, so left alone the server takes either first, and
+     * the page shows the second of the drop whichever that was (Rule 4a,
+     * A31). The other request waits for `taken`'s answer and goes out
+     * unchanged (patterns.md parallel lesson 19).
+     *
+     * @param {[string, string]} files absolute paths; the browser hands them over in this order
+     * @param {string} taken the one of them the server takes first
+     */
+    async dropTogether(files, taken) {
+        const other = files.find((f) => f !== taken);
+        /** Each upload's file, read where its body can be: at the route. @type {Map<import('@playwright/test').Request, string | undefined>} */
+        const fileOf = new Map();
+        /** @type {() => void} */
+        let letGo = () => {};
+        const answered = new Promise((resolve) => {
+            letGo = () => resolve(undefined);
+        });
+        const hold = async (/** @type {import('@playwright/test').Route} */ route) => {
+            const request = route.request();
+            if (request.method() === 'POST') {
+                const body = request.postDataBuffer()?.toString('latin1') ?? '';
+                const file = files.find((f) => body.includes(path.basename(f)));
+                fileOf.set(request, file);
+                if (file !== taken) await answered;
+            }
+            // fallback(), not continue(): the harness's own levers hold requests too.
+            await route.fallback().catch(() => {});
+        };
+        const answerTo = (/** @type {string | undefined} */ file) => {
+            const response = this.page.waitForResponse((r) => fileOf.has(r.request()) && fileOf.get(r.request()) === file, {timeout: 30_000});
+            response.catch(() => {}); // awaited below; a drop that fails says why first
+            return response;
+        };
+        const jatsUrl = (/** @type {URL} */ url) => isJatsCall(url.href);
+        await this.page.route(jatsUrl, hold);
+        try {
+            const first = answerTo(taken);
+            const second = answerTo(other);
+            const drag = await this.dragOver(files);
+            await drag.drop(await this.pagePoint());
+            const taking = await first;
+            letGo();
+            return [taking, await second];
+        } finally {
+            letGo();
+            await this.page.unroute(jatsUrl, hold);
+        }
     }
 
     /** Press "Download": the file the browser saves, `{name, text}`. */

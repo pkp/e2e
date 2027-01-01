@@ -778,27 +778,30 @@ the tooling recipe are in the footnote. <sup>s</sup>
    Given: Journal Manager, and a visitor, signed out, in a second browser,
    on a scratch journal with "Enable announcements" ticked and the
    announcement "Call for Papers", where the Author Ada Author's article
-   "Tidal Patterns" is published (on a journal in the published issue
-   Vol. 1 No. 1 (2024); on a press with the publication format "PDF",
-   approved and available, holding an open-access PDF file, and two
-   chapters, "Chapter One Tides", whose "Show this chapter on its own
-   page and link to that page from the book's table of contents." is
-   ticked, and "Chapter Two Calm", whose box is unticked, the press
-   having the category "Cat One" and the series "Sea Series"), her
-   "Draft Study" is submitted and still in the workflow and, on a
-   journal, her "Future Tides" is scheduled in the unpublished issue
-   Vol. 1 No. 2 (2026); and a second
-   scratch journal where the article "Elsewhere" is published, on a
-   journal in its own published issue Vol. 1 No. 1 (2024).
+   "Tidal Patterns" is published (on a journal in the published issue Vol.
+   1 No. 1 (2024), the current one, with a "PDF" galley holding a PDF
+   file, the back issue Vol. 9 No. 4 (2023) being published too; on a
+   press with the publication format "PDF", approved and available,
+   holding an open-access PDF file, and two chapters, "Chapter One Tides",
+   whose "Show this chapter on its own page and link to that page from the
+   book's table of contents." is ticked, and "Chapter Two Calm", whose box
+   is unticked, the press having the category "Cat One" and the series
+   "Sea Series"), her "Draft Study" is submitted and still in the workflow
+   (on a press with a format "PDF" holding an open-access PDF file) and,
+   on a journal, her "Future Tides" is scheduled in the unpublished issue
+   Vol. 1 No. 2 (2026); and a second scratch journal where the article
+   "Elsewhere" is published, on a journal in its own published issue Vol.
+   1 No. 1 (2024).
 
    - **Announcements**: the visitor opens {journal address}/sitemap,
      {journal address} being the address of the journal's home page:
      after "Login" it lists "Announcements", then the page of "Call for
      Papers". Follow that entry: it opens the announcement "Call for
      Papers" (Rule 3; Settings bullet 9).
-   - **Published work**: on a journal, the page of Vol. 1 No. 1 follows
-     "Archive", and the list holds the article's page of "Tidal
-     Patterns" (Rules 2a, 2b). On a press, the book's page of "Tidal
+   - **Published work**: on a journal, the pages of Vol. 1 No. 1 and
+     Vol. 9 No. 4 follow "Archive", and the list holds the article's page
+     of "Tidal Patterns", followed by its "PDF" galley's download address
+     (Rules 2a, 2b). On a press, the book's page of "Tidal
      Patterns" follows "Catalog", followed by one chapter page, then the
      download address of its "PDF" file; after "New Releases" come the
      page of "Sea Series", then the page of "Cat One". On a preprint
@@ -812,26 +815,36 @@ the tooling recipe are in the footnote. <sup>s</sup>
    - **A series** {OMP}: follow the entry after "New Releases": it opens
      the series' page at {journal address}/catalog/series/sea-series,
      which reads "0 Titles", "All Books" and "No titles have been
-     published yet.". Its heading and the last step of the trail above
-     it are empty, and the browser tab reads only "|" and the press's
-     name, so "Sea Series" shows nowhere on the page, a fault
-     [Sections](U17-sections.md#omp9) records (Fields, "What the sitemap
-     lists").
+     published yet." (Fields, "What the sitemap lists"). Whether the
+     page names "Sea Series" is not judged here: today its heading, its
+     trail and the browser tab leave the name out, a fault
+     [Sections](U17-sections.md#omp9) records.
    - **Not in the sitemap**: no entry opens "Draft Study", none is the
-     page of Vol. 1 No. 2 {OJS}, and no address lies under the second
-     journal's address (Rule 2).
-   - **Unpublished** {OMP OPS}: Journal Manager: open "Tidal Patterns" in
+     download address of its "PDF" file {OMP}, none is the page of Vol. 1
+     No. 2 {OJS}, and no address lies under the second journal's address
+     (Rule 2).
+   - **Unpublished**: Journal Manager: open "Tidal Patterns" in
      its workflow and unpublish it, as [Publish, schedule &
      versions](U49-publish-schedule-and-versions.md) scenario 3 does
      ("Unpost" on a preprint server). The visitor reloads the sitemap:
-     the entries of "Tidal Patterns" are gone (Rule 2).
-   - **Published again** {OMP OPS}: publish "Tidal Patterns" again, as
-     that spec's scenario 10 does. The visitor reloads the sitemap: the
-     entry of its page is back (Rule 2).
+     the entries of "Tidal Patterns" are gone: its page, on a journal its
+     "PDF" galley's download address, and on a press its chapter's page
+     and its "PDF" file's download address (Rule 2).
+   - **Published again**: publish "Tidal Patterns" again, as
+     that spec's scenario 10 does, on a journal in Vol. 1 No. 1 as
+     before. The visitor reloads the sitemap: the entry of its page is
+     back, and with it the galley's {OJS} or the file's {OMP} download
+     address (Rule 2).
+   - **The current issue unpublished** {OJS}: Journal Manager: on "Issues"
+     › "Back Issues", use "Unpublish Issue" on Vol. 1 No. 1, as
+     [Issues](U50-issues.md) scenario 6 does. The visitor reloads the
+     sitemap: the page of Vol. 1 No. 1 and the article's page of "Tidal
+     Patterns" are gone; "Current", "Archive" and the page of Vol. 9
+     No. 4 are still listed. Follow "Current": it opens a page headed "No
+     Current Issue" (Rules 2a, 2b).
    - **Control**: the second journal's own sitemap, at its own address,
-     lists, on a press and a preprint server, the page of "Elsewhere",
-     and on a journal the page of its own Vol. 1 No. 1 (Rule 2).
-     <sup>s</sup>
+     lists the page of "Elsewhere", and on a journal also the page of its
+     own Vol. 1 No. 1 (Rule 2). <sup>s</sup>
 
 3. **The site's index, and journals closed to visitors** {OJS OMP OPS}
 
@@ -893,6 +906,20 @@ the tooling recipe are in the footnote. <sup>s</sup>
      Journal Systems 3.6.0.0" ("Open Monograph Press …", "Open Preprint
      Systems …"); so do the source of the journal's Login page and of the
      site's home page (Rule 7).
+   - **The "404 Not Found" page**: open {journal address}/en/no-such-page,
+     an address that names no page: "404 Not Found" shows, and the page's
+     source carries no "generator" tag and no "alternate" link (Rule 7).
+   - **The site's index in English**: open {site
+     address}/index/en/sitemap, {site address} being the part of a
+     journal's address before the journal's path (such as
+     https://example.org/index.php): the list names the seeded journal's
+     sitemap as {journal address}/en/sitemap, and the scratch journal's
+     with no language, its home page's address followed by "/sitemap"
+     (Rule 5; Settings bullet 14).
+   - **The site's index in French**: open {site
+     address}/index/fr_CA/sitemap: the list names the seeded journal's
+     sitemap as {journal address}/fr_CA/sitemap, and the scratch
+     journal's with no language, as before (Rule 5; Settings bullet 14).
    - **Control**: the scratch journal's home page carries no "alternate"
      link in its source (Rule 8). <sup>s</sup>
 
@@ -952,18 +979,25 @@ the tooling recipe are in the footnote. <sup>s</sup>
    on a scratch journal "Sea Letters" with the initials "SL", whose
    plugins nobody has touched, where the Author Ada Author's article
    "Tidal Patterns", in English, with the abstract "Tides follow the
-   moon." and two references, is published with the date 2024-03-05: on
-   a journal in the section "Articles" and the published issue Vol. 1
-   No. 1 (2024); on a journal and a preprint server with the keyword
-   "tides" and a "PDF" galley holding a PDF file; on a press with the
-   publication format "PDF", approved and available, holding an
-   open-access PDF file, beside a second book, "Sale Tides", whose one
-   format, "PDF", approved and available, holds a PDF file for sale
-   ("Direct Sales"), and a third, "Tide Tables", published with no
-   ISBN and four formats, each approved and available and holding an
-   open-access file: "PDF" the PDF file article.pdf, "PDF Two" the PDF
-   file replacement.pdf, "HTML" the HTML file article.html and "Notes"
-   the Markdown file notes.md.
+   moon.", two references and a DOI, which its page shows after "DOI:", is
+   published with the date 2024-03-05: on a journal in the section
+   "Articles" and the published issue Vol. 1 No. 1 (2024); on a journal
+   and a preprint server with the keyword "tides", a "PDF" galley holding
+   a PDF file and, after it, a remote galley "Remote PDF", whose "URL of
+   remotely-hosted content" is "https://example.org/remote.pdf"; on a
+   press with the publication format "PDF", approved and available,
+   holding an open-access PDF file, and the chapter "Chapter One Tides",
+   on its own page and without a DOI, the press giving DOIs to its books
+   alone, beside a second book, "Sale Tides", whose one format, "PDF",
+   approved and available, holds a PDF file for sale ("Direct Sales"), and
+   a third, "Tide Tables", published with no ISBN and four formats, each
+   approved and available and holding an open-access file: "PDF" the PDF
+   file article.pdf, "PDF Two" the PDF file replacement.pdf, "HTML" the
+   HTML file article.html and "Notes" the Markdown file notes.md, beside a
+   remote format, "Remote"; the press also has a Reader. Ada Author's
+   article "Salt and sea" is published there too, with the word "sea" of
+   its title in italics, "The" in its "Prefix" and three contributors:
+   Ada Author, the organization "Tide Collective" and an anonymous one.
 
    - **Google Scholar's tags**: the visitor opens the article's page of
      "Tidal Patterns" and views its source. The hidden header carries
@@ -990,6 +1024,25 @@ the tooling recipe are in the footnote. <sup>s</sup>
      "DC.Source.Volume" "1", "DC.Source.Issue" "1", "DC.Subject" "tides",
      "DC.Format" "application/pdf" and "DC.Type.articleType" "Articles"
      (Rule 12; Fields, "What "Dublin Core Indexing Plugin" writes").
+   - **The DOI**: on the same page, "citation_doi", and on a journal and a
+     press "DC.Identifier.DOI" too, hold the DOI the page shows, from
+     "10.1234/" on (Fields, the two tag tables).
+   - **A prefix, formatting and other contributors**: the visitor opens
+     the article's page of "Salt and sea" and views its source:
+     "citation_title" reads "The Salt and sea", with no markup, and three
+     "citation_author" tags read "Ada Author", "Tide Collective" and
+     "Anonymous", in that order. On a journal and a press "DC.Title"
+     reads "The Salt and sea" too, and three "DC.Creator.PersonalName"
+     the same three names (Fields, the two tag tables).
+   - **A remote galley** {OJS OPS}: no file tag of the page of "Tidal
+     Patterns" names "Remote PDF": its one "citation_pdf_url" is the
+     "PDF" galley's, and it carries no "citation_fulltext_html_url". The
+     visitor opens {journal address}/sitemap, {journal address} being the
+     address of the journal's home page: the article's page is followed
+     by the "PDF" galley's download address, the one "citation_pdf_url"
+     gives, then by the remote galley's address, which has "view" in it.
+     Follow that one: it leads on to https://example.org/remote.pdf
+     (Fields, "What the sitemap lists", "citation_pdf_url"; Rule 4).
    - **No Dublin Core** {OPS}: Journal Manager: open Settings › Website ›
      "Plugins" › "Installed Plugins": "Generic Plugins" lists "Google
      Scholar Indexing Plugin" and no "Dublin Core Indexing Plugin". The
@@ -1002,6 +1055,13 @@ the tooling recipe are in the footnote. <sup>s</sup>
      "Sale Tides" and views its source: it carries one
      "citation_pdf_url". Open the address it gives: the Login page opens
      (Rule 12).
+   - **The sale file and a remote format in the sitemap** {OMP}: the
+     visitor opens {journal address}/sitemap, {journal address} being the
+     address of the press's home page: the book's page of "Sale Tides" is
+     followed by the address its "citation_pdf_url" gives. Follow that
+     entry: the Login page opens. The book's page of "Tide Tables" is
+     followed by four file addresses, one for each of its files, and none
+     for "Remote" (Rules 4, 12b; Fields, "What the sitemap lists").
    - **A book's several files** {OMP}: the visitor opens the book's page
      of "Tide Tables" and views its source: it carries two
      "citation_pdf_url", each a different address, and one
@@ -1018,6 +1078,10 @@ the tooling recipe are in the footnote. <sup>s</sup>
      "DC.Identifier" reads the three numbers ending the page's address,
      the book's, the format's and the file's, joined by "/" (Rule 17;
      [OMP3](#omp3), [OMP5](#omp5)).
+   - **A chapter without a DOI** {OMP}: on the book's page of "Tidal
+     Patterns", press "Chapter One Tides" in the table of contents: the
+     chapter's page opens; its source carries "citation_doi" with the
+     book's DOI, and no "DC.Identifier.DOI" (Rule 16).
    - **Dublin Core off** {OJS OMP}: Journal Manager: on Settings ›
      Website › "Plugins" › "Installed Plugins", untick "Dublin Core
      Indexing Plugin": a window headed "Disable" asks "Are you sure you
@@ -1040,6 +1104,16 @@ the tooling recipe are in the footnote. <sup>s</sup>
      "The plugin "Google Scholar Indexing Plugin" has been enabled."
      shows. The visitor reloads the article's page: the Google Scholar
      tags are back (Rule 15).
+   - **Sign-in asked for open access content** {OMP}: Journal Manager:
+     open Settings › Users & Roles › "Site Access Options", tick "Users
+     must be registered and log in to view open access content." under
+     "View Monograph Content" and press "Save". The visitor opens the
+     book's page of "Tide Tables": it still shows, its source with its
+     two "citation_pdf_url" and its "citation_fulltext_html_url". Open
+     each of the three addresses: the Login page opens every time. Sign
+     in there as the press's Reader, then open the address the
+     "citation_pdf_url" of "Tidal Patterns" gives: the browser saves
+     article.pdf (Rule 12b; Settings bullet 16).
    - **Control**: before the first change, "Generic Plugins" listed
      "Google Scholar Indexing Plugin" ticked, on a journal and a press
      "Dublin Core Indexing Plugin" ticked too, and "Google Analytics
@@ -1049,11 +1123,12 @@ the tooling recipe are in the footnote. <sup>s</sup>
 
    Given: Journal Manager, and a visitor, signed out, in a second browser,
    on a scratch journal where the article "Tidal Patterns" is published
-   with the date 2024-03-05 (on a journal in no issue; on a press with
-   the publication format "PDF", approved and available, holding an
-   open-access PDF file, and the chapter "Chapter One Tides", whose
-   "Show this chapter on its own page and link to that page from the
-   book's table of contents." ticked).
+   with the date 2024-03-05 (on a journal in no issue; on a press with the
+   publication format "PDF", approved and available, holding an
+   open-access PDF file, and the chapter "Chapter One Tides", its "Show
+   this chapter on its own page and link to that page from the book's
+   table of contents." ticked and with a DOI, the press giving DOIs to its
+   books and chapters and its "DOI Versioning" being "No").
 
    - **A new version**: Journal Manager: create a new version of "Tidal
      Patterns", as [Publish, schedule &
@@ -1083,6 +1158,12 @@ the tooling recipe are in the footnote. <sup>s</sup>
    - **The earlier version's file page** {OMP}: on the first version's
      page, press the "PDF" format's link: its source carries no "DC." tag
      and no "robots" tag (Rule 13).
+   - **The earlier version's chapter page** {OMP}: on the first version's
+     page, press "Chapter One Tides" in the table of contents: the
+     chapter's page opens; its source carries a "robots" tag reading
+     "noindex", a "canonical" link to the current version's book page,
+     not to the chapter's, and no "citation_" tag and no "DC." tag (Rule
+     13).
    - **The chapter in the sitemap** {OMP}: the visitor opens {journal
      address}/sitemap, {journal address} being the address of the
      press's home page: the book's page follows "Catalog", and the entry
@@ -1090,6 +1171,15 @@ the tooling recipe are in the footnote. <sup>s</sup>
      contents of the book's page leads to. Follow the entry: it opens the
      page of "Chapter One Tides" (Rule 2c; Fields, "What the sitemap
      lists").
+   - **A chapter with a DOI, its box unticked** {OMP}: Journal Manager: on
+     the new version's "Chapters" page open the window of "Chapter One
+     Tides": beside "Show this chapter on its own page and link to that
+     page from the book's table of contents." it reads "(This chapter
+     will always be shown on its own page because it has a DOI.)". Untick
+     the box and press "Save". The visitor reloads the sitemap: the
+     chapter's entry is still there, and it still opens the page of
+     "Chapter One Tides". Journal Manager: open the chapter's window
+     again: the box is ticked (Settings bullet 15).
    - **Control**: before the new version was created, the article's
      page carried "citation_title" "Tidal Patterns" (Rule 12).
      <sup>s</sup>
@@ -1134,6 +1224,11 @@ the tooling recipe are in the footnote. <sup>s</sup>
      and of Settings › Website holds no "googletagmanager"; nor does the
      site's home page, the part of the journal's address before the
      journal's path, which the visitor opens (Rule 19).
+   - **The "404 Not Found" page**: the visitor opens {journal
+     address}/no-such-page, an address that names no page, {journal
+     address} being the address of the journal's home page: "404 Not
+     Found" shows, and the page's source holds no "googletagmanager"
+     (Rules 7, 19).
    - **Disabled again**: untick "Google Analytics Plugin": the "Disable"
      window asks "Are you sure you want to disable this plugin?". Press
      "OK": "The plugin "Google Analytics Plugin" has been disabled."
@@ -1152,18 +1247,26 @@ the tooling recipe are in the footnote. <sup>s</sup>
    Given: a visitor, signed out, on a scratch press whose plugins nobody
    has touched, with the series "Print Series", whose only ISSN is the
    "Print ISSN" "0317-8471", and "Online Series", whose "Online ISSN" is
-   "1234-5679", where the Author Ada Author's book "Tidal Patterns", in
-   "Print Series", with the "URL Path" "sea-study", the abstract "Tides
-   follow the moon." and a second contributor, Ben Writer, is published
-   with the publication format "PDF", its "URL Path" "pdf", and the
-   format "Chapter PDF", each approved and available and holding an
-   open-access PDF file, and with the chapter "Chapter One Tides", by Ada
-   Author alone, with the abstract "Tides turn twice a day.", its "Show
+   "1234-5679", and giving DOIs to its books and chapters but not to
+   files, where the Author Ada Author's book "Tidal Patterns", in "Print
+   Series", with the "URL Path" "sea-study", the abstract "Tides follow
+   the moon." and a second contributor, Ben Writer, is published with the
+   date 2024-03-05, its "Publication Dates" set to "Each chapter may have
+   its own publication date.", with the publication format "PDF", its "URL
+   Path" "pdf", and the formats "Chapter PDF" and "Chapter Two PDF", each
+   approved and available and holding an open-access PDF file, and with
+   the chapter "Chapter One Tides", by Ada Author alone, with the abstract
+   "Tides turn twice a day.", the "Date Published" 2024-04-01, its "Show
    this chapter on its own page and link to that page from the book's
-   table of contents." ticked, holding the "Chapter PDF" file; and where
+   table of contents." ticked, holding the "Chapter PDF" file, and the
+   chapter "Chapter Two Calm", that box unticked, holding the "Chapter Two
+   PDF" file; the book and "Chapter One Tides" each have a DOI, which
+   their pages show after "DOI:", and "Chapter Two Calm" has none; where
    her book "Coastal Notes", in "Online Series", is published with the
-   format "PDF", approved and available, holding an open-access PDF
-   file.
+   format "PDF", approved and available, holding an open-access PDF file;
+   and where her book "Tide Atlas" is published with one format, "PDF",
+   approved and available, with the ISBN 9780306406157, holding two
+   open-access PDF files, article.pdf and replacement.pdf.
 
    - **The chapter's page**: the visitor opens the book's page of "Tidal
      Patterns" and presses "Chapter One Tides" in its table of contents:
@@ -1190,8 +1293,29 @@ the tooling recipe are in the footnote. <sup>s</sup>
    - **The chapter's file page**: on the chapter's page, press the
      "Chapter PDF" format's link: the file's view page opens. Its source
      carries "DC.Title" "Chapter One Tides" and one
-     "DC.Creator.PersonalName", "Ada Author", no "DC.Description" holding
-     "Tides follow the moon.", and no "DC.Source.ISSN" (Rule 17).
+     "DC.Creator.PersonalName", "Ada Author", "DC.Description" "Tides
+     turn twice a day." and none holding "Tides follow the moon.",
+     "DC.Date.created" "2024-04-01", the chapter's own date, where the
+     "PDF" format's file page reads "2024-03-05", and no
+     "DC.Source.ISSN" (Rules 16, 17).
+   - **The DOIs**: on the chapter's page "citation_doi" holds the book's
+     DOI and "DC.Identifier.DOI" the chapter's. "DC.Identifier.DOI" holds
+     the book's on the "PDF" format's file page and the chapter's on the
+     "Chapter PDF" format's (Rules 16, 17).
+   - **A chapter without a page of its own**: on the book's page, the
+     table of contents shows a "Chapter Two PDF" link under "Chapter Two
+     Calm". The page's source carries one "citation_pdf_url", the "PDF"
+     format's: the address of its file page with "download" in place of
+     "view"; no "citation_" tag names the "Chapter Two PDF" file. Press
+     the "Chapter Two PDF" link: the file's view page opens, its source
+     with "DC.Title" "Chapter Two Calm" and no "DC.Identifier.DOI" (Rules
+     16, 17).
+   - **A format with an ISBN and two files**: open the book's page of
+     "Tide Atlas": its source carries "citation_isbn" "9780306406157"
+     twice, and two "citation_pdf_url". Press the links of article.pdf
+     and replacement.pdf in turn: each file's view page carries
+     "DC.Identifier.ISBN" "9780306406157" (Fields, "citation_isbn"; Rule
+     17).
    - **A series with an "Online ISSN"**: open the book's page of "Coastal
      Notes" and press its "PDF" format's link: the view page's source
      carries "DC.Source.ISSN" "1234-5679" (Rule 17).
@@ -1203,6 +1327,85 @@ the tooling recipe are in the footnote. <sup>s</sup>
    view page there carries no plugin tag (Rule 13), so this scenario has
    no analogue there.
 
+10. **The journal renamed after publication** {OJS OMP OPS}
+
+    Given: Journal Manager, and a visitor, signed out, in a second browser,
+    on a scratch journal named "Old Tides", with the initials "OTD", no
+    abbreviation, no issue and "DOI Versioning" at "No", where the article
+    "Tidal Patterns" is published and the article "Later Tides" is not.
+
+    - **Renamed**: open Settings › Journal › "Masthead" (Settings › Press,
+      Settings › Server), replace "Journal Title" ("Press Name", "Server
+      Title") with "New Tides" and "Journal Initials" ("Press Initials",
+      "Server Initials") with "NTD", and press "Save".
+    - **The article published before**: the visitor opens the article's
+      page of "Tidal Patterns" and views its source: the tags keep the old
+      name. On a journal "citation_journal_title" reads "Old Tides" and
+      "citation_journal_abbrev" "OTD"; on a press and a preprint server
+      "citation_publisher" reads "Old Tides"; on a journal and a press
+      "DC.Source" reads "Old Tides" (Rule 12c).
+    - **An article published after**: Journal Manager: publish "Later
+      Tides", as [Publish, schedule &
+      versions](U49-publish-schedule-and-versions.md) scenario 1 does (on
+      a journal without issues, as this one, no issue is asked for). The
+      visitor opens its page: the same tags read "New Tides", and on a
+      journal "citation_journal_abbrev" "NTD" (Rule 12c).
+    - **A major version, "DOI Versioning" "No"**: Journal Manager: create a
+      new version of "Tidal Patterns" with "Major Revision", as that
+      spec's scenario 6 does; on its "Title & Abstract" page change
+      "Title" to "Tidal Patterns Revisited" and press "Save"; publish it,
+      as that spec's scenario 5 does. The visitor reloads the article's
+      page: "citation_title" reads "Tidal Patterns Revisited", and the
+      tags of the journal's name still read "Old Tides" (and "OTD" on a
+      journal) (Rule 12c; Settings bullet 17).
+    - **A major version, "DOI Versioning" "Yes"**: Journal Manager: on
+      Settings › Distribution › "DOIs" choose "Yes" under "DOI Versioning"
+      and press "Save"; then create another new version of "Tidal
+      Patterns" with "Major Revision" and publish it, as before. The
+      visitor reloads the article's page: the tags of the journal's name
+      read "New Tides" (and "NTD" on a journal) (Rule 12c; Settings bullet
+      17).
+    - **Control**: before the journal was renamed, the tags of the
+      journal's name on the page of "Tidal Patterns" read "Old Tides"
+      (Rule 12c). <sup>s</sup>
+
+11. **A journal in English and French** {OJS OMP OPS}
+
+    Given: Journal Manager, and a visitor, signed out, in a second browser,
+    on a scratch journal whose primary language is English and whose
+    interface and form languages are English and French, with
+    "Description" and "Custom Tags" empty; on a journal and a press the
+    article "Tidal Patterns", in English, is published with the "Copyright
+    Holder" "Tide Society" and the "Copyright Year" 2024; and on a journal
+    the article "Marées", submitted in French, is published in the section
+    titled "Sea Articles" in English and "Articles de mer" in French.
+
+    - **The French boxes alone**: open Settings › Distribution › "Search
+      Indexing" and press "French" above the form. In "Description in
+      French" type "Lettres sur les eaux calmes."; in "Custom Tags in
+      French" type `<meta name="u20-french" content="oui">`; leave the
+      English boxes empty and press "Save": "Saved" shows beside the
+      button (Fields; Rule 24).
+    - **The English home page**: the visitor opens {journal address}/en,
+      {journal address} being the address of the journal's home page with
+      no language in it, and views its source: it carries a "description"
+      tag holding "Lettres sur les eaux calmes." and the tag
+      `<meta name="u20-french" content="oui">` as typed (Rules 9, 10).
+    - **The copyright sentence in English** {OJS OMP}: the visitor opens
+      the article's page of "Tidal Patterns" in English, its address with
+      "/en/" after the journal's: "DC.Rights" reads "Copyright (c) 2024
+      Tide Society" (Rule 14; Fields, "DC.Rights").
+    - **The copyright sentence in French** {OJS OMP}: open the same page
+      with "/fr_CA/" in place of "/en/": "DC.Rights" reads "© Tide Society
+      2024" (Rule 14).
+    - **An article in French** {OJS}: open the article's page of "Marées"
+      in English, then in French: each time "DC.Title" reads "Marées" and
+      "DC.Type.articleType" reads "Sea Articles", the section's title in
+      the journal's primary language (Rule 14).
+    - **Control**: before the "Save", the English home page's source
+      carried no "description" tag and no "u20-french" tag (Rules 9, 10).
+      <sup>s</sup>
+
 ## Coverage
 
 Left out of the scenarios above, by reason:
@@ -1212,31 +1415,12 @@ Left out of the scenarios above, by reason:
   - A5 (an expired announcement: the sitemap lists the unexpired one alone; Rule 3) [report 2026-10-03]
   - A2 (the Plugins list's "Google Analytics Plugin" description on a press and a preprint server, and its "Settings" window's paragraphs, naming no other application and no missing function; scenario 8) [report 2026-10-03]
   - A7 (an abstract holding "&" and "<": "citation_abstract" and "DC.Description" carry the symbols, not their HTML entities; Fields, "citation_abstract") [report 2026-10-03]
-  - OMP3 {OMP} (book 14's pages: "DC.Type" "Text.Book" on the book's page and a whole-book file's view page, "Text.Chapter" on a chapter's page and a chapter file's view page; Rule 17) [report 2026-10-03]
+  - OMP3 {OMP} (a published book with a chapter on its own page: "DC.Type" "Text.Book" on the book's page and a whole-book file's view page, "Text.Chapter" on a chapter's page and a chapter file's view page; Rule 17) [report 2026-10-03]
   - A6 (an author whose account holds an English name only submits in French: "citation_author" and "DC.Creator.PersonalName" carry the full name; Fields, "citation_author") [report 2026-10-03]
   - OMP5 {OMP} (a book file's view page: "DC.Identifier.URI" names that view page; Rule 17) [report 2026-10-03]
   - OJS1 {OJS} (scenario 6's article page: "DC.Source.URI" names the journal's home page, an address that opens it; Fields, "DC.Source.URI") [report 2026-12-31]
   - OMP7 {OMP} (a book file with a URN of its own: its view page carries it in "DC.Identifier.URN"; Rule 17) [report 2026-12-31]
   - OPS1 {OPS} (a preprint with a "URL Path" and an HTML galley: the address "citation_fulltext_html_url" names gives the file; Fields, "citation_fulltext_html_url") [report 2026-12-31]
-  - {OJS} scenario 2's "Unpublished" and "Published again" on a journal, "Tidal Patterns" with a "PDF" galley: after "Unpublish" the visitor's sitemap holds neither the article's page nor the galley's download address, after the second publish both; the Control then names the page of "Elsewhere" on a journal too (Rule 2) [sweep 2026-12-31]
-  - {OMP} scenario 2 on a press, its last checks: at "Unpublished", the download address of the "PDF" file of the unpublished book, "Tidal Patterns", is gone from the sitemap too; at "Not in the sitemap", no download address of a file of the draft book, "Draft Study", is listed, the book given a "PDF" format with a file first; at "A series", the page of "Sea Series" reads "All Books" and "No titles have been published yet." (Rule 2; Fields, "What the sitemap lists") [sweep 2026-12-31]
-  - a remote galley beside the "PDF" one {OJS OPS}: the sitemap lists it at its view address, which leads on to the website typed in "URL of remotely-hosted content", and the item's page names it in no file tag; a remote format {OMP}: no entry; scenarios 2 and 6 (Fields, "What the sitemap lists", "citation_pdf_url") [sweep 2026-12-31]
-  - {OMP} the sitemap's entry of a priced PDF file, such as that of scenario 6's "Sale Tides": a visitor who follows it lands on Login (Rules 4, 12b) [sweep 2026-12-31]
-  - the journal renamed, with new initials, on "Masthead" after "Tidal Patterns" is published: its page's tags keep the old name (and on a journal the old initials), and an item published after the save carries the new ones. Then, with "DOI Versioning" "No", a "Major Revision" of "Tidal Patterns" is made and published: its tags keep the old name. Last, "Yes" is saved before "Create New Version", and another "Major Revision" is made and published: its tags carry the new name (Rule 12c: what counts is the setting while the version is made; Settings bullet 17) [sweep 2026-12-31]
-  - an item with a "Prefix", formatting in its title, an organization and an anonymous contributor: "citation_title" and the "citation_author" tags, and on a journal and a press "DC.Title" and "DC.Creator.PersonalName"; scenario 6 (Fields) [sweep 2026-12-31]
-  - the DOI tags of an item with a DOI: "citation_doi", and on a journal and a press "DC.Identifier.DOI", name it. On a press whose files have no DOIs of their own: on a chapter's page "citation_doi" is the book's DOI and "DC.Identifier.DOI" the chapter's, or absent when the chapter has none; on a whole-book file's view page "DC.Identifier.DOI" is the book's; on a chapter file's view page the chapter's, or absent when the chapter has none; scenarios 6 and 9 (Fields; Rules 16, 17) [sweep 2026-12-31]
-  - {OMP} a format with an ISBN and two PDF files: "citation_isbn" twice on the book's page, "DC.Identifier.ISBN" on each file's view page; scenario 6 (Fields, "citation_isbn"; Rule 17) [sweep 2026-12-31]
-  - {OJS OMP} the copyright sentence in "DC.Rights", with the copyright holder and year set, read in English and in French (Fields; Rule 14) [sweep 2026-12-31]
-  - {OJS} an article submitted in French to a journal in English whose section has a title in both: "DC.Type.articleType" reads the English one (Rule 14) [sweep 2026-12-31]
-  - {OMP} scenario 9's "The chapter's file page" also reads "DC.Description" "Tides turn twice a day." and, with the book's "Publication Dates" set to "Each chapter may have its own publication date." and the chapter's "Date Published" filled in, that date in "DC.Date.created"; the PDF file of a chapter without a page of its own is linked in the book's table of contents and is in none of the book page's "citation_pdf_url" tags (Rules 16, 17) [sweep 2026-12-31]
-  - {OMP} an earlier version's chapter page: the chapter gets its DOI before "Create New Version", and the new version is published. The visitor opens the first version by its link under "Versions" on the book's page, then the chapter by its link in that version's table of contents: the page's source carries a "robots" tag reading "noindex" and a "canonical" link to the book's page, and no "citation_" or "DC." tag; scenario 7 (Rule 13) [sweep 2026-12-31]
-  - {OMP} a chapter with a DOI, its "Show this chapter on its own page…" box unticked and saved: its page and its sitemap entry stay, and the reopened window shows the box ticked (Settings bullet 15) [sweep 2026-12-31]
-  - {OMP} "Users must be registered and log in to view open access content." ticked: the addresses in the book page's "citation_pdf_url" and "citation_fulltext_html_url" lead a visitor to Login, and a signed-in Reader gets the PDF file (Rule 12b; Settings bullet 16) [sweep 2026-12-31]
-  - the "404 Not Found" page, at an address that names no page, such as {journal address}/no-such-page, with a number saved: no "googletagmanager" in its source; scenario 8's "Pages without it" (Rules 7, 19) [sweep 2026-12-31]
-  - the "404 Not Found" page of the seeded journal, at {journal address}/en/no-such-page: no "generator" tag and no "alternate" link in its source; scenario 4 (Rule 7) [incidental 2027-01-01]
-  - the site's index in each language: read at {site address}/index/en/sitemap it names the seeded journal's sitemap as {journal address}/en/sitemap, at {site address}/index/fr_CA/sitemap as {journal address}/fr_CA/sitemap, and the one-language scratch journal's with no language both times; scenario 4 (Rule 5; Settings bullet 14) [incidental 2027-01-01]
-  - {OJS} the current one of two published issues unpublished: its page and its article's leave the sitemap, "Current", "Archive" and the other issue's page stay, and "Current" opens a page headed "No Current Issue" (Rule 2b) [incidental 2027-01-01]
-  - "Description" and "Custom Tags" typed in French alone on a journal whose primary language is English: the English home page carries both French texts (Rules 9, 10) [incidental 2027-01-01]
   - OJS3 {OJS} (the page of an article's HTML galley, with a number saved: its source holds the script's address with the number; Rule 19); waits for the fix [incidental 2027-01-01]
 - **Rarely met**:
   - "User Registration" set to "The Journal Manager will register all
@@ -1254,7 +1438,7 @@ Left out of the scenarios above, by reason:
   - {OMP OPS} a book or a preprint with a "URL Path", listed in the
     sitemap by it (Rule 4)
   - a version's other languages in the Dublin Core tags (Rule 14)
-  - "Description" and "Custom Tags" in a second form language, and a
+  - "Description" and "Custom Tags" filled in both form languages, and a
     page read in a language whose box is empty while the primary
     language's is filled (Fields; Rules 9, 10)
   - {OJS OPS} a galley's view page, which carries no plugin tag (Rule
@@ -1324,7 +1508,7 @@ Left out of the scenarios above, by reason:
     publicly on the site", unticked at first (Settings bullet 8;
     *[Hosted journals](U59-hosted-journals.md)*, its Fields)
   - {OMP} the series' name on the series' page the sitemap leads to,
-    which scenario 2 does not read (Fields, "What the sitemap lists";
+    which scenario 2 does not judge (Fields, "What the sitemap lists";
     *[Sections](U17-sections.md#omp9)*, its register)
   - {OJS} the LOCKSS and CLOCKSS pages' "Description" row (Side effects;
     [Archiving & preservation](U67-archiving-preservation.md))
@@ -1826,7 +2010,7 @@ OMP's own code.
 **q38** — Live-probed 2027-01-01 (Rules 19, 20; OJS3), OJS, OMP and OPS, two runs, Google's requests recorded and stopped in the browser. Rule 19, with `G-TEST12345` saved: every sitemap entry, every link of the home page, the item's page, an announcement, a "Custom Page", search results, "Reset Password" and every page showing a file (OJS: an article's PDF and XML galleys, an earlier version's PDF galley, an issue's PDF; OMP: a book's PDF and HTML files; OPS: a PDF galley) carried the script and asked for it. The page of an article's HTML galley (OJS), the current and an earlier version's, did neither, signed out and as a Reader, the Author, the Journal Manager and the Site Administrator; nor did the "404 Not Found" page (three apps). Rule 20, by the manager, the same from the Settings Wizard, with `G-TEST12345` saved and another number typed: "Cancel" closed the window with no question; the back arrow asked, caret in the box or out; Escape and a press beside the window closed it with no question while the caret was in the box and asked once it was out; opening another address and reloading raised the browser's question only with the caret out. Refused, the question kept the window and the number typed; nothing was ever saved, no notice showed, and the window reopened with the saved number. With nothing changed, "Cancel", the back arrow, Escape and the press beside the window closed it at once. Same kept check, parts `analytics`, `window`.
 
 <a id="fn-s"></a>
-**s** — Seeding for the scenarios. Scenarios 1 to 8 run on OJS, OMP and OPS and scenario 9 on OMP alone, each on scratch contexts of its own from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 1, 2 and 5 to 8, an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, and in scenario 3 a `reader` and a `manager`; the Site Administrator of scenario 5 is the installer's `admin` (password `admin`), whom every scratch context enrols as a manager; the visitor is a second browser context, signed out. Items come from `POST scenarios/submission` by the `author`, `published: true`. No scenario passes `plugins`: every context has its plugins as a new context has them (`docs/process/seed-facts.md`: the two indexing plugins ticked, no Dublin Core row on a preprint server, "Google Analytics Plugin" unticked), and scenarios 6 and 8 change them on screen; "Description", "Custom Tags" and the Google Analytics window are typed on their own screens. Scenario 1: the context alone (a scratch context's "About the Journal" text is empty and its principal contact is "Site Admin", seed-facts). Scenario 2: `enableAnnouncements: true` with `announcements: [{title: "Call for Papers"}]`; "Tidal Patterns" published and "Draft Study" `submitted: true`; on OJS `issues: [{volume: 1, number: 1, year: 2024, published: true}, {volume: 1, number: 2, year: 2026}]`, "Tidal Patterns" with `issue` Vol. 1 No. 1, and "Future Tides" `published: true` with `issue` Vol. 1 No. 2, which leaves it scheduled; on OMP `categories: [{path: "cat-one", title: "Cat One"}]`, `series: [{path: "sea-series", title: "Sea Series"}]` and, on "Tidal Patterns", `publicationFormats: [{name: "PDF", file: "article.pdf"}]`, which the key builds approved and available with its file open access, and `chapters: [{title: "Chapter One Tides", page: true}, {title: "Chapter Two Calm"}]`; a second context with "Elsewhere" published (on OJS into its own `issues: [{volume: 1, number: 1, year: 2024, published: true}]`); the unpublish and the second publish are the screens'. Scenario 3: three contexts, `name` "Open Waters", "Members Only" with `restrictSiteAccess: true` and the `reader`, and "Hidden Bay" with `context.enabled: false` and the `manager`. Scenario 4: `publicknowledge`, read signed out (English and French are its interface languages, seed-facts), and a scratch context with its primary language alone. Scenario 5: a scratch context with its primary language alone and "Tidal Patterns" published. Scenario 6: `context` `name` "Sea Letters", `acronym` "SL"; "Tidal Patterns" with `abstract` "Tides follow the moon.", `citationsRaw` of two lines and `datePublished` `2024-03-05`, in the context's own first section ("Articles" on a journal); on OJS and OPS `keywords: ["tides"]` and `galleys: [{label: "PDF", file: "article.pdf"}]` (OPS `preprint.pdf`), on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`; on OMP `publicationFormats: [{name: "PDF", file: "article.pdf"}]` (a press refuses `keywords`), and a second book "Sale Tides" with `publicationFormats: [{name: "PDF", file: "article.pdf", price: "25"}]`, the file's terms "Direct Sales", and a third book "Tide Tables" with `publicationFormats: [{name: "PDF", file: "article.pdf"}, {name: "PDF Two", file: "replacement.pdf"}, {name: "HTML", file: "article.html"}, {name: "Notes", file: "notes.md"}]` (no ISBN: the key leaves a format's other boxes empty) and `mediaFiles: [{file: "figure.png"}]`, the image `article.html` names. Scenario 7: "Tidal Patterns" published with `datePublished` `2024-03-05`, on OJS with no `issue` (a seed without one publishes at once, `docs/process/scenarios.md`), on OMP with the "PDF" format of scenario 6 and `chapters: [{title: "Chapter One Tides", page: true}]`; no key makes a second version, so the new version is the screens' ("Create New Version"). Scenario 8: "Tidal Patterns" published. Scenario 9: no `manager`; `series: [{path: "print-series", title: "Print Series", printIssn: "0317-8471"}, {path: "online-series", title: "Online Series", onlineIssn: "1234-5679"}]` (`series[]` in `docs/process/scenarios.md`); "Tidal Patterns" with `series` "print-series", `urlPath` "sea-study", `abstract` "Tides follow the moon.", `contributors: [{givenName: "Ben", familyName: "Writer", email: …}]`, `publicationFormats: [{name: "PDF", file: "article.pdf", urlPath: "pdf"}, {name: "Chapter PDF", file: "article.pdf"}]` (`publicationFormats[]`, the same file) and `chapters: [{title: "Chapter One Tides", abstract: "Tides turn twice a day.", page: true, authors: [the `author`'s username], files: ["publicationFormats.1"]}]`; "Coastal Notes" with `series` "online-series" and the "PDF" format. The mail catcher is not read: nothing is emailed (Side effects).
+**s** — Seeding for the scenarios. Scenarios 1 to 8, 10 and 11 run on OJS, OMP and OPS and scenario 9 on OMP alone, each on scratch contexts of its own from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 1, 2, 5 to 8, 10 and 11, an `author` (`givenName` "Ada", `familyName` "Author") who submits every item, in scenario 3 a `reader` and a `manager`, and in scenario 6 on a press a `reader`; the Site Administrator of scenario 5 is the installer's `admin` (password `admin`), whom every scratch context enrols as a manager; the visitor is a second browser context, signed out. Items come from `POST scenarios/submission` by the `author`, `published: true`. No scenario passes `plugins`: every context has its plugins as a new context has them (`docs/process/seed-facts.md`: the two indexing plugins ticked, no Dublin Core row on a preprint server, "Google Analytics Plugin" unticked), and scenarios 6 and 8 change them on screen; "Description", "Custom Tags" and the Google Analytics window are typed on their own screens. Scenario 1: the context alone (a scratch context's "About the Journal" text is empty and its principal contact is "Site Admin", seed-facts). Scenario 2: `enableAnnouncements: true` with `announcements: [{title: "Call for Papers"}]`; "Tidal Patterns" published and "Draft Study" `submitted: true`; on OJS `issues: [{volume: 9, number: 4, year: 2023, published: true}, {volume: 1, number: 1, year: 2024, published: true}, {volume: 1, number: 2, year: 2026}]` (the last published entry is the current issue), "Tidal Patterns" with `issue` Vol. 1 No. 1 and `galleys: [{label: "PDF", file: "article.pdf"}]`, and "Future Tides" `published: true` with `issue` Vol. 1 No. 2, which leaves it scheduled; on OMP `categories: [{path: "cat-one", title: "Cat One"}]`, `series: [{path: "sea-series", title: "Sea Series"}]` and, on "Tidal Patterns", `publicationFormats: [{name: "PDF", file: "article.pdf"}]`, which the key builds approved and available with its file open access, and `chapters: [{title: "Chapter One Tides", page: true}, {title: "Chapter Two Calm"}]`, "Draft Study" with the same `publicationFormats`; a second context with "Elsewhere" published (on OJS into its own `issues: [{volume: 1, number: 1, year: 2024, published: true}]`); the unpublish, the second publish and the issue's "Unpublish Issue" are the screens'. Scenario 3: three contexts, `name` "Open Waters", "Members Only" with `restrictSiteAccess: true` and the `reader`, and "Hidden Bay" with `context.enabled: false` and the `manager`. Scenario 4: `publicknowledge`, read signed out (English and French are its interface languages, seed-facts, and the site's), and a scratch context with its primary language alone. Scenario 5: a scratch context with its primary language alone and "Tidal Patterns" published. Scenario 6: `context` `name` "Sea Letters", `acronym` "SL", `enableDois: true`, `doiPrefix: "10.1234"`, `doiCreationTime: "publication"` (without `enabledDoiTypes` the first kind alone is ticked, so on a press the books, never the chapters); "Tidal Patterns" with `abstract` "Tides follow the moon.", `citationsRaw` of two lines and `datePublished` `2024-03-05`, in the context's own first section ("Articles" on a journal); on OJS and OPS `keywords: ["tides"]` and `galleys: [{label: "PDF", file: "article.pdf"}, {label: "Remote PDF", urlRemote: "https://example.org/remote.pdf"}]` (OPS `preprint.pdf`), on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`; on OMP `publicationFormats: [{name: "PDF", file: "article.pdf"}]` and `chapters: [{title: "Chapter One Tides", page: true}]`, and a second book "Sale Tides" with `publicationFormats: [{name: "PDF", file: "article.pdf", price: "25"}]`, the file's terms "Direct Sales", and a third book "Tide Tables" with `publicationFormats: [{name: "PDF", file: "article.pdf"}, {name: "PDF Two", file: "replacement.pdf"}, {name: "HTML", file: "article.html"}, {name: "Notes", file: "notes.md"}, {name: "Remote", urlRemote: "https://example.org/remote.pdf"}]` (no ISBN: the key leaves a format's other boxes empty) and `mediaFiles: [{file: "figure.png"}]`, the image `article.html` names. On every app "Salt and sea" is seeded unpublished, `title` "Salt and <em>sea</em>", and finished on screen by the manager before the visitor reads it, no key covering it: "Prefix" on "Title & Abstract", "Add Contributor" twice ("Organization or group", "Anonymous") and the publish, on OJS with "Don't Assign To An Issue" (the kept check of note q34, part `edge`). The box of "Site Access Options" is ticked on screen (the same state as `restrictMonographAccess: true`), and the remote address is read from the answer that leads on to it, never opened. Scenario 7: "Tidal Patterns" published with `datePublished` `2024-03-05`, on OJS with no `issue` (a seed without one publishes at once, `docs/process/scenarios.md`), on OMP with the "PDF" format of scenario 6, `chapters: [{title: "Chapter One Tides", page: true}]` and the context's `enableDois: true`, `doiPrefix: "10.1234"`, `enabledDoiTypes: ["publication", "chapter"]`, `doiCreationTime: "publication"`, `doiVersioning: false` (the publish gives the chapter its DOI; without one the earlier version's chapter page fails, [Monograph landing page](U69-monograph-landing-page.md#a19) A19); no key makes a second version, so the new version is the screens' ("Create New Version"). Scenario 8: "Tidal Patterns" published. Scenario 9: a `manager`, who only finishes the seed of "Tide Atlas"; the DOI keys of scenario 7; `series: [{path: "print-series", title: "Print Series", printIssn: "0317-8471"}, {path: "online-series", title: "Online Series", onlineIssn: "1234-5679"}]` (`series[]` in `docs/process/scenarios.md`); "Tidal Patterns" with `series` "print-series", `datePublished` `2024-03-05`, `enableChapterPublicationDates: true`, `urlPath` "sea-study", `abstract` "Tides follow the moon.", `contributors: [{givenName: "Ben", familyName: "Writer", email: …}]`, `publicationFormats: [{name: "PDF", file: "article.pdf", urlPath: "pdf"}, {name: "Chapter PDF", file: "article.pdf"}, {name: "Chapter Two PDF", file: "replacement.pdf"}]` and `chapters: [{title: "Chapter One Tides", abstract: "Tides turn twice a day.", datePublished: "2024-04-01", page: true, authors: [the `author`'s username], files: ["publicationFormats.1"]}, {title: "Chapter Two Calm", authors: [the same], files: ["publicationFormats.2"]}]` (only a chapter with its own page is given a DOI at the publish); "Coastal Notes" with `series` "online-series" and the "PDF" format; "Tide Atlas" with `publicationFormats: [{name: "PDF", file: "article.pdf", identificationCodes: [{type: "ISBN-13 (15)", value: "9780306406157"}]}]`, its second file, `replacement.pdf`, uploaded on screen with the format's "Change File" and set to "Open Access", a format taking one `file` (the kept check of note q35, part `filedoi`). Scenario 10: `context` `name` "Old Tides", `acronym` "OTD", `country` "CA" ("Masthead" refuses a "Save" without one), `doiPrefix: "10.1234"` ("DOIs" refuses a "Save" without one) and `doiVersioning: false` (a preprint server's default is "Yes"); "Tidal Patterns" published, "Later Tides" `submitted: true`, on OJS no `issues`; the rename, the versions, the publishes and "DOI Versioning" "Yes" are the screens'. Scenario 11: `context` `primaryLocale` "en", `supportedLocales`, `supportedFormLocales` and, on OJS, `supportedSubmissionLocales` `["en", "fr_CA"]`; on OJS and OMP "Tidal Patterns" with `copyrightHolder` "Tide Society" and `copyrightYear` 2024; on OJS `sections: [{title: {en: "Sea Articles", fr_CA: "Articles de mer"}, abbrev: "SEA"}]` (`abbrev` a bare string, `docs/process/scenarios.md`) and "Marées" with `locale` "fr_CA" and `title` and `abstract` as `fr_CA` locale maps; its author tags are not read, Ada Author's name being entered in English alone ([A6](#a6)). The mail catcher is not read: nothing is emailed (Side effects).
 
 <a id="fn-f-a1"></a>
 **f-a1** — Note g: the "description" tag is built by string concatenation with no `htmlspecialchars()`, unlike every plugin tag (which escape their content); the context API's `PKPSchemaService::sanitize()` casts to string and strips nothing. A double quote therefore closes the attribute, and a ">" closes the tag, the rest printing as page text. Live-probed 2026-09-26, all three apps: note q11.

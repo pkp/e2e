@@ -3,49 +3,43 @@
  * @file playwright/tests/U20-search-engine-metadata-and-analytics.spec.js
  *
  * Search-engine metadata & analytics — OPS suite, one test per canonical
- * scenario as a preprint server runs it: S1–S8, all common to the three
- * apps. The server's vocabulary throughout: a posted preprint is the
- * item, its page `preprint/view/{id}`, the Preprint Server Manager the
- * "Journal Manager", "Unpost"/"Post" the workflow's unpublish and
- * publish, "Server Settings" the Settings Wizard's first tab, "…of the
- * server…" the "Description" help. The {OPS} bullets run inline ("Search"
- * and the posted preprint's page in the sitemap, "citation_publisher" and
+ * scenario as a preprint server runs it: S1–S8, S10 and S11, all common to
+ * the three apps; S9 is {OMP} alone. The server's vocabulary throughout: a
+ * posted preprint is the item, its page `preprint/view/{id}`, the Preprint
+ * Server Manager the "Journal Manager", "Unpost"/"Post" the workflow's
+ * unpublish and publish, "Server Settings" the Settings Wizard's first tab,
+ * "…of the server…" the "Description" help, "Masthead" a tab of Settings ›
+ * Server. The {OPS} bullets run inline ("Search", the posted preprint's page
+ * and its galleys' addresses in the sitemap, "citation_publisher" and
  * "citation_online_date", the Plugins list with no "Dublin Core Indexing
  * Plugin" and the preprint's page with no "DC." tag, "Unpost" and "Post"
- * again in S2); the {OJS} and {OMP} bullets (issues, "Future Tides",
- * books, formats, file pages, Dublin Core off and on) cost the server
- * nothing: it has no issues, no books and no Dublin Core plugin.
+ * again in S2); the {OJS} and {OMP} bullets cost the server nothing: it has
+ * no issues, no books and no Dublin Core plugin, which also leaves S11 the
+ * home page alone.
  * Spec: docs/specs/U20-search-engine-metadata-and-analytics.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - OPS1 🐞: no preprint carries a "URL Path", so no HTML full-text tag of
- *   one is read.
- * - A1 🐞, A5 🐞, A6 🐞, A7 🐞: no description with a quote mark or
- *   markup, no expired announcement, no contributor without names in the
- *   submission's language, no "&" in an abstract.
- * - A2 🐞: S8 reads the window's first sentence only, never the
- *   description's "OJS" on a preprint server nor the "Check Status"
- *   paragraph.
- * - A3 ❓, A4 ❓: the site's own Plugins list is never opened; S1 reads the
- *   server's listing pages as the spec lists them.
- * - A8 ❓: S7 reads "citation_online_date" before the new version is
- *   posted, never after.
- * - OJS1 🐞, OMP3, OMP5, OMP7 🐞: a journal's and a press's, in those suites.
+ * - A1 🐞, A2 🐞 (S8 reads the window's first sentence only), A5 🐞, A6 🐞,
+ *   A7 🐞, OPS1 🐞.
+ * - A3 ❓, A4 ❓, A8 ❓ (S7 reads "citation_online_date" before the new
+ *   version is posted, never after), A9 ❓, A10 ❓.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read (S4, signed out). Every other scenario
  * runs on its own scratch preprint servers, their paths the test's unique
  * tag, with throwaway accounts (the username twice as password): an
  * Author (Ada Author) who submits every preprint, a Preprint Server
- * Manager in S1, S2 and S5–S8, a Reader and a Preprint Server Manager in
- * S3. The Site Administrator of S5 is the installer's `admin`, whom every
+ * Manager in S1, S2, S5–S8, S10 and S11, a Reader and a Preprint Server
+ * Manager in S3. The Site Administrator of S5 is the installer's `admin`, whom every
  * scratch server enrols as a manager. No test passes `plugins`: the
  * plugins are as a new server has them and S6 and S8 change them on
  * screen; "Description", "Custom Tags" and the Google Analytics number are
- * typed on their own screens. S2's "Unpost" and "Post" again and S7's
- * second version are the workflow's own screens (no key makes them).
+ * typed on their own screens. S2's "Unpost" and "Post" again, the later
+ * versions of S7 and S10, and the "Prefix", the two contributors that are no
+ * persons and the posting of S6's "Salt and sea" are the workflow's own
+ * screens (no key makes them).
  * Every signed-in actor gets its own `asUser` context; the visitor is a
  * browser context with an empty storage state (patterns.md, parallel
  * lesson 8). A page's source is the navigation's raw answer (what "view
@@ -58,7 +52,9 @@
  * missing entries beside the entries it lists, a missing tag beside the
  * tags the same source carries or carried one step earlier, a missing row
  * beside the rows of the same category, a missing arrow beside the arrow
- * the same row shows once ticked. Everything here runs in the parallel
+ * the same row shows once ticked. S6's remote galley names example.org: its
+ * address is read from the answer that leads on to it, never opened.
+ * Everything here runs in the parallel
  * `ops` project: each test's settings and plugins are its own scratch
  * server's.
  * S8 keeps the visitor's browser on the machine (stubGoogle: Google's
@@ -80,6 +76,8 @@ const {
     readSitemapPair,
     readSource,
     sourceOf,
+    readNotFound,
+    leadsTo,
     metaContents,
     metasMatching,
     linksOf,
@@ -87,8 +85,13 @@ const {
     DistributionSettings,
     PluginRow,
     HostedContexts,
+    createVersion,
+    addContributor,
 } = require('../../../../shared/playwright/pages/SearchEngineMetadataPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
+const {ArticleLandingPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
+const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {DoiSettings} = require('../../../../shared/playwright/pages/DoisPages.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {
@@ -106,6 +109,8 @@ const DESCRIPTION_HELP =
 const WIZARD_FIRST_TAB = 'Server Settings';
 const GENERATOR = /^Open Preprint Systems \d+\.\d+\.\d+\.\d+$/;
 const CUSTOM_TAG = '<meta name="u20-check" content="custom">';
+const REMOTE_PDF = 'https://example.org/remote.pdf';
+const FRENCH_TAG = '<meta name="u20-french" content="oui">';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
 const test = base.extend({
@@ -168,6 +173,20 @@ function at(contextPath, rest = '') {
 /** A preprint's page (path). */
 function preprintPath(contextPath, submissionId) {
     return at(contextPath, `/preprint/view/${submissionId}`);
+}
+
+/**
+ * Open one version's publication page of the workflow, the version loaded
+ * (a version window or a "Post" pressed before that reads an empty version).
+ */
+async function openVersion(page, contextPath, submissionId, publicationId, options) {
+    await openPublicationPage(page, contextPath, submissionId, publicationId, options);
+    await new WorkflowPage(page, contextPath).expectVersionLoaded();
+}
+
+/** The side menu's entry of a version ("Author's Original 2.0"), whichever apostrophe the app prints. */
+function versionEntry(page, number) {
+    return page.getByRole('link', {name: new RegExp(`^Author.s Original ${number.replace('.', '\\.')}$`)});
 }
 
 test.describe('Search-engine metadata & analytics', () => {
@@ -440,6 +459,23 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(pathOf(siteHome.url)).toMatch(/^\/index\.php\/index(\/en)?$/);
         expect(metaContents(siteHome, 'generator')[0]).toMatch(GENERATOR);
 
+        // The "404 Not Found" page: neither a "generator" tag nor an
+        // "alternate" link, which the home page above carries (Rule 7).
+        const missing = await readNotFound(visitor, at(pk, '/en/no-such-page'));
+        expect(metaContents(missing, 'generator')).toEqual([]);
+        expect(linksOf(missing, 'alternate')).toEqual([]);
+
+        // The site's index in English, then in French: the seeded server's
+        // sitemap in that language, the scratch server's with none (Rule 5;
+        // Settings bullet 14). Other tests' servers are listed beside them.
+        for (const locale of ['en', 'fr_CA']) {
+            const index = await readSitemap(visitor, sitemapPath('index', {locale}));
+            expect(index.status, locale).toBe(200);
+            expect(index.root, locale).toBe('sitemapindex');
+            expect(index.paths.filter((path) => path.startsWith(`${at(pk)}/`)), locale).toEqual([sitemapPath(pk, {locale})]);
+            expect(index.paths.filter((path) => path.startsWith(`${at(tag)}/`)), locale).toEqual([sitemapPath(tag)]);
+        }
+
         // Control: the one-language scratch server's home page carries no
         // "alternate" language link, beside its generator tag (Rule 8).
         const scratch = await readSource(visitor, at(tag));
@@ -552,17 +588,43 @@ test.describe('Search-engine metadata & analytics', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s6', testInfo);
-        await seedServer(opsApi, tag, {context: {name: 'Sea Letters', acronym: 'SL'}});
-        const {submissionId: preprintId} = await seedPreprint(opsApi, tag, 'Tidal Patterns', {
+        await seedServer(opsApi, tag, {
+            context: {name: 'Sea Letters', acronym: 'SL'},
+            enableDois: true,
+            doiPrefix: '10.1234',
+            doiCreationTime: 'publication',
+        });
+        const tidal = await seedPreprint(opsApi, tag, 'Tidal Patterns', {
             abstract: 'Tides follow the moon.',
             citationsRaw: ['Moon, A. (2001). Tides.', 'Shore, B. (2010). Waves.'],
             datePublished: '2024-03-05',
             keywords: ['tides'],
-            galleys: [{label: 'PDF', file: 'preprint.pdf'}],
+            galleys: [
+                {label: 'PDF', file: 'preprint.pdf'},
+                {label: 'Remote PDF', urlRemote: REMOTE_PDF},
+            ],
             published: true,
         });
+        const preprintId = tidal.submissionId;
+        const [pdfGalley, remoteGalley] = tidal.galleys;
         const page = await actorPage(asUser, `${tag}mg`);
         const preprint = preprintPath(tag, preprintId);
+
+        // The given "Salt and sea", finished on screen: an organization and
+        // an anonymous contributor after Ada Author, "The" in "Prefix", then
+        // posted (no key covers them; footnote s).
+        const salt = await seedPreprint(opsApi, tag, 'Salt and sea', {title: 'Salt and <em>sea</em>'});
+        const contributorsPage = {entry: 'contributors', heading: 'Preprint: Contributors'};
+        await openVersion(page, tag, salt.submissionId, salt.publicationId, contributorsPage);
+        await addContributor(page, 'Organization or group', {organizationName: 'Tide Collective', country: 'Canada'});
+        await openVersion(page, tag, salt.submissionId, salt.publicationId, contributorsPage);
+        await addContributor(page, 'Anonymous');
+        await openVersion(page, tag, salt.submissionId, salt.publicationId);
+        const saltScreen = new PublicationScreen(page);
+        await saltScreen.input('titleAbstract', 'prefix', 'en').fill('The');
+        await saltScreen.save();
+        await postPreprint(page);
+
         const scholar = new PluginRow(page, tag, PLUGIN_IDS.googleScholar);
         const analytics = new PluginRow(page, tag, PLUGIN_IDS.googleAnalytics);
 
@@ -603,6 +665,36 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metaContents(source, 'citation_keywords')).toEqual(['tides']);
         expect(metaContents(source, 'citation_abstract_html_url').map(pathOf)).toEqual([preprint]);
         expect(metaContents(source, 'citation_pdf_url')).toHaveLength(1);
+
+        // The DOI: "citation_doi" holds the one the page shows after "DOI:"
+        // (Fields, the Google Scholar table).
+        const doiLink = new ArticleLandingPage(visitor, tag).doiLink();
+        await expect(doiLink).toHaveText(/10\.1234\/\S+/);
+        const doi = flat(await doiLink.innerText()).replace(/^.*?(?=10\.1234\/)/, '');
+        expect(metaContents(source, 'citation_doi')).toEqual([doi]);
+
+        // A prefix, formatting and other contributors: "citation_title"
+        // reads "The Salt and sea" with no markup, and the author tags the
+        // three names in the list's order (Fields, the Google Scholar table).
+        const saltSource = await readSource(visitor, preprintPath(tag, salt.submissionId));
+        expect(saltSource.status).toBe(200);
+        expect(metaContents(saltSource, 'citation_title')).toEqual(['The Salt and sea']);
+        expect(metaContents(saltSource, 'citation_author')).toEqual(['Ada Author', 'Tide Collective', 'Anonymous']);
+
+        // A remote galley: the one "citation_pdf_url" is the "PDF" galley's
+        // and there is no "citation_fulltext_html_url"; the sitemap lists,
+        // after the preprint's page, that address, then the remote galley's,
+        // which leads on to the other site (read from the answer, never
+        // opened) (Fields; Rule 4).
+        const pdfUrl = at(tag, `/preprint/download/${preprintId}/${pdfGalley.id}`);
+        const remoteUrl = at(tag, `/preprint/view/${preprintId}/${remoteGalley.id}`);
+        expect(metaContents(source, 'citation_pdf_url').map(pathOf)).toEqual([pdfUrl]);
+        expect(metaContents(source, 'citation_fulltext_html_url')).toEqual([]);
+        const sitemap = await readSitemap(visitor, sitemapPath(tag));
+        const listedAt = sitemap.paths.indexOf(preprint);
+        expect(listedAt).toBeGreaterThan(0);
+        expect(sitemap.paths.slice(listedAt, listedAt + 3)).toEqual([preprint, pdfUrl, remoteUrl]);
+        expect(await leadsTo(visitor, remoteUrl)).toBe(REMOTE_PDF);
 
         // No Dublin Core on the page: no "DC." tag and no Dublin Core
         // schema link, beside the "citation_" tags above (Purpose).
@@ -802,6 +894,11 @@ test.describe('Search-engine metadata & analytics', () => {
             expect(source.body, path).not.toContain('googletagmanager');
         }
 
+        // The "404 Not Found" page: no "googletagmanager", with the number
+        // the home page above carries still saved (Rules 7, 19).
+        const missing = await readNotFound(visitor, at(tag, '/no-such-page'));
+        expect(missing.body).not.toContain('googletagmanager');
+
         // Disabled again: the "Disable" window, "OK", the notice, no arrow;
         // the home page holds no "googletagmanager" (Rules 15, 21).
         await analytics.goto();
@@ -821,5 +918,115 @@ test.describe('Search-engine metadata & analytics', () => {
         const again = await readSource(visitor, at(tag));
         expect(again.body).toContain(X.gtagScript);
         expect(again.body).toContain("'G-TEST12345'");
+    });
+
+    test('S10: The journal renamed after publication', async ({asUser, opsApi, visitor}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s10', testInfo);
+        // "Masthead" refuses a "Save" without a country, "DOIs" one without
+        // a prefix; a new preprint server's "DOI Versioning" is "Yes"
+        // (footnote s).
+        await seedServer(opsApi, tag, {
+            context: {name: 'Old Tides', acronym: 'OTD', country: 'CA'},
+            doiPrefix: '10.1234',
+            doiVersioning: false,
+        });
+        const tidal = await seedPreprint(opsApi, tag, 'Tidal Patterns', {published: true});
+        const later = await seedPreprint(opsApi, tag, 'Later Tides');
+        const preprint = preprintPath(tag, tidal.submissionId);
+        const page = await actorPage(asUser, `${tag}mg`);
+
+        // Control: before the server was renamed, the tag of its name reads
+        // "Old Tides" (Rule 12c).
+        const before = await readSource(visitor, preprint);
+        expect(before.status).toBe(200);
+        expect(metaContents(before, 'citation_publisher')).toEqual(['Old Tides']);
+
+        // Renamed: "Masthead", "Server Title" and "Server Initials", "Save".
+        const masthead = await new SettingsPages(page, tag).openJournalTab('Masthead');
+        await expect(masthead.control('masthead-name-control')).toHaveValue('Old Tides');
+        await expect(masthead.control('masthead-acronym-control')).toHaveValue('OTD');
+        await masthead.control('masthead-name-control').fill('New Tides');
+        await masthead.control('masthead-acronym-control').fill('NTD');
+        await masthead.save();
+
+        // The preprint posted before keeps the old name (Rule 12c).
+        expect(metaContents(await readSource(visitor, preprint), 'citation_publisher')).toEqual(['Old Tides']);
+
+        // A preprint posted after carries the new one (Rule 12c).
+        await openVersion(page, tag, later.submissionId, later.publicationId);
+        await postPreprint(page);
+        const laterSource = await readSource(visitor, preprintPath(tag, later.submissionId));
+        expect(metaContents(laterSource, 'citation_title')).toEqual(['Later Tides']);
+        expect(metaContents(laterSource, 'citation_publisher')).toEqual(['New Tides']);
+
+        // A major version, "DOI Versioning" "No": retitled and posted, it
+        // reads its own title and still the old name (Rule 12c; Settings
+        // bullet 17).
+        await openVersion(page, tag, tidal.submissionId, tidal.publicationId);
+        await expect(statusReadout(page)).toContainText('Posted', {timeout: 30_000});
+        const second = await createVersion(page, 'Major Revision');
+        await openVersion(page, tag, tidal.submissionId, second);
+        const screen = new PublicationScreen(page);
+        await screen.fillRichText('titleAbstract', 'title', 'en', 'Tidal Patterns Revisited');
+        await screen.save();
+        await postPreprint(page);
+        await expect(versionEntry(page, '2.0')).toBeVisible();
+        const major = await readSource(visitor, preprint);
+        expect(metaContents(major, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
+        expect(metaContents(major, 'citation_publisher')).toEqual(['Old Tides']);
+
+        // A major version, "DOI Versioning" "Yes": the setting saved on
+        // "DOIs", the next major version carries the new name (Rule 12c;
+        // Settings bullet 17).
+        const dois = new DoiSettings(page, tag);
+        await dois.goto('Setup');
+        await expect(dois.versioningRadio('No')).toBeChecked();
+        await dois.versioningRadio('Yes').check();
+        await dois.save(dois.setup);
+        await openVersion(page, tag, tidal.submissionId, second);
+        await expect(statusReadout(page)).toContainText('Posted', {timeout: 30_000});
+        const third = await createVersion(page, 'Major Revision');
+        await openVersion(page, tag, tidal.submissionId, third);
+        await postPreprint(page);
+        await expect(versionEntry(page, '3.0')).toBeVisible();
+        const versioned = await readSource(visitor, preprint);
+        expect(metaContents(versioned, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
+        expect(metaContents(versioned, 'citation_publisher')).toEqual(['New Tides']);
+    });
+
+    test('S11: A journal in English and French', async ({asUser, opsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s11', testInfo);
+        const both = ['en', 'fr_CA'];
+        await seedServer(opsApi, tag, {context: {primaryLocale: 'en', supportedLocales: both, supportedFormLocales: both}});
+        const page = await actorPage(asUser, `${tag}mg`);
+
+        // Control: before the "Save", the English home page carries neither
+        // tag, beside its generator tag (Rules 9, 10).
+        const before = await readSource(visitor, at(tag, '/en'));
+        expect(before.status).toBe(200);
+        expect(metaContents(before, 'generator')).toHaveLength(1);
+        expect(metaContents(before, 'description')).toEqual([]);
+        expect(metaContents(before, 'u20-french')).toEqual([]);
+
+        // The French boxes alone: "French" above the form, its two boxes
+        // typed, the English ones left empty, "Saved" (Fields; Rule 24).
+        const form = await new DistributionSettings(page, tag).openSearchIndexing();
+        const french = await form.showLanguage('French', 'fr_CA');
+        await french.description.fill('Lettres sur les eaux calmes.');
+        await french.customTags.fill(FRENCH_TAG);
+        await expect(form.description).toHaveValue('');
+        await expect(form.customTags).toHaveValue('');
+        expect(await french.save()).toBe(200);
+
+        // The English home page carries the French description and the
+        // French custom tag as typed (Rules 9, 10).
+        const home = await readSource(visitor, at(tag, '/en'));
+        expect(home.status).toBe(200);
+        expect(metaContents(home, 'description')).toEqual(['Lettres sur les eaux calmes.']);
+        expect(home.head).toContain(FRENCH_TAG);
+        expect(metaContents(home, 'u20-french')).toEqual(['oui']);
     });
 });

@@ -31,6 +31,7 @@
  *   A8–A10, A13, A15, A24–A26: not on these scenarios' paths.
  * - A28 🐞: S2 and S11 type nothing after a citation.
  * - A30 🐞: S11 ticks "APA" beside "AMA", never "AMA" alone.
+ * - A31 🐞: S6 has the server take the first of its two files first.
  *   OMP1: the press's, in that tree.
  *
  * Seeding: scenario endpoints only; publicknowledge and the seeded roster
@@ -61,6 +62,7 @@
  * is starting", ccK2). Waits are web-first or bounded by the screen's own
  * answer (A5). Everything runs in the parallel `ojs` project.
  */
+const fs = require('fs');
 const path = require('path');
 const {test, expect} = require('../support/fixtures.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
@@ -92,6 +94,7 @@ const {PublicationScreen} = require('../pages/PublicationMetadataPages.js');
 const {PublishScreen} = require('../pages/PublishSchedulePages.js');
 const {CitationStyleSettings} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
 const {ReferencesPage} = require('../../../../shared/playwright/pages/CitationsPages.js');
+const {recordToolNotices, expectToolNotice} = require('../../../../shared/playwright/pages/ImportExportPages.js');
 const {BodyTextExport, ExportedGalleys, EXPORT_TEXT, watchImportBox, importBoxTexts} = require('../pages/BodyTextExportPages.js');
 
 const JOURNAL = 'publicknowledge';
@@ -104,6 +107,7 @@ const REF_GAMMA = 'Gamma, C. (2022). Third reference. https://doi.org/10.1234/x.
 /** `Write <i>species names</i> in italics`, its tag typed as text and "italics" set in italics (footnote v). */
 const TYPED_TAG_STORED = '<p>Write &lt;i&gt;species names&lt;/i&gt; in <em>italics</em></p>';
 const FIXTURE_TITLE = 'A JATS fixture article';
+const SECOND_TITLE = 'A second JATS article';
 /** What article.docx (a heading, two paragraphs, a figure with its caption) imports as, and nothing else. */
 const IMPORTED_TEXT =
     /^K3 Imported Heading K3 imported paragraph before the figure\.[\s\S]*K3 figure caption[\s\S]*K3 imported paragraph after the figure\.$/;
@@ -125,6 +129,16 @@ const fixture = (name) => path.join(FILES, name);
 /** Unique per-run tag: single alphanumeric token, feature + scenario + worker. */
 function makeTag(scenario, testInfo) {
     return `u48${scenario}ojw${testInfo.parallelIndex}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** "second.xml" in the test's own output folder: "article.xml" with another title (footnote v). */
+function writeSecondFile(testInfo) {
+    const file = testInfo.outputPath('second.xml');
+    fs.mkdirSync(path.dirname(file), {recursive: true});
+    const text = fs.readFileSync(fixture('article.xml'), 'utf8');
+    expect(text).toContain(FIXTURE_TITLE);
+    fs.writeFileSync(file, text.replace(FIXTURE_TITLE, SECOND_TITLE));
+    return file;
 }
 
 /** A throwaway account's address (users.md: `<username>@mail.test`). */
@@ -871,6 +885,7 @@ test.describe('JATS & Body Text', () => {
             published: true,
         });
         const {page, frame, jats, body} = await pageAs(asUser, MANAGER, JOURNAL);
+        await recordToolNotices(page); // read at the two files' drop
         const exporter = new BodyTextExport(page, frame);
 
         // The given: no key makes a Body Text or an exported galley, so the
@@ -913,6 +928,25 @@ test.describe('JATS & Body Text', () => {
         await jats.confirmDelete();
         await expect(jats.line()).toHaveText(TEXT.generatedLine);
         await expect(jats.xml()).not.toContainText(FIXTURE_TITLE);
+
+        // Two files dropped together, the server taking the first of them
+        // first: both taken, the toast twice, the second one shown with its
+        // line; the same on the page opened again (Rule 4a). The other order
+        // is A31's.
+        const answers = await jats.dropTogether([fixture('article.xml'), writeSecondFile(testInfo)], fixture('article.xml'));
+        expect(answers.map((r) => r.status())).toEqual([200, 200]);
+        await expectToolNotice(page, TEXT.uploaded); // each call takes one notice off the record
+        await expectToolNotice(page, TEXT.uploaded);
+        await expect(jats.xml()).toContainText(SECOND_TITLE);
+        await expect(jats.xml()).not.toContainText(FIXTURE_TITLE);
+        const dropped = flat(await jats.line().innerText());
+        expect(modificationLine(dropped).username).toBe(MANAGER);
+        await frame.selectPage('Title & Abstract');
+        await frame.expectPageHeading('Title & Abstract');
+        await jats.openFromMenu();
+        await expect(jats.xml()).toContainText(SECOND_TITLE);
+        await expect(jats.xml()).not.toContainText(FIXTURE_TITLE);
+        await expect(jats.line()).toHaveText(dropped);
 
         // The new version's export: "Body Text" under the new version, a
         // sentence typed, "Export to HTML": "HTML galley saved." (Rule 24);

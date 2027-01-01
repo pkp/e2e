@@ -3,41 +3,35 @@
  * @file playwright/tests/U20-search-engine-metadata-and-analytics.spec.js
  *
  * Search-engine metadata & analytics — OJS suite, one test per canonical
- * scenario: S1–S8, all common to the three apps, with the {OJS} bullets
- * inline ("Search", "Current", "Archive" and the issue pages in the
- * sitemap, "Future Tides" scheduled in an unpublished issue, the journal's
- * Google Scholar and Dublin Core tags) and the {OMP OPS} bullets skipped
- * (the unpublish and publish-again reads of S2, the book's file page, the
- * preprint server's missing Dublin Core plugin).
+ * scenario: S1–S8, S10 and S11, all common to the three apps, with the
+ * {OJS} bullets inline ("Search", "Current", "Archive", the issue pages and
+ * the galleys' addresses in the sitemap, "Future Tides" scheduled in an
+ * unpublished issue, the current issue unpublished, the journal's Google
+ * Scholar and Dublin Core tags, the article in French) and the {OMP} and
+ * {OPS} bullets skipped. S9 is {OMP} alone.
  * Spec: docs/specs/U20-search-engine-metadata-and-analytics.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - No list of a journal with published work is compared whole: S2 reads
- *   the issue's entry and the article's, not the galleys' (Rule 2a).
- * - OJS1 🐞: no "DC.Source.URI" is read.
- * - A1 🐞, A5 🐞, A6 🐞, A7 🐞: no description with a quote mark or
- *   markup, no expired announcement, no contributor without names in the
- *   submission's language, no "&" in an abstract.
- * - A2 🐞: S8 reads the description's and the window's first sentence
- *   only, never the "OJS" of another app nor the "Check Status" paragraph.
- * - A3 ❓, A4 ❓: the site's own Plugins list is never opened; S1 reads the
- *   journal's listing pages as the spec lists them.
- * - A8 ❓: S7 reads no date tag once the new version is published.
- * - OMP3, OMP5, OMP7 🐞, OPS1 🐞: a press's and a preprint server's, in those suites.
+ * - A1 🐞, A2 🐞, A5 🐞, A6 🐞 (S11 reads no author tag of "Marées"), A7 🐞,
+ *   OJS1 🐞 (no "DC.Source.URI" is read), OJS3 🐞.
+ * - A3 ❓, A4 ❓, A8 ❓ (S7 reads no date tag once the new version is
+ *   published), A9 ❓, A10 ❓, OJS4 ❓.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read (S4, signed out). Every other scenario
  * runs on its own scratch journals, their paths the test's unique tag,
  * with throwaway accounts (the username twice as password): an Author
- * (Ada Author) who submits every article, a Journal Manager in S1, S2 and
- * S5–S8, a Reader and a Journal Manager in S3. The Site Administrator of S5
- * is the installer's `admin`, whom every scratch journal enrols as a
+ * (Ada Author) who submits every article, a Journal Manager in S1, S2,
+ * S5–S8, S10 and S11, a Reader and a Journal Manager in S3. The Site
+ * Administrator of S5 is the installer's `admin`, whom every scratch journal enrols as a
  * manager. No test passes `plugins`: the plugins are as a new journal has
  * them and S6 and S8 change them on screen; "Description", "Custom Tags"
  * and the Google Analytics number are typed on their own screens. The
- * second version of S7 is the screens' ("Create New Version"). Every
+ * later versions of S7 and S10 are the screens' ("Create New Version"), and
+ * so are the "Prefix", the two contributors that are no persons and the
+ * publish of S6's "Salt and sea", which no key covers. Every
  * signed-in actor gets its own `asUser` context; the visitor is a browser
  * context with an empty storage state (patterns.md, parallel lesson 8).
  * A page's source is the navigation's raw answer (what "view source"
@@ -49,7 +43,9 @@
  * paired with a positive control taken the same way (M4, M6): a sitemap's
  * missing entries beside the entries it lists, a missing tag beside the
  * tags the same source carries or carried one step earlier, a missing
- * arrow beside the arrow the same row shows once ticked. Everything here
+ * arrow beside the arrow the same row shows once ticked. S6's remote galley
+ * names example.org: its address is read from the answer that leads on to
+ * it, never opened. Everything here
  * runs in the parallel `ojs` project: each test's settings and plugins are
  * its own scratch journal's.
  * S8 keeps the visitor's browser on the machine (stubGoogle: Google's
@@ -71,6 +67,8 @@ const {
     readSitemapPair,
     readSource,
     sourceOf,
+    readNotFound,
+    leadsTo,
     metaContents,
     metasMatching,
     linksOf,
@@ -78,8 +76,14 @@ const {
     DistributionSettings,
     PluginRow,
     HostedContexts,
+    createVersion,
+    addContributor,
 } = require('../../../../shared/playwright/pages/SearchEngineMetadataPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
+const {ArticleLandingPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
+const {SettingsPages} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
+const {DoiSettings} = require('../../../../shared/playwright/pages/DoisPages.js');
+const {IssuesAdmin, ISSUES_TEXT, ISSUES_REQUEST} = require('../../../../shared/playwright/pages/IssuesPages.js');
 const {getPassword} = require('../../../../shared/playwright/data/users.js');
 const {PublishScreen} = require('../pages/PublishSchedulePages.js');
 
@@ -88,6 +92,8 @@ const DESCRIPTION_HELP =
 const WIZARD_FIRST_TAB = 'Journal Settings';
 const GENERATOR = /^Open Journal Systems \d+\.\d+\.\d+\.\d+$/;
 const CUSTOM_TAG = '<meta name="u20-check" content="custom">';
+const REMOTE_PDF = 'https://example.org/remote.pdf';
+const FRENCH_TAG = '<meta name="u20-french" content="oui">';
 const PUBLISH_QUESTION = 'Are you sure you want to publish this?';
 
 /** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
@@ -127,16 +133,23 @@ async function seedJournal(ojsApi, tag, {manager = true, extra = [], ...keys} = 
     });
 }
 
-/** An article submitted by the journal's Author; returns its submission id. */
-async function seedArticle(ojsApi, tag, title, extra = {}) {
-    const {submissionId} = await ojsApi.createSubmission({
+/**
+ * An article submitted by the journal's Author; `extra` may give the title
+ * again as a locale map. Returns the createSubmission answer.
+ */
+async function seedItem(ojsApi, tag, title, extra = {}) {
+    return ojsApi.createSubmission({
         tag: `${tag}${title.replace(/[^A-Za-z]/g, '').slice(0, 6).toLowerCase()}`,
         context: tag,
         submitter: `${tag}au`,
         title,
         ...extra,
     });
-    return submissionId;
+}
+
+/** seedItem, returning the submission id alone. */
+async function seedArticle(ojsApi, tag, title, extra = {}) {
+    return (await seedItem(ojsApi, tag, title, extra)).submissionId;
 }
 
 /** A signed-in actor's page (its own `asUser` context). */
@@ -154,16 +167,36 @@ function articlePath(contextPath, submissionId) {
     return at(contextPath, `/article/view/${submissionId}`);
 }
 
+/** A PDF galley's download address (path). */
+function downloadPath(contextPath, submissionId, galleyId) {
+    return at(contextPath, `/article/download/${submissionId}/${galleyId}`);
+}
+
+/** The tags of a source that carry the journal's name and initials, by tag. */
+function nameTags(source) {
+    return Object.fromEntries(
+        ['citation_journal_title', 'citation_journal_abbrev', 'DC.Source'].map((name) => [name, metaContents(source, name)])
+    );
+}
+
+/** What nameTags reads under a journal's name and initials. */
+function named(name, initials) {
+    return {citation_journal_title: [name], citation_journal_abbrev: [initials], 'DC.Source': [name]};
+}
+
 /**
  * Publish the version shown on the workflow: the publish button, the
  * "Review Publishing Details" panel when it opens (its version selects
  * filled only when empty; the page object returns it once its "Issue
  * Assignment" preselection is in; the U13 S3 flake), then the window's
  * "Publish". The page object presses a swallowed press again (U49 fn-k).
+ * `noIssue` chooses "Don't Assign To An Issue" in the panel; `inIssue` names
+ * the issue the window must say the article is published in.
  *
  * @param {PublishScreen} pub
+ * @param {{noIssue?: boolean, inIssue?: string}} [options]
  */
-async function publishShown(pub) {
+async function publishShown(pub, {noIssue = false, inIssue = ''} = {}) {
     const confirmation = pub.confirmationDialog(PUBLISH_QUESTION);
     const panel = await pub.pressPublish({or: confirmation});
     if (panel) {
@@ -171,9 +204,11 @@ async function publishShown(pub) {
         if (!(await stage.inputValue())) await stage.selectOption('VoR');
         const minor = panel.locator('select[name="versionIsMinor"]');
         if ((await minor.isVisible()) && !(await minor.inputValue())) await minor.selectOption('false');
+        if (noIssue) await panel.getByRole('radio', {name: "Don't Assign To An Issue"}).check();
         await panel.getByRole('button', {name: 'Confirm', exact: true}).click();
     }
     await expect(confirmation).toBeVisible({timeout: 30_000});
+    if (inIssue) await expect(confirmation).toContainText(`published immediately in ${inIssue}`);
     await pub.confirmPublish(confirmation, 'Publish');
     await pub.expectStatus('Published');
 }
@@ -232,25 +267,34 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(sitemap.paths).not.toContain(at(tag, '/about'));
     });
 
-    test('S2: Published work and announcements in the sitemap', async ({ojsApi, visitor}, testInfo) => {
+    test('S2: Published work and announcements in the sitemap', async ({asUser, ojsApi, visitor}, testInfo) => {
         test.slow();
+        test.setTimeout(300_000);
         const tag = makeTag('s2', testInfo);
         const other = `${tag}b`;
         const context = await seedJournal(ojsApi, tag, {
             enableAnnouncements: true,
             announcements: [{title: 'Call for Papers'}],
+            // The last published entry is the current issue.
             issues: [
+                {volume: 9, number: 4, year: 2023, published: true},
                 {volume: 1, number: 1, year: 2024, published: true},
                 {volume: 1, number: 2, year: 2026},
             ],
         });
-        const [issue1, issue2] = context.issues;
+        const [backIssue, issue1, issue2] = context.issues;
         const announcementId = context.announcements[0].id;
-        const tidalId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, issue: {volume: 1, number: 1, year: 2024}});
+        const tidal = await seedItem(ojsApi, tag, 'Tidal Patterns', {
+            galleys: [{label: 'PDF', file: 'article.pdf'}],
+            published: true,
+            issue: {volume: 1, number: 1, year: 2024},
+        });
+        const tidalId = tidal.submissionId;
+        const tidalPdf = downloadPath(tag, tidalId, tidal.galleys[0].id);
         const draftId = await seedArticle(ojsApi, tag, 'Draft Study');
         const futureId = await seedArticle(ojsApi, tag, 'Future Tides', {published: true, issue: {volume: 1, number: 2, year: 2026}});
         const otherContext = await seedJournal(ojsApi, other, {manager: false, issues: [{volume: 1, number: 1, year: 2024, published: true}]});
-        await seedArticle(ojsApi, other, 'Elsewhere', {published: true, issue: {volume: 1, number: 1, year: 2024}});
+        const elsewhereId = await seedArticle(ojsApi, other, 'Elsewhere', {published: true, issue: {volume: 1, number: 1, year: 2024}});
 
         // Announcements: after "Login", "Announcements", then the page of
         // "Call for Papers"; that entry opens the announcement (Rule 3;
@@ -266,12 +310,18 @@ test.describe('Search-engine metadata & analytics', () => {
         await visitor.goto(sitemap.paths[login + 2]);
         await expect(visitor.getByRole('heading', {name: 'Call for Papers', level: 1})).toBeVisible({timeout: 30_000});
 
-        // Published work: the page of Vol. 1 No. 1 follows "Archive", and
-        // the article's page of "Tidal Patterns" is listed (Rules 2a, 2b).
+        // Published work: the pages of Vol. 1 No. 1 and Vol. 9 No. 4 follow
+        // "Archive", and the article's page of "Tidal Patterns" is listed,
+        // followed by its "PDF" galley's download address (Rules 2a, 2b).
+        const issuePage = (issue) => at(tag, `/issue/view/${issue.id}`);
         const archive = sitemap.paths.indexOf(at(tag, '/issue/archive'));
         expect(archive).toBeGreaterThan(0);
-        expect(sitemap.paths[archive + 1]).toBe(at(tag, `/issue/view/${issue1.id}`));
-        expect(sitemap.paths).toContain(articlePath(tag, tidalId));
+        const issuePages = sitemap.paths.filter((path) => path.startsWith(at(tag, '/issue/view/')));
+        expect([...issuePages].sort()).toEqual([issuePage(issue1), issuePage(backIssue)].sort());
+        expect(issuePages).toContain(sitemap.paths[archive + 1]);
+        const listedAt = sitemap.paths.indexOf(articlePath(tag, tidalId));
+        expect(listedAt).toBeGreaterThan(archive);
+        expect(sitemap.paths[listedAt + 1]).toBe(tidalPdf);
 
         // Not in the sitemap: no entry opens "Draft Study" or "Future
         // Tides", none is the page of Vol. 1 No. 2, and none lies under the
@@ -284,10 +334,48 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(sitemap.paths).not.toContain(at(tag, `/issue/view/${issue2.id}`));
         expect(sitemap.paths).toContain(at(tag, `/issue/view/${issue1.id}`));
 
-        // Control: the second journal's own sitemap lists its own Vol. 1
-        // No. 1 (Rule 2).
+        // Unpublished: the article's page and its galley's address are gone,
+        // its issue still listed (Rule 2).
+        const ofTidal = (list) => list.paths.filter((path) => new RegExp(`/article/(view|download)/${tidalId}(/|$)`).test(path));
+        expect(ofTidal(sitemap)).toEqual([articlePath(tag, tidalId), tidalPdf]);
+        const page = await actorPage(asUser, `${tag}mg`);
+        const pub = new PublishScreen(page, tag);
+        await pub.gotoWorkflow(tidalId);
+        await pub.openEntry('Title & Abstract');
+        await pub.expectStatus('Published');
+        await pub.unpublish();
+        const unpublished = await readSitemap(visitor, sitemapPath(tag));
+        expect(unpublished.status).toBe(200);
+        expect(unpublished.paths).toContain(issuePage(issue1));
+        expect(ofTidal(unpublished)).toEqual([]);
+
+        // Published again, in Vol. 1 No. 1 as before: both are back (Rule 2).
+        await publishShown(pub, {inIssue: 'Vol. 1 No. 1 (2024)'});
+        const back = await readSitemap(visitor, sitemapPath(tag));
+        expect(ofTidal(back)).toEqual([articlePath(tag, tidalId), tidalPdf]);
+
+        // The current issue unpublished: its page and the article's are
+        // gone; "Current", "Archive" and the back issue stay, and "Current"
+        // opens "No Current Issue" (Rules 2a, 2b).
+        const issues = new IssuesAdmin(page, tag);
+        await issues.goto('Back Issues');
+        const question = await issues.openQuestion('Back Issues', 'Vol. 1 No. 1 (2024)', 'Unpublish Issue', ISSUES_TEXT.unpublishQuestion);
+        await issues.answer(question, 'OK', ISSUES_REQUEST.unpublish);
+        await expect(issues.names('Back Issues')).toHaveText(['Vol. 9 No. 4 (2023)']);
+        const noCurrent = await readSitemap(visitor, sitemapPath(tag));
+        expect(noCurrent.status).toBe(200);
+        expect(noCurrent.paths).toContain(at(tag, '/issue/current'));
+        expect(noCurrent.paths).toContain(at(tag, '/issue/archive'));
+        expect(noCurrent.paths.filter((path) => path.startsWith(at(tag, '/issue/view/')))).toEqual([issuePage(backIssue)]);
+        expect(ofTidal(noCurrent)).toEqual([]);
+        await visitor.goto(at(tag, '/issue/current'));
+        await expect(visitor.getByRole('heading', {name: ISSUES_TEXT.noCurrentIssue, level: 1})).toBeVisible({timeout: 30_000});
+
+        // Control: the second journal's own sitemap lists the page of
+        // "Elsewhere" and its own Vol. 1 No. 1 (Rule 2).
         const second = await readSitemap(visitor, sitemapPath(other));
         expect(second.status).toBe(200);
+        expect(second.paths).toContain(articlePath(other, elsewhereId));
         expect(second.paths).toContain(at(other, `/issue/view/${otherContext.issues[0].id}`));
         expect(second.paths[0]).toBe(at(other));
     });
@@ -432,6 +520,23 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(pathOf(siteHome.url)).toMatch(/^\/index\.php\/index(\/en)?$/);
         expect(metaContents(siteHome, 'generator')[0]).toMatch(GENERATOR);
 
+        // The "404 Not Found" page: neither a "generator" tag nor an
+        // "alternate" link, which the home page above carries (Rule 7).
+        const missing = await readNotFound(visitor, at(pk, '/en/no-such-page'));
+        expect(metaContents(missing, 'generator')).toEqual([]);
+        expect(linksOf(missing, 'alternate')).toEqual([]);
+
+        // The site's index in English, then in French: the seeded journal's
+        // sitemap in that language, the scratch journal's with none (Rule 5;
+        // Settings bullet 14). Other tests' journals are listed beside them.
+        for (const locale of ['en', 'fr_CA']) {
+            const index = await readSitemap(visitor, sitemapPath('index', {locale}));
+            expect(index.status, locale).toBe(200);
+            expect(index.root, locale).toBe('sitemapindex');
+            expect(index.paths.filter((path) => path.startsWith(`${at(pk)}/`)), locale).toEqual([sitemapPath(pk, {locale})]);
+            expect(index.paths.filter((path) => path.startsWith(`${at(tag)}/`)), locale).toEqual([sitemapPath(tag)]);
+        }
+
         // Control: the one-language scratch journal's home page carries no
         // "alternate" language link, beside its generator tag (Rule 8).
         const scratch = await readSource(visitor, at(tag));
@@ -545,18 +650,41 @@ test.describe('Search-engine metadata & analytics', () => {
         await seedJournal(ojsApi, tag, {
             context: {name: 'Sea Letters', acronym: 'SL'},
             issues: [{volume: 1, number: 1, year: 2024, published: true}],
+            enableDois: true,
+            doiPrefix: '10.1234',
+            doiCreationTime: 'publication',
         });
-        const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {
+        const tidal = await seedItem(ojsApi, tag, 'Tidal Patterns', {
             abstract: 'Tides follow the moon.',
             citationsRaw: ['Moon, A. (2001). Tides.', 'Shore, B. (2010). Waves.'],
             datePublished: '2024-03-05',
             keywords: ['tides'],
-            galleys: [{label: 'PDF', file: 'article.pdf'}],
+            galleys: [
+                {label: 'PDF', file: 'article.pdf'},
+                {label: 'Remote PDF', urlRemote: REMOTE_PDF},
+            ],
             published: true,
             issue: {volume: 1, number: 1, year: 2024},
         });
+        const articleId = tidal.submissionId;
+        const [pdfGalley, remoteGalley] = tidal.galleys;
         const page = await actorPage(asUser, `${tag}mg`);
         const article = articlePath(tag, articleId);
+
+        // The given "Salt and sea", finished on screen: an organization and
+        // an anonymous contributor after Ada Author, "The" in "Prefix", then
+        // published in no issue (no key covers them; footnote s).
+        const salt = await seedItem(ojsApi, tag, 'Salt and sea', {title: 'Salt and <em>sea</em>'});
+        const pub = new PublishScreen(page, tag);
+        await pub.gotoVersionPage(salt.submissionId, salt.publicationId, 'contributors', 'Contributors');
+        await addContributor(page, 'Organization or group', {organizationName: 'Tide Collective', country: 'Canada'});
+        await pub.gotoVersionPage(salt.submissionId, salt.publicationId, 'contributors', 'Contributors');
+        await addContributor(page, 'Anonymous');
+        await pub.gotoVersionPage(salt.submissionId, salt.publicationId, 'titleAbstract', 'Title & Abstract');
+        await page.locator('input[name="prefix-en"]').fill('The');
+        await pub.save();
+        await publishShown(pub, {noIssue: true});
+
         const dublinCore = new PluginRow(page, tag, PLUGIN_IDS.dublinCore);
         const scholar = new PluginRow(page, tag, PLUGIN_IDS.googleScholar);
         const analytics = new PluginRow(page, tag, PLUGIN_IDS.googleAnalytics);
@@ -612,6 +740,40 @@ test.describe('Search-engine metadata & analytics', () => {
         expect(metaContents(source, 'DC.Subject')).toEqual(['tides']);
         expect(metaContents(source, 'DC.Format')).toEqual(['application/pdf']);
         expect(metaContents(source, 'DC.Type.articleType')).toEqual(['Articles']);
+
+        // The DOI: "citation_doi" and "DC.Identifier.DOI" hold the one the
+        // page shows after "DOI:" (Fields, the two tag tables).
+        const doiLink = new ArticleLandingPage(visitor, tag).doiLink();
+        await expect(doiLink).toHaveText(/10\.1234\/\S+/);
+        const doi = flat(await doiLink.innerText()).replace(/^.*?(?=10\.1234\/)/, '');
+        expect(metaContents(source, 'citation_doi')).toEqual([doi]);
+        expect(metaContents(source, 'DC.Identifier.DOI')).toEqual([doi]);
+
+        // A prefix, formatting and other contributors: both titles read "The
+        // Salt and sea" with no markup, and the author tags the three names
+        // in the list's order (Fields, the two tag tables).
+        const saltSource = await readSource(visitor, articlePath(tag, salt.submissionId));
+        expect(saltSource.status).toBe(200);
+        const names = ['Ada Author', 'Tide Collective', 'Anonymous'];
+        expect(metaContents(saltSource, 'citation_title')).toEqual(['The Salt and sea']);
+        expect(metaContents(saltSource, 'citation_author')).toEqual(names);
+        expect(metaContents(saltSource, 'DC.Title')).toEqual(['The Salt and sea']);
+        expect(metaContents(saltSource, 'DC.Creator.PersonalName')).toEqual(names);
+
+        // A remote galley: the one "citation_pdf_url" is the "PDF" galley's
+        // and there is no "citation_fulltext_html_url"; the sitemap lists,
+        // after the article's page, that address, then the remote galley's,
+        // which leads on to the other site (read from the answer, never
+        // opened) (Fields; Rule 4).
+        const pdfUrl = downloadPath(tag, articleId, pdfGalley.id);
+        const remoteUrl = at(tag, `/article/view/${articleId}/${remoteGalley.id}`);
+        expect(metaContents(source, 'citation_pdf_url').map(pathOf)).toEqual([pdfUrl]);
+        expect(metaContents(source, 'citation_fulltext_html_url')).toEqual([]);
+        const sitemap = await readSitemap(visitor, sitemapPath(tag));
+        const articleAt = sitemap.paths.indexOf(article);
+        expect(articleAt).toBeGreaterThan(0);
+        expect(sitemap.paths.slice(articleAt, articleAt + 3)).toEqual([article, pdfUrl, remoteUrl]);
+        expect(await leadsTo(visitor, remoteUrl)).toBe(REMOTE_PDF);
 
         // Dublin Core off: the "Disable" window asks; "OK" and the notice.
         // The article's page carries no "DC." tag; the "citation_" tags
@@ -833,6 +995,11 @@ test.describe('Search-engine metadata & analytics', () => {
             expect(source.body, path).not.toContain('googletagmanager');
         }
 
+        // The "404 Not Found" page: no "googletagmanager", with the number
+        // the home page above carries still saved (Rules 7, 19).
+        const missing = await readNotFound(visitor, at(tag, '/no-such-page'));
+        expect(missing.body).not.toContain('googletagmanager');
+
         // Disabled again: the "Disable" window, "OK", the notice, no arrow;
         // the home page holds no "googletagmanager" (Rules 15, 21).
         await analytics.goto();
@@ -852,5 +1019,151 @@ test.describe('Search-engine metadata & analytics', () => {
         const again = await readSource(visitor, at(tag));
         expect(again.body).toContain(X.gtagScript);
         expect(again.body).toContain("'G-TEST12345'");
+    });
+
+    test('S10: The journal renamed after publication', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        test.setTimeout(300_000);
+        const tag = makeTag('s10', testInfo);
+        // "Masthead" refuses a "Save" without a country, "DOIs" one without
+        // a prefix (footnote s).
+        await seedJournal(ojsApi, tag, {
+            context: {name: 'Old Tides', acronym: 'OTD', country: 'CA'},
+            doiPrefix: '10.1234',
+            doiVersioning: false,
+        });
+        const tidal = await seedItem(ojsApi, tag, 'Tidal Patterns', {published: true});
+        const later = await seedItem(ojsApi, tag, 'Later Tides');
+        const article = articlePath(tag, tidal.submissionId);
+        const page = await actorPage(asUser, `${tag}mg`);
+        const pub = new PublishScreen(page, tag);
+
+        // Control: before the journal was renamed, the tags of its name read
+        // "Old Tides" (Rule 12c).
+        const before = await readSource(visitor, article);
+        expect(before.status).toBe(200);
+        expect(nameTags(before)).toEqual(named('Old Tides', 'OTD'));
+
+        // Renamed: "Masthead", the title and the initials, "Save".
+        const masthead = await new SettingsPages(page, tag).openJournalTab('Masthead');
+        await expect(masthead.control('masthead-name-control')).toHaveValue('Old Tides');
+        await expect(masthead.control('masthead-acronym-control')).toHaveValue('OTD');
+        await masthead.control('masthead-name-control').fill('New Tides');
+        await masthead.control('masthead-acronym-control').fill('NTD');
+        await masthead.save();
+
+        // The article published before keeps the old name (Rule 12c).
+        expect(nameTags(await readSource(visitor, article))).toEqual(named('Old Tides', 'OTD'));
+
+        // An article published after carries the new one (Rule 12c).
+        await pub.gotoVersionPage(later.submissionId, later.publicationId, 'titleAbstract', 'Title & Abstract');
+        await publishShown(pub);
+        const laterSource = await readSource(visitor, articlePath(tag, later.submissionId));
+        expect(metaContents(laterSource, 'citation_title')).toEqual(['Later Tides']);
+        expect(nameTags(laterSource)).toEqual(named('New Tides', 'NTD'));
+
+        // A major version, "DOI Versioning" "No": retitled and published,
+        // it reads its own title and still the old name (Rule 12c; Settings
+        // bullet 17).
+        await pub.gotoVersionPage(tidal.submissionId, tidal.publicationId, 'titleAbstract', 'Title & Abstract');
+        await pub.expectStatus('Published');
+        const second = await createVersion(page, 'Major Revision');
+        await pub.gotoVersionPage(tidal.submissionId, second, 'titleAbstract', 'Title & Abstract');
+        await pub.setRichText('titleAbstract-title-control-en', 'Tidal Patterns Revisited');
+        await pub.save();
+        await publishShown(pub);
+        await expect(pub.versionMenuItem('Version of Record 2.0')).toBeVisible();
+        const major = await readSource(visitor, article);
+        expect(metaContents(major, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
+        expect(nameTags(major)).toEqual(named('Old Tides', 'OTD'));
+
+        // A major version, "DOI Versioning" "Yes": the setting saved on
+        // "DOIs", the next major version carries the new name (Rule 12c;
+        // Settings bullet 17).
+        const dois = new DoiSettings(page, tag);
+        await dois.goto('Setup');
+        await expect(dois.versioningRadio('No')).toBeChecked();
+        await dois.versioningRadio('Yes').check();
+        await dois.save(dois.setup);
+        await pub.gotoVersionPage(tidal.submissionId, second, 'titleAbstract', 'Title & Abstract');
+        await pub.expectStatus('Published');
+        const third = await createVersion(page, 'Major Revision');
+        await pub.gotoVersionPage(tidal.submissionId, third, 'titleAbstract', 'Title & Abstract');
+        await publishShown(pub);
+        await expect(pub.versionMenuItem('Version of Record 3.0')).toBeVisible();
+        const versioned = await readSource(visitor, article);
+        expect(metaContents(versioned, 'citation_title')).toEqual(['Tidal Patterns Revisited']);
+        expect(nameTags(versioned)).toEqual(named('New Tides', 'NTD'));
+    });
+
+    test('S11: A journal in English and French', async ({asUser, ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s11', testInfo);
+        const both = ['en', 'fr_CA'];
+        await seedJournal(ojsApi, tag, {
+            context: {primaryLocale: 'en', supportedLocales: both, supportedFormLocales: both, supportedSubmissionLocales: both},
+            sections: [{title: {en: 'Sea Articles', fr_CA: 'Articles de mer'}, abbrev: 'SEA'}],
+        });
+        const tidalId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {
+            copyrightHolder: 'Tide Society',
+            copyrightYear: 2024,
+            published: true,
+        });
+        const mareesId = await seedArticle(ojsApi, tag, 'Marées', {
+            locale: 'fr_CA',
+            title: {fr_CA: 'Marées'},
+            abstract: {fr_CA: 'Les marées suivent la lune.'},
+            published: true,
+        });
+        const page = await actorPage(asUser, `${tag}mg`);
+
+        // Control: before the "Save", the English home page carries neither
+        // tag, beside its generator tag (Rules 9, 10).
+        const before = await readSource(visitor, at(tag, '/en'));
+        expect(before.status).toBe(200);
+        expect(metaContents(before, 'generator')).toHaveLength(1);
+        expect(metaContents(before, 'description')).toEqual([]);
+        expect(metaContents(before, 'u20-french')).toEqual([]);
+
+        // The French boxes alone: "French" above the form, its two boxes
+        // typed, the English ones left empty, "Saved" (Fields; Rule 24).
+        const form = await new DistributionSettings(page, tag).openSearchIndexing();
+        const french = await form.showLanguage('French', 'fr_CA');
+        await french.description.fill('Lettres sur les eaux calmes.');
+        await french.customTags.fill(FRENCH_TAG);
+        await expect(form.description).toHaveValue('');
+        await expect(form.customTags).toHaveValue('');
+        expect(await french.save()).toBe(200);
+
+        // The English home page carries the French description and the
+        // French custom tag as typed (Rules 9, 10).
+        const home = await readSource(visitor, at(tag, '/en'));
+        expect(home.status).toBe(200);
+        expect(metaContents(home, 'description')).toEqual(['Lettres sur les eaux calmes.']);
+        expect(home.head).toContain(FRENCH_TAG);
+        expect(metaContents(home, 'u20-french')).toEqual(['oui']);
+
+        // The copyright sentence, in English and in French (Rule 14; Fields,
+        // "DC.Rights").
+        for (const [locale, sentence] of [
+            ['en', 'Copyright (c) 2024 Tide Society'],
+            ['fr_CA', '© Tide Society 2024'],
+        ]) {
+            const source = await readSource(visitor, at(tag, `/${locale}/article/view/${tidalId}`));
+            expect(source.status, locale).toBe(200);
+            expect(pathOf(source.url)).toBe(at(tag, `/${locale}/article/view/${tidalId}`));
+            expect(metaContents(source, 'DC.Rights'), locale).toEqual([sentence]);
+        }
+
+        // An article in French: its title, and its section's title in the
+        // journal's primary language, in both languages (Rule 14). Its
+        // author tags are not read (A6 🐞).
+        for (const locale of both) {
+            const source = await readSource(visitor, at(tag, `/${locale}/article/view/${mareesId}`));
+            expect(source.status, locale).toBe(200);
+            expect(pathOf(source.url)).toBe(at(tag, `/${locale}/article/view/${mareesId}`));
+            expect(metaContents(source, 'DC.Title'), locale).toEqual(['Marées']);
+            expect(metaContents(source, 'DC.Type.articleType'), locale).toEqual(['Sea Articles']);
+        }
     });
 });
