@@ -2411,7 +2411,6 @@ preprint their links answer "404 Not Found" instead of the file. The same
 galleys on an older version's page download. A PDF opens in its reader,
 whose "Download" works. A journal keeps the rest of the address.
 Basis: probe, 2026-12-26. <sup>[f-ops2](#fn-f-ops2)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-26 corrects two sentences of the Summary: only the current version's non-PDF galleys answer "404 Not Found", the same galleys on an older version's page download; and version 1's ID address, when its ID equals a galley's, opens that galley's PDF reader if the galley is the current version's, and the current version's page only if it is an older one's; the Cause, the redirect in `PreprintHandler::initialize()`, is not touched (2026-12-26)
 
 <a id="ops3"></a>
 **OPS3 — A galley's ID address stops working** · 🐞 · high.
@@ -2423,7 +2422,6 @@ After the ID of a preprint that has a URL Path itself, any galley
 address, a right one included, opens the preprint's page instead
 ([OPS2](#ops2)).
 Basis: probe, 2026-12-26. <sup>[f-ops3](#fn-f-ops3)</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-26 narrows the Summary's last paragraph: a galley's own ID address answers "404 Not Found" after the preprint's URL Path, or after its ID while it has none; after the ID of a preprint with a URL Path it opens the preprint's page; the Cause, `PreprintHandler::initialize()`, is not touched (2026-12-26)
 
 <a id="ops4"></a>
 **OPS4 — No HTML or XML reader on a preprint server** · ✅ · —.

@@ -2439,7 +2439,11 @@ can happen to equal the number of one of this preprint's galleys
   following a citation of 1.0 reads 2.0 without being told.
 - It equals the number of a galley of the current version: that galley
   opens (a PDF in its reader).
-- It equals no galley's number: the address answers "404 Not Found".
+- It equals no galley's number: the address answers "404 Not Found". A
+  galley with a URL Path of its own never counts as equal.
+
+The current version's own ID address fails in the same three ways, so a
+preprint with one version is hit too.
 
 Every galley of the current version that downloads rather than opening
 in a reader (an HTML file, any other non-PDF file; a PDF too when the
@@ -2447,17 +2451,16 @@ in a reader (an HTML file, any other non-PDF file; a PDF too when the
 that preprint's page those links answer "404 Not Found" instead of the
 file. The same links on an older version's page work. A PDF opens in its
 reader, whose "Download" works. A journal keeps the rest of the address.
-Basis: probe, 2026-10-01; the three outcomes and the older version's page, 2026-12-31. <sup>[f-ops2](#fn-f-ops2)</sup>
-Report: refresh owed — the drive of 2026-12-31 corrects two sentences of the Summary: only the current version's downloading galleys answer "404 Not Found", the same links on an older version's page work; and version 1.0's ID address, when its ID is also a galley's, opens that galley if it is the current version's, and the current version's page only if it is an older one's; the Cause, the redirects in `PreprintHandler::initialize()` and `PreprintHandler::view()`, is not touched (2026-12-31)
+Basis: probe, 2026-10-01; the three outcomes and the older version's page, 2026-12-31; the current version's address, 2027-01-01. <sup>[f-ops2](#fn-f-ops2)</sup>
 
 <a id="ops3"></a>
 **OPS3 — A galley's ID address stops working** · 🐞 · high.
 Once a galley has a URL Path, its old ID address answers "404 Not
-Found", so a link shared before the URL Path was set breaks. A journal
+Found", or opens the preprint's page when the preprint has a URL Path and
+the address its ID, so a link shared before the URL Path was set breaks. A journal
 forwards the ID address to the URL Path address, though an older
 version's galley lands on the current version's ([OJS14](#ojs14)).
-Basis: probe, 2026-10-01. <sup>[f-ops3](#fn-f-ops3)</sup>
-Report: refresh owed — the report shared with [OPS2](#ops2) owes OPS2's two corrections of 2026-12-31; this entry's own symptom and its Cause in `PreprintHandler::initialize()` are not touched (2026-12-31)
+Basis: probe, 2026-10-01; issue report refresh walk, 2027-01-01. <sup>[f-ops3](#fn-f-ops3)</sup>
 
 <a id="ops4"></a>
 **OPS4 — No HTML or XML reader on a preprint server** · ✅ · —.

@@ -1691,7 +1691,6 @@ the same way. Without a "URL Path" the same address serves the file.
 reading](U13-article-landing-page-and-reading.md#ops2) records the
 address fault.
 Basis: probe, 2026-12-28. <sup>f-ops1</sup>
-Report: refresh owed — the 3.5 drive of 2026-12-28 finds the address in one more place: the sitemap's entry for the HTML galley of a preprint with a "URL Path" (`SitemapHandler::_addSubmissionUrls()`, ops, which the report does not name) ends on "404 Not Found" too; the Cause, the redirect in `PreprintHandler::initialize()`, is not touched (2026-12-28)
 
 ### Retired
 

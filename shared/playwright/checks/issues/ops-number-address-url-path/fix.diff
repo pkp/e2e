@@ -11,7 +11,7 @@
          }
  
          $this->preprint = $submission;
-@@ -141,6 +139,14 @@
+@@ -145,16 +143,25 @@
                  if ($galley->getBestGalleyId() == $galleyId) {
                      $this->galley = $galley;
                      break;
@@ -26,7 +26,20 @@
                  }
              }
              // Redirect to the most recent version of the submission if the request
-@@ -345,7 +351,7 @@
+             // points to an outdated galley but doesn't use the specific versioned
+-            // URL. This can happen when a galley's urlPath is changed between versions.
++            // URL. This can happen when a galley's urlPath is changed between versions,
++            // or when the URL uses the ID of a galley that has a urlPath.
+             if (!$this->galley) {
+                 $publications = $submission->getPublishedPublications();
+                 foreach ($publications as $publication) {
+                     foreach ($publication->getData('galleys') as $galley) {
+-                        if ($galley->getBestGalleyId() == $galleyId) {
++                        if ($galley->getBestGalleyId() == $galleyId || $galley->getId() == $galleyId) {
+                             $request->redirect(null, $request->getRequestedPage(), $request->getRequestedOp(), [$submission->getBestId()]);
+                         }
+                     }
+@@ -349,7 +356,7 @@
                      ];
                  } else {
                      $redirectArgs = [

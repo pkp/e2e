@@ -568,8 +568,8 @@ over.
    either order.** Two files dropped together go out on two connections,
    and the server takes whichever is complete first. A test whose outcome
    depends on that order fixes it in the page object: hold one at
-   `page.route` until the other's answer, then `route.fallback()`, as the
-   3.5 `JatsPage.dropTogether()` does, and test both orders where the
+   `page.route` until the other's answer, then `route.fallback()`, as
+   `JatsPage.dropTogether()` does, and test both orders where the
    spec claims both. Never `route.fetch()` for an upload: it sends the
    file empty.
 
