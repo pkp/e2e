@@ -28,7 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const {forEachApp, launch, signIn, signOut, screen, shot, record, loc, note, idle, tag, outFile, sql, serverLog} = require('../../../probe');
-const {readPo} = require('./placeholders');
+const {readPo} = require('../../issues/translated-texts-print-placeholder-codes/list');
 
 const LANGS = {ojs: ['cnr', 'lt', 'nl'], omp: ['cnr', 'mk'], ops: ['cnr', 'de', 'pt_BR']};
 const T = 30_000;
