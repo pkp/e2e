@@ -199,8 +199,8 @@ offers (Rule 5). The refusals below appear under the field on "Save"
    blank choice, saved again, brings the site's home page back. Without
    a redirect, the site's address opens the site's home page while two
    or more journals are enabled publicly, and the one journal's home
-   page while exactly one is. With none enabled publicly it opens the
-   site's home page and, for the Site Administrator, Administration ›
+   page while exactly one is; while none is, the site's home page and,
+   for the Site Administrator, Administration ›
    "Hosted Journals" ("Hosted Presses", "Hosted Servers")
    ([Hosted journals](U59-hosted-journals.md), Rule 19). <sup>e</sup>
    <sup>o</sup> <sup>td5</sup>
@@ -215,13 +215,13 @@ offers (Rule 5). The refusals below appear under the field on "Save"
    <sup>e</sup> <sup>td5</sup>
 
 8b. **A chosen journal taken off the site.** A journal chosen under
-   "Journal redirect" and later no longer enabled publicly is gone from
-   the list, which then reads blank, but the redirect holds while two or
-   more other journals are enabled publicly: a signed-out visitor at the
-   site's address lands on that journal's Login page, and a signed-in
-   account, whatever its roles, on that journal's home page. While exactly
-   one other is, the site's address opens that one. With none enabled
-   publicly the field itself is gone
+   "Journal redirect" and no longer enabled publicly is gone from the
+   list, which reads blank, but the redirect holds: a signed-out
+   visitor at the site's address lands on that journal's Login page, and a
+   signed-in account, whatever its roles, on its home page. While exactly
+   one other journal is enabled publicly, the site's address opens that one
+   instead. While none is, the field is gone and only the Site
+   Administrator lands elsewhere, on "Hosted Journals"
    ([Hosted journals](U59-hosted-journals.md), Rule 19, its
    [A18](U59-hosted-journals.md#a18)). <sup>e</sup> <sup>q7</sup>
 
@@ -350,10 +350,12 @@ offers (Rule 5). The refusals below appear under the field on "Save"
 
 17b. **A browser that has opened the site before.** After a "Theme"
     save, a browser that never opened a page at the site's address shows
-    the new "Colour" and "Typography" at once. A browser that already
-    opened one may keep the old look on its next pages and on a plain
-    reload for a while ⚠ [A9](#a9), as on a journal
-    ([Appearance & theming](U10-appearance-and-theming.md), Rule 6a).
+    the new "Colour" and "Typography" at once. One that did may keep the
+    old look on its next pages and on a plain reload ⚠ [A9](#a9), for a
+    time that grows with how long the theme had stood unchanged when it
+    opened the site ([Appearance & theming](U10-appearance-and-theming.md),
+    Rule 6a): after a few seconds, none; after three to five minutes, the
+    old look is a fault from 41 seconds after the save.
     <sup>td12</sup> <sup>q10</sup>
 
 18. **"Logo".** Set, the logo stands in the header of every public page
@@ -417,10 +419,8 @@ offers (Rule 5). The refusals below appear under the field on "Save"
   installation's files. <sup>m</sup> <sup>q11</sup>
 - "Save" on "Theme" empties the stored page templates and style sheets
   of the whole installation, every journal's included; each page
-  rebuilds them on its next load. A visitor opening the site for the
-  first time then sees the new look at once; a browser that already
-  opened a site page may keep the old look for a while (Rule 17b,
-  [A9](#a9)). <sup>m</sup>
+  rebuilds them on its next load. When a browser shows the new
+  look: Rule 17b, [A9](#a9). <sup>m</sup>
 - An uploaded "Logo" or style sheet is stored among the site's public
   files and served at an address of its own; "Remove" and "Save" delete
   the logo's file (the style sheet's stays, Rule 21). <sup>m</sup>
@@ -1190,9 +1190,9 @@ Basis: probe, 2027-01-01. <sup>f-a8</sup>
 The Site Administrator saves a new "Colour" or "Typography" on "Theme" and
 sees "Saved". A browser that already opened a page at the site's address
 may keep the old colour and fonts on its next pages and after a plain
-reload for a while, while a browser that never opened the site shows the
-new look. The Site
-Administrator checking the result in the same browser sees no change.
+reload (Rule 17b), while one that never opened the site shows the
+new look. The Site Administrator checking the result in the same browser
+sees no change.
 Question: should a saved theme change reach every visitor on their next
 load? Lean: yes, a defect: the style sheet's address should change when
 the theme's settings do.
@@ -2127,7 +2127,10 @@ Administrator landed on its home page. "Save" with nothing changed showed
 chosen and saved, the site's home page was back; enabled publicly again,
 the journal stood chosen in the list. With one other journal public the
 address opened that one for everyone; with none public the field was gone,
-and a "Save" kept the redirect. Code: `getSiteRedirectContext()` takes the
+a "Save" kept the redirect, and the address opened the chosen journal's
+Login page signed out, its home page for the two Readers and the manager,
+and Hosted Journals for the Site Administrator, the one role
+`IndexHandler::index()` sends there. Code: `getSiteRedirectContext()` takes the
 journal by its id, enabled or not (fn-e).
 
 <a id="fn-q8"></a>
@@ -2154,8 +2157,10 @@ to five minutes old, a browser that had opened the site kept the old
 within 6 seconds of the save, the Site Administrator's own included; at 21
 seconds most had the new look, and at 41 all did. With a sheet a few
 seconds old every browser had the new look at once, and so had one that had
-never opened the site. The wait grows with the age of the sheet the save
-replaces.
+never opened the site, and one that had opened it while the sheet was
+seconds old, 7 to 9 seconds after a save made three to five minutes later.
+The wait grows with the age the sheet had when the browser loaded it; no
+sheet older than about five minutes was timed.
 
 <a id="fn-q11"></a>
 **q11** — Live-probed 2027-01-01 (Side effects; A3, A13; K4, `saves`, `cache`,
