@@ -137,6 +137,9 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   "Settings"; there is no "Security" side tab. "Save" on that form sends
   nothing while "Site Name" is empty, as it is on every fleet: fill a name,
   save, and empty it again with `setSite({title: ''})`.
+- **Site Settings on a site with one journal** has four side tabs,
+  "Languages", "Bulk Emails", "Statistics" and "ORCID", and opens on the
+  first; `ownServer()` reaches it. A seeded site always has more.
 - **A new password that is too short** gets the length line alone, whatever
   the repeat holds; "The passwords do not match." shows once it is long
   enough. A test that types a short pair gets the other line.
