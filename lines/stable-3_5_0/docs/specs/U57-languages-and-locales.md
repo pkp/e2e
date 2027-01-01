@@ -1,6 +1,6 @@
 ---
 name: languages-and-locales
-status: draft
+status: verified
 ---
 
 # Languages & locales
