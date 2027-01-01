@@ -1,6 +1,6 @@
 ---
 name: hosted-journals
-status: draft
+status: verified
 ---
 
 # Hosted journals
