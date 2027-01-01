@@ -18,14 +18,14 @@
  * - FeedBox — the "Latest publications" box in a public page's sidebar.
  * - discoveryLinks / discoveryHrefs — the feed links of a page's header.
  * - PublicPages — the reader-side pages the scenarios visit (home, About,
- *   Archive, an issue, an article), the "404 Not Found" page and Login.
+ *   "Archives", an issue, an article), the "404 Not Found" page and Login.
  * - WebFeedPluginRow — Settings › Website › "Plugins" › "Installed
  *   Plugins": the "Web Feed Plugin" row, its category, its "Enabled" box
  *   (with the disable question), its arrow and the links under it.
  * - WebFeedSettingsWindow — the plugin's "Settings" window: its title,
  *   description and heading, the round buttons by value, "Number of
  *   publications to display", "Include identifiers…", "OK" (accepted,
- *   refused by the server, stopped in the browser), "Cancel" and "×".
+ *   refused by the server, stopped in the browser), "Cancel" and "Close".
  *
  * DOM shapes from the U18 claim check (.reports/U18/screen-notes.md, the
  * kept scripts under shared/playwright/checks/U18/) and the OJS suite's
@@ -139,7 +139,9 @@ function summaryLines(summary) {
  * `pubDate`). Each item: `title`, `link`, `authors` (every name; RSS 2.0's
  * one line as its only entry), `summary` (decoded, null when absent),
  * `summaryLines`, `date` (Atom `published`, RSS 2.0 `pubDate`, RSS 1.0
- * `dc:date`) and `terms` (the subject terms' words, in document order).
+ * `dc:date`), `terms` (the subject terms' words, in document order) and
+ * `rights` (the copyright line: Atom `rights`, RSS 2.0 and 1.0
+ * `dc:rights`; white space collapsed, null when absent).
  *
  * @param {'atom'|'rss2'|'rss'} type
  * @param {string} xml
@@ -170,7 +172,9 @@ function parseFeed(type, xml) {
             date = text(inner, 'dc:date');
             terms = elements(inner, 'dc:subject').map((s) => text(s.inner, 'rdf:value'));
         }
-        return {title: text(inner, 'title'), link, authors, summary, summaryLines: summaryLines(summary), date, terms};
+        const rightsLine = text(inner, type === 'atom' ? 'rights' : 'dc:rights');
+        const rights = rightsLine === null ? null : flat(rightsLine);
+        return {title: text(inner, 'title'), link, authors, summary, summaryLines: summaryLines(summary), date, terms, rights};
     });
     const channel = {items};
     channel.title = text(head, 'title');

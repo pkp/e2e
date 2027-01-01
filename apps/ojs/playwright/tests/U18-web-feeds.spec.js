@@ -2,10 +2,10 @@
 /**
  * @file playwright/tests/U18-web-feeds.spec.js
  *
- * Web feeds — OJS suite, one test per canonical scenario: S1–S8, all common
+ * Web feeds — OJS suite, one test per canonical scenario: S1–S9, all common
  * to the three apps, with the {OJS} bullets inline ("Future Tides"
- * scheduled in an unpublished issue, "…on issue pages only.", the
- * current-issue choice with Rule 16d, the A5 list choice of a new journal).
+ * scheduled in an unpublished issue, the issue's own PDF page, "…on issue
+ * pages only.", the current-issue choice with Rule 16d, the A5 list choice of a new journal).
  * Spec: docs/specs/U18-web-feeds.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
@@ -22,7 +22,8 @@
  * the seeded roster are only read. Every scenario runs on its own scratch
  * journal, its path the test's unique tag, with throwaway accounts (the
  * username twice as password): an Author who submits every article, a
- * Journal Manager in S2–S7, a Reader in S8. Articles are published by the
+ * Journal Manager in S2–S7, a Reader in S8, one on each
+ * closed journal. Articles are published by the
  * submission scenario (`published`, `datePublished`), one after another in
  * the order the recent list follows; S1's "Future Tides" is `published`
  * into the unpublished issue, so scheduled; S2's title edit, its undoing,
@@ -30,14 +31,17 @@
  * (the saved number 5) and no test seeds `sidebar` (S3 places the box on
  * screen); S7 names the journal, its initials and its principal contact,
  * and seeds a second journal with "Open Study" published;
- * S8 passes `restrictSiteAccess`. The scratch journal has no Country and no
- * key sets one, so S7 picks one on the "Masthead" tab before that tab's
+ * S8 passes `restrictSiteAccess`, and `enabled: false` on its third
+ * journal; S9's journal is in English and French, its name, "Journal
+ * Summary" and article given in both. S7's journal is seeded with no
+ * Country, so the test picks one on the "Masthead" tab before that tab's
  * "Save" (T-ojs-1). Articles seeded back to back are a second apart on
  * the server's clock (the last change is stamped to the second). The empty-journal reads (S6, S7) use a
  * new scratch journal: publicknowledge collects the suites' published
  * items. Every signed-in actor gets its own `asUser` context; the visitor
  * is a browser context with an empty storage state (patterns.md, parallel
- * lesson 8). The feeds are read with the visitor's request context and
+ * lesson 8), and S8's third journal is read in another such context, since
+ * a sign-in holds for the whole site. The feeds are read with the visitor's request context and
  * parsed (WebFeedPages.readFeed); the RSS 1.0 address is also opened in
  * the browser, which downloads "rss.rdf", and the Atom and RSS 2.0
  * addresses show as text. Every Settings › Website › "Plugins" load fires
@@ -65,7 +69,8 @@ const {
 } = require('../../../../shared/playwright/pages/WebFeedPages.js');
 const {SidebarSetup} = require('../../../../shared/playwright/pages/CustomContentPages.js');
 const {SettingsPages, SettingsForm} = require('../../../../shared/playwright/pages/ContextIdentityPages.js');
-const {todayCandidates} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
+const {todayCandidates, GalleyReaderPage} = require('../../../../shared/playwright/pages/ArticleLandingPages.js');
+const {IssueReader} = require('../../../../shared/playwright/pages/IssuesPages.js');
 const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {PublishScreen} = require('../pages/PublishSchedulePages.js');
 
@@ -76,14 +81,18 @@ const CURRENT_ISSUE = 'Display items in current published issue.';
 const RECENT = 'Display a fixed number of the most recent publications.';
 const PUBLISH_QUESTION = 'Are you sure you want to publish this?';
 
-/** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
+/** A fixture giving the page of a browser context with no session at all (parallel lesson 8). */
+async function signedOutPage({browser, baseURL}, use) {
+    const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
+    const page = await context.newPage();
+    await use(page);
+    await context.close();
+}
+
+/** `visitor`: a visitor's page, in a second browser; `otherVisitor`: another one, in a browser of its own (S8). */
 const test = base.extend({
-    visitor: async ({browser, baseURL}, use) => {
-        const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
-        const page = await context.newPage();
-        await use(page);
-        await context.close();
-    },
+    visitor: signedOutPage,
+    otherVisitor: signedOutPage,
 });
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
@@ -154,11 +163,14 @@ async function actorPage(asUser, username) {
     return (await asUser(username)).newPage();
 }
 
-/** Read the three feeds through the visitor's request context: {atom, rss2, rss}. */
-async function readAll(visitor, tag) {
+/**
+ * Read the three feeds through the visitor's request context: {atom, rss2,
+ * rss}; with `locale`, at the addresses that name that language.
+ */
+async function readAll(visitor, tag, {locale = ''} = {}) {
     const out = {};
     for (const type of FEED_TYPES) {
-        out[type] = await readFeed(visitor.request, feedPath(tag, type), type);
+        out[type] = await readFeed(visitor.request, feedPath(tag, type, {locale}), type);
         expect(out[type].status, `the ${type} feed answers`).toBe(200);
         expect(out[type].contentType, `the ${type} feed is XML`).toMatch(/xml/);
     }
@@ -219,6 +231,7 @@ test.describe('Web feeds', () => {
             issues: [{volume: 1, number: 2, year: 2026}],
         });
         const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {
+            title: 'Tidal <i>Patterns</i>',
             abstract: 'Tides follow the moon.',
             published: true,
             datePublished: '2024-03-05',
@@ -284,7 +297,19 @@ test.describe('Web feeds', () => {
 
         // The item's link: it opens the article's page of "Tidal Patterns" (Rule 7).
         await visitor.goto(atom.items[0].link);
-        await expect(visitor.locator('h1.page_title')).toHaveText('Tidal Patterns', {timeout: 30_000});
+        const heading = visitor.locator('h1.page_title');
+        await expect(heading).toHaveText('Tidal Patterns', {timeout: 30_000});
+
+        // The title's italics: "Patterns" alone is in italics on that page;
+        // in each feed the title is plain text, no formatting tag in it,
+        // written out or not (Fields, "What each item carries").
+        await expect(heading.locator('i')).toHaveText(['Patterns']);
+        await expect(heading.locator('i')).toHaveCSS('font-style', 'italic');
+        await expect(heading).toHaveCSS('font-style', 'normal');
+        for (const [type, feed] of [...Object.entries(feeds), ['downloaded rss', rdf]]) {
+            expect(feed.items[0].title, `the title in the ${type} feed`).toBe('Tidal Patterns');
+            expect(feed.body, `the title in the ${type} feed`).toMatch(/<title[^>]*>\s*Tidal Patterns\s*<\/title>/);
+        }
 
         // Other gateway addresses: the gateway alone lands on the home page;
         // an unknown plugin name answers "404 Not Found" (Rule 15).
@@ -482,13 +507,24 @@ test.describe('Web feeds', () => {
         test.slow();
         test.setTimeout(300_000);
         const tag = makeTag('s4', testInfo);
-        const context = await seedJournal(ojsApi, tag, {issues: [{volume: 1, number: 1, year: 2024, published: true}]});
+        const context = await seedJournal(ojsApi, tag, {
+            issues: [{volume: 1, number: 1, year: 2024, published: true, galleys: [{label: 'PDF', file: 'article.pdf'}]}],
+        });
         const issueId = context.issues[0].id;
         const articleId = await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true, issue: {volume: 1, number: 1, year: 2024}});
         const page = await actorPage(asUser, `${tag}mg`);
         const pages = new PublicPages(visitor, tag);
         const plugins = new WebFeedPluginRow(page, tag);
         const three = feedPaths(tag);
+        /** The page "PDF" under "Full Issue" opens on the page of Vol. 1 No. 1. */
+        const openIssuePdf = async () => {
+            await pages.issue(issueId);
+            const reader = new IssueReader(visitor, tag);
+            await expect(reader.fullIssueHeading()).toHaveText('Full Issue');
+            await reader.galleyLink('PDF').click();
+            await expect(visitor).toHaveURL(new RegExp(`/issue/view/${issueId}/\\d+$`));
+            await new GalleyReaderPage(visitor).expectLoaded();
+        };
 
         // The plugin's window: "Web Feed Plugin" ticked under "Generic
         // Plugins"; the window titled "Web Feed Plugin" with its
@@ -514,12 +550,17 @@ test.describe('Web feeds', () => {
         await expect(window.cancelLink).toBeVisible();
         await window.cancel();
 
-        // A new journal's discovery links: the home page, the "Archive" and
+        // A new journal's discovery links: the home page, the "Archives" and
         // the page of Vol. 1 No. 1 carry the three (Rule 12).
         for (const open of [() => pages.home(), () => pages.archive(), () => pages.issue(issueId)]) {
             await open();
             expect(await discoveryHrefs(visitor)).toEqual(three);
         }
+
+        // The issue's own PDF {OJS}: the page "PDF" opens carries the three
+        // (Rule 12).
+        await openIssuePdf();
+        expect(await discoveryHrefs(visitor)).toEqual(three);
 
         // Control: before the first "OK", "About the Journal" and the
         // article's page carry no feed link (Rule 12).
@@ -541,7 +582,8 @@ test.describe('Web feeds', () => {
         }
 
         // "…on issue pages only." {OJS}: the home page carries no feed link;
-        // the "Archive" and the issue's page still carry the three (Rule 12).
+        // the "Archives", the issue's page and the page its "PDF" opens still
+        // carry the three (Rule 12).
         await plugins.goto();
         window = await plugins.openSettings();
         await window.labelled('radio', ISSUE_PAGES).check();
@@ -549,7 +591,7 @@ test.describe('Web feeds', () => {
         await pages.home();
         await expect(pages.homeBlock()).toHaveCount(1);
         await expect(discoveryLinks(visitor)).toHaveCount(0);
-        for (const open of [() => pages.archive(), () => pages.issue(issueId)]) {
+        for (const open of [() => pages.archive(), () => pages.issue(issueId), openIssuePdf]) {
             await open();
             expect(await discoveryHrefs(visitor)).toEqual(three);
         }
@@ -699,7 +741,7 @@ test.describe('Web feeds', () => {
         window = await openWindow();
         await expectUnsaved(window);
 
-        // "×" after a change: the browser's question, accepted; nothing saved.
+        // "Close" after a change: the browser's question, accepted; nothing saved.
         await window.typeNumber('5');
         await window.numberBox.blur();
         await window.closeButton.click();
@@ -853,17 +895,19 @@ test.describe('Web feeds', () => {
         const masthead = await settings.openJournalTab('Masthead');
         await masthead.typeRich('masthead-description-control', 'A journal of quiet seas.');
         // The seeded journal has no Country, which the tab requires before
-        // "Save" (T-ojs-1; no scenario key sets it): picked in the same form.
+        // "Save" (T-ojs-1): picked in the same form.
         await masthead.control('masthead-country-control').selectOption({label: 'Canada'});
         await masthead.save();
         expect((await readAtom()).description).toBe('<p>A journal of quiet seas.</p>');
     });
 
-    test('S8: A journal closed to visitors', async ({ojsApi, visitor}, testInfo) => {
+    test('S8: A journal closed to visitors', async ({ojsApi, visitor, otherVisitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s8', testInfo);
         const other = `${tag}b`;
+        const hidden = `${tag}c`;
         const reader = `${tag}rd`;
+        const hiddenReader = `${hidden}rd`;
         await seedJournal(ojsApi, tag, {
             manager: false,
             restrictSiteAccess: true,
@@ -872,6 +916,12 @@ test.describe('Web feeds', () => {
         await seedArticle(ojsApi, tag, 'Tidal Patterns', {published: true});
         await seedJournal(ojsApi, other, {manager: false});
         await seedArticle(ojsApi, other, 'Open Study', {published: true});
+        await seedJournal(ojsApi, hidden, {
+            manager: false,
+            context: {enabled: false},
+            extra: [user(hiddenReader, 'Hilda', 'Reader', ['reader'])],
+        });
+        await seedArticle(ojsApi, hidden, 'Hidden Study', {published: true});
         const pages = new PublicPages(visitor, tag);
 
         // Control: before the sign-in, the second journal's Atom feed shows
@@ -901,5 +951,98 @@ test.describe('Web feeds', () => {
         expect(rdf.filename).toBe(W.downloadName);
         expect(rdf.items.map((i) => i.title)).toEqual(['Tidal Patterns']);
         await expectFeedTitles(visitor, tag, ['Tidal Patterns']);
+
+        // A journal not enabled publicly, in another browser: signed out,
+        // its Atom feed's address opens the Login page; signed in there as
+        // its Reader, the journal's home page opens, not the feed; the
+        // address opened again shows the feed, listing "Hidden Study" (Rules
+        // 3, 13; Settings bullet 8).
+        const hiddenPages = new PublicPages(otherVisitor, hidden);
+        await hiddenPages.expectLogin(feedPath(hidden, 'atom'));
+        await new LoginPage(otherVisitor).signIn(hiddenReader, `${hiddenReader}${hiddenReader}`);
+        await expect(otherVisitor).toHaveURL(new RegExp(`/index\\.php/${hidden}(/index)?$`));
+        await expect(hiddenPages.main).toBeVisible();
+        await expect(hiddenPages.homeBlock()).toHaveCount(1);
+        const hiddenShown = await openFeedInBrowser(otherVisitor, feedPath(hidden, 'atom'));
+        expect(hiddenShown.status).toBe(200);
+        expect(hiddenShown.contentType).toMatch(/^application\/atom\+xml/);
+        expect(hiddenShown.text).toContain('Hidden Study');
+        const hiddenAtom = await readFeed(otherVisitor.request, feedPath(hidden, 'atom'), 'atom');
+        expect(hiddenAtom.items.map((i) => i.title)).toEqual(['Hidden Study']);
+    });
+
+    test('S9: The feeds of a journal in English and French', async ({ojsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s9', testInfo);
+        const both = ['en', 'fr_CA'];
+        await seedJournal(ojsApi, tag, {
+            manager: false,
+            context: {
+                primaryLocale: 'en',
+                supportedLocales: both,
+                supportedFormLocales: both,
+                supportedSubmissionLocales: both,
+                name: {en: 'Sea Letters', fr_CA: 'Lettres de mer'},
+                description: {en: 'Letters from the shore.', fr_CA: 'Lettres du rivage.'},
+            },
+        });
+        await seedArticle(ojsApi, tag, 'Tidal Patterns', {
+            title: {en: 'Tidal Patterns', fr_CA: 'Marées'},
+            abstract: {en: 'Tides follow the moon.', fr_CA: 'Les marées suivent la lune.'},
+            copyrightHolder: 'Tide Society',
+            copyrightYear: 2024,
+            published: true,
+        });
+
+        // In English, then in French: the address that names the language
+        // gives the journal's title and description, the one item's title
+        // and summary and its rights line in it, in the Atom feed, the RSS
+        // 2.0 feed and the file "rss.rdf", the two RSS feeds naming the
+        // language (Rules 2, 8, 10; Fields, "What the feed says about the
+        // journal" and "What each item carries"). Control: nothing of the
+        // other language's names and titles in any of them (Rule 10).
+        for (const {locale, language, name, description, title, summary, rights, absent} of [
+            {
+                locale: 'en',
+                language: 'en',
+                name: 'Sea Letters',
+                description: 'Letters from the shore.',
+                title: 'Tidal Patterns',
+                summary: 'Tides follow the moon.',
+                rights: 'Copyright (c) 2024 Tide Society',
+                absent: ['Lettres de mer', 'Marées'],
+            },
+            {
+                locale: 'fr_CA',
+                language: 'fr-CA',
+                name: 'Lettres de mer',
+                description: 'Lettres du rivage.',
+                title: 'Marées',
+                summary: 'Les marées suivent la lune.',
+                rights: '© Tide Society 2024',
+                absent: ['Tidal Patterns'],
+            },
+        ]) {
+            for (const type of ['atom', 'rss2']) {
+                const shown = await openFeedInBrowser(visitor, feedPath(tag, type, {locale}));
+                expect(shown.status, `the ${type} feed in ${locale}`).toBe(200);
+                expect(shown.text, `the ${type} feed in ${locale}`).toContain(title);
+            }
+            const rdf = await downloadFeed(visitor, feedPath(tag, 'rss', {locale}));
+            expect(rdf.filename).toBe(W.downloadName);
+            const feeds = await readAll(visitor, tag, {locale});
+            for (const [type, feed] of [...Object.entries(feeds), ['downloaded rss', rdf]]) {
+                const which = `the ${type} feed in ${locale}`;
+                expect(feed.title, `${which}: title`).toBe(name);
+                expect(feed.description, `${which}: description`).toContain(description);
+                expect(feed.items.map((i) => i.title), `${which}: items`).toEqual([title]);
+                expect(feed.items[0].summary, `${which}: summary`).toBe(summary);
+                expect(feed.items[0].rights, `${which}: rights line`).toBe(rights);
+                if (type !== 'atom') expect(feed.language, `${which}: language`).toBe(language);
+                for (const text of absent) {
+                    expect(feed.body, `${text} in ${which}`).not.toContain(text);
+                }
+            }
+        }
     });
 });

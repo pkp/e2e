@@ -2,66 +2,65 @@
 /**
  * @file playwright/tests/U18-web-feeds.spec.js
  *
- * Web feeds — OPS suite, one test per canonical scenario as a preprint
- * server runs it: S1–S8, all common to the three apps. The server's
- * vocabulary throughout: a posted preprint is the feeds' item, its page
+ * Web feeds — OPS suite, one test per canonical scenario as a preprint server
+ * runs it: S1–S9, all common to the three apps. The server's vocabulary
+ * throughout: a posted preprint is the feeds' item, its page
  * `preprint/view/{id}`, the Preprint Server Manager the "Journal Manager",
  * "Post"/"Unpost" the workflow's publish and unpublish, "Display web feed
- * links on homepage only." the new server's choice, "Section: Preprints"
- * the new server's section line, "About the Server" and "Server Summary"
- * the About page and the Masthead's summary. The {OJS} bullets ("Future
- * Tides" in an unscheduled issue, the Archive and issue pages, "…on issue
- * pages only.", the current-issue choice, the A5 list choice) cost the
- * server nothing: its window offers neither the issue choices nor the list
- * choice.
+ * links on homepage only." the new server's choice, "Section: Preprints" the
+ * new server's section line, "About the Server" and "Server Summary" the
+ * About page and the Masthead's summary. The {OJS} bullets ("Future Tides" in
+ * an unpublished issue, the "Archives" and issue pages and the issue's own
+ * PDF, "…on issue pages only.", the current-issue choice, the A5 list choice)
+ * cost the server nothing: its window offers neither the issue choices nor
+ * the list choice.
  * Spec: docs/specs/U18-web-feeds.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A2 🐞: no unknown feed name is opened.
- * - A3 🐞: no ISBN line is looked for.
- * - A4 ❓: S4 reads the header's links, never the box, at each choice.
- * - A8 🐞: S2 asserts "Tidal Patterns" back in the three feeds after
- *   "Post" again, never its place in them.
- * - A9 🐞: no scenario reads an item's license link.
- * - OPS1 🐞: no scenario reads the RSS 1.0 feed's publisher.
- * - A5 ❓ {OJS}: a journal's list choice, absent on a server.
- * - A6 ❓ is read where S7 states it (the "Server Summary" with its tags
- *   written out); no "License Terms" are saved.
+ * - A2 🐞, A3 🐞, A8 🐞 (S2 asserts "Tidal Patterns" back in the three feeds
+ *   after "Post" again, never its place in them), A9 🐞, OPS1 🐞.
+ * - A4 ❓ (S4 reads the header's links, never the box, at each choice),
+ *   A6 ❓ (S7 reads the "Server Summary" with its tags written out, as the
+ *   scenario states it; no "License Terms" are saved), A10 ❓.
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
- * preprint server, its path the test's unique tag (`u18s<n>opw…`; a
- * refused context request leaves its context behind, so no path is
- * reused), with throwaway accounts (the username twice as password): an
- * Author "Ada Author" who submits every preprint, a Preprint Server
- * Manager "Mona Manager" in S2–S7, a Reader in S8. Preprints are posted by
- * the submission scenario (`published`, `datePublished`), one after
+ * preprint server, its path the test's unique tag (`u18s<n>opw…`; a refused
+ * context request leaves its context behind, so no path is reused), with
+ * throwaway accounts (the username twice as password): an Author "Ada Author"
+ * who submits every preprint, a Preprint Server Manager "Mona Manager" in
+ * S2–S7, a Reader in S8 on each of its two closed servers. Preprints are
+ * posted by the submission scenario (`published`, `datePublished`), one after
  * another in the order the recent list follows, a second apart on the
  * server's clock (the last change is stamped to the second, so preprints
  * seeded back to back tie). S3 alone passes `plugins` (the saved number 5)
  * and no test seeds `sidebar` (S3 places the box on screen); S7 names the
- * server, its initials and its principal contact, and seeds a second
- * server with one posted preprint for its Control; S8 passes
- * `restrictSiteAccess`. The scratch server has no Country and no key sets
- * one, so S7 picks one on the "Masthead" tab before that tab's "Save"
+ * server, its initials and its principal contact, and seeds a second server
+ * with one posted preprint for its Control; S8 passes `restrictSiteAccess`,
+ * and `context.enabled: false` for its third server; S9 passes the two
+ * languages, the name and the "Server Summary" in both, and the preprint's
+ * "Copyright Holder" and "Copyright Year" (without them a publish stamps the
+ * server's own name and the year). The scratch server of S7 is seeded with no
+ * Country, so S7 picks one on the "Masthead" tab before that tab's "Save"
  * (T-ojs-1). The empty-server reads (S6, S7) use a new scratch server:
  * publicknowledge collects the suites' posted preprints. S2's "Unpost",
  * "Post" again and second version are the workflow's own screens (no key
  * makes them). Every signed-in actor gets its own `asUser` context; the
  * visitor is a browser context with an empty storage state (patterns.md,
- * parallel lesson 8). The feeds are read with the visitor's request
- * context and parsed (WebFeedPages.readFeed); the RSS 1.0 address is also
- * opened in the browser, which downloads "rss.rdf", and the Atom and RSS
- * 2.0 addresses show as text. Every Settings › Website › "Plugins" load
- * fires the Plugin Gallery grid's server 500 (U62's finding): not asserted
- * here. Every absence is read settled and paired with a positive control
- * taken the same way (M4, M6): a feed's whole list of titles beside the
- * absent title, the header's feed links counted on a page that is loaded,
- * a row's arrow counted before and after, the "Sidebar" list's other box
- * beside the missing one. Everything here runs in the parallel `ops`
- * project.
+ * parallel lesson 8), and S8 opens a second one for the third server, since a
+ * sign-in holds for the whole site. The feeds are read with the visitor's
+ * request context and parsed (WebFeedPages.readFeed); the RSS 1.0 address is
+ * also opened in the browser, which downloads "rss.rdf", and the Atom and RSS
+ * 2.0 addresses show as text. Every Settings › Website › "Plugins" load fires
+ * the Plugin Gallery grid's server 500 (U62's finding): not asserted here.
+ * Every absence is read settled and paired with a positive control taken the
+ * same way (M4, M6): a feed's whole list of titles beside the absent title,
+ * one language's words beside the other's, the header's feed links counted on
+ * a page that is loaded, a row's arrow counted before and after, the
+ * "Sidebar" list's other box beside the missing one. Everything here runs in
+ * the parallel `ops` project.
  */
 const {test: base, expect} = require('../support/fixtures.js');
 const {
@@ -97,14 +96,18 @@ const ALL_PAGES = 'Display web feed links on all application pages.';
 const HOMEPAGE = 'Display web feed links on homepage only.';
 const PREPRINT_PAGE = 'preprint/view';
 
-/** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
+/** A page in a browser context with no session at all (parallel lesson 8), closed after the test. */
+async function signedOutPage({browser, baseURL}, use) {
+    const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
+    const page = await context.newPage();
+    await use(page);
+    await context.close();
+}
+
+/** `visitor`: a visitor's page; `otherVisitor`: another browser's, signed out too (S8). */
 const test = base.extend({
-    visitor: async ({browser, baseURL}, use) => {
-        const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
-        const page = await context.newPage();
-        await use(page);
-        await context.close();
-    },
+    visitor: ({browser, baseURL}, use) => signedOutPage({browser, baseURL}, use),
+    otherVisitor: ({browser, baseURL}, use) => signedOutPage({browser, baseURL}, use),
 });
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
@@ -182,11 +185,14 @@ async function actorPage(asUser, username) {
     return (await asUser(username)).newPage();
 }
 
-/** Read the three feeds through the visitor's request context: {atom, rss2, rss}. */
-async function readAll(visitor, tag) {
+/**
+ * Read the three feeds through the visitor's request context: {atom, rss2,
+ * rss}; with `locale`, at their addresses in that language.
+ */
+async function readAll(visitor, tag, {locale = ''} = {}) {
     const out = {};
     for (const type of FEED_TYPES) {
-        out[type] = await readFeed(visitor.request, feedPath(tag, type), type);
+        out[type] = await readFeed(visitor.request, feedPath(tag, type, {locale}), type);
         expect(out[type].status, `the ${type} feed answers`).toBe(200);
         expect(out[type].contentType, `the ${type} feed is XML`).toMatch(/xml/);
     }
@@ -218,7 +224,7 @@ test.describe('Web feeds', () => {
         const tag = makeTag('s1', testInfo);
         const other = `${tag}b`;
         await seedServer(opsApi, tag, {manager: false, context: {name: 'Sea Letters'}});
-        const {submissionId: preprintId} = await seedPreprint(opsApi, tag, 'Tidal Patterns', {
+        const {submissionId: preprintId} = await seedPreprint(opsApi, tag, 'Tidal <i>Patterns</i>', {
             abstract: 'Tides follow the moon.',
             published: true,
             datePublished: '2024-03-05',
@@ -284,6 +290,18 @@ test.describe('Web feeds', () => {
         // The item's link: it opens the preprint's page of "Tidal Patterns" (Rule 7).
         await visitor.goto(atom.items[0].link);
         await expect(visitor.locator('h1.page_title')).toHaveText('Tidal Patterns', {timeout: 30_000});
+
+        // The title's italics: on that page "Patterns" alone is in italics;
+        // in the three feeds, and in the downloaded file, the title is the
+        // plain "Tidal Patterns", no tag in it, written out or not (Fields,
+        // "What each item carries").
+        const italics = visitor.locator('h1.page_title i');
+        await expect(italics).toHaveText(['Patterns']);
+        await expect(italics).toHaveCSS('font-style', 'italic');
+        for (const [type, feed] of [...Object.entries(feeds), ['downloaded rss', rdf]]) {
+            expect(feed.items.map((i) => i.title), `the ${type} feed's title`).toEqual(['Tidal Patterns']);
+            expect(feed.body, `a formatting tag in the ${type} feed's title`).not.toMatch(/(?:<|&lt;|&amp;lt;)\/?(?:i|em)(?:>|&gt;|&amp;gt;)/);
+        }
 
         // Other gateway addresses: the gateway alone lands on the home page;
         // an unknown plugin name answers "404 Not Found" (Rule 15).
@@ -654,7 +672,8 @@ test.describe('Web feeds', () => {
         window = await openWindow();
         await expectUnsaved(window);
 
-        // "×" after a change: the browser's question, accepted; nothing saved.
+        // The back arrow ("Close") after a change: the question, accepted;
+        // nothing saved.
         await window.typeNumber('5');
         await window.numberBox.blur();
         await window.closeButton.click();
@@ -810,11 +829,13 @@ test.describe('Web feeds', () => {
         expect((await readAtom()).description).toBe('<p>A journal of quiet seas.</p>');
     });
 
-    test('S8: A journal closed to visitors', async ({opsApi, visitor}, testInfo) => {
+    test('S8: A journal closed to visitors', async ({opsApi, visitor, otherVisitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s8', testInfo);
         const other = `${tag}b`;
+        const hidden = `${tag}c`;
         const reader = `${tag}rd`;
+        const hiddenReader = `${hidden}rd`;
         await seedServer(opsApi, tag, {
             manager: false,
             restrictSiteAccess: true,
@@ -823,6 +844,12 @@ test.describe('Web feeds', () => {
         await seedPreprint(opsApi, tag, 'Tidal Patterns', {published: true});
         await seedServer(opsApi, other, {manager: false});
         await seedPreprint(opsApi, other, 'Open Study', {published: true});
+        await seedServer(opsApi, hidden, {
+            manager: false,
+            context: {name: 'Hidden Waters', enabled: false},
+            extra: [user(hiddenReader, 'Hugo', 'Reader', ['reader'])],
+        });
+        await seedPreprint(opsApi, hidden, 'Hidden Study', {published: true});
         const pages = new PublicPages(visitor, tag);
 
         // Control: before the sign-in, the second server's Atom feed shows
@@ -852,5 +879,103 @@ test.describe('Web feeds', () => {
         expect(rdf.filename).toBe(W.downloadName);
         expect(rdf.items.map((i) => i.title)).toEqual(['Tidal Patterns']);
         await expectFeedTitles(visitor, tag, ['Tidal Patterns']);
+
+        // A server not enabled publicly, in another browser, signed out: its
+        // Atom address opens the Login page in place of the feed (Rule 13;
+        // Settings bullet 8).
+        const hiddenPages = new PublicPages(otherVisitor, hidden);
+        await hiddenPages.expectLogin(feedPath(hidden, 'atom'));
+        await expect(otherVisitor).toHaveURL(new RegExp(`/index\\.php/${hidden}/login`));
+        await expect(otherVisitor.locator('body')).not.toContainText('Hidden Study');
+
+        // Signed in there as that server's Reader: its home page opens, not
+        // the feed; the feed's address, opened again, shows the Atom feed
+        // listing "Hidden Study" (Rules 3, 13).
+        await new LoginPage(otherVisitor).signIn(hiddenReader, `${hiddenReader}${hiddenReader}`);
+        await expect(otherVisitor).toHaveURL(new RegExp(`/index\\.php/${hidden}(/index)?$`));
+        await expect(hiddenPages.homeBlock()).toHaveCount(1);
+        await expect(otherVisitor).toHaveTitle('Hidden Waters');
+        const hiddenShown = await openFeedInBrowser(otherVisitor, feedPath(hidden, 'atom'));
+        expect(hiddenShown.status).toBe(200);
+        expect(hiddenShown.contentType).toMatch(/^application\/atom\+xml/);
+        expect(hiddenShown.text).toContain('Hidden Study');
+        const hiddenAtom = await readFeed(otherVisitor.request, feedPath(hidden, 'atom'), 'atom');
+        expect(hiddenAtom.items.map((i) => i.title)).toEqual(['Hidden Study']);
+    });
+
+    test('S9: The feeds of a journal in English and French', async ({opsApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s9', testInfo);
+        const both = ['en', 'fr_CA'];
+        await seedServer(opsApi, tag, {
+            manager: false,
+            context: {
+                primaryLocale: 'en',
+                supportedLocales: both,
+                supportedFormLocales: both,
+                supportedSubmissionLocales: both,
+                name: {en: 'Sea Letters', fr_CA: 'Lettres de mer'},
+                description: {en: 'Letters from the shore.', fr_CA: 'Lettres du rivage.'},
+            },
+        });
+        await opsApi.createSubmission({
+            tag: `${tag}tidal`,
+            context: tag,
+            submitter: `${tag}au`,
+            title: {en: 'Tidal Patterns', fr_CA: 'Marées'},
+            abstract: {en: 'Tides follow the moon.', fr_CA: 'Les marées suivent la lune.'},
+            copyrightHolder: 'Tide Society',
+            copyrightYear: 2024,
+            published: true,
+        });
+
+        // Each language at its own addresses: the Atom feed, then the RSS
+        // 2.0 feed and the RSS 1.0 feed, which the browser downloads as
+        // "rss.rdf", hold that language's title, description, item, summary
+        // and rights line, the RSS feeds its language code too (Rules 2, 8,
+        // 10; Fields, "What the feed says about the journal" and "What each
+        // item carries").
+        for (const {locale, language, name, summary, title, abstract, rights, absent} of [
+            {
+                locale: 'en',
+                language: 'en',
+                name: 'Sea Letters',
+                summary: 'Letters from the shore.',
+                title: 'Tidal Patterns',
+                abstract: 'Tides follow the moon.',
+                rights: 'Copyright (c) 2024 Tide Society',
+                absent: ['Lettres de mer', 'Marées'],
+            },
+            {
+                locale: 'fr_CA',
+                language: 'fr-CA',
+                name: 'Lettres de mer',
+                summary: 'Lettres du rivage.',
+                title: 'Marées',
+                abstract: 'Les marées suivent la lune.',
+                rights: '© Tide Society 2024',
+                absent: ['Tidal Patterns'],
+            },
+        ]) {
+            const feeds = await readAll(visitor, tag, {locale});
+            const rdf = await downloadFeed(visitor, feedPath(tag, 'rss', {locale}));
+            expect(rdf.filename).toBe(W.downloadName);
+            for (const [type, feed] of [...Object.entries(feeds), ['downloaded rss', rdf]]) {
+                const which = `the ${type} feed in ${language}`;
+                expect(feed.title, `${which}: title`).toBe(name);
+                expect(feed.description, `${which}: description`).toContain(summary);
+                expect(feed.items.map((i) => i.title), `${which}: items`).toEqual([title]);
+                expect(feed.items[0].summary, `${which}: summary`).toBe(abstract);
+                expect(feed.items[0].rights, `${which}: rights line`).toBe(rights);
+                if (type !== 'atom') {
+                    expect(feed.language, `${which}: language`).toBe(language);
+                }
+                // Control: none of the other language's words in it, beside
+                // its own words above (Rule 10).
+                for (const word of absent) {
+                    expect(feed.body, `${which}: "${word}"`).not.toContain(word);
+                }
+            }
+        }
     });
 });

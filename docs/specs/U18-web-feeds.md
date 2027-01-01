@@ -28,26 +28,35 @@ preprint server have no issues. <sup>a</sup>
 "Whoever opens the Settings pages" means the manager-level roles with
 "Permit changes to Settings", as
 [→ settings access](U07-journal-identity-and-about-pages.md#settings-access)
-defines them, and the Site Administrator working in the journal; every
-other role has no "Settings" in the side menu and gets the access-denied
-page at a Settings address. Readers need no account, and a feed reader
-signs in as nobody. <sup>b</sup>
+defines them, and the Site Administrator who also holds a manager-level
+role in the journal. The other roles have no "Settings" in the side menu
+and get the access-denied page at a Settings address. Readers need no
+account, and a feed reader signs in as nobody. <sup>b</sup>
+
+A Site Administrator with no manager-level role in the journal is a case
+of its own. On a journal the Settings pages open {OJS}, with less to do
+there (the rows below). On a press and a preprint server each of them
+shows the access-denied page
+⚠ [→ Journal identity & about pages A1](U07-journal-identity-and-about-pages.md#a1).
+<sup>td18</sup>
 
 | Action | Who may, and when |
 |--------|--------------------|
 | **Read the feeds** (Rules 2–10) | • any visitor, signed in or not, and any feed reader, while "Web Feed Plugin" is enabled in the journal (Rule 1); signed in or not, the feed is the same<br>• on a journal that requires sign-in to view the site, or that is not enabled publicly, a signed-out visitor is sent to Login instead (Rule 13) <sup>b</sup> <sup>td1</sup> <sup>td12</sup> |
 | **See the "Latest publications" box and follow its links** (Rule 11) | • any visitor, on every public page of the journal that has a sidebar, while the box is placed and the plugin enabled <sup>e</sup> <sup>td10</sup> |
-| **Place the box in the sidebar** | • whoever opens the Settings pages, on Settings › Website › "Appearance" › "Setup", "Sidebar", where the box is listed as "Web Feed Plugin"; [Appearance & theming](U10-appearance-and-theming.md) (Rules 23–25) owns the list <sup>e</sup> |
-| **Enable or disable "Web Feed Plugin"** (Rules 1, 14) | • whoever opens the Settings pages, with the plugin's box on Settings › Website › "Plugins" › "Installed Plugins", under "Generic Plugins"; *Plugins management* owns the list, its confirmations and its messages <sup>b</sup> |
-| **Open the plugin's "Settings" window and save it** (Rule 16) | • whoever opens the Settings pages, from "Settings" among the plugin row's actions, which is offered only while the plugin is enabled (Rule 14a) <sup>b</sup> <sup>td15</sup> |
+| **Place the box in the sidebar** | • whoever opens the Settings pages, on Settings › Website › "Appearance" › "Setup", "Sidebar", where the box is listed as "Web Feed Plugin"; [Appearance & theming](U10-appearance-and-theming.md) (Rules 23–25) owns the list<br>• {OJS} a Site Administrator with no manager-level role in the journal, in the same place <sup>e</sup> <sup>td18</sup> |
+| **Enable or disable "Web Feed Plugin"** (Rules 1, 14) | • whoever opens the Settings pages, with the plugin's box on Settings › Website › "Plugins" › "Installed Plugins", under "Generic Plugins"; [Plugins management](U62-plugins-management.md) owns the list, its confirmations and its messages<br>• the Site Administrator who holds a manager-level role in the journal, also from Administration › Hosted Journals, the arrow beside the journal › "Settings wizard" › "Plugins", which shows the same list<br>• a Site Administrator with no such role is offered the box in the wizard, and {OJS} on Settings › Website, and is refused: unticking it and pressing "OK" brings an alert reading "##user.authorization.pluginLevel##" ("You do not have sufficient privileges to manage this plugin." on a press), the box stays ticked and the feeds stay on ⚠ [→ Plugins management A6](U62-plugins-management.md#a6), [A9](U62-plugins-management.md#a9) <sup>b</sup> <sup>td18</sup> |
+| **Open the plugin's "Settings" window and save it** (Rule 16) | • whoever opens the Settings pages, from "Settings" among the plugin row's actions, which is offered only while the plugin is enabled (Rule 14a); the Site Administrator among them also from the wizard of the row above<br>• nobody else: for a Site Administrator with no manager-level role in the journal the row's arrow offers "Delete" and "Upgrade" alone [→ Plugins management A6](U62-plugins-management.md#a6) <sup>b</sup> <sup>td15</sup> <sup>td18</sup> |
 | **Enable the plugin and place its box on the site's own pages** (Rule 18) | • the Site Administrator, on Administration › "Site Settings" › "Plugins" and the site's "Appearance" › "Setup", tabs that show while the site hosts two or more journals; the site's row offers no "Settings" window <sup>h</sup> <sup>td16</sup> |
 
 ## Fields & validation
 
 **The three feeds.** Each feed is one address; the box of Rule 11 links to
-all three. A browser shows the Atom and RSS 2.0 feeds as a page of
-marked-up text with no tab title, and downloads the RSS 1.0 feed as a
-file, "rss.rdf"; a feed reader shows each feed's items as a list.
+all three. Chromium, the browser Chrome is built on, shows the Atom and
+RSS 2.0 feeds as a page of marked-up text with no tab title, and downloads
+the RSS 1.0 feed as a file, "rss.rdf". Firefox does the opposite: it
+downloads the Atom and RSS 2.0 feeds and shows the RSS 1.0 feed. A feed
+reader shows each feed's items as a list. <sup>td19</sup>
 `{journal address}` is the journal's home page address, such as
 `https://example.org/index.php/journal`. <sup>c</sup>
 
@@ -76,13 +85,13 @@ feeds unless a cell says otherwise: <sup>c</sup> <sup>td7</sup>
 
 | Part | Atom | RSS 2.0 | RSS 1.0 |
 |------|------|---------|---------|
-| Title | the current version's title | the same | the same <sup>td6</sup> |
+| Title | the current version's title, without its formatting: a word in italics on the article's page is plain text here | the same | the same <sup>td6</sup> <sup>td20</sup> |
 | Link | the article's page (*Article landing page & reading*; a book's page on a press) | the same | the same <sup>td6</sup> |
-| Authors | one name per contributor | one line naming the contributors with "Include this contributor when identifying authors in lists of publications." ticked, each followed by their role in brackets, separated by ";" | one name per contributor <sup>td6</sup> |
-| Summary | the abstract as saved, after Rule 9's identifier lines when "Include identifiers…" is ticked; no summary when both are empty | the same | the same <sup>td6</sup> |
-| Date | the current version's publication date and time, such as "2024-03-05T00:00:00+00:00", and the version's own last change, a saved edit included (Rule 4b) | the same date, written as "Tue, 05 Mar 2024 00:00:00 +0000" | the same date, written as "2024-03-05" <sup>td6</sup> |
+| Authors | one name per contributor, always the given and family name | one line naming the contributors with "Include this contributor when identifying authors in lists of publications." ticked, each by the "Preferred Public Name" where one is set ⚠ [A10](#a10) and followed by their role in brackets, separated by ";" | one name per contributor, as in Atom <sup>td6</sup> <sup>td20</sup> |
+| Summary | the abstract as saved, after Rule 9's identifier lines when "Include identifiers…" is ticked; no summary when the abstract is empty and "Include identifiers…" is unticked | the same | the same <sup>td6</sup> <sup>td20</sup> |
+| Date | the current version's publication date and time, such as "2024-03-05T00:00:00+00:00", and the version's own last change, which a saved edit moves and a new order of the contributors does not (Rule 4b) | the same date, written as "Tue, 05 Mar 2024 00:00:00 +0000" | the same date, written as "2024-03-05" <sup>td6</sup> |
 | Subject terms | the section (series on a press), categories, keywords, subjects and disciplines, one term each, worded as entered (a press's series can carry an extra space, Rule 9d), whatever "Include identifiers…" says | the same | the same <sup>td6</sup> |
-| Rights | "Copyright (c) {copyright year} {copyright holder}" | the same line and the license address; for a Creative Commons license also a link to it that programs read, which a journal's and a preprint server's feeds leave empty ⚠ [A9](#a9) | the same, plus pages {OJS} and DOI when set <sup>td6</sup> |
+| Rights | "Copyright (c) {copyright year} {copyright holder}" in a feed read in English (Rule 10) | the same line and the license address; for a Creative Commons license also a link to it that programs read, which a journal's and a preprint server's feeds leave empty ⚠ [A9](#a9) | the same, plus pages {OJS} and DOI when set <sup>td6</sup> |
 
 **The "Web Feed Plugin" settings window** (Settings › Website › "Plugins"
 › "Installed Plugins" › "Generic Plugins": the arrow beside "Web Feed
@@ -95,25 +104,38 @@ the feed links on your application's sidebar"), under which a heading
 "OK", above "Required fields are marked with an asterisk: *" although no
 control carries one. <sup>d</sup> <sup>td15</sup>
 
-"Cancel" closes the window at once and saves nothing. After a change, the
-window's "×" asks "The data on this form has changed. Do you wish to
-continue without saving?", and leaving the page raises the browser's own
-leave question; a window closed or left this way saves nothing either.
-<sup>td15</sup>
+Every way out of the window but "OK" saves nothing: <sup>td15</sup>
+<sup>td22</sup>
+
+- "Cancel" closes it at once, without a question.
+- The back arrow at its top left ("Close"), Escape and a press on the page
+  beside the window close it at once when nothing is changed. After a
+  change they first ask "The data on this form has changed. Do you wish to
+  continue without saving?".
+- Leaving the page after a change raises the browser's own leave question.
+- While the caret is still in the number box, only the arrow asks about a
+  number just typed. Escape, a press beside the window and a reload of the
+  page ask nothing, and the number is lost
+  ⚠ [→ Custom pages & blocks A21](U09-custom-pages-and-blocks.md#a21).
+- Right after a refused "OK" (Rule 16b) none of them asks until something
+  is changed again, and the changes still showing in the window are lost
+  ⚠ [→ Navigation menus & site chrome A18](U08-navigation-menus-and-site-chrome.md#a18).
 
 | Field (UI label) | Required? | Rules |
 |------------------|-----------|-------|
 | Where the feed links are advertised, round buttons: "Display web feed links on all application pages."; "Display web feed links on homepage and issue pages only." {OJS} or "Display web feed links on homepage only." (a press, a preprint server); "Display web feed links on issue pages only." {OJS} | one is always chosen | A new journal arrives with the homepage choice. Decides the discovery links of Rule 12 only <sup>td15</sup> |
 | Which articles, round buttons {OJS}: "Display items in current published issue."; "Display a fixed number of the most recent publications." | one is always chosen | A new journal arrives with the second chosen [A5](#a5). Rules 4 and 5 <sup>td15</sup> |
-| "Number of publications to display" | yes on a press and a preprint server; on a journal while "Display a fixed number of the most recent publications." is chosen | A box for a whole number above zero; a new journal arrives with 30. Which values "OK" refuses and which it keeps is Rule 16 <sup>td15</sup> |
+| "Number of publications to display" | yes on a press and a preprint server; on a journal while "Display a fixed number of the most recent publications." is chosen, and in one more case (Rule 16d) | A box for a whole number above zero; a new journal arrives with 30. Which values "OK" refuses and which it keeps is Rule 16 <sup>td15</sup> |
 | "Include identifiers (ISBN, keywords, categories, etc.) in the feed summary?" | no | A tick box, unticked on a new journal. Rule 9 <sup>td15</sup> |
 
 ## Rules & state
 
 1. **On from the start.** Every new journal, press and preprint server
    has "Web Feed Plugin" enabled, with "Settings" in its row, so its three
-   feeds answer at once. Its box is placed nowhere until a manager places
-   it (Rule 11). <sup>a</sup> <sup>td1</sup>
+   feeds answer at once; while the journal is not enabled publicly, they
+   open to signed-in users only (Rule 13). The plugin's box is placed
+   nowhere until a manager places it (Rule 11). <sup>a</sup>
+   <sup>td1</sup> <sup>td24</sup>
 2. **Three formats, one list.** The Atom, RSS 2.0 and RSS 1.0 feeds carry
    the same items, in the same order wherever Rules 4 and 5a fix one; they
    differ only in the parts the Fields tables list. <sup>c</sup>
@@ -134,42 +156,74 @@ leave question; a window closed or left this way saves nothing either.
    by the submission's own last change, the most recent first, not by
    publication date, and cuts the list after the number. Whether
    publishing counts as such a change depends on the app (Rule 4a);
-   saving an edit does not (Rule 4b). <sup>f</sup> <sup>td3</sup>
+   saving an edit does not (Rule 4b); a few other acts do (Rule 4c).
+   <sup>f</sup> <sup>td3</sup>
    - 4a. On a journal, publishing counts as a change: an article just
      published, or published again, comes first. On a press and a
-     preprint server it does not ⚠ [A8](#a8), and a submission's last
-     change is in effect the moment it was submitted. An item published
-     now (for the first time, in a new version, or again after
-     "Unpublish") keeps its place by submission: a preprint submitted
-     before all the others and posted after them stands last in the
-     feeds. With more items than the number, such an item stays below
+     preprint server it does not ⚠ [A8](#a8): a submission's last change
+     is the moment it was submitted, unless an act of Rule 4c came later.
+     An item published now (for the first time, in a new version, or again
+     after "Unpublish") keeps its place by submission: a preprint
+     submitted before all the others and posted after them stands last in
+     the feeds. With more items than the number, such an item stays below
      the cut and out of all three feeds. <sup>td2</sup> <sup>f-a8</sup>
    - 4b. Editing a published article and saving does not move it: the
      three feeds show the new text in the old place. The last change the
      Atom feed gives for the item does take the time of the edit, so
-     those dates can read out of order down the list. <sup>td3</sup>
+     those dates can read out of order down the list. A new order of the
+     contributors, saved on a published article, shows in the three feeds
+     and moves neither the article nor that date. <sup>td3</sup>
+     <sup>td20</sup>
+   - 4c. Three kinds of act also count as a change, though none has to do
+     with publishing. A published item then comes first in the feeds at
+     their next load: <sup>td21</sup>
+     - {OJS OMP} "Unassign Reviewer", "Cancel Reviewer" and "Reinstate
+       Reviewer" on the submission;
+     - {OMP} choosing a work type, "Monograph" or "Edited Volume", in the
+       header of a book's workflow ([Chapters & work
+       type](U72-chapters-work-type.md), its Rule 13), even the one the
+       book already has;
+     - changing the submission's language, with "Change" beside "Current
+       Submission Language:" ([Publication
+       metadata](U40-publication-metadata.md), its Rule 13). "Change" is
+       not offered on a published item, so this act comes before the
+       first publication or after "Unpublish", and counts from the
+       publication on.
 5. **The current issue** {OJS}. With "Display items in current published
    issue." chosen, a feed lists the published articles of the journal's
    current issue, however many there are; "Number of publications to
-   display" is not used. With no published issue it lists nothing (Rule
-   6). <sup>f</sup> <sup>td4</sup>
-   - 5a. Within a section, the feed keeps the order an editor gave the
-     articles with "Order" on the issue's "Table of Contents" ([→ the table
-     of contents](U50-issues.md#issue-toc)). Articles of different
-     sections, and articles nobody has ordered, come in no fixed order
-     against each other, which need not match the issue's page and can
-     change between loads. <sup>f</sup> <sup>td4</sup>
+   display" is not used. With no current issue it lists nothing (Rule
+   6a). <sup>f</sup> <sup>td4</sup>
+   - 5a. The issue's page groups the articles by section; the feed does
+     not. Once an editor has used "Order" and "Done" on the issue's "Table
+     of Contents" ([→ the table of contents](U50-issues.md#issue-toc)), the
+     feed lists the first article of every section, then the second of
+     every section, and so on ⚠ [A11](#a11). Within a section the editor's
+     order stands. Articles with the same place in different sections, and
+     articles nobody has ordered, come in no fixed order against each
+     other, which need not match the issue's page and can change between
+     loads. <sup>f</sup> <sup>td4</sup> <sup>td23</sup>
    - 5b. An article of the current issue whose newer version was
      published with "Don't Assign To An Issue" ([Publish schedule &
-     versions](U49-publish-schedule-and-versions.md), its Rule 5) stays
-     in the three feeds, under the newer version's title, as it stays on
-     the issue's page ⚠ [→ Issues A17](U50-issues.md#a17). An article
-     published with no issue at all never appears. <sup>f</sup>
-     <sup>td4</sup>
+     versions](U49-publish-schedule-and-versions.md), its Rule 5), or
+     into another issue, stays in the three feeds, under the newer
+     version's title, as it stays on the issue's page
+     ⚠ [→ Issues A17](U50-issues.md#a17). An article published with no
+     issue at all never appears. <sup>f</sup> <sup>td4</sup>
+     <sup>td23</sup>
+   - 5c. An article published in another issue joins the three feeds, and
+     the current issue's page, as soon as a new version of it is given the
+     current issue on its "Publication Settings" page, before that version
+     is published. It stands there under its published title
+     ⚠ [→ Issues A17](U50-issues.md#a17). <sup>td23</sup>
 6. **Nothing to list.** A journal with nothing published has an Atom, an
    RSS 2.0 and an RSS 1.0 feed with the journal's parts and no item; the
    RSS 2.0 feed carries no date, and the Atom feed's date is the moment
    it was read. <sup>f</sup> <sup>td5</sup> <sup>td17</sup>
+   - 6a. {OJS} The same holds, on a journal whose feeds list the current
+     issue, while it has no current issue: until its first issue is
+     published, or after "Unpublish Issue" on the current one, even with
+     another issue published. <sup>td4</sup> <sup>td23</sup>
 7. **What an item shows.** Each item carries the parts of the Fields
    table "What each item carries", taken from the article's current
    version. Its link opens the article's page on a journal and a preprint
@@ -186,7 +240,8 @@ leave question; a window closed or left this way saves nothing either.
    "Keywords: tides, moon", then an empty line and the abstract.
    Unticked, the summary is the abstract alone. <sup>g</sup> <sup>td8</sup>
    - 9a. A book outside a series with no terms has no such line, so its
-     summary opens with the empty line.
+     summary opens with the empty line; without an abstract, the empty
+     line is the whole summary. <sup>td8</sup> <sup>td20</sup>
    - 9b. An ISBN never appears, although the label names it ⚠ [A3](#a3).
    - 9c. The keywords come in no fixed order, not always the order they
      were typed in ⚠
@@ -196,10 +251,18 @@ leave question; a window closed or left this way saves nothing either.
      space before it, in the "Series:" line and in the item's subject
      term ⚠ [→ OAI-PMH OMP6](U19-oai-pmh.md#omp6). <sup>td8</sup>
 10. **The interface language.** A feed speaks the interface language it
-    is read in: read after switching the journal's pages to French (or
-    through a French address), the titles, abstracts and the section and
-    term labels are the French ones where the article has them, and the
-    language code reads "fr-CA". <sup>c</sup> <sup>td9</sup>
+    is read in. Read after switching the journal's pages to French, or
+    through a French address, its language code reads "fr-CA", and these
+    parts are the French ones, where the journal or the article has them:
+    <sup>c</sup> <sup>td9</sup> <sup>td20</sup>
+    - the feed's title, its description and the "License Terms";
+    - each item's title and abstract, and the section and term labels;
+    - the role names in the RSS 2.0 authors line, such as "Auteur-e". A
+      new journal's roles have no French name, so the line reads
+      "(Author)" until one is saved
+      ([Contributors & affiliations](U41-contributors-and-affiliations.md),
+      its Rule 15a);
+    - each item's rights line, "© {copyright holder} {copyright year}".
 11. **The box.** Placed through "Sidebar", the plugin's box shows on
     every public page of the journal that has a sidebar, under the
     heading "Latest publications", with three logo links whose images
@@ -217,15 +280,17 @@ leave question; a window closed or left this way saves nothing either.
     | Choice | Pages whose header carries the three feed links |
     |---|---|
     | "…on all application pages." | every public page of the journal <sup>td11</sup> |
-    | "…on homepage and issue pages only." {OJS} (the choice of a new journal) | the home page, the "Archive" and each issue's page <sup>td11</sup> |
+    | "…on homepage and issue pages only." {OJS} (the choice of a new journal) | the home page, "Archives", each issue's page and the page an issue's own PDF opens on <sup>td11</sup> <sup>td23</sup> |
     | "…on homepage only." (a press, a preprint server; the choice of a new one) | the home page <sup>td11</sup> |
-    | "…on issue pages only." {OJS} | the "Archive" and each issue's page <sup>td11</sup> |
+    | "…on issue pages only." {OJS} | "Archives", each issue's page and the page an issue's own PDF opens on <sup>td11</sup> <sup>td23</sup> |
 
 13. **A journal closed to visitors.** On a journal whose "Site Access
     Options" require visitors to register and log in (Settings bullet 7),
     or that is not enabled publicly (Settings bullet 8), a signed-out
-    visitor or feed reader asking for a feed is sent to Login; signed in,
-    the feed shows as Rule 3 says. <sup>b</sup> <sup>td12</sup>
+    visitor or feed reader asking for a feed is sent to Login. Signing in
+    there opens the feed asked for on the first kind of journal, and the
+    journal's home page on the second. Signed in, the feeds show as Rule 3
+    says. <sup>b</sup> <sup>td12</sup> <sup>td24</sup>
 14. **The plugin disabled.** With "Web Feed Plugin" disabled in the
     journal, every feed address answers "404 Not Found", the box leaves
     the sidebar and the "Sidebar" list ([Appearance &
@@ -241,8 +306,9 @@ leave question; a window closed or left this way saves nothing either.
     journal's home page. A plugin name after it that is not an enabled
     feed plugin of the journal answers "404 Not Found". After the Web Feed
     plugin's name, a feed name other than "atom", "rss2" or "rss" in lower
-    case, or no feed name, shows a blank page with no tab title: the app
-    fails ⚠ [A2](#a2). <sup>c</sup> <sup>td14</sup>
+    case, or no feed name, opens no page of the journal: the app fails,
+    and the browser shows its own error page ⚠ [A2](#a2). <sup>c</sup>
+    <sup>td14</sup> <sup>td19</sup>
     - 15a. On a journal the same gateway address also serves the LOCKSS
       and CLOCKSS pages, once they are ticked on Settings › Distribution ›
       "Archiving" (a new journal has both unticked); *Archiving &
@@ -261,18 +327,24 @@ leave question; a window closed or left this way saves nothing either.
       occurred processing this form" and "Please enter a positive integer
       for recent published items." show above the plugin's description,
       the same message replaces the box's label, and the box is emptied.
-      Nothing is saved, the other controls' changes included. "OK" pressed
-      again on the emptied box is stopped at once with "This field is
-      required." under the box.
+      Nothing is saved: the other controls' changes still show in the
+      window, and closing it now loses them without a question (Fields, the
+      ways out of the window). "OK" pressed again on the emptied box is
+      stopped at once with "This field is required." under the box.
+      <sup>td15</sup> <sup>td22</sup>
     - 16c. **Kept numbers.** A value that starts with a whole number above
-      zero keeps that number: "3abc" reopens as "3", and "2.5" as "2".
-      A plus sign, zeros in front and an exponent are read as part of
-      the number: "+5" reopens as "5", "007" as "7" and "1e3" as "1000".
-      No number a manager would type is too large ("1000000" is kept).
-      <sup>td15</sup>
+      zero keeps that number: "3abc" reopens as "3", and "2.5" as "2". So
+      "1,000" and "1 000" are saved as 1, with "Your changes have been
+      saved.", and the feeds then list one item. A plus sign, zeros in
+      front and an exponent are read as part of the number: "+5" reopens as
+      "5", "007" as "7" and "1e3" as "1000". No number a manager would type
+      is too large ("1000000" is kept). <sup>td15</sup> <sup>td22</sup>
     - 16d. {OJS} With "Display items in current published issue." chosen,
       the box is not checked: any value is saved, and an empty or
-      non-numeric box reopens as "0".
+      non-numeric box reopens as "0". In a window that has just refused a
+      number, "OK" on the emptied box is stopped even with that choice,
+      with "This field is required." under the box ⚠ [A12](#a12).
+      <sup>td15</sup> <sup>td22</sup>
 17. **A new journal's list choice** {OJS}. A new journal's window arrives
     with "Display a fixed number of the most recent publications." chosen
     and the feeds list the 30 most recently changed articles (Rule 4),
@@ -300,8 +372,9 @@ leave question; a window closed or left this way saves nothing either.
    Plugins" › "Generic Plugins"; default enabled). Enabled: the feeds,
    the box and the discovery links (Rules 1–12). Disabled: the feed
    addresses answer "404 Not Found", and the box, the discovery links
-   and the "Settings" action are gone (Rules 14, 14a). *Plugins management*
-   owns enabling and disabling. <sup>a</sup>
+   and the "Settings" action are gone (Rules 14, 14a). [Plugins
+   management](U62-plugins-management.md) owns enabling and disabling.
+   <sup>a</sup>
 2. **"Display web feed links on…"** (the plugin's "Settings" window;
    default "…on homepage and issue pages only." {OJS}, "…on homepage
    only." on a press and a preprint server). Each choice sets the pages
@@ -332,9 +405,11 @@ leave question; a window closed or left this way saves nothing either.
    Ticked: a signed-out visitor or feed reader asking for a feed is sent
    to Login (Rule 13). *Roles configuration* owns the option. <sup>b</sup>
 8. **"Enable this journal to appear publicly on the site"**
-   (Administration › Hosted Journals, the journal's "Edit"; ticked on
-   every new journal). Unticked: the same as bullet 7 for a signed-out
-   visitor (Rule 13). *Hosted journals* owns it. <sup>b</sup>
+   ("Enable this press…" on a press, "Enable this preprint server…" on a
+   preprint server) (Administration › Hosted Journals, "Create Journal" and
+   the journal's "Edit"; unticked on the form for a new journal). Unticked:
+   a signed-out visitor or feed reader is sent to Login, as in bullet 7
+   (Rule 13). *Hosted journals* owns it. <sup>b</sup> <sup>td24</sup>
 9. **The journal's own texts**: "Journal Summary", the search indexing
    "Description", the principal and technical support contacts, "License
    Terms", "Publisher" {OJS} ("Press Publisher Name" on a press) and the
@@ -353,8 +428,9 @@ leave question; a window closed or left this way saves nothing either.
 - [Appearance & theming](U10-appearance-and-theming.md) owns the
   "Sidebar" list and what happens to a placed box whose plugin is
   disabled (Rules 23–25); this spec owns what the box shows (Rule 11).
-- *Plugins management* owns the "Installed Plugins" list, enabling and
-  disabling a plugin and the messages of both (Rule 14).
+- [Plugins management](U62-plugins-management.md) owns the "Installed
+  Plugins" list, enabling and disabling a plugin and the messages of both
+  (Rule 14).
 - [Journal identity & about pages](U07-journal-identity-and-about-pages.md)
   owns who opens the Settings pages and the texts the channel shows
   (Rule 8).
@@ -368,7 +444,8 @@ leave question; a window closed or left this way saves nothing either.
 - [Sections](U17-sections.md), [Categories](U16-categories.md) and
   [Publication metadata](U40-publication-metadata.md) own the section,
   categories, keywords, subjects and disciplines an item names (Rules 7,
-  9).
+  9); [Contributors & affiliations](U41-contributors-and-affiliations.md)
+  owns the contributors, their roles and their order (Rules 4b, 10).
 - *Roles configuration* and *Hosted journals* own the two access settings
   of Rule 13.
 - [Archiving & preservation](U67-archiving-preservation.md) {OJS} owns the LOCKSS and CLOCKSS pages
@@ -380,18 +457,19 @@ leave question; a window closed or left this way saves nothing either.
 
 Every scenario runs on a scratch journal, press or preprint server with
 throwaway accounts, its feeds read by a visitor, signed out, in a second
-browser; the accounts, their passwords and the tooling recipe are in the
-footnote. <sup>s</sup>
+browser, Chromium or Chrome; the accounts, their passwords and the tooling
+recipe are in the footnote. <sup>s</sup>
 
 1. **The three feeds of a journal with a published article** {OJS OMP OPS}
 
    Given: a visitor, signed out, on a scratch journal "Sea Letters" whose
    "Web Feed Plugin" nobody has touched, where the Author Ada Author's
-   article "Tidal Patterns", with the abstract "Tides follow the moon.",
-   is published with the date 2024-03-05, her "Draft Study" is submitted
-   and still in the workflow and, on a journal, her "Future Tides" is
-   scheduled in the unpublished issue Vol. 1 No. 2 (2026); and a second
-   scratch journal where the article "Elsewhere" is published.
+   article "Tidal Patterns", with the word "Patterns" in italics in its
+   title and the abstract "Tides follow the moon.", is published with the
+   date 2024-03-05, their "Draft Study" is submitted and still in the
+   workflow and, on a journal, their "Future Tides" is scheduled in the
+   unpublished issue Vol. 1 No. 2 (2026); and a second scratch journal
+   where the article "Elsewhere" is published.
 
    - **The Atom feed**: open {journal address}/gateway/plugin/WebFeedGatewayPlugin/atom,
      {journal address} being the address of the journal's home page: the
@@ -415,6 +493,10 @@ footnote. <sup>s</sup>
    - **The item's link**: follow the link of the Atom feed's item: it
      opens the article's page of "Tidal Patterns" (on a press, the
      book's page) (Rule 7).
+   - **The title's italics**: on that page the word "Patterns" in the
+     title is in italics. In each of the three feeds the title is plain
+     text, "Tidal Patterns", with no formatting tag in it (Fields, "What
+     each item carries").
    - **Other gateway addresses**: open {journal address}/gateway: the
      journal's home page opens. Open
      {journal address}/gateway/plugin/NoSuchPlugin/atom: the page answers
@@ -506,7 +588,8 @@ footnote. <sup>s</sup>
 
    Given: Journal Manager, and a visitor, signed out, in a second browser,
    on a scratch journal where the article "Tidal Patterns" is published,
-   on a journal in the published issue Vol. 1 No. 1 (2024).
+   on a journal in the published issue Vol. 1 No. 1 (2024), whose page
+   offers the whole issue as a PDF, the link "PDF" under "Full Issue".
 
    - **The plugin's window**: open Settings › Website › "Plugins" ›
      "Installed Plugins": under "Generic Plugins", "Web Feed Plugin" is
@@ -522,8 +605,11 @@ footnote. <sup>s</sup>
      Fields, the settings window).
    - **A new journal's discovery links**: the visitor opens the journal's
      home page and views its source: it carries three feed links, one per
-     feed; on a journal the "Archive" page and the page of Vol. 1 No. 1
+     feed; on a journal the "Archives" page and the page of Vol. 1 No. 1
      carry them too (Rule 12).
+   - **The issue's own PDF** {OJS}: on the page of Vol. 1 No. 1 press
+     "PDF" under "Full Issue" and view the source of the page that opens:
+     it carries the three feed links (Rule 12).
    - **"…on all application pages."**: Journal Manager: choose "Display
      web feed links on all application pages." and press "OK": the window
      closes and "Your changes have been saved." shows (Rule 16; Side
@@ -533,8 +619,8 @@ footnote. <sup>s</sup>
    - **"…on issue pages only."** {OJS}: reopen the window, choose
      "Display web feed links on issue pages only." and press "OK". The
      visitor reloads the home page: its source carries no feed link; the
-     "Archive" page and the page of Vol. 1 No. 1 still carry the three
-     (Rule 12; Settings bullet 2).
+     "Archives" page, the page of Vol. 1 No. 1 and the page its "PDF"
+     opens still carry the three (Rule 12; Settings bullet 2).
    - **Control**: before the first "OK", the source of "About the
      Journal" and of the article's page carried no feed link (Rule 12).
      <sup>s</sup>
@@ -602,14 +688,16 @@ footnote. <sup>s</sup>
      "Display web feed links on homepage and issue pages only." ("Display
      web feed links on homepage only." on a press and a preprint server)
      is chosen, the box reads 30 and "Include identifiers…" is unticked
-     (Fields, the settings window).
-   - **"×" after a change**: replace 30 with 5 and press the window's
-     "×": it asks "The data on this form has changed. Do you wish to
-     continue without saving?". Accept: the window closes; reopened, the
-     box reads 30 (Fields, the settings window).
-   - **Leaving the page**: replace 30 with 5 and reload the page: the
+     (Fields, the settings window and the ways out of it).
+   - **The back arrow after a change**: replace 30 with 5 and press the
+     back arrow at the window's top left ("Close"): it asks "The data on
+     this form has changed. Do you wish to continue without saving?".
+     Accept: the window closes; reopened, the box reads 30 (Fields, the
+     ways out of the window).
+   - **Leaving the page**: replace 30 with 5, press the window's heading
+     "Settings" so that the caret leaves the box, and reload the page: the
      browser asks whether to leave it. Leave, then reopen the window: the
-     box reads 30 (Fields, the settings window).
+     box reads 30 (Fields, the ways out of the window).
    - **A refused number**: tick "Include identifiers…", replace 30 with
      "abc" and press "OK": the window stays open; "Errors occurred
      processing this form" and "Please enter a positive integer for
@@ -675,21 +763,68 @@ footnote. <sup>s</sup>
    "Users must be registered and log in to view the journal site." ("…view
    the press site." on a press, "…view the server site." on a preprint
    server) is ticked on Settings › Users & Roles › "Site Access Options"
-   and the article "Tidal Patterns" is published; and a second scratch
+   and the article "Tidal Patterns" is published; a second scratch
    journal without that option, where the article "Open Study" is
-   published.
+   published; and a third, with a Reader of its own, where the article
+   "Hidden Study" is published and "Enable this journal to appear publicly
+   on the site" ("Enable this press…" on a press, "Enable this preprint
+   server…" on a preprint server) is unticked in the journal's "Edit"
+   window on Administration › Hosted Journals.
 
    - **Signed out**: open
      {journal address}/gateway/plugin/WebFeedGatewayPlugin/atom
      ({journal address} being the address of the journal's home page):
      the Login page opens in place of the feed; the same with the address
      ending in "/rss2" and in "/rss" (Rule 13; Settings bullet 7).
-   - **Signed in**: sign in there as the Reader and open the three
-     addresses again: each shows its feed, listing "Tidal Patterns"
-     (Rules 3, 13).
+   - **Signed in**: open the address ending in "/atom" again and sign in
+     as the Reader on the Login page it leads to: the Atom feed opens,
+     listing "Tidal Patterns". Open the addresses ending in "/rss2" and in
+     "/rss": each gives its feed, listing "Tidal Patterns" (Rules 3, 13).
+   - **A journal not enabled publicly**: in another browser, signed out,
+     open the third journal's Atom feed, at its own address: the Login
+     page opens in place of the feed. Sign in there as that journal's
+     Reader: the journal's home page opens, not the feed. Open the feed's
+     address again: the Atom feed shows, listing "Hidden Study" (Rules 3,
+     13; Settings bullet 8).
    - **Control**: before the sign-in, the second journal's Atom feed, at
      its own address, showed and listed "Open Study" (Rule 13).
      <sup>s</sup>
+
+9. **The feeds of a journal in English and French** {OJS OMP OPS}
+
+   Given: a visitor, signed out, on a scratch journal in English and
+   French, its primary language English, named "Sea Letters" in English
+   and "Lettres de mer" in French, with the "Journal Summary" "Letters
+   from the shore." in English and "Lettres du rivage." in French, where
+   the article "Tidal Patterns", titled "Marées" in French, is published
+   with the abstract "Tides follow the moon." in English and "Les marées
+   suivent la lune." in French, the "Copyright Holder" "Tide Society" and
+   the "Copyright Year" 2024.
+
+   - **The Atom feed in English**: open
+     {journal address}/en/gateway/plugin/WebFeedGatewayPlugin/atom,
+     {journal address} being the address of the journal's home page with
+     no language in it: the feed's title is "Sea Letters" and its
+     description holds "Letters from the shore."; its one item is titled
+     "Tidal Patterns", its summary is "Tides follow the moon." and its
+     rights line reads "Copyright (c) 2024 Tide Society" (Rule 8; Fields,
+     "What the feed says about the journal" and "What each item carries").
+   - **The RSS feeds in English**: open the same address ending in "/rss2"
+     in place of "/atom", then in "/rss", which the browser downloads as
+     the file "rss.rdf": each holds the same title, description, item,
+     summary and rights line, and the language "en" (Rule 2; Fields, the
+     same two tables).
+   - **The Atom feed in French**: open the Atom address with "/fr_CA/" in
+     place of "/en/": the feed's title is "Lettres de mer" and its
+     description holds "Lettres du rivage."; its one item is titled
+     "Marées", its summary is "Les marées suivent la lune." and its rights
+     line reads "© Tide Society 2024" (Rule 10).
+   - **The RSS feeds in French**: open the same address ending in "/rss2",
+     then in "/rss": each holds the same French title, description, item,
+     summary and rights line, and the language "fr-CA" (Rules 2, 10).
+   - **Control**: none of the three English feeds holds "Lettres de mer"
+     or "Marées", and none of the three French ones holds "Tidal Patterns"
+     (Rule 10). <sup>s</sup>
 
 ## Coverage
 
@@ -701,42 +836,58 @@ Left out of the scenarios above, by reason:
   - "Include identifiers…" ticked: the label names what the summary then carries (the section or series, categories, keywords, subjects, disciplines) and no ISBN ([A3](#a3); Rule 9b): the guard the issue report proposes, once fixed [report 2026-10-02]
 - **Rarely met**:
   - {OJS} "Display items in current published issue." on a journal with
-    no published issue, its three feeds holding no item (Rules 5, 6): a
+    no published issue, its three feeds holding no item (Rules 5, 6a): a
     journal lists its current issue before any issue is out only
     while it is being set up, not in an ordinary week
+  - {OJS} the same choice after "Unpublish Issue" on the current issue
+    with another issue published, the three feeds then holding no item
+    (Rules 5, 6a): a current issue is seldom taken back
+  - a new order of a published item's contributors, which changes the
+    names in the feeds and not the item's last change in the Atom feed
+    (Rule 4b): the order is settled before the item is published
 - **Nothing new to test**:
   - "0.5" refused, and "+5", "007" and "1e3" kept, in "Number of
     publications to display" (Rules 16a, 16c): the same refusal as
     scenario 6's "abc" and the same saving as its "3abc" and "2.5"
-  - a feed read in French, its titles, abstracts and term labels in
-    French and its language code "fr-CA" (Rule 10)
+  - "1,000" and "1 000" saved as 1 (Rule 16c): the same saving as
+    scenario 6's "3abc"
+  - Escape and a press beside the window, after a change and with nothing
+    changed (Fields, the ways out of the window): the same question as
+    scenario 6's back arrow and the same closing as its "Cancel"
+  - a feed read in French, its "License Terms", its section and term
+    labels and its roles (Rule 10): the same choice of language as
+    scenario 9's titles and summaries
+  - a feed read in French after switching the journal's pages to French
+    (Rule 10): the same French parts as at scenario 9's French addresses
   - the Site Administrator's "Web Feed Plugin" on the site's own pages:
     its box, whose links lead back to the site's home page, and the
     site's row without "Settings" (Actors row 6; Rule 18)
   - {OMP} "Include identifiers…" ticked on a book outside a series with
-    no terms, its summary opening with the empty line (Rule 9a)
+    no terms, its summary opening with the empty line, or, without an
+    abstract, holding nothing else (Rule 9a)
   - {OJS} the current-issue feed after the issue's articles were ordered
     with "Order" on its "Table of Contents", listing each section's
     articles in that order (Rule 5a)
-  - the Editor, the Production Editor and the Site Administrator in the
-    journal (Actors rows 3–5): the same "Sidebar", "Installed Plugins"
-    row and settings window as scenarios 3 to 6's Journal Manager
+  - the Editor, the Production Editor and the Site Administrator who
+    holds a manager-level role in the journal, in its "Settings wizard"
+    too (Actors rows 3–5): the same "Sidebar", "Installed Plugins" row and
+    settings window as scenarios 3 to 6's Journal Manager
   - the Site Administrator's row of the disabled plugin, whose arrow
     opens only "Delete" and "Upgrade" (Rule 14a): no "Settings", as
     scenario 3's row without an arrow
   - a signed-in reader on an open journal (Actors row 1): the same feed
     as scenario 1's signed-out visitor, as scenario 8's Reader reads it
-  - "Enable this journal to appear publicly on the site" unticked
-    (Settings bullet 8; Rule 13): the same Login page as scenario 8's
-    signed-out visitor meets
 - **Register carries it**:
   - A2 (a feed name other than "atom", "rss2" or "rss", or none; Rule 15)
   - A3 (the ISBN the "Include identifiers…" label names; Rule 9b)
   - A8 {OMP OPS} (an item published for the first time, again or in a
     new version, placed by when it was submitted and, with more items
-    than the number, left out; Rule 4a; scenario 2 passes it)
+    than the number, left out, and the acts that do move an item; Rules
+    4a, 4c; scenario 2 passes it)
   - A9 {OJS OPS} (the license link of an item under a Creative Commons
     license, empty in the RSS 2.0 and RSS 1.0 feeds; the item table)
+  - A12 {OJS} (the choice that needs no number, stopped right after a
+    refused number; Rule 16d)
   - OPS1 (the RSS 1.0 feed's publisher on a preprint server; the channel
     table)
   - A4 (the box on every page whatever the "Display web feed links…"
@@ -744,6 +895,17 @@ Left out of the scenarios above, by reason:
   - A5 {OJS} (a new journal's list choice; Rule 17; scenario 4 reads it)
   - A6 (the "License Terms" in the copyright line, with their paragraph
     tags; the channel table)
+  - A10 (a contributor's "Preferred Public Name" in the RSS 2.0 feed
+    alone; the item table)
+  - A11 {OJS} (the current-issue feeds mixing the sections once an editor
+    has used "Order"; Rule 5a)
+  - a number just typed, lost without a question on Escape, a press
+    beside the window or a reload
+    ([→ Custom pages & blocks A21](U09-custom-pages-and-blocks.md#a21);
+    Fields, the ways out of the window)
+  - no question on closing right after a refused "OK"
+    ([→ Navigation menus & site chrome A18](U08-navigation-menus-and-site-chrome.md#a18);
+    Rule 16b)
   - the keywords in another order than typed
     ([→ Article landing page & reading A11](U13-article-landing-page-and-reading.md#a11);
     Rule 9c; scenario 5 accepts either order)
@@ -751,7 +913,14 @@ Left out of the scenarios above, by reason:
     ([→ OAI-PMH OMP6](U19-oai-pmh.md#omp6); Rule 9d)
 - **Owned by another feature**:
   - enabling and disabling "Web Feed Plugin" on "Installed Plugins", its
-    confirmation and its messages (Actors row 4; *Plugins management*)
+    confirmation and its messages (Actors row 4; [Plugins
+    management](U62-plugins-management.md))
+  - a Site Administrator with no manager-level role in the journal,
+    refused the plugin's box and offered no "Settings" (Actors rows 4, 5;
+    [Plugins management](U62-plugins-management.md), its register's A6
+    and A9), and on a press and a preprint server refused the Settings
+    pages ([Journal identity & about
+    pages](U07-journal-identity-and-about-pages.md), its register's A1)
   - the Section Editor, the Assistant, the Author, the Reviewer and the
     Reader kept out of the Settings pages, so out of the window and
     "Sidebar" (Actors preamble; *[Journal identity & about
@@ -759,36 +928,41 @@ Left out of the scenarios above, by reason:
   - {OJS} the LOCKSS and CLOCKSS pages under the gateway address (Rule
     15a; [Archiving & preservation](U67-archiving-preservation.md))
   - {OJS} an article of the current issue whose newer version was
-    published with "Don't Assign To An Issue", still in the three feeds
-    under its newer title (Rule 5b; *[Issues](U50-issues.md)*, its
-    register's A17)
+    published with "Don't Assign To An Issue" or into another issue,
+    still in the three feeds under its newer title, and an article of
+    another issue whose unpublished new version is given the current one
+    (Rules 5b, 5c; *[Issues](U50-issues.md)*, its register's A17)
 
 ## Findings register
 
-Verdicts are the author's judgment (claude, 2026-09-25), unreviewed unless
-an entry notes otherwise; the team settles them on spec review.
+Verdicts are the author's judgment (claude, 2026-09-25; A9 2026-12-23;
+A10, A11, A12 2027-01-01), unreviewed unless an entry notes otherwise; the
+team settles them on spec review.
 
 | ID | Finding (one line, symptom) | Bug? | Impact | Review |
 |----|-----------------------------|------|--------|--------|
-| [A2](#a2) | A web feed address with a mistyped or missing feed name shows a blank page instead of "404 Not Found" | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
+| [A2](#a2) | A web feed address with a mistyped or missing feed name shows the browser's error page instead of "404 Not Found" | 🐞 | low · crash: server | issues (claude), 2026-10-02 — re-verified |
 | [A3](#a3) | The web feed setting "Include identifiers (ISBN, …)" names an ISBN, and no feed ever carries one | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | A press's or preprint server's web feeds list items by when they were submitted, and leave out one published late {OMP OPS} | 🐞 | medium | issues (claude), 2026-10-02 — re-verified |
 | [A9](#a9) | A journal's and a preprint server's RSS feeds leave the link to an item's Creative Commons license empty {OJS OPS} | 🐞 | user-visible | — |
+| [A12](#a12) | After a refused number, the "Web Feed Plugin" window also stops the choice that needs no number {OJS} | 🐞 | minor | — |
 | [OPS1](#ops1) | A preprint server's RSS 1.0 feed names its publisher "Array" | 🐞 | low | issues (claude), 2026-12-07 — re-verified |
 | [A4](#a4) | "Display web feed links on…" moves only the hidden discovery links; the visible box shows on every page | ❓ | minor | — |
 | [A5](#a5) | A new journal's feeds list the most recent articles, while the plugin's own default is the current issue {OJS} | ❓ | latent | — |
 | [A6](#a6) | The feeds' copyright line shows the "License Terms" with their paragraph tags written out | ❓ | minor | — |
+| [A10](#a10) | A contributor's "Preferred Public Name" is used in the RSS 2.0 feed only | ❓ | minor | — |
+| [A11](#a11) | The current-issue feeds mix the sections of an issue whose articles an editor has ordered {OJS} | ❓ | minor | — |
 
 ### All apps
 
 <a id="a2"></a>
-**A2 — A web feed address with a mistyped or missing feed name shows a blank page instead of "404 Not Found"** · 🐞 · low · crash: server.
+**A2 — A web feed address with a mistyped or missing feed name shows the browser's error page instead of "404 Not Found"** · 🐞 · low · crash: server.
 The application fails on the server when a visitor or a feed reader
 opens a web feed address of a journal, press or preprint server with a
-feed name that does not exist, or with none: the browser shows a blank
-page with no tab title. The feed names are "atom", "rss2" and "rss" in
-lower case, so a mistyped subscription such as "ATOM" or "atom.xml"
-fails this way.
+feed name that does not exist, or with none: the browser shows its own
+error page, such as Chromium's "This page isn't working". The feed names
+are "atom", "rss2" and "rss" in lower case, so a mistyped subscription
+such as "ATOM" or "atom.xml" fails this way.
 
 They expect "404 Not Found": the same kind of address with a plugin name
 that does not exist answers that. On 3.3 the address led to the home
@@ -797,7 +971,8 @@ page; since 3.4 the application fails.
 Nothing is lost: the three feeds work at their own addresses, and the
 feed links the pages offer lead to those. Each such visit adds a server
 error to the log. "Web Feed Plugin" is on by default.
-Basis: probe, 2026-10-02. <sup>f-a2</sup>
+Basis: probe, 2026-10-02; probe, 2027-01-01 (what the browsers show). <sup>f-a2</sup>
+Report: refresh owed — the drive of 2027-01-01 (OJS, OMP, OPS `main`, two runs) corrects the symptom in the report's title, its Summary ("the browser shows a blank page with no tab title") and its Observed (steps 2 to 5 "each show a blank page with no tab title"): that is what the headless test browser draws for an answer with no content, while a full Chromium shows its own error page, "This page isn't working" with "HTTP ERROR 500" and the site's address as the tab title, and Firefox "Looks like there's a problem with this site", tab "Problem loading page"; the status 500 with an empty body, the log lines, the cause (`WebFeedGatewayPlugin::fetch()`), the expected "404 Not Found", the fix and the severity stand; no class or method the report names is changed (2027-01-01)
 
 <a id="a3"></a>
 **A3 — The web feed setting "Include identifiers (ISBN, …)" names an ISBN, and no feed ever carries one** · 🐞 · low.
@@ -863,15 +1038,18 @@ With more published items than "Number of publications to display" (30
 unless changed), a book or preprint with that many later submissions
 already published stays below the cut and out of all three feeds: a
 new version of an older item, or a first publication that took long.
-Subscribers never learn of it, and nothing an editor can do to a
-published item moves it.
+Subscribers never learn of it. The few acts that do move an item have
+nothing to do with publishing: changing the submission's language and, on
+a press, choosing the book's work type, even the one it has, and
+unassigning, cancelling or reinstating a reviewer (Rule 4c).
 
 "Web Feed Plugin" is on by default. On `main` a journal's feeds do move
 a published article to the top, through a change of its own that the
 fix would move into the shared code. On 3.5 and 3.4 a journal's feeds
 have the same fault unless "Display items in current published issue."
 was chosen.
-Basis: probe, 2026-10-02. <sup>f-a8</sup>
+Basis: probe, 2026-10-02; probe, 2027-01-01 (the acts that move an item). <sup>f-a8</sup>
+Report: refresh owed — the drive of 2027-01-01 (OJS, OMP, OPS `main`, two runs) saw acts that do move an item, against three places of the report: the Summary's "nothing an editor can do to a published item moves it"; the Impact's "Way round: none. No action on a published item moves the date (code)", with the severity's reason "with no way round" (the ways seen, each a side effect: for a book, choosing the work type it already has; for a preprint, "Unpost", changing the submission's language, which is a real change of the record, and "Post"); and the Cause's list of what moves `submissions.last_modified`, which has the reviewer's cancel and reinstate but neither "Unassign Reviewer" (`ClearReviewForm`) nor the two that go through `Repo::submission()->edit()` from `PKPSubmissionController`, the language "Change" (`changeLocale()`) and the work type, so its "So after "Submit" the date stays" falls too; the fault, the steps, the Observed and the fix stand and were not walked again; no class or method the report names is changed (2027-01-01)
 
 <a id="a9"></a>
 **A9 — A journal's and a preprint server's RSS feeds leave the link to an item's Creative Commons license empty** {OJS OPS} · 🐞 · user-visible.
@@ -882,9 +1060,44 @@ feeds do; a journal's and a preprint server's leave the link empty, so a
 service that reads it finds no license. The license address still stands
 in the item's rights text, where a person can read it.
 
-An article with "Open Access" ticked on its issue's "Table of Contents",
-which only a subscription journal offers, was not checked.
-Basis: test run, 2026-12-23. <sup>f-a9</sup>
+Only an article with "Open Access" ticked on its issue's "Table of
+Contents" has the link filled {OJS}. The box arrives unticked, and only a
+subscription journal offers it.
+Basis: test run, 2026-12-23; probe, 2027-01-01 ("Open Access"). <sup>f-a9</sup>
+
+<a id="a10"></a>
+**A10 — A contributor's "Preferred Public Name" is used in the RSS 2.0 feed only** · ❓ · minor.
+A contributor saved as Paul Plain, with "P. Public" as the "Preferred
+Public Name", is "P. Public" on the article's page, in the Contributors
+list and in the RSS 2.0 feed, and "Paul Plain" in the Atom and RSS 1.0
+feeds. With the preferred name typed in English only, the article's page
+and the RSS 2.0 feed read in French say "Paul Plain" too.
+Question: should all three feeds use the preferred name? Lean: 🐞, since
+the article's page and two of its feeds name the same person differently.
+Basis: probe, 2027-01-01. <sup>f-a10</sup>
+
+<a id="a11"></a>
+**A11 — The current-issue feeds mix the sections of an issue whose articles an editor has ordered** {OJS} · ❓ · minor.
+An editor orders an issue's articles with "Order" and "Done" on its "Table
+of Contents", and the issue's page follows, section by section. With
+"Display items in current published issue." chosen, the feeds do not: with
+"Three", "One" and "Two" in one section and "Five", "Six" and "Four" in
+the next, they list "Five", "Three", "One", "Six", "Four", "Two". "Done"
+is enough to mix them, even when no article was moved.
+Question: should the feeds list the articles as the issue's page does?
+Lean: yes, section by section, the order the editor set and sees.
+Basis: probe, 2027-01-01. <sup>f-a11</sup>
+
+<a id="a12"></a>
+**A12 — After a refused number, the "Web Feed Plugin" window also stops the choice that needs no number** {OJS} · 🐞 · minor.
+A Journal Manager types "abc" in "Number of publications to display" and
+presses "OK": the window refuses it and empties the box. They then choose
+"Display items in current published issue.", which uses no number, and
+press "OK" again, expecting it to save. It is stopped with "This field is
+required." under the empty box. In a window opened afresh the same choice
+saves with the box empty; here any text typed in the box, even "abc", gets
+the save through.
+Basis: probe, 2027-01-01. <sup>f-a12</sup>
 
 ### OPS
 
@@ -929,10 +1142,10 @@ preprint servers made for the check; the `td` notes record what was seen.
 **a** — `WebFeedPlugin extends GenericPlugin`; `register()` registers, only when `getEnabled($mainContextId)`, `WebFeedBlockPlugin` (category `blocks`) and `WebFeedGatewayPlugin` (category `gateways`) and calls `setupTemplateLinks()`. `getContextSpecificPluginSettingsFile()` returns `settings.xml` (`enabled` true, `displayPage` `homepage`, `displayItems` `issue` typed `bool`, `recentItems` 30, `includeIdentifiers` false), which `PluginSettingsDAO::installSettings()` writes for every new context. `getActions()` adds the `settings` `LinkAction` (`manager.plugins.settings` "Settings", an `AjaxModal` titled with `getDisplayName()`) only while enabled. Display name `plugins.generic.webfeed.displayName` "Web Feed Plugin" (the block and the gateway report the same name). Disabled, the gateway is not registered and `GatewayHandler::__construct()` throws `NotFoundHttpException` for `op == 'plugin'` with an unknown plugin name. Live-probed 2026-09-25 (Purpose; Rule 1): note td1. Live-probed 2026-09-26 (Purpose), all three apps, two runs: a new context made with no plugin setting listed "Web Feed Plugin" ticked under "Generic Plugins"; OJS listed "Announcement Feed Plugin" as a row of its own, unticked on a new journal, while a press and a preprint server with announcements on listed no such row and answered "404 Not Found" at `…/gateway/plugin/AnnouncementFeedGatewayPlugin/atom`.
 
 <a id="fn-b"></a>
-**b** — Settings access: `ManagementHandler` / `PluginGridHandler` with `CanAccessSettingsPolicy` (the Journal identity spec's note on settings access). Feeds: `APP\pages\gateway\GatewayHandler` in each app (OJS ops `index`, `lockss`, `clockss`, `plugin`; OMP and OPS `index`, `plugin`), no `authorize()` override, so `PKPHandler::authorize()` adds `RestrictedSiteAccessPolicy` (login exemptions `user`, `login`, `help`, `header`, `sidebar`, `payment`, `invitation`; `gateway` is not one), and `PKPPageRouter::route()` sends a signed-out request for a disabled context to `login` unless the page is `login` or `invitation`. The gateway plugin's `getPolicies()` is the empty default. Live-probed 2026-09-25 (Actors preamble, rows 1, 3–5), all three apps, one account per permission level on a scratch context: the Journal (Press, Preprint Server) Manager, the Editor and the Production Editor (OJS, OMP) and the Site Administrator opened Settings › Website; the Section Editor, an assistant (the Copyeditor; on OPS an Editorial Board Member), the Reviewer (OJS, OMP), the Author, the Reader and an Editor whose role had "Permit changes to Settings" unticked got "The current role does not have access to this operation."; a signed-out visitor got Login. Rule 13: note td12.
+**b** — Settings access: `ManagementHandler` / `PluginGridHandler` with `CanAccessSettingsPolicy` (the Journal identity spec's note on settings access). Feeds: `APP\pages\gateway\GatewayHandler` in each app (OJS ops `index`, `lockss`, `clockss`, `plugin`; OMP and OPS `index`, `plugin`), no `authorize()` override, so `PKPHandler::authorize()` adds `RestrictedSiteAccessPolicy` (login exemptions `user`, `login`, `help`, `header`, `sidebar`, `payment`, `invitation`; `gateway` is not one), and `PKPPageRouter::route()` sends a signed-out request for a disabled context to `login` unless the page is `login` or `invitation`. The gateway plugin's `getPolicies()` is the empty default. Live-probed 2026-09-25 (Actors preamble, rows 1, 3–5), all three apps, one account per permission level on a scratch context: the Journal (Press, Preprint Server) Manager, the Editor and the Production Editor (OJS, OMP) and the Site Administrator opened Settings › Website; the Section Editor, an assistant (the Copyeditor; on OPS an Editorial Board Member), the Reviewer (OJS, OMP), the Author, the Reader and an Editor whose role had "Permit changes to Settings" unticked got "The current role does not have access to this operation."; a signed-out visitor got Login. That Site Administrator was enrolled as a manager in the context; the one who is not is note td18's. Rule 13: notes td12, td24.
 
 <a id="fn-c"></a>
-**c** — `WebFeedGatewayPlugin::fetch()`: returns false (the handler then redirects to the context's `index`) with no context or the plugin disabled; `FEED_MIME_TYPE` `atom` `application/atom+xml`, `rss` `application/rdf+xml`, `rss2` `application/rss+xml`; anything else throws `Exception('Invalid feed format')`. Templates `atom.tpl`, `rss2.tpl`, `rss.tpl`. Channel: `$context->getLocalizedName()`; link `{url context=…}`; description `getLocalizedDescription()` else `getLocalizedData('searchDescription')` (`PKPSearchIndexingForm`, `common.description` "Description"); Atom `<updated>` and RSS 2.0 `<pubDate>` from `$latestDate`; Atom `<author>` `contactName` / `contactEmail`; RSS 2.0 `<managingEditor>` `contactEmail (contactName)`, `<webMaster>` `supportEmail` with `(supportName)` printed when `contactName` is set (both contacts are required on the Contact tab, so the name always prints); `<language>` and `<dc:language>` `LocaleConversion::toBcp47(Locale::getLocale())`; `<copyright>` / `<prism:copyright>` `licenseTerms` through `escape:"html"` (A6); RSS 1.0 `<dc:publisher>` from `publisherInstitution` (OJS), `publisher` (OMP) and `getData('name')` (OPS), the per-language array of the server's name (OPS1), `<prism:issn>` `printIssn` else `onlineIssn`. Item: link `{url page=$publicationPage op=$publicationOp path=urlPath|default:submissionId}` with `article/view` (OJS), `catalog/book` (OMP), `preprint/view` (OPS); title `getLocalizedTitle()` of `getCurrentPublication()`; Atom `<author><name>` and RSS 1.0 `<dc:creator>` `getFullName(false)` per author; RSS 2.0 one `<dc:creator>` `getAuthorString($userGroups)`, whose truthy argument filters to `includeInBrowse` authors and prints "Name (Role, Role)" joined by `common.semicolonListSeparator` "; "; `<summary>` / `<description>` only when an abstract or `includeIdentifiers`; subject terms as Atom `<category>`, RSS 2.0 `<category domain>` and RSS 1.0 `<dc:subject>` for every identifier regardless of `includeIdentifiers`; dates Atom `date_format:"Y-m-d\TH:i:sP"` (`PKPTemplateManager::smartyDateFormat()`, Carbon `translatedFormat`), RSS 2.0 `DATE_RSS|date:(datePublished|strtotime)`, RSS 1.0 `date_format:"Y-m-d"`; rights `submission.copyrightStatement` "Copyright (c) {$copyrightYear} {$copyrightHolder}", RSS adds `licenseUrl` and a `<cc:license>` resource when the license is Creative Commons and (OJS, OPS) the access status is open (A9); RSS 1.0 `prism:startingPage`, `endingPage`, `doi`. Language: the feed renders in the request's locale (pkp/webFeed "Use UI Language in Web Feeds", 2024). Live-probed 2026-09-25 (the three feeds; Rules 2, 7, 8, 10): notes td1, td2, td6, td7, td9. The Atom, RSS 2.0 and RSS 1.0 addresses answer `application/atom+xml`, `application/rss+xml` and `application/rdf+xml`; Chromium shows the first two as text and saves the third as `rss.rdf`, from the address and from "RSS1 logo" alike. On a context with more than one interface language, `{journal address}/gateway/…` answers 302 to `{journal address}/en/gateway/…`, the language of the visit; the box's links carry the language already. Live-probed 2026-09-26 (Rule 15): note td14.
+**c** — `WebFeedGatewayPlugin::fetch()`: returns false (the handler then redirects to the context's `index`) with no context or the plugin disabled; `FEED_MIME_TYPE` `atom` `application/atom+xml`, `rss` `application/rdf+xml`, `rss2` `application/rss+xml`; anything else throws `Exception('Invalid feed format')`. Templates `atom.tpl`, `rss2.tpl`, `rss.tpl`. Channel: `$context->getLocalizedName()`; link `{url context=…}`; description `getLocalizedDescription()` else `getLocalizedData('searchDescription')` (`PKPSearchIndexingForm`, `common.description` "Description"); Atom `<updated>` and RSS 2.0 `<pubDate>` from `$latestDate`; Atom `<author>` `contactName` / `contactEmail`; RSS 2.0 `<managingEditor>` `contactEmail (contactName)`, `<webMaster>` `supportEmail` with `(supportName)` printed when `contactName` is set (both contacts are required on the Contact tab, so the name always prints); `<language>` and `<dc:language>` `LocaleConversion::toBcp47(Locale::getLocale())`; `<copyright>` / `<prism:copyright>` `licenseTerms` through `escape:"html"` (A6); RSS 1.0 `<dc:publisher>` from `publisherInstitution` (OJS), `publisher` (OMP) and `getData('name')` (OPS), the per-language array of the server's name (OPS1), `<prism:issn>` `printIssn` else `onlineIssn`. Item: link `{url page=$publicationPage op=$publicationOp path=urlPath|default:submissionId}` with `article/view` (OJS), `catalog/book` (OMP), `preprint/view` (OPS); title `getLocalizedTitle()` of `getCurrentPublication()`; Atom `<author><name>` and RSS 1.0 `<dc:creator>` `getFullName(false)` per author; RSS 2.0 one `<dc:creator>` `getAuthorString($userGroups)`, whose truthy argument filters to `includeInBrowse` authors and prints "Name (Role, Role)" joined by `common.semicolonListSeparator` "; "; `<summary>` / `<description>` only when an abstract or `includeIdentifiers`; subject terms as Atom `<category>`, RSS 2.0 `<category domain>` and RSS 1.0 `<dc:subject>` for every identifier regardless of `includeIdentifiers`; dates Atom `date_format:"Y-m-d\TH:i:sP"` (`PKPTemplateManager::smartyDateFormat()`, Carbon `translatedFormat`), RSS 2.0 `DATE_RSS|date:(datePublished|strtotime)`, RSS 1.0 `date_format:"Y-m-d"`; rights `submission.copyrightStatement` "Copyright (c) {$copyrightYear} {$copyrightHolder}", RSS adds `licenseUrl` and a `<cc:license>` resource when the license is Creative Commons and (OJS, OPS) the access status is open (A9); RSS 1.0 `prism:startingPage`, `endingPage`, `doi`. Language: the feed renders in the request's locale (pkp/webFeed "Use UI Language in Web Feeds", 2024). Live-probed 2026-09-25 (the three feeds; Rules 2, 7, 8, 10): notes td1, td2, td6, td7, td9. The Atom, RSS 2.0 and RSS 1.0 addresses answer `application/atom+xml`, `application/rss+xml` and `application/rdf+xml`; Chromium shows the first two as text and saves the third as `rss.rdf`, from the address and from "RSS1 logo" alike; Firefox: note td19. On a context with more than one interface language, `{journal address}/gateway/…` answers 302 to `{journal address}/en/gateway/…`, the language of the visit; the box's links carry the language already. Live-probed 2026-09-26 (Rule 15): note td14.
 
 <a id="fn-d"></a>
 **d** — `WebFeedPlugin::manage()` with `verb=settings`: `SettingsForm` (`FormValidatorPost`, `FormValidatorCSRF`); `readInputData()` empties `recentItems` when `(int)` of it is not above zero and adds a `required` check (`plugins.generic.webfeed.settings.recentItemsRequired`) when `!hasIssues()` or `displayItems === 'recent'`; `execute()` writes `displayPage` string, `displayItems` string, `recentItems` int, `includeIdentifiers` bool; on success `createTrivialNotification()` (`common.changesSaved` "Your changes have been saved."). Template `settingsForm.tpl`: `plugins.generic.webfeed.description` (with a `<br>`), heading `plugins.generic.webfeed.settings` "Settings", radios `displayPage` `all` / `homepage` (`settings.homepageAndIssues` on OJS, `settings.homepage` otherwise) / `issue` (OJS), radios `displayItems` `issue` / `recent` (OJS), text `recentItems` (`settings.recentArticles` "Number of publications to display"), checkbox `includeIdentifiers`, `{fbvFormButtons}` (default `common.ok` "OK" and `common.cancel` "Cancel") and `common.requiredField`. The radios are checked through the `compare` modifier (`==`), so the stored `true` of a new journal's `displayItems` equals both "issue" and "recent" and both radios carry `checked`, of which a browser keeps the last. Live-probed 2026-09-25 (the window; Rules 16, 17): note td15.
@@ -941,7 +1154,7 @@ preprint servers made for the check; the `td` notes record what was seen.
 **e** — Box: `WebFeedBlockPlugin extends BlockPlugin` with no `getContents()` override, so `PKPTemplateManager::displaySidebar()` prints `templates/block.tpl` wherever the context's `sidebar` lists `WebFeedBlockPlugin`: `div.block_web_feed`, heading `plugins.generic.webfeed.blockTitle` "Latest publications", three links `gateway/plugin/WebFeedGatewayPlugin/{atom,rss2,rss}` with images `lib/pkp/templates/images/{atom,rss20_logo,rss10_logo}.svg` and alt texts `plugins.generic.webfeed.{atom,rss2,rss1}.altText`. Discovery links: `setupTemplateLinks()` hooks `TemplateManager::display` for page requests with a context and adds three `<link rel="alternate">` headers with the contexts `frontend` (`all`), `frontend-index` and `frontend-issue` (`homepage`) or `frontend-issue` (`issue`), resolved by `PKPTemplateManager::getResourcesByContext()` against the requested page (`index` for the home page, `issue` for `issue/archive` and `issue/view`). Before the plugin left the OJS tree (pkp/pkp-lib#8770, 2023-03-14), `WebFeedBlockPlugin::getContents()` checked only that a current issue existed (since 2015), never `displayPage`. Live-probed 2026-09-25 (Actors rows 2–3; Rules 11, 12): notes td10, td11.
 
 <a id="fn-f"></a>
-**f** — `fetch()`: `Repo::submission()->getCollector() ->filterByContextIds([$context])->filterByStatus([STATUS_PUBLISHED]) ->limit($recentItems)->orderBy(ORDERBY_LAST_MODIFIED, DESC)`, where `$recentItems` is `abs((int) recentItems)` or `DEFAULT_RECENT_ITEMS` 30; on OJS with `displayItems === 'issue'`, `filterByIssueIds([current published issue ?? 0])`, which keeps a submission when any of its publications carries the issue's id (`APP\submission\Collector::getQueryBuilder()`, a subquery on `publications.issue_id`; read 2026-09-29, ojs `9d9f116f38`), so an article whose current version was published with no issue stays and its item takes that version's title (Rule 5b; the Issues spec's A17, same filter), no limit, `orderBy(ORDERBY_SEQUENCE, ASC)` (`ORDER BY po.seq` alone, not by section), and `$latestDate` the issue's `datePublished`; the issue's "Table of Contents" "Order" writes each article's publication `seq` from 1 within its section (`OrderCategoryGridItemsFeature`, `TocGridHandler::setDataElementInCategorySequence()`), scheduling leaves it 0, so articles never ordered tie and PostgreSQL returns the tie in the rows' order on disk, which later writes change; the issue's page (`Repo::submission()->getInSections()`, published and scheduled, the same sort, grouped by section) is a different query and can break the tie otherwise (Rule 5a); otherwise `$latestDate` is the first submission's `lastModified`, null for an empty list. `rss2.tpl` writes the RSS 2.0 channel's `<pubDate>` (`{capture}{$latestDate|strtotime}{/capture}`, then `DATE_RSS|date:$latestDate`) only when there is a `$latestDate`, so with nothing listed the feed has none; before webFeed `b086b9a` (note td17) it wrote the date always, and PHP's `date()` threw `TypeError` on the empty string (A1, retired); Atom's `<updated>` gets the current time from Carbon for null. Scheduled OJS articles carry `STATUS_SCHEDULED` and are left out. Publishing, unpublishing and publishing again move the submission's `lastModified` on OJS and leave it where it was on OMP and OPS (A8): OJS `main` stamps it in its own `APP\publication\Repository::publish()` override (pkp/ojs `4ea46f5f35`), while the shared `PKP\publication\Repository::publish()` stamps the publication only, and after "Submit" the apps' other writers of the column are `Repo::submission()->add()` / `edit()` (the submission wizard, the reviewer grid's cancel and reinstate, the native import), so on OMP and OPS it stays at the submission's `date_submitted` (code read 2026-10-02 at the `main` tips of the A8 issue report). Live-probed 2026-09-25 (Rules 3–6): notes td2–td5.
+**f** — `fetch()`: `Repo::submission()->getCollector() ->filterByContextIds([$context])->filterByStatus([STATUS_PUBLISHED]) ->limit($recentItems)->orderBy(ORDERBY_LAST_MODIFIED, DESC)`, where `$recentItems` is `abs((int) recentItems)` or `DEFAULT_RECENT_ITEMS` 30; on OJS with `displayItems === 'issue'`, `filterByIssueIds([current published issue ?? 0])`, which keeps a submission when any of its publications carries the issue's id (`APP\submission\Collector::getQueryBuilder()`, a subquery on `publications.issue_id`; read 2026-09-29, ojs `9d9f116f38`), so an article whose current version was published with no issue stays and its item takes that version's title (Rule 5b; the Issues spec's A17, same filter), no limit, `orderBy(ORDERBY_SEQUENCE, ASC)` (`ORDER BY po.seq` alone, not by section), and `$latestDate` the issue's `datePublished`; the issue's "Table of Contents" "Order" writes each article's publication `seq` from 1 within its section (`OrderCategoryGridItemsFeature`, `TocGridHandler::setDataElementInCategorySequence()`), scheduling leaves it 0, so articles never ordered tie and PostgreSQL returns the tie in the rows' order on disk, which later writes change; the issue's page (`Repo::submission()->getInSections()`, published and scheduled, the same sort, grouped by section) is a different query and can break the tie otherwise (Rule 5a); otherwise `$latestDate` is the first submission's `lastModified`, null for an empty list. `rss2.tpl` writes the RSS 2.0 channel's `<pubDate>` (`{capture}{$latestDate|strtotime}{/capture}`, then `DATE_RSS|date:$latestDate`) only when there is a `$latestDate`, so with nothing listed the feed has none; before webFeed `b086b9a` (note td17) it wrote the date always, and PHP's `date()` threw `TypeError` on the empty string (A1, retired); Atom's `<updated>` gets the current time from Carbon for null. Scheduled OJS articles carry `STATUS_SCHEDULED` and are left out. Publishing, unpublishing and publishing again move the submission's `lastModified` on OJS and leave it where it was on OMP and OPS (A8): OJS `main` stamps it in its own `APP\publication\Repository::publish()` override (pkp/ojs `4ea46f5f35`), while the shared `PKP\publication\Repository::publish()` stamps the publication only, and after "Submit" the apps' other writers of the column are `Repo::submission()->add()` / `edit()` (the submission wizard; `PKPSubmissionController::changeLocale()`, the workflow's language "Change"; the submission's own save, which a press's work-type menu sends), the reviewer grid's `ClearReviewForm` ("Cancel Reviewer", "Unassign Reviewer") and `ReinstateReviewerForm`, and the native import, so without one of those it stays on OMP and OPS at the submission's `date_submitted` (code read 2026-10-02 at the `main` tips of the A8 issue report, and 2027-01-01; Rule 4c driven, note td21). Live-probed 2026-09-25 (Rules 3–6): notes td2–td5.
 
 <a id="fn-g"></a>
 **g** — `WebFeedGatewayPlugin::getIdentifiers()`: `section.section` ("Section" on OJS and OPS, "Series" on OMP) with the section's title, `category.category` "Categories", `common.keywords` "Keywords", `common.subjects` "Subjects", `search.discipline` "Disciplines", each with the current publication's localized values; the templates print `{label}: {values joined by ", "}<br />` per identifier and one more `<br />` before the abstract. No ISBN, publication format or DOI is read. Label `plugins.generic.webfeed.settings.includeIdentifiers`. Keywords, subjects and disciplines arrive as vocabulary entries, and `getIdentifiers()` passes on each entry's `name` (pkp/webFeed `bd2efa8`; A7, retired, note f-a7). Live-probed 2026-09-25 (Rule 9): note td8.
@@ -977,10 +1190,10 @@ preprint servers made for the check; the `td` notes record what was seen.
 **td9** — Live-probed 2026-09-25 (Rule 10), all three apps: with the public pages switched to French, the box read "Dernières publications" with "Logo Atom", "Logo RSS2" and "Logo RSS1"; its Atom link opened `…/fr_CA/gateway/plugin/WebFeedGatewayPlugin/atom` with the French title and abstract and the labels "Rubrique" (OJS), "Séries" (OMP), "Série" (OPS), "Catégories", "Mots-clés", "Sujets" and "Discipline(s)"; RSS 2.0's language read "fr-CA". The French address typed directly gave the same. Parts with no French text fell back to English.
 
 <a id="fn-td10"></a>
-**td10** — Live-probed 2026-09-25 (Actors rows 2–3; Rule 11), all three apps: ticked in "Sidebar" and saved, the box showed, signed out, on every public page visited (OJS: home, About, Archive, an issue, the current issue, article pages, Search, Login; OMP: home, About, Catalog, a book, Search, Login; OPS: home, About, a preprint, Search, Login), on a context with nothing published as well, and at every "Display web feed links…" choice. Pressing "Atom logo" and "RSS2 logo" showed the feed as text; "RSS1 logo" downloaded `rss.rdf`.
+**td10** — Live-probed 2026-09-25 (Actors rows 2–3; Rule 11), all three apps: ticked in "Sidebar" and saved, the box showed, signed out, on every public page visited (OJS: home, About, Archives, an issue, the current issue, article pages, Search, Login; OMP: home, About, Catalog, a book, Search, Login; OPS: home, About, a preprint, Search, Login), on a context with nothing published as well, and at every "Display web feed links…" choice. Pressing "Atom logo" and "RSS2 logo" showed the feed as text; "RSS1 logo" downloaded `rss.rdf`.
 
 <a id="fn-td11"></a>
-**td11** — Live-probed 2026-09-25 (Rule 12), all three apps, each choice read after "OK": three `<link rel="alternate">` feed links (Atom, RSS 1.0, RSS 2.0) exactly on the pages of the table; a new context's own choice put them on the OJS home, Archive and issue pages, and on the OMP and OPS home page only.
+**td11** — Live-probed 2026-09-25 (Rule 12), all three apps, each choice read after "OK": three `<link rel="alternate">` feed links (Atom, RSS 1.0, RSS 2.0) exactly on the pages of the table; a new context's own choice put them on the OJS home, Archives and issue pages, and on the OMP and OPS home page only.
 
 <a id="fn-td12"></a>
 **td12** — Live-probed 2026-09-25 (Rule 13; Settings bullets 7, 8), all three apps: signed out, a restricted journal's feed landed on `…/login?source=…/gateway/plugin/WebFeedGatewayPlugin/atom`, and a journal not enabled publicly on `…/login` with no return address; signed in as the context's Reader, the three feeds showed the published item on both. The "Site Access Options" box read "…view the journal site.", "…view the press site." and "…view the server site.".
@@ -992,7 +1205,7 @@ preprint servers made for the check; the `td` notes record what was seen.
 **td14** — Live-probed 2026-09-26, two runs (Rule 15; A2), all three apps, signed out, as the journal's Reader and as the Site Administrator: `{journal address}/gateway`, `…/gateway/` and `…/gateway/index` answered 302 to the home page; `…/gateway/plugin/NoSuchPlugin/atom`, the gateway's name in lower case, `WebFeedBlockPlugin`, no plugin name, an unknown page after the gateway and, on a press and a server, the announcement gateway answered "404 Not Found" with an empty tab title; the unknown feed names of A2 answered 500 (note f-a2). Rule 15a, OJS: a new journal had "LOCKSS" and "CLOCKSS" unticked on Settings › Distribution › "Archiving", and `{journal address}/gateway/lockss` and `/gateway/clockss` then landed on the home page; ticked, they showed "LOCKSS Publisher Manifest" and "CLOCKSS Publisher Manifest". A press and a server answered "404 Not Found" at both addresses.
 
 <a id="fn-td15"></a>
-**td15** — Live-probed 2026-09-25 (Actors row 5; the window; Rules 16, 17), all three apps: the window as described, with a new context's choices, 30 and the box unticked. "Cancel" after changes to a round button, the number and the box: the window reopened unchanged, no question asked. "×" after a change asked "The data on this form has changed. Do you wish to continue without saving?"; leaving the page raised the browser's leave question; nothing was saved. "abc", "0", "-3", a space and an empty box were refused as Rule 16b says, the other controls' changes unsaved; after a refusal, "OK" on the emptied box showed "This field is required." without reaching the server. "3abc" reopened as "3", "2.5" as "2" (also after a reload), "1000000" as "1000000", each stored as a whole number. OJS, "Display items in current published issue." chosen: an empty box and "abc" were saved and reopened as "0". The Site Administrator's "OK" saved the same way. Test run 2026-12-23, two runs (Rules 16a, 16c), all three apps, with `shared/playwright/checks/U18/SW/sw.js` (`PART=edges`): "+5" reopened as "5", "1e3" as "1000" and "007" as "7", while "0.5" was refused as Rule 16b says and the window reopened on the number saved before. Twenty 9s were saved and reopened as "9223372036854775807", the largest whole number PHP holds, so that is the most the box keeps.
+**td15** — Live-probed 2026-09-25 (Actors row 5; the window; Rules 16, 17), all three apps: the window as described, with a new context's choices, 30 and the box unticked. "Cancel" after changes to a round button, the number and the box: the window reopened unchanged, no question asked. The window's back arrow (named "Close" on the page; there is no "×") after a change asked "The data on this form has changed. Do you wish to continue without saving?"; leaving the page raised the browser's leave question; nothing was saved (the other ways out: note td22). "abc", "0", "-3", a space and an empty box were refused as Rule 16b says, the other controls' changes unsaved; after a refusal, "OK" on the emptied box showed "This field is required." without reaching the server. "3abc" reopened as "3", "2.5" as "2" (also after a reload), "1000000" as "1000000", each stored as a whole number. OJS, "Display items in current published issue." chosen: an empty box and "abc" were saved and reopened as "0". The Site Administrator's "OK" saved the same way. Test run 2026-12-23, two runs (Rules 16a, 16c), all three apps, with `shared/playwright/checks/U18/SW/sw.js` (`PART=edges`): "+5" reopened as "5", "1e3" as "1000" and "007" as "7", while "0.5" was refused as Rule 16b says and the window reopened on the number saved before. Twenty 9s were saved and reopened as "9223372036854775807", the largest whole number PHP holds, so that is the most the box keeps.
 
 <a id="fn-td16"></a>
 **td16** — Live-probed 2026-09-25 (read) and 2026-09-26 (driven, two runs) (Actors row 6; Rule 18), all three apps, on test installs hosting many journals, as the Site Administrator: Administration › "Site Settings" › "Plugins" listed "Web Feed Plugin" unticked under "Generic Plugins", and a Journal Manager at the Administration address got the access-denied page. Ticked, it answered "The plugin "Web Feed Plugin" has been enabled.", and the site's "Sidebar" offered "Web Feed Plugin" beside "Language Toggle Block"; placed, the box showed on the site's home page, and each of its links, pressed as the Site Administrator and signed out, landed on the site's home page. The site's row offered "Delete" and "Upgrade" only, ticked or not. The site's home page carried no discovery links. `/index.php/index/gateway/plugin/WebFeedGatewayPlugin/atom` answered "404 Not Found" while the site's plugin was off; on, any feed name, `json` included, redirected to the site's home page, so the site shows no A2 failure. Both changes were undone. A site with one journal has no "Plugins" or "Appearance" tab, so that end was not reached.
@@ -1000,11 +1213,32 @@ preprint servers made for the check; the `td` notes record what was seen.
 <a id="fn-td17"></a>
 **td17** — Live-probed 2026-12-18 (Rule 6; scenario 7; A1 retired), all three apps at ojs `e41a73badf`, omp `d0b459e09`, ops `8bfd658e2f` (webFeed `b086b9a`, pkp/webFeed#26 "Skip rss2 pubDate when there is no date"), with the kept walk of the retired A1 on a dataset fleet: on a new context with nothing published, the "RSS2 logo" of the "Latest publications" box opened `…/gateway/plugin/WebFeedGatewayPlugin/rss2`, 200 `application/rss+xml; charset=utf-8`, an `<rss version="2.0">` channel with the context's title, link, empty description and `en`, no `<pubDate>` and no `<item>`; the server logged no error.
 
+<a id="fn-td18"></a>
+**td18** — Live-probed 2027-01-01, two runs (Actors preamble, rows 3–5; Rule 14a), all three apps, one account per permission level on a scratch context. The Journal (Press, Preprint Server) Manager, the Editor and the Production Editor (OJS, OMP) unticked and ticked the plugin's box (the feeds 404, then 200), saved its window and saved "Sidebar"; the Site Administrator enrolled as a manager did the same, in the "Settings wizard" too (which has no "Sidebar" list), with "Delete" and "Upgrade" beside "Settings". The Section Editor, an assistant, the Reviewer (OJS, OMP), the Author and the Reader got "The current role does not have access to this operation.". A Site Administrator with no role in the context: on OJS Settings › Website opened, on OMP and OPS it answered that same sentence; in the wizard, and on OJS on Settings › Website, the row's arrow offered "Delete" and "Upgrade", "OK" on "Disable" brought the alert "##user.authorization.pluginLevel##" (OJS, OPS) or "You do not have sufficient privileges to manage this plugin." (OMP), the box stayed ticked after a reload, the feeds answered 200 and the "Disable" window stayed open; on OJS the account's "Sidebar" save put the box on the home page and took it off.
+
+<a id="fn-td19"></a>
+**td19** — Live-probed 2027-01-01 (the three feeds; Rule 15; A2), all three apps, two runs, in the headless Chromium of the test runs, a full Chromium 151 and Firefox 153 (Playwright's test builds; a retail Firefox may ask before saving). The full Chromium showed Atom and RSS 2.0 as text and saved `rss.rdf`; Firefox saved `atom.atom` and `rss2` and opened RSS 1.0 in the tab, with no tab title. For `ATOM`, `atom.xml`, `json` and no feed name, each answered 500 with an empty body, the full Chromium showed "This page isn't working", "127.0.0.1 is currently unable to handle this request." and "HTTP ERROR 500", with the site's address as the tab title; Firefox showed "Looks like there's a problem with this site", "…sent back an error: 500 Internal Server Error", tab "Problem loading page"; only the headless browser showed an empty page. The server's log had "Uncaught Exception: Invalid feed format". A plugin name that does not exist answered "404 Not Found" in all three.
+
+<a id="fn-td20"></a>
+**td20** — Live-probed 2027-01-01, two runs (the channel and item tables; Rules 4b, 9a, 10; A10), all three apps, on a context in English and French. A title with a species name in italics headed the item's page in italics and read as plain text in the three feeds, in both languages; superscript and the other formats were not driven. "Order", "Increase position…" twice and "Save Order" in the Contributors list of a published item changed the names' order in the three feeds at the next read, and neither the item's place nor its Atom `<updated>` (the publication's `lastModified`), which a saved title then moved. Read in French: the context's name, its summary, the "License Terms", the title, the abstract and the section in French, `fr-CA`, and the rights "© {context name} 2027" where English reads "Copyright (c) 2027 {context name}" (`submission.copyrightStatement`). The RSS 2.0 authors line read "(Author)" in French too until "Auteur-e" was saved as the role's French name; then "(Auteur-e)" in French and "(Author)" in English. An item whose abstract was emptied had no summary with "Include identifiers…" unticked; ticked, a book with no series and no terms had `<br />` alone, and an article and a preprint the "Section:" line and the empty line.
+
+<a id="fn-td21"></a>
+**td21** — Live-probed 2027-01-01, two runs (Rules 4a, 4c; A8), in the three feeds, each act read at the next load beside the stored `submissions.last_modified`. All three apps, with two submission languages: "Changed", submitted before every other item, had its language switched with "Change" and stood first once published, while "Plain", submitted after it and published first, untouched, stood last on OMP and OPS; "Change" was not offered on a published item, was offered again after "Unpublish" ("Unpost"), and put the item first once it was published again. OMP, on a published book: "Monograph" chosen again on a Monograph, and "Edited Volume", each put the book first, with no notice. OJS and OMP, on a published item: "Unassign Reviewer" on an unanswered request took it from a lower place to the first; "Cancel Reviewer" on an accepted one and "Reinstate Reviewer" moved its stored date, the item being first already.
+
+<a id="fn-td22"></a>
+**td22** — Live-probed 2027-01-01, two runs (the ways out of the window; Rules 16b–16d; A12), all three apps, as the manager, the window reopened after each way out with nothing saved. The arrow's accessible name is "Close". Unchanged: the arrow, Escape and a press beside the window closed it with no question. A round button changed, or a number typed and the caret then moved out of the box: the arrow, Escape and the press beside asked, and so did a reload after the number; "Cancel" on the question kept the window and its changes. Caret still in the box: the arrow asked; Escape, the press beside and a reload, started by the script, did not. After that Escape or press the window was gone, yet the browser's leave question came the next time the page was left. After "abc" was refused with "…on all application pages." chosen: none of the four asked; with "Include identifiers…" changed afterwards the arrow and Escape asked, and a number typed afterwards behaved as before a refusal. "1 000" reopened as "1" and each feed listed one item in two runs on the three apps; "1,000" the same, on OJS in one run. OJS: "abc" refused, "Display items in current published issue." chosen, "OK" on the empty box: "This field is required." and no request sent; with "abc" typed again the window saved and reopened on "0"; in a window opened afresh the same choice saved with the box empty.
+
+<a id="fn-td23"></a>
+**td23** — Live-probed 2027-01-01, two runs (Rules 5, 5a–5c, 6a, 12; A11), OJS, signed out. Rule 5a, two sections of three articles, "Display items in current published issue." chosen: with nothing ordered (every `seq` 0) the feeds had an order of their own; after "Order" and "Done" with nothing moved, every article of both sections was numbered from 1 and the feeds listed the first of each section, then the second, then the third; with "Three" moved to the top, the page read "Three", "One", "Two", "Five", "Six", "Four" and the feeds "Five", "Three", "One", "Six", "Four", "Two". Which section led each pair differed between runs and pairs; three reads in a row agreed. Rule 6a: with Vol. 1 No. 2 current and Vol. 1 No. 1 published, "Unpublish Issue" on the current one emptied the three feeds (RSS 2.0 without `<pubDate>`, Atom's `<updated>` the time of the read), "Current" opened "No Current Issue" and Vol. 1 No. 1's page still listed its article; "Current Issue" on Vol. 1 No. 1 filled the feeds with it. Rules 5b, 5c: "InBack", published in the back issue, joined the three feeds and the current issue's page under its published title as soon as its unpublished version 1.1 was saved with the current issue on "Publication Settings"; "Mover", an article of the current issue whose retitled new version was published into the back issue, stayed in both under the new title. Rule 12: the menu link, the heading and the tab title of the page of back issues read "Archives" (the home page also links it as "View All Issues"); that page and the page showing an issue's PDF (tab "View of Vol. 1 No. 1 (2024)") carried the three links at all three choices.
+
+<a id="fn-td24"></a>
+**td24** — Live-probed 2027-01-01, two runs (Rules 1, 13; Settings bullet 8), all three apps. On "Create Journal" ("Create Press", "Create Server") the box "Enable this journal to appear publicly on the site" ("…this press…", "…this preprint server…") arrived unticked; saved so, the "Edit" window read unticked and the three feeds answered with the Login page signed out and with the feed for the signed-in Site Administrator; ticked and saved, they answered signed out. Signing in at the Login page a feed led to: on a context that requires sign-in, Atom and RSS 2.0 opened at once, and for RSS 1.0 Chromium saved `rss.rdf` while the tab stayed on Login, the visitor signed in; on a context not enabled publicly (`/login` with no return address) the home page opened for all three, and the feed asked for again then showed.
+
 <a id="fn-s"></a>
-**s** — Seeding for the scenarios. Each scenario runs on its own scratch context from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): an `author` who submits every article (in scenario 1 `givenName` "Ada", `familyName` "Author"), a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 2 to 7, a `reader` in scenario 8, and a signed-out visitor in a second browser context. Articles come from `POST scenarios/submission` by the `author`, published with `published: true` and `datePublished`; articles published one after another in the seed change in that order, which is the order the recent list follows (Rule 4; note td3). Categories come from the context's `categories[]` and the version's `categories` (paths; a press takes `categories` only); on OJS an issue from `issues[]` and the submission's `issue`, and a scheduled article from `published: true` into an issue seeded unpublished. Only scenario 3 passes `plugins`; everywhere else the plugin is as a new context has it (`docs/process/seed-facts.md`), and the box is never seeded (`sidebar`): scenario 3 places it on screen. Scenario 1: context `name` "Sea Letters"; "Tidal Patterns" (`abstract` "Tides follow the moon.", `datePublished` `2024-03-05`, published) and "Draft Study" (`submitted: true`, not published); on OJS `issues: [{volume: 1, number: 2, year: 2026}]` and "Future Tides" `published: true` with that `issue`; a second context with "Elsewhere" published. Scenario 2: "Tidal Patterns" (`datePublished` `2024-03-05`) and then "Coral Reefs", both published; the title's edit and its undoing, the unpublish, the second publish and the new version are the screens' (no key makes a second version). Scenario 3: `plugins: {webfeedplugin: {enabled: true, settings: {recentItems: 5}}}` and no `sidebar`; "Tidal Patterns" published. Scenario 4: "Tidal Patterns" published, on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true}]`. Scenario 5: `categories: [{path: 'cat-one', title: 'Cat One'}, {path: 'cat-two', title: 'Cat Two'}]`; "Alpha", "Beta" and "Gamma" seeded and published in that order with `datePublished` `2024-03-03`, `2024-03-02` and `2024-03-01`, "Gamma" with `abstract` "Currents turn at dusk.", `categories: ['cat-one', 'cat-two']`, `keywords: ['tides', 'moon']`, `subjects: ['Oceanography']` and `disciplines: ['Marine science']` (the "Metadata" page's term lists, `docs/process/scenarios.md`); on OJS the published issue Vol. 1 No. 1 (2024) as in scenario 4 and `issue` on "Alpha" and "Beta" only, "Gamma" published at once without one; the new context's own section ("Articles"; "Preprints" on a server) is the one the "Section:" line names, and a scratch press has no series. Scenario 6: nothing published. Scenario 7: context `name` "Quiet Waters", `acronym` "QW" and a Country (a scratch context has neither, and its "Masthead" tab refuses "Save" until both are filled, `docs/process/seed-facts.md`; no key sets a Country yet, `country` in `docs/process/scenarios.md`, so the suites pick one on that tab before its "Save"), `contactName` "Pat Contact" and `contactEmail` "pat.contact@example.org"; nothing published (`publicknowledge` collects the suites' published items on a used test install, so the empty reads never use it); a second context with "Open Study" published, for the Control. Scenario 8: `restrictSiteAccess: true`, "Tidal Patterns" published, a `reader`; a second context without the key with "Open Study" published. The mail catcher is not read: nothing is emailed (Side effects). Live-probed 2026-09-25 and 2026-09-26: the recipe built these contexts on the three apps, and seeded plugin settings are stored with the types the window's "OK" stores. Test run 2026-09-26 (scenario 7), all three apps: on a scratch journal seeded with its initials alone, the "Masthead" tab kept "Save" grayed out, showing "Please correct one error." and "Go to Country: This field is required." with "Country" marked required; with "Canada" picked there first, the "Journal Summary" save went through and the suites passed.
+**s** — Seeding for the scenarios. Each scenario runs on its own scratch context from `POST scenarios/context` (`docs/process/scenarios.md`), with throwaway `users[]` (password: the username twice, `docs/process/users.md`): an `author` who submits every article (in scenario 1 `givenName` "Ada", `familyName` "Author"), a `manager` (the Journal Manager, Press Manager or Preprint Server Manager) in scenarios 2 to 7, a `reader` in scenario 8 (one on the restricted context, one on the context not enabled publicly), and a signed-out visitor in a second browser context. Articles come from `POST scenarios/submission` by the `author`, published with `published: true` and `datePublished`; articles published one after another in the seed change in that order, which is the order the recent list follows (Rule 4; note td3). Categories come from the context's `categories[]` and the version's `categories` (paths; a press takes `categories` only); on OJS an issue from `issues[]` and the submission's `issue`, and a scheduled article from `published: true` into an issue seeded unpublished. Only scenario 3 passes `plugins`; everywhere else the plugin is as a new context has it (`docs/process/seed-facts.md`), and the box is never seeded (`sidebar`): scenario 3 places it on screen. Scenario 1: context `name` "Sea Letters"; "Tidal Patterns" (`title` `Tidal <i>Patterns</i>`, `abstract` "Tides follow the moon.", `datePublished` `2024-03-05`, published) and "Draft Study" (`submitted: true`, not published); on OJS `issues: [{volume: 1, number: 2, year: 2026}]` and "Future Tides" `published: true` with that `issue`; a second context with "Elsewhere" published. Scenario 2: "Tidal Patterns" (`datePublished` `2024-03-05`) and then "Coral Reefs", both published; the title's edit and its undoing, the unpublish, the second publish and the new version are the screens' (no key makes a second version). Scenario 3: `plugins: {webfeedplugin: {enabled: true, settings: {recentItems: 5}}}` and no `sidebar`; "Tidal Patterns" published. Scenario 4: "Tidal Patterns" published, on OJS with `issue` into `issues: [{volume: 1, number: 1, year: 2024, published: true, galleys: [{label: 'PDF', file: 'article.pdf'}]}]`. Scenario 5: `categories: [{path: 'cat-one', title: 'Cat One'}, {path: 'cat-two', title: 'Cat Two'}]`; "Alpha", "Beta" and "Gamma" seeded and published in that order with `datePublished` `2024-03-03`, `2024-03-02` and `2024-03-01`, "Gamma" with `abstract` "Currents turn at dusk.", `categories: ['cat-one', 'cat-two']`, `keywords: ['tides', 'moon']`, `subjects: ['Oceanography']` and `disciplines: ['Marine science']` (the "Metadata" page's term lists, `docs/process/scenarios.md`); on OJS the published issue Vol. 1 No. 1 (2024) as in scenario 4, without the galley, and `issue` on "Alpha" and "Beta" only, "Gamma" published at once without one; the new context's own section ("Articles"; "Preprints" on a server) is the one the "Section:" line names, and a scratch press has no series. Scenario 6: nothing published. Scenario 7: context `name` "Quiet Waters", `acronym` "QW" and a Country (a scratch context has neither, and its "Masthead" tab refuses "Save" until both are filled, `docs/process/seed-facts.md`; `context.country` can seed the Country, `docs/process/scenarios.md`; the suites pick one on that tab before its "Save"), `contactName` "Pat Contact" and `contactEmail` "pat.contact@example.org"; nothing published (`publicknowledge` collects the suites' published items on a used test install, so the empty reads never use it); a second context with "Open Study" published, for the Control. Scenario 8: `restrictSiteAccess: true`, "Tidal Patterns" published, a `reader`; a second context without the key with "Open Study" published; a third with `context: {enabled: false}` and "Hidden Study" published, opened in a browser context of its own, since a sign-in holds for the whole site. Scenario 9: `context` with `primaryLocale: 'en'`, `supportedLocales`, `supportedFormLocales` and `supportedSubmissionLocales` all `['en', 'fr_CA']`, and `name` and `description` ("Journal Summary") as locale maps; "Tidal Patterns" with `title` and `abstract` as locale maps, `copyrightHolder` "Tide Society" and `copyrightYear` 2024 (without them a publish stamps the context's own name and year), published. Scenarios 1 to 9 run on the three apps; the bullets marked {OJS} on a journal alone. The mail catcher is not read: nothing is emailed (Side effects). Live-probed 2026-09-25 and 2026-09-26: the recipe built these contexts on the three apps, and seeded plugin settings are stored with the types the window's "OK" stores. Test run 2026-09-26 (scenario 7), all three apps: on a scratch journal seeded with its initials alone, the "Masthead" tab kept "Save" grayed out, showing "Please correct one error." and "Go to Country: This field is required." with "Country" marked required; with "Canada" picked there first, the "Journal Summary" save went through and the suites passed.
 
 <a id="fn-f-a2"></a>
-**f-a2** — Note c: `fetch()` throws `Exception('Invalid feed format')` for a type outside `FEED_MIME_TYPE`, including none; an unknown plugin name throws `NotFoundHttpException` in the handler's constructor instead. Live-probed 2026-09-26, two runs per app, signed out, as the journal's Reader and as the Site Administrator (Rule 15; A2): `…/WebFeedGatewayPlugin/json`, `…/WebFeedGatewayPlugin`, `…/WebFeedGatewayPlugin/`, `…/ATOM`, `…/atom.xml` and `…/WebFeedGatewayPlugin?type=atom` answered 500 with an empty body and an empty tab title; `…/atom/extra` served the Atom feed.
+**f-a2** — Note c: `fetch()` throws `Exception('Invalid feed format')` for a type outside `FEED_MIME_TYPE`, including none; an unknown plugin name throws `NotFoundHttpException` in the handler's constructor instead. Live-probed 2026-09-26, two runs per app, signed out, as the journal's Reader and as the Site Administrator (Rule 15; A2): `…/WebFeedGatewayPlugin/json`, `…/WebFeedGatewayPlugin`, `…/WebFeedGatewayPlugin/`, `…/ATOM`, `…/atom.xml` and `…/WebFeedGatewayPlugin?type=atom` answered 500 with an empty body; `…/atom/extra` served the Atom feed. The drive of 2027-01-01 had the same answers; the empty page is the headless browser's, and a full Chromium and Firefox show their own error page (note td19).
 Issue report: [docs/issues/U18-A2-unknown-feed-name-blank-page.md](../issues/U18-A2-unknown-feed-name-blank-page.md), filed as [pkp-e2e#537](https://github.com/pkp/e2e/issues/537).
 
 <a id="fn-f-a3"></a>
@@ -1024,11 +1258,20 @@ Issue report: [docs/issues/U18-A3-web-feed-identifiers-label-names-isbn.md](../i
 **f-a7** — Note g: `keywords`, `subjects` and `disciplines` became lists of vocabulary entries (a `name` with an optional `source` and `identifier`) in pkp/pkp-lib `90918476a2` "Controlled vocabulary support (#10833)" (2025-02-13); `getIdentifiers()` still passes them on as words, and the templates print each entry as "Array". Live-probed 2026-09-25 (A7), all three apps: seeded terms and, on OMP, terms typed on the "Metadata" page read "Array" as Atom `<category term>`, RSS 2.0 `<category>` and RSS 1.0 `<dc:subject>`, and in the ticked summary; read in French, "Mots-clés: Array". Written up for the team in `docs/reports/2026-09-26-webfeed-terms-read-array.md` (deleted 2026-11-04 as acted on: the fix, `pkp/pkp-lib#13644`, is webFeed `bd2efa8`, which 3.5 carries; A7 retires when OJS, OMP and OPS `main` move `plugins/generic/webFeed` to a commit carrying it, upstream-sync Leads). Retired 2026-12-04: fixed by pkp/webFeed#21 (merge `1d51ccb`; the fix `bd2efa8` "pkp/pkp-lib#13644 Fix display of keywords, subjects and disciplines in web feeds", which hands the templates each entry's `name`), which reached `main` when OJS `b5bb9516b9`, OMP `182745951` and OPS `a98d24525b` ("Submodule updates (translations)") moved `plugins/generic/webFeed` from `7436935` to `69054b9bce`. Live-probed 2026-12-04 (the item table; Rule 9), all three apps, at ojs `7e5d178d9d`, omp `78675be0a` and ops `b8ba38ceb1`, on a scratch context where "Tidal Patterns" was published with the keywords "tides" and "moon", the subject "Oceanography" and the discipline "Marine science", "Include identifiers…" ticked: Atom `<category term>`, RSS 2.0 `<category>` and RSS 1.0 `<dc:subject>` carried one term each, "tides", "moon", "Oceanography" and "Marine science" (OJS and OPS also the section, "Articles" and "Preprints"), and the summary read `Section: Articles<br /> Keywords: tides, moon<br /> Subjects: Oceanography<br /> Disciplines: Marine science<br /> <br /> <p>Tides follow the moon.</p>` on OJS, the same from "Keywords: tides, moon" on OMP (the book in no series) and after "Section: Preprints" on OPS; no item of any feed read "Array". French was not read.
 
 <a id="fn-f-a8"></a>
-**f-a8** — Note f: the recent list is ordered by the submission's `lastModified`, which publishing moves on OJS and not on OMP or OPS. Live-probed 2026-09-25, two runs per app (A8; Rule 4a): with 31 published items and the number at 30, the item left out ("Cap 01") was unpublished and published again on its workflow screen; at the next read it came first in the three feeds on OJS, and stayed out on OMP and OPS, its stored `lastModified` unchanged. Walked 2026-10-02 on `main` with the issue's kept script `shared/playwright/checks/issues/published-item-not-moved-up-feeds/walk.js`, on the default dataset (Rule 4a; A8): on OMP and OPS, `publicknowledge`'s item unpublished and published again kept its place in the three feeds and, with "Number of publications to display" at 1, was in none of them, its stored date unchanged (OMP `2026-10-02 11:37:13` before and after), and the feeds' own date did not move; on OJS, publishing the waiting version 1.1 of submission 1 put the article first. With the script's `first` argument on OPS, submission 1, submitted before all 17 posted preprints and never posted, was posted on screen and stood last of 18 in each feed, its stored `lastModified` still its `date_submitted` (`2026-10-02 11:28:26`); in the OMP and OPS datasets every item's stored date equals its `date_submitted`.
+**f-a8** — Note f: the recent list is ordered by the submission's `lastModified`, which publishing moves on OJS and not on OMP or OPS. Live-probed 2026-09-25, two runs per app (A8; Rule 4a): with 31 published items and the number at 30, the item left out ("Cap 01") was unpublished and published again on its workflow screen; at the next read it came first in the three feeds on OJS, and stayed out on OMP and OPS, its stored `lastModified` unchanged. Walked 2026-10-02 on `main` with the issue's kept script `shared/playwright/checks/issues/published-item-not-moved-up-feeds/walk.js`, on the default dataset (Rule 4a; A8): on OMP and OPS, `publicknowledge`'s item unpublished and published again kept its place in the three feeds and, with "Number of publications to display" at 1, was in none of them, its stored date unchanged (OMP `2026-10-02 11:37:13` before and after), and the feeds' own date did not move; on OJS, publishing the waiting version 1.1 of submission 1 put the article first. With the script's `first` argument on OPS, submission 1, submitted before all 17 posted preprints and never posted, was posted on screen and stood last of 18 in each feed, its stored `lastModified` still its `date_submitted` (`2026-10-02 11:28:26`); in the OMP and OPS datasets every item's stored date equals its `date_submitted`. Live-probed 2027-01-01 (Rule 4c): the acts that do move an item, note td21; an item submitted first and published last, untouched, stood last again on OMP and OPS. A decision and a new version were not driven again.
 Issue report: [docs/issues/U18-A8-published-item-not-moved-up-feeds.md](../issues/U18-A8-published-item-not-moved-up-feeds.md), filed as [pkp-e2e#539](https://github.com/pkp/e2e/issues/539).
 
 <a id="fn-f-a9"></a>
-**f-a9** — Note c: `rss2.tpl` and `rss.tpl` print `<cc:license>` for every item and give it its `rdf:resource` only when `isCCLicense()` holds and the publication's `accessStatus` equals the app's "open" constant (`ARTICLE_ACCESS_OPEN`, `PREPRINT_ACCESS_OPEN`); for OMP `fetch()` passes `null`, which skips the second test. `accessStatus` is 0 unless something sets it: on OJS the "Open Access" box of an issue's "Table of Contents" does (`TocGridHandler`), on OPS the code read found no screen that does. Test run 2026-12-23, two runs (A9), all three apps, with the kept script `shared/playwright/checks/U18/K1/k1.js`: with the CC BY 4.0 license chosen on Settings › Distribution › "License" and an item then published on screen, its `<dc:rights>` ended with `https://creativecommons.org/licenses/by/4.0` on the three apps, while the `<cc:license>` of RSS 2.0 and RSS 1.0 carried no address on OJS and OPS (`<cc:license />`) and `rdf:resource="https://creativecommons.org/licenses/by/4.0"` on OMP. Not driven: an OJS article with "Open Access" ticked, whose link the code would fill.
+**f-a9** — Note c: `rss2.tpl` and `rss.tpl` print `<cc:license>` for every item and give it its `rdf:resource` only when `isCCLicense()` holds and the publication's `accessStatus` equals the app's "open" constant (`ARTICLE_ACCESS_OPEN`, `PREPRINT_ACCESS_OPEN`); for OMP `fetch()` passes `null`, which skips the second test. `accessStatus` is 0 unless something sets it: on OJS the "Open Access" box of an issue's "Table of Contents" does (`TocGridHandler`), on OPS the code read found no screen that does. Test run 2026-12-23, two runs (A9), all three apps, with the kept script `shared/playwright/checks/U18/K1/k1.js`: with the CC BY 4.0 license chosen on Settings › Distribution › "License" and an item then published on screen, its `<dc:rights>` ended with `https://creativecommons.org/licenses/by/4.0` on the three apps, while the `<cc:license>` of RSS 2.0 and RSS 1.0 carried no address on OJS and OPS (`<cc:license />`) and `rdf:resource="https://creativecommons.org/licenses/by/4.0"` on OMP. Live-probed 2027-01-01, two runs (A9), OJS, a subscription journal with the CC BY 4.0 license and two articles in one issue: the "Table of Contents" had an "Open Access" column, unticked; ticked on one article, that article's link carried the license's address in RSS 2.0 and RSS 1.0 at the next load and the other's stayed empty; unticked, it was empty again.
+
+<a id="fn-f-a10"></a>
+**f-a10** — Note c: `atom.tpl` and `rss.tpl` print `$author->getFullName(false)`, which leaves the preferred name out, and `rss2.tpl` prints `getAuthorString()`, which calls `getFullName()` with its default, `$preferred` true; that takes the preferred name of the feed's own language and, without one, the given and family name (`PKP\identity\Identity`, lib/pkp `df3295ba5e`). Live-probed 2027-01-01, two runs (A10), all three apps: a contributor saved with the given name "Paul", the family name "Plain" and the "Preferred Public Name" "P. Public", in English only, read "P. Public" in the RSS 2.0 line, in the Contributors list and on the item's page, and "Paul Plain" in Atom, in RSS 1.0, in the French RSS 2.0 line and on the French page.
+
+<a id="fn-f-a11"></a>
+**f-a11** — Note f: the feed sorts by the publications' `seq` alone, which "Order" and "Done" number from 1 within each section, so the first of every section ties at 1. Live-probed 2027-01-01, two runs (A11), OJS: note td23.
+
+<a id="fn-f-a12"></a>
+**f-a12** — Note d: the refused number adds the `required` check to the form that is sent back, whose box then carries the browser's required mark whatever list choice is picked afterwards. Live-probed 2027-01-01, two runs (A12), OJS: note td22.
 
 <a id="fn-f-ops1"></a>
 **f-ops1** — Note c: pkp/webFeed `85a7d80` "pkp/pkp-lib#11795 fix publisher metadata for omp and ops" (2025-09-09) passes `$context->getData('name')`, the per-language array of the server's name, to `rss.tpl`, which prints it as "Array"; OJS's `publisherInstitution` and OMP's `publisher` are plain text. Live-probed 2026-09-25 (OPS1): on a new server, after its Masthead save and read in French alike, `<dc:publisher>` read "Array"; OJS showed its "Publisher", OMP its "Press Publisher Name". Issue report: [pkp-e2e#1159](https://github.com/pkp/e2e/issues/1159) ([docs/issues/2026-09-26-webfeed-ops-publisher-array.md](../issues/2026-09-26-webfeed-ops-publisher-array.md)).

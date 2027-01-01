@@ -2,13 +2,14 @@
 /**
  * @file playwright/tests/U18-web-feeds.spec.js
  *
- * Web feeds — OMP suite, one test per canonical scenario: S1–S8, all common
+ * Web feeds — OMP suite, one test per canonical scenario: S1–S9, all common
  * to the three apps, in the press's own words (Press Manager, a book's
  * page at `catalog/book/{id}`, "Display web feed links on homepage
  * only.", a press's list always the most recently changed books up to the
  * number). The {OJS} bullets ("Future Tides" scheduled in an unpublished
- * issue, "…on issue pages only.", the current-issue choice, the "Archive"
- * and issue pages) have no press end and are not run here.
+ * issue, "…on issue pages only.", the current-issue choice, the "Archives"
+ * and issue pages, the issue's own PDF) have no press end and are not run
+ * here.
  * Spec: docs/specs/U18-web-feeds.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
@@ -19,15 +20,18 @@
  * - A4 ❓: S4 reads the header's links, never the box, at each choice.
  * - A8 🐞: S2 reads which books the feeds list after the second publish
  *   and after the new version, never their order.
- * - A5 ❓, A9 🐞, OPS1 🐞: a journal's and a preprint server's, not a press's.
+ * - A5 ❓, A9 🐞, A11 ❓, A12 🐞, OPS1 🐞: a journal's and a preprint server's,
+ *   not a press's.
  * - A6 ❓ is read where S7 states it (the "Journal Summary" with its tags
- *   written out); no "License Terms" are saved.
+ *   written out); S9 reads that the description holds the summary's
+ *   words, and no "License Terms" are saved.
+ * - A10 ❓: no contributor has a "Preferred Public Name".
  *
  * Seeding: scenario endpoints only, as footnote s says; publicknowledge and
  * the seeded roster are only read. Every scenario runs on its own scratch
  * press, its path the test's unique tag, with throwaway accounts (the
  * username twice as password): an Author who submits every book, a Press
- * Manager in S2–S7, a Reader in S8. Books are published by the submission
+ * Manager in S2–S7, a Reader in S8 (one on each closed press). Books are published by the submission
  * scenario (`published`, `datePublished`), one after another in the order
  * the recent list follows, a second apart on the server's clock (the last
  * change is stamped to the second); S5's categories come from the
@@ -35,7 +39,10 @@
  * has no series). S3 alone passes `plugins` (the saved number 5) and no
  * test seeds `sidebar` (S3 places the box on screen); S7 names the press,
  * its initials and its principal contact, and seeds a second press with one
- * published book for its Control; S8 passes `restrictSiteAccess`.
+ * published book for its Control; S8 passes `restrictSiteAccess`, and
+ * `context.enabled` false on its third press, read in a browser context of
+ * its own because a sign-in holds for the whole site; S9's press is in
+ * English and French, its name, summary, title and abstract locale maps.
  * The scratch press has no Country and no key sets one, so S7 picks one on
  * the "Masthead" tab before that tab's "Save" (T-ojs-1). The empty-press
  * reads (S6, S7) use a new scratch press: publicknowledge collects the
@@ -78,15 +85,16 @@ const ALL_PAGES = 'Display web feed links on all application pages.';
 const HOMEPAGE_ONLY = 'Display web feed links on homepage only.';
 const BOOK_PAGE = 'catalog/book';
 
-/** A visitor's page: a second browser context with no session at all (parallel lesson 8). */
-const test = base.extend({
-    visitor: async ({browser, baseURL}, use) => {
-        const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
-        const page = await context.newPage();
-        await use(page);
-        await context.close();
-    },
-});
+/** A signed-out page in a browser context of its own, with no session at all (parallel lesson 8). */
+async function signedOutPage({browser, baseURL}, use) {
+    const context = await browser.newContext({baseURL, storageState: {cookies: [], origins: []}, reducedMotion: 'reduce'});
+    const page = await context.newPage();
+    await use(page);
+    await context.close();
+}
+
+/** `visitor`, and `otherVisitor`: a visitor in another browser (S8). */
+const test = base.extend({visitor: signedOutPage, otherVisitor: signedOutPage});
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -164,11 +172,11 @@ async function actorPage(asUser, username) {
     return (await asUser(username)).newPage();
 }
 
-/** Read the three feeds through the visitor's request context: {atom, rss2, rss}. */
-async function readAll(visitor, tag) {
+/** Read the three feeds through the visitor's request context: {atom, rss2, rss}; `locale` reads the addresses in that language. */
+async function readAll(visitor, tag, {locale = ''} = {}) {
     const out = {};
     for (const type of FEED_TYPES) {
-        out[type] = await readFeed(visitor.request, feedPath(tag, type), type);
+        out[type] = await readFeed(visitor.request, feedPath(tag, type, {locale}), type);
         expect(out[type].status, `the ${type} feed answers`).toBe(200);
         expect(out[type].contentType, `the ${type} feed is XML`).toMatch(/xml/);
     }
@@ -296,7 +304,7 @@ test.describe('Web feeds', () => {
         const tag = makeTag('s1', testInfo);
         const other = `${tag}b`;
         await seedPress(ompApi, tag, {manager: false, context: {name: 'Sea Letters'}});
-        const bookId = await seedBook(ompApi, tag, 'Tidal Patterns', {
+        const bookId = await seedBook(ompApi, tag, 'Tidal <i>Patterns</i>', {
             abstract: 'Tides follow the moon.',
             published: true,
             datePublished: '2024-03-05',
@@ -363,6 +371,16 @@ test.describe('Web feeds', () => {
         await visitor.goto(atom.items[0].link);
         await expect(visitor).toHaveURL(bookPage);
         await expect(pages.mainHeading()).toHaveText('Tidal Patterns', {timeout: 30_000});
+
+        // The title's italics: on that page "Patterns" alone is in italics;
+        // in each feed, whose item's title was read above as "Tidal
+        // Patterns", no formatting tag comes with it (Fields, "What each
+        // item carries").
+        await expect(pages.mainHeading().locator('i')).toHaveText(['Patterns']);
+        for (const [type, feed] of [...Object.entries(feeds), ['downloaded rss', rdf]]) {
+            expect(feed.items.map((i) => i.title), `the ${type} feed's title`).toEqual(['Tidal Patterns']);
+            expect(feed.body, `an italics tag in the ${type} feed`).not.toMatch(/(<|&lt;|&#0?60;)\/?(i|em)(>|&gt;|&#0?62;)/i);
+        }
 
         // Other gateway addresses: the gateway alone lands on the home page;
         // an unknown plugin name answers "404 Not Found" (Rule 15).
@@ -723,7 +741,7 @@ test.describe('Web feeds', () => {
         window = await openWindow();
         await expectUnsaved(window);
 
-        // "×" after a change: the browser's question, accepted; nothing saved.
+        // The back arrow ("Close") after a change: the question, accepted; nothing saved.
         await window.typeNumber('5');
         await window.numberBox.blur();
         await window.closeButton.click();
@@ -879,11 +897,13 @@ test.describe('Web feeds', () => {
         expect((await readAtom()).description).toBe('<p>A journal of quiet seas.</p>');
     });
 
-    test('S8: A journal closed to visitors', async ({ompApi, visitor}, testInfo) => {
+    test('S8: A journal closed to visitors', async ({ompApi, visitor, otherVisitor}, testInfo) => {
         test.slow();
         const tag = makeTag('s8', testInfo);
         const other = `${tag}b`;
+        const hidden = `${tag}c`;
         const reader = `${tag}rd`;
+        const hiddenReader = `${hidden}rd`;
         await seedPress(ompApi, tag, {
             manager: false,
             restrictSiteAccess: true,
@@ -892,6 +912,12 @@ test.describe('Web feeds', () => {
         await seedBook(ompApi, tag, 'Tidal Patterns', {published: true});
         await seedPress(ompApi, other, {manager: false});
         await seedBook(ompApi, other, 'Open Study', {published: true});
+        await seedPress(ompApi, hidden, {
+            manager: false,
+            context: {enabled: false},
+            extra: [user(hiddenReader, 'Hanna', 'Reader', ['reader'])],
+        });
+        await seedBook(ompApi, hidden, 'Hidden Study', {published: true});
         const pages = new PublicPages(visitor, tag);
 
         // Control: before the sign-in, the second press's Atom feed shows
@@ -921,5 +947,107 @@ test.describe('Web feeds', () => {
         expect(rdf.filename).toBe(W.downloadName);
         expect(rdf.items.map((i) => i.title)).toEqual(['Tidal Patterns']);
         await expectFeedTitles(visitor, tag, ['Tidal Patterns']);
+
+        // A press not enabled publicly, in another browser: signed out, its
+        // Atom feed's address opens the Login page; signing in there as its
+        // Reader opens the press's home page, not the feed; the address
+        // opened again shows the feed, listing "Hidden Study" (Rules 3, 13;
+        // Settings bullet 8).
+        const hiddenPages = new PublicPages(otherVisitor, hidden);
+        await hiddenPages.expectLogin(feedPath(hidden, 'atom'));
+        await expect(otherVisitor.locator('body')).not.toContainText('Hidden Study');
+        await new LoginPage(otherVisitor).signIn(hiddenReader, `${hiddenReader}${hiddenReader}`);
+        await expect(otherVisitor).toHaveURL(new RegExp(`/index\\.php/${hidden}(/index)?$`));
+        await expect(hiddenPages.homePageBlock()).toHaveCount(1);
+        const hiddenShown = await openFeedInBrowser(otherVisitor, feedPath(hidden, 'atom'));
+        expect(hiddenShown.status).toBe(200);
+        expect(hiddenShown.contentType).toMatch(/^application\/atom\+xml/);
+        expect(hiddenShown.text).toContain('Hidden Study');
+        const hiddenAtom = await readFeed(otherVisitor.request, feedPath(hidden, 'atom'), 'atom');
+        expect(hiddenAtom.items.map((i) => i.title)).toEqual(['Hidden Study']);
+    });
+
+    test('S9: The feeds of a journal in English and French', async ({ompApi, visitor}, testInfo) => {
+        test.slow();
+        const tag = makeTag('s9', testInfo);
+        const locales = ['en', 'fr_CA'];
+        await seedPress(ompApi, tag, {
+            manager: false,
+            context: {
+                name: {en: 'Sea Letters', fr_CA: 'Lettres de mer'},
+                description: {en: 'Letters from the shore.', fr_CA: 'Lettres du rivage.'},
+                primaryLocale: 'en',
+                supportedLocales: locales,
+                supportedFormLocales: locales,
+                supportedSubmissionLocales: locales,
+            },
+        });
+        await ompApi.createSubmission({
+            tag: `${tag}tidal`,
+            context: tag,
+            submitter: `${tag}au`,
+            title: {en: 'Tidal Patterns', fr_CA: 'Marées'},
+            abstract: {en: 'Tides follow the moon.', fr_CA: 'Les marées suivent la lune.'},
+            copyrightHolder: 'Tide Society',
+            copyrightYear: 2024,
+            published: true,
+        });
+        /** The three feeds and the downloaded "rss.rdf", each read at the addresses of one language. */
+        const readIn = async (locale) => {
+            const feeds = await readAll(visitor, tag, {locale});
+            const atomShown = await openFeedInBrowser(visitor, feedPath(tag, 'atom', {locale}));
+            expect(atomShown.status).toBe(200);
+            const rdf = await downloadFeed(visitor, feedPath(tag, 'rss', {locale}));
+            expect(rdf.filename).toBe(W.downloadName);
+            return {...feeds, 'downloaded rss': rdf};
+        };
+        /** Each feed's title, description, one item with its summary and rights line, and (RSS) the language code. */
+        const expectParts = (feeds, {title, description, item, summary, rights, language}) => {
+            for (const [type, feed] of Object.entries(feeds)) {
+                expect(feed.title, `the ${type} feed's title`).toBe(title);
+                expect(feed.description, `the ${type} feed's description`).toContain(description);
+                expect(feed.items.map((i) => i.title), `the ${type} feed's items`).toEqual([item]);
+                expect(feed.items[0].summary, `the ${type} item's summary`).toBe(summary);
+                expect(feed.items[0].rights, `the ${type} item's rights line`).toBe(rights);
+                if (type !== 'atom') {
+                    expect(feed.language, `the ${type} feed's language`).toBe(language);
+                }
+            }
+        };
+
+        // The Atom feed and the RSS feeds in English (Rules 2, 8; Fields,
+        // "What the feed says about the journal", "What each item carries").
+        const english = await readIn('en');
+        expectParts(english, {
+            title: 'Sea Letters',
+            description: 'Letters from the shore.',
+            item: 'Tidal Patterns',
+            summary: 'Tides follow the moon.',
+            rights: 'Copyright (c) 2024 Tide Society',
+            language: 'en',
+        });
+
+        // The Atom feed and the RSS feeds in French (Rules 2, 10).
+        const french = await readIn('fr_CA');
+        expectParts(french, {
+            title: 'Lettres de mer',
+            description: 'Lettres du rivage.',
+            item: 'Marées',
+            summary: 'Les marées suivent la lune.',
+            rights: '© Tide Society 2024',
+            language: 'fr-CA',
+        });
+
+        // Control: no French name or title in the English feeds, no English
+        // title in the French ones, each beside the words the same feed was
+        // read to hold above (Rule 10).
+        for (const [type, feed] of Object.entries(english)) {
+            for (const absent of ['Lettres de mer', 'Marées']) {
+                expect(feed.body, `"${absent}" in the English ${type} feed`).not.toContain(absent);
+            }
+        }
+        for (const [type, feed] of Object.entries(french)) {
+            expect(feed.body, `"Tidal Patterns" in the French ${type} feed`).not.toContain('Tidal Patterns');
+        }
     });
 });
