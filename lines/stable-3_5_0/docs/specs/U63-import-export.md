@@ -1100,14 +1100,13 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
 1. **The Tools page, its list and a tool's page**
 
-   Given: Journal Manager of two scratch journals, the first in a new
-   journal's state with an Editor whose role has "Permit changes to
-   Settings" unticked {OJS OMP}, the second, on a journal, with "DOAJ
-   Plugin" unticked.
+   Given: Journal Manager of a scratch journal in a new journal's state,
+   with an Editor whose role has "Permit changes to Settings" unticked
+   {OJS OMP}.
 
-   - **The Tools page**: in the first journal press "Tools" in the side
-     menu: a page headed "Tools" opens with two tabs, "Import/Export"
-     (open) and "Permissions" (Rule 1).
+   - **The Tools page**: press "Tools" in the side menu: a page headed
+     "Tools" opens with two tabs, "Import/Export" (open) and
+     "Permissions" (Rule 1).
    - **The list**: "Import/Export" shows one line per tool, its name a
      link, then a colon and its description (Rule 2; Fields). On a
      journal, these lines, in any order: "DOAJ Export Plugin": "Export
@@ -1138,15 +1137,16 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      and drop a file here to begin upload", and the "Import" button.
      Press "Tools" in the trail: the Tools page shows again (Rules 4, 7;
      Fields).
-   - **The Editor** {OJS OMP}: the Editor signs in to the first journal:
-     the side menu offers "Tools", which opens the same list, and
-     "Native XML Plugin" opens its page (Actors rows 1–2; Settings
-     bullet 1).
-   - **"DOAJ Plugin" unticked** {OJS}: the Journal Manager opens the
-     second journal's Tools page: its list has no "DOAJ Export Plugin"
-     line, and still has "Native XML Plugin" (Rule 33; Settings bullet
-     2).
-   - **Control**: the first journal's list has a "Users XML Plugin" line
+   - **The Editor** {OJS OMP}: the Editor signs in: the side menu offers
+     "Tools", which opens the same list, and "Native XML Plugin" opens
+     its page (Actors rows 1–2; Settings bullet 1).
+   - **"DOAJ Export Plugin" on the Plugins list** {OJS}: the Journal
+     Manager opens Settings › Website › "Plugins": under "Import/Export
+     Plugins" the box of "DOAJ Export Plugin" is ticked and cannot be
+     pressed, and "Generic Plugins" has no DOAJ row. Press "Tools" in the
+     side menu: the list still has its "DOAJ Export Plugin" line (Rules
+     3, 33; Settings bullet 2).
+   - **Control**: the journal's list has a "Users XML Plugin" line
      on a journal and a press, and none on a preprint server, whose list
      holds its two lines alone (Purpose; Fields). <sup>sc</sup>
 
@@ -1174,17 +1174,20 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
    Given: Journal Manager of a scratch journal holding three
    submissions, "Okapi field notes", submitted, "Quokka survey", sent
-   for review with one file under its round's "Files for Review" (on a
-   preprint server, submitted), and "Axolotl limb
-   memory", published (on a journal, in its published issue, beside an
-   unpublished issue with nothing in it).
+   for review (on a press, for External Review) with one file under its
+   round's "Files for Review" and one uploaded revision on that round (on
+   a preprint server, submitted), and "Axolotl limb memory", published
+   from "Production" (on a journal, in its published issue, beside an
+   unpublished issue with nothing in it), and, on a press, a fourth,
+   "Bison herd ledger", sent for Internal Review with one file in that
+   round.
 
    - **The export tab**: on the "Native XML Plugin" page press "Export
      Articles" ("Export" on a press, "Export Preprints" on a preprint
      server): the list titled "Articles" ("Monographs", "Preprints"),
-     with a search box and "Filters" at its top right, lists the three
-     submissions, each line a tick box, the title and "View"; under the
-     list sit "Select All" and "Export Articles" ("Export Submissions",
+     with a search box and "Filters" at its top right, lists every
+     submission of the given, each line a tick box, the title and "View";
+     under the list sit "Select All" and "Export Articles" ("Export Submissions",
      "Export Preprints") (Rule 14; Fields).
    - **The ONIX reminder** {OMP}: the "Export" tab opens with "This press
      is missing some required information for ONIX metadata used in this
@@ -1202,162 +1205,200 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      button below." above "Download Exported File". Press "Download
      Exported File": an .xml file downloads, holding "Okapi field notes"
      and "Axolotl limb memory" (Rule 16).
-   - **"Close"**: press "Close" on "Export Submissions Results": the tab
+   - **"Close"**: press the "Export Articles" tab ("Export", "Export
+     Preprints") again, press "Select All", then "Select None", tick
+     "Okapi field notes" and press "Export Articles" ("Export
+     Submissions", "Export Preprints"): a second "Export Submissions
+     Results" tab opens. Press its "Close": it goes, and the page shows
+     the first "Export Submissions Results" tab, whose "Download Exported
+     File" downloads an .xml file again. Press "Close" on that one: it
      goes, and the page shows "Export Issues" ("Export" on a press,
-     "Export Preprints" on a preprint server) (Fields).
+     "Export Preprints" on a preprint server) (Rules 15, 17; Fields).
    - **"Export Issues"** {OJS}: the tab lists both issues under the
      columns "Select", "Issue" and "Items", the published one with 1
      item and the unpublished one with 0. Tick the published issue and
      press "Export Issues": a tab "Export Issues Results" opens with the
      same sentence and "Download Exported File", which downloads an .xml
      file holding the issue with "Axolotl limb memory" (Rule 18; Fields).
-   - **A file under "Files for Review"** {OJS OMP}: press the "Export
+   - **Files of a review round** {OJS OMP}: press the "Export
      Articles" tab ("Export" on a press), press "Select All", then
      "Select None", tick "Quokka survey" and press "Export Articles"
      ("Export Submissions"): a new "Export Submissions Results" tab
      reads "The export completed successfully. Download the exported
      file from the button below.", then "Warnings encountered:",
-     "Submission" and "The submission file {number} was skipped because
-     it is attached to a record that will not be imported, such as a
-     review assignment or discussion.", {number} being that file's
-     number. "Download Exported File" still downloads an .xml file
-     (Rules 15, 16a).
+     "Submission" and two lines reading "The submission file {number} was
+     skipped because it is attached to a record that will not be
+     imported, such as a review assignment or discussion.", one with the
+     number of the file under "Files for Review", one with the number of
+     the revision. "Download Exported File" still downloads an .xml file.
+     On a press, export "Bison herd ledger" alone the same way: its
+     results tab has one such line, for the internal round's file (Rules
+     15, 16a).
    - **"Filters"**: on the export tab press "Filters": a panel shows
      beside the list, holding under "Stages" "Submission", "Review",
      "Copyediting" and "Production" ("Submission", "Internal Review",
      "External Review", "Copyediting" and "Production" on a press,
      "Production" alone on a preprint server), under "Activity" "Days
-     since last activity" with an "Add filter" button, and on a journal
-     and a preprint server, under "Sections", one line per section.
-     On a journal and a press, press "Review" ("External Review" on a
-     press): only "Quokka survey" is listed; press "Submission" too:
-     "Okapi field notes" and "Quokka survey" are listed. On a preprint
-     server press "Production":
-     "Okapi field notes" and "Quokka survey" are listed. "Axolotl limb
-     memory", published, matches no stage [A10](#a10) (Rule 14a;
-     Fields).
-   - **Search and "View"**: type Okapi in the search box: the list does
-     not change until Enter is pressed. Press Enter: only "Okapi field
-     notes" is listed. Press its "View": its workflow screen opens
-     (Rule 14).
+     since last activity", and on a journal and a preprint server, under
+     "Sections", one line per section (on a preprint server these are not
+     pressed here ⚠ [OPS1](#ops1)). The days slider stands at 30, greyed
+     out. Press the "+" button ("Add filter") beside it: the slider can be
+     moved. Press the button again: the slider is greyed out again
+     (Fields).
+   - **The stages**: on a journal and a press, press "Review" ("External
+     Review" on a press): only "Quokka survey" is listed. Press
+     "Submission" too: "Okapi field notes" and "Quokka survey" are
+     listed. Press "Production" too: "Axolotl limb memory", published
+     from that stage, is listed with them. On a preprint server press
+     "Production": all three are listed, the published one among them
+     (Rule 14a).
+   - **"View"**: press "View" on "Okapi field notes": its workflow screen
+     opens (Rule 14).
+   - **The search**: open the tool's export tab again and type kapi in
+     the search box: only "Okapi field notes" is listed as soon as the
+     typing stops. Empty the box and type Okapi Axolotl: "Okapi field
+     notes" and "Axolotl limb memory" are listed. Empty the box and type
+     the submission number of "Quokka survey": it is listed (Rule 14).
+     Enter is not pressed here ⚠ [A35](#a35). When the page is then left
+     and the browser asks about unsaved changes, answer that it may be
+     left ⚠ [A36](#a36).
    - **Control**: the file downloaded under "Exporting" holds no "Quokka
      survey", which was not ticked (Rule 16). <sup>sc</sup>
 
 4. **Importing submissions from another journal**
 
-   Given: Journal Manager of two scratch journals, both with the "Plain
-   Language Summary", "Data Availability Statement" and "Funding
-   Statement" enabled ([Publication metadata](U40-publication-metadata.md)),
-   A holding a submitted submission "Okapi field notes" with one
-   contributor, whose Country is empty, and one file, its three
-   statements each reading "Okapi notes in the field, see PKP & more",
-   with "notes" in bold, "in the field" in italics and "PKP" a link to
-   https://pkp.sfu.ca, and a submitted submission "Puffin colony
-   notes" whose contributors are the "Person" Ada
-   Lovelace, with her email and the ORCID iD
-   https://orcid.org/0000-0002-1825-0097, the "Organization or group"
-   Puffin Trust, with the Country "Canada" and no email, and an
-   "Anonymous" contributor, B holding none, and, as files on the
-   computer, a Native XML file of an
-   article placed in an issue of volume 99, number 9, year 2099, which B
-   lacks {OJS}, one of a monograph naming a series with the path "zzz"
-   and the title "Zed Series", which B lacks {OMP}, one holding a
-   submission "Wombat notes" followed by an element the format does not
-   know, and one holding a submission "Kea notes" whose contributors are
-   the "Person" Kea Moana, with no email or Country, and the
-   "Organization or group" Kea Trust, with an ORCID iD.
+   Given: Journal Manager of two scratch journals A and B, both with the
+   "Data Availability Statement" enabled
+   ([Publication metadata](U40-publication-metadata.md)) and, on a
+   journal, both with a published issue of volume 7, number 1, year 2026,
+   B holding no submission and A three: "Okapi field notes", submitted,
+   with one file, the data availability statement "Data on request from
+   the station" and one contributor, whose Country is empty; "Puffin
+   colony notes", submitted, with the contributors Ada Lovelace and Ben
+   Okafor, Ben's role "Translator" ("Author" on a preprint server), his
+   Country "Canada", his "Homepage URL" https://example.org/ben and his
+   "Bio Statement" "Counts puffins."; and "Egret count", published (on a
+   journal, in that issue), by Ada Lovelace, whose ORCID iD
+   https://orcid.org/0000-0002-1825-0097 is verified; and, as files on
+   the computer, an empty file named `empty.xml` and these Native XML
+   files: an article placed in an issue of volume 99, number 9, year
+   2099, which B lacks {OJS}; a monograph naming a series with the path
+   "zzz" and the title "Zed Series", which B lacks {OMP}; a submission
+   "Wombat notes" followed by an element the format does not know; a
+   submission "Kea notes" whose contributor, Kea Moana, has the Country
+   "Canada" and an email left empty; and a submission "Lemur notes" whose
+   contributor, Lena Moss, has the role "Quokka Wrangler", which B lacks.
 
    - **A's file**: on A's "Native XML Plugin" page tick "Okapi field
      notes" on the export tab, press "Export Articles" ("Export
      Submissions", "Export Preprints"), then "Download Exported File": an
      .xml file downloads (Rule 16).
-   - **Choosing the file**: on B's "Native XML Plugin" page, on
-     "Import", press "Upload File" and choose A's file: its name shows
-     in the box and the button reads "Change File" (Rule 8).
+   - **An empty file**: on B's "Native XML Plugin" page, on "Import",
+     press "Upload File" and choose `empty.xml`: the box reads "File size
+     error." (Rule 8).
+   - **Choosing the file**: reload the page, press "Upload File" and
+     choose A's file: its name shows in the box and the button reads
+     "Change File" (Rule 8).
    - **"Import"**: press "Import": a tab "Import Results" ("Results" on
      a press) opens, reading "The import completed successfully. The
      following items were imported:" and, under a heading, the line
      ""{number}" - "Okapi field notes"", {number} being its new number
-     in B. Any "Errors occured:" lines under it are left unread ⚠
-     [A8](#a8) (Rules 9, 10).
-   - **The contributor with no Country**: among the lines under that
-     success text, one reads "The author {name} does not have a
-     country.", {name} being the contributor's given name alone ("The
-     author Ada does not have a country." for "Ada Lovelace") (Rule 12).
+     in B. No line names its contributor or the missing Country; any
+     other lines under "Errors occured:" are left unread ⚠ [A8](#a8)
+     (Rules 9, 10, 12).
    - **B's Dashboard**: B's Dashboard lists "Okapi field notes" in
      "Submission" ("Production" on a preprint server), the stage it had
      in A, and its workflow screen shows its contributor and its file.
      The mail catcher holds no email from the import (Rule 10; Side
      effects bullet 1).
-   - **The three statements**: on the copy's Publication pages in B
-     ([Publication metadata](U40-publication-metadata.md)), "Plain
-     Language Summary", "Data Availability Statement" and "Funding
-     Statement" each read "Okapi notes in the field, see PKP & more" as
-     in A, the bold, the italics, the link and "&" included (Rule 20a).
-   - **An unknown issue** {OJS}: back on B's "Import", press "Change
-     File", choose the volume 99 file and press "Import": another
-     "Import Results" tab opens with the success text of "Import",
-     followed by the line "None or more than one issue matches the given
-     issue identification "…"." with the file's issue details inside
-     the quotes. B's issues now include an unpublished issue of volume
-     99, number 9, year 2099 ([Issues](U50-issues.md)) (Rule 12).
-   - **An unknown series** {OMP}: back on B's "Import", press "Change
-     File", choose the "zzz" file and press "Import": another "Results"
-     tab opens with the success text, then "Warnings encountered:" and a
-     line with "Unknown series zzz". B's Settings › Press › "Series" now
-     lists "Zed Series" [OMP3](#omp3) (Rule 12a).
-   - **A file that does not match the format**: back on B's "Import",
-     press "Change File", choose the "Wombat notes" file and press
-     "Import": another results tab opens, reading "The process failed.
-     Check below for errors/warnings.", then "Errors occured:" and
-     "Validation errors:", each followed by lines. B's Dashboard has no
-     "Wombat notes" (Rule 11).
-   - **Contributors of three types**: on A's "Export Articles" tab
+   - **The data availability statement**: on the copy's "Metadata" page
+     in B, under Publication
+     ([Publication metadata](U40-publication-metadata.md)), "Data
+     Availability Statement" is empty. Neither the export's results tab
+     in A nor the import's in B said so (Rule 20a).
+   - **Contributors and their roles**: on A's "Export Articles" tab
      ("Export" on a press, "Export Preprints" on a preprint server) tick
      "Puffin colony notes" alone, press "Export Articles" ("Export
      Submissions", "Export Preprints"), then "Download Exported File".
-     On B's "Import" press "Change File", choose that file and press
-     "Import": another "Import Results" tab ("Results" on a press) opens
-     with the success text of "Import" and the line ""{number}" -
-     "Puffin colony notes"". No line under it reads "The author Puffin
-     Trust does not have an email." (Rule 12b); its other lines are left
-     unread [A8](#a8). On the copy's workflow screen in B, open
-     "Contributors" under Publication
-     ([Contributors and affiliations](U41-contributors-and-affiliations.md))
-     and press "Edit" on each contributor in turn: each has the
-     "Contributor Type" it had in A: "Person" for Ada Lovelace, with her
-     given name, family name and email as in A; "Organization or group"
-     for Puffin Trust, with its name and the Country "Canada"; and
-     "Anonymous" for the one with no name of its own (Rule 20c).
-   - **A Person with no email**: back on B's "Import", press "Change
-     File", choose the "Kea notes" file and press "Import": another
-     "Import Results" tab ("Results" on a press) opens with the success
-     text, the line ""{number}" - "Kea notes"" and, among the lines
-     under "Errors occured:", "The author Kea does not have an email."
-     On that copy's "Contributors" press "Edit" on Kea Moana: the email
-     box is empty. Press "Save": it is refused with "This field is
-     required." under the email box (Rule 12b).
-   - **The copies exported**: on B's "Export Articles" tab ("Export" on
-     a press, "Export Preprints" on a preprint server) tick "Puffin
-     colony notes" and "Kea notes", press "Export Articles" ("Export
-     Submissions", "Export Preprints"), then "Download Exported File":
-     the file holds Ada Lovelace's ORCID iD, "ANONYMOUS" in place of the
-     Anonymous contributor's name, and no ORCID iD for Kea Trust (Rule
-     20c).
+     On B's "Import" press "Change File" ("Upload File" whenever the page
+     was opened anew), choose that file and press "Import": an "Import
+     Results" tab ("Results" on a press) opens with the success text of
+     "Import" and the line ""{number}" - "Puffin colony notes"". On the
+     copy's workflow screen in B, open "Contributors" under Publication
+     ([Contributors and affiliations](U41-contributors-and-affiliations.md)):
+     it lists Ada Lovelace and Ben Okafor. Press "Edit" on Ben Okafor:
+     his role, given name, family name, email, Country, "Homepage URL"
+     and "Bio Statement" are those he had in A (Rules 12c, 20c).
+   - **A published submission's copy**: export "Egret count" from A
+     alone the same way and import its file into B: an "Import Results"
+     tab ("Results" on a press) opens with the success text and the line
+     ""{number}" - "Egret count"". B's Dashboard lists it under
+     "Published". Open B's public site and press "Egret count" (in the
+     current issue on a journal, in "Catalog" on a press, in "Archives"
+     on a preprint server): its public page opens, showing Ada Lovelace's
+     ORCID iD with "(unauthenticated)"; A's public page of it shows the
+     iD without that word (Rules 10, 20c).
+   - **An issue B already has** {OJS}: on A's "Export Issues" tab tick
+     the issue, press "Export Issues", then "Download Exported File". On
+     B's "Import" choose that file and press "Import": an "Import
+     Results" tab opens with the success text, then "Warnings
+     encountered:", "Issue" and "Existing issue with id {number} matches
+     the given issue identification "…". This issue will not be modified,
+     but articles will be added.", the file's issue details inside the
+     inner quotes. Open B's "Native XML Plugin" page again and press
+     "Export Issues": it lists that issue once, with 2 items (Rules 12,
+     18).
+   - **An unknown issue** {OJS}: on B's "Import" choose the volume 99
+     file and press "Import": an "Import Results" tab opens with the
+     success text of "Import", followed by the line "None or more than
+     one issue matches the given issue identification "…"." with the
+     file's issue details inside the quotes. B's issues now include an
+     unpublished issue of volume 99, number 9, year 2099
+     ([Issues](U50-issues.md)) (Rule 12).
+   - **An unknown series** {OMP}: on B's "Import" choose the "zzz" file
+     and press "Import": a "Results" tab opens with the success text,
+     then "Warnings encountered:" and a line with "Unknown series zzz".
+     B's Settings › Press › "Series" now lists "Zed Series"
+     [OMP3](#omp3) (Rule 12a).
+   - **A file that does not match the format**: on B's "Import" choose
+     the "Wombat notes" file and press "Import": a results tab opens,
+     reading "The process failed. Check below for errors/warnings.",
+     then "Errors occured:" and "Validation errors:", each followed by
+     lines. B's Dashboard has no "Wombat notes" (Rule 11).
+   - **A contributor role B lacks**: on B's "Import" choose the "Lemur
+     notes" file and press "Import": a results tab opens, reading "The
+     process failed. Check below for errors/warnings.", then, under
+     "Errors occured:", "Process failed to parse authors" and "The import
+     file includes an author '{name}', with the user group 'Quokka
+     Wrangler'. There is no user group defined in the destination
+     installation with a user group with this name.", {name} being the
+     contributor's. B's Dashboard has no "Lemur notes" (Rules 11, 12c).
+   - **A contributor with no email**: on B's "Import" choose the "Kea
+     notes" file and press "Import": an "Import Results" tab ("Results"
+     on a press) opens with the success text and the line ""{number}" -
+     "Kea notes"", and no line names Kea Moana. On that copy's
+     "Contributors" press "Edit" on Kea Moana: the email box is empty.
+     Press "Save": it is refused with "This field is required." under
+     the email box. Type kea@mail.test in it and press "Save": it is
+     saved (Rule 12b).
    - **Control**: A's Dashboard still lists "Okapi field notes",
      unchanged by the export (Side effects bullet 3). <sup>sc</sup>
 
 5. **Importing users** {OJS OMP}
 
-   Given: Journal Manager of a scratch journal holding a throwaway
-   Author "kiwi" (email kiwi@mail.test), and, as files on the computer,
-   two users files: the first gives a new user "nova" (nova@mail.test)
-   the plain password "novapass1" and the roles "Copyeditor", "Reader"
-   and "Quokka Wrangler", a name the journal lacks; the second gives a
-   new user "wren" (wren@mail.test) a password stored another way than
-   this installation stores passwords, the user "kiwi" with the email
-   kiwi.other@mail.test, and a new user "tui" (tui@mail.test) the plain
-   password "tuipass12", each with the role "Reader".
+   Given: Journal Manager of a scratch journal holding the throwaway
+   Authors "kiwi" (email kiwi@mail.test) and "pipit" (pipit@mail.test),
+   and, as files on the computer, two users files. The first gives a new
+   user "nova" (nova@mail.test) the plain password "novapass1" and the
+   roles "Copyeditor", "Reader", "Field Keeper" and "Quokka Wrangler";
+   the journal has neither of the last two, and the file defines "Field
+   Keeper" among its roles (an assistant role of the Copyediting stage)
+   but not "Quokka Wrangler". The second gives, each with the role
+   "Reader", a new user "wren" (wren@mail.test) a password stored another
+   way than this installation stores passwords, the user "kiwi" with the
+   email kiwi.other@mail.test, the user "pipit" with its own email, the
+   plain password "pipitpass1" and no registration date, and a new user
+   "tui" (tui@mail.test) the plain password "tuipass12".
 
    - **The page**: open Tools › "Users XML Plugin": its tabs are "Import
      Users" (open) and "Export Users". "Import Users" holds the
@@ -1374,10 +1415,12 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      Users": a tab "Results" opens, reading "The import completed
      successfully. Users with usernames and email addresses that are not
      already in use have been imported, along with accompanying user
-     groups." (Rule 22).
+     groups.", and no line about a role (Rules 22, 24).
    - **nova's account**: Settings › Users & Roles › "Users" lists
-     "nova" with the roles "Copyeditor" and "Reader" and no other
-     (Rules 23, 24).
+     "nova" with the roles "Copyeditor", "Reader" and "Field Keeper" and
+     no other (Rules 23, 24).
+   - **The role the file defines**: Settings › Users & Roles › "Roles"
+     now lists "Field Keeper", and no "Quokka Wrangler" (Rule 24).
    - **nova signs in**: nova signs in with "novapass1": the sign-in
      succeeds (Rule 25).
    - **The second file**: back on "Import Users", press "Change File",
@@ -1389,9 +1432,9 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      "kiwi.other@mail.test" do not match to the one and the same
      existing user.", and no success sentence (Rules 22, 23, 25).
    - **The accounts**: the "Users" list now holds "wren" and "tui", each
-     with "Reader"; "kiwi" still has the email kiwi@mail.test and the
-     role "Author" alone, and no account has kiwi.other@mail.test
-     (Rules 22, 23).
+     with "Reader", and "pipit" with "Author" and "Reader"; "kiwi" still
+     has the email kiwi@mail.test and the role "Author" alone, and no
+     account has kiwi.other@mail.test (Rules 22, 22d, 23).
    - **The email**: the mail catcher holds a "Journal Registration"
      email ("Press Registration" on a press) to wren@mail.test, sent
      from the Journal Manager with the journal's principal contact as
@@ -1399,8 +1442,8 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      4; Rule 25; Side effects bullet 2).
    - **wren signs in**: wren signs in with the emailed password: the
      account must change its password before going on (Rule 25).
-   - **Control**: the mail catcher holds no email to nova, tui or kiwi,
-     and none to the Journal Manager (Actors row 4). <sup>sc</sup>
+   - **Control**: the mail catcher holds no email to nova, tui, kiwi or
+     pipit, and none to the Journal Manager (Actors row 4). <sup>sc</sup>
 
    A preprint server has no "Users XML Plugin" (scenario 1).
 
@@ -1408,17 +1451,19 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
    Given: Journal Manager of two scratch journals A and B, whose
    Journal Manager role began at a different moment in each, A holding
-   the throwaway accounts "moss", a Copyeditor since 1 January 2020,
-   and "fern", an Author whose role is set to "Does not appear on the
-   masthead", which hold no role in B; every account of A's list has
-   signed in since it was created.
+   the throwaway accounts "moss", a Copyeditor since 1 January 2020
+   whose biography reads "Studies bryophytes.", "fern", an Author whose
+   role is set to "Does not appear on the masthead", and "lichen", an
+   Author whose account is disabled, which hold no role in B; every
+   account of A's list has signed in since it was created.
 
    - **The "Export Users" tab**: on A's "Users XML Plugin" page press
      "Export Users": the list titled "Current Users", with "Export All
      Users" and "Search" at its top right and the columns "Select",
      "Given Name", "Family Name", "Username" and "Email" ("Email
      address" on some installs; Fields), lists "moss" and "fern", with
-     "Export Users" under it (Rule 26; Fields).
+     "Export Users" under it. It has no "lichen", which A's Settings ›
+     Users & Roles › "Users" does list (Rule 26; Fields).
    - **The filter**: press "Search" at the list's top right: a text box,
      a list of the journal's roles reading "All Roles" and a "Search"
      button show. Type moss in the box and press the "Search" button:
@@ -1431,12 +1476,17 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      hides (Rule 26; Fields).
    - **Ticked rows**: tick "moss" and press "Export Users": an .xml file
      downloads, holding "moss" alone (Rule 27).
-   - **"Export All Users"**: press "Export All Users": a window titled
-     "Confirm" asks "Are you sure you wish to export all users?". Press
-     "Cancel": the window closes and nothing downloads. Press "Export
-     All Users" again and "OK": an .xml file downloads, holding every
-     account the list holds, "moss" and "fern" among them with their
-     roles in A (Rule 27).
+   - **A word of the biography**: press "Search" at the list's top right,
+     type bryophytes in the box and press the "Search" button: only
+     "moss" is listed (Rule 26).
+   - **"Export All Users"**: with the list still narrowed to "moss",
+     press "Export All Users": a window titled "Confirm" asks "Are you
+     sure you wish to export all users?". Press "Cancel": the window
+     closes and nothing downloads. Press "Export All Users" again and
+     "OK": an .xml file downloads, holding every account of A's whole
+     list, "moss" and "fern" among them with their roles in A, and no
+     "lichen". Close the "Confirm" window with Escape if it is still open
+     ⚠ [A27](#a27) (Rules 26, 27).
    - **Journal B's import**: on B's "Users XML Plugin" page press
      "Upload File", choose that file and press "Import Users": the
      "Results" tab reads "Import/Export errors:" with the overlap line
@@ -1466,27 +1516,34 @@ journal to another) with throwaway accounts. <sup>sc</sup>
    Given: Journal Manager of a scratch journal whose "NLM Title
    Abbreviation" was never saved (a new journal's state) and whose
    "Online ISSN" is 1234-5679 (PubMed's format requires an ISSN),
-   holding "Axolotl limb memory", published in its published issue,
-   beside an unpublished issue with nothing in it, and "Okapi field
-   notes", submitted. "Axolotl limb memory" has the Copyright Holder
-   "Example Society" and the Copyright Year 2025; three contributors,
-   Ada Lovelace, whose "Competing Interests" statement reads "Fees from
-   Acme Foods." with "Acme Foods" in bold, Ben Okafor, whose statement
-   reads "Adviser to Bay Seafoods.", and Chen Wu, who has none;
-   and two funders, "Test Foundation" with the grant numbers TF-1001 and
-   TF-1002, and "Second Foundation" with no grant.
+   holding "Axolotl limb memory", in English, and "Chant du huard", in
+   French, both published in its published issue, beside an unpublished
+   issue with nothing in it, and "Okapi field notes", submitted.
+   "Axolotl limb memory" has the Copyright Holder "Example Society", the
+   Copyright Year 2025 and three contributors: Ada Lovelace, whose
+   "Competing Interests" statement reads "Fees from Acme Foods." with
+   "Acme Foods" in bold, Ben Okafor, whose statement reads "Adviser to
+   Bay Seafoods.", and Chen Wu, who has none. "Chant du huard" has, in
+   French, the Copyright Holder "Société Exemple", and the Copyright Year
+   2025.
 
    - **The page**: open Tools › "PubMed XML Export Plugin": its tabs are
      "Settings" (open), "Export Articles" and "Export Issues" (Rule 29).
    - **"NLM Title Abbreviation"**: the Settings tab holds the empty box
      under "The NLM Title Abbreviation for the journal. If you do not
      know the abbreviation, search the NLM Catalog.", its last words a
-     link to the NLM Catalog. Type J Pub Knowl in the box and press
-     "Save": the notice "Your changes have been saved." shows (Rule 30;
+     link to the NLM Catalog. Type J Pub Knowl in the box (Rule 30;
      Fields).
-   - **"Export Articles"**: the tab lists "Axolotl limb memory" and
-     "Okapi field notes". Press "Select All": both are ticked and the
-     button reads "Select None". Press "Select None": both are unticked.
+   - **An unsaved change**: press "Export Articles": the page asks "The
+     data on this form has changed. Do you wish to continue without
+     saving?". Press "Cancel": "Settings" stays open with J Pub Knowl in
+     the box. Press "Tools" in the side menu: the browser asks whether to
+     leave the page. Stay: J Pub Knowl is still in the box. Press "Save":
+     the notice "Your changes have been saved." shows (Rules 30, 35a).
+   - **"Export Articles"**: the tab lists "Axolotl limb memory", "Chant
+     du huard" and "Okapi field notes". Press "Select All": all three are
+     ticked and the button reads "Select None". Press "Select None": all
+     three are unticked.
      Tick "Axolotl limb memory" and press "Export Articles":
      `pubmed-{date}-articles-{journal id}.xml` downloads, holding one
      article, "Axolotl limb memory", under the journal title "J Pub
@@ -1498,16 +1555,15 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      each statement on a line of its own, as plain text: "Ada Lovelace:
      Fees from Acme Foods." and "Ben Okafor: Adviser to Bay Seafoods.".
      Chen Wu is not named in it (Rule 31a).
-   - **The grants**: the same file has three "Object" entries of type
-     "grant": one with TF-1001 as its "id" and "Test Foundation" as its
-     "grantor", one with TF-1002 and "Test Foundation", and one with the
-     "grantor" "Second Foundation" alone, with no "id" (Rule 31a).
+   - **The French article**: untick "Axolotl limb memory", tick "Chant du
+     huard" and press "Export Articles": in the file that downloads,
+     "CopyrightInformation" reads "© Société Exemple 2025" (Rule 31a).
    - **"Export Issues"**: the tab lists both issues under the columns
-     "Select", "Issue" and "Items", the published one with 1 item and
+     "Select", "Issue" and "Items", the published one with 2 items and
      the unpublished one with 0, with "Export Issues" under the list.
      Tick the published issue and press "Export Issues":
      `pubmed-{date}-issues-{journal id}.xml` downloads, holding
-     "Axolotl limb memory" (Rules 18, 32).
+     "Axolotl limb memory" and "Chant du huard" (Rules 18, 32).
    - **Reloaded**: reload the page: it opens on "Settings" again, and
      "NLM Title Abbreviation" reads "J Pub Knowl" (Rule 30).
    - **Control**: empty the box and press "Save", then export "Axolotl
@@ -1518,11 +1574,12 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
 8. **DOAJ: exporting and marking articles** {OJS}
 
-   Given: Journal Manager of a scratch journal with "DOAJ Plugin" ticked
-   and no API key saved (a new journal's state), whose published issue
-   holds two published articles by the Author Ada Lovelace, "Okapi
-   forest census" and "Axolotl limb memory", beside a submitted
-   "Quokka survey".
+   Given: Journal Manager of a scratch journal in a new journal's state
+   (no API key saved), whose published issue, volume 1, number 1, year
+   2025, holds four published articles: "Okapi forest census" and
+   "Axolotl limb memory" by Ada Lovelace; "Heron wading depth", its
+   "Prefix" "The", by Ada Lovelace and Ben Okafor; and "Ptači spěw", in
+   Upper Sorbian, by Ada Lovelace; beside a submitted "Quokka survey".
 
    - **The page**: open Tools › "DOAJ Export Plugin": the page is headed
      "DOAJ Export Plugin", with the trail "Tools" › "DOAJ Export
@@ -1533,54 +1590,72 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      directly from OJS, enter your DOAJ API key. Without an API key, you
      can still export articles in DOAJ XML format, but you will need to
      submit them to DOAJ yourself.", its box empty, with "You will find
-     your API key on your DOAJ user page." under it; and the box "Deposit
-     newly published articles to DOAJ automatically. …", unticked (Rules
-     35, 43; Fields).
+     your API key on your DOAJ user page." under it; and the box "OJS
+     will deposit articles automatically to DOAJ. Please note that this
+     may take a short amount of time after publication to process (e.g.
+     depending on your cronjob configuration). You can check for all
+     unregistered articles.", unticked (Rules 35, 43; Fields).
    - **The Articles tab**: press "Articles": the list titled "Articles",
      with "Search" at its top right and the columns "Select", "ID",
-     "Author; Title", "Issue" and "Status", holds two rows, "Lovelace;
-     Okapi forest census" and "Lovelace; Axolotl limb memory", each
-     naming the issue under "Issue" and reading "Not Deposited" under
-     "Status", and no "Quokka survey"; under it the line "1 - 2 of 2
-     items". Under the list "Validate XML before the export and
+     "Author; Title", "Issue" and "Status", holds four rows, among them
+     "Lovelace; Okapi forest census", "Lovelace; Axolotl limb memory" and
+     "Lovelace et al.; The Heron wading depth", each naming the issue,
+     "Vol. 1 No. 1 (2025)", under "Issue" and reading "Not Deposited"
+     under "Status", and no "Quokka survey"; under it the line "1 - 4 of
+     4 items". Under the list "Validate XML before the export and
      registration." is ticked, beside "Export" and "Mark registered",
      and there is no "Register" (Rules 36–38, 40).
-   - **Nothing ticked**: press "Export": the tab shows again with the
-     notice "No objects selected.". Press "Mark registered": the same
-     (Rule 39).
    - **"Export", checked**: tick "Okapi forest census" and press
      "Export", "Validate XML before the export and registration." ticked
      as the tab opened: the DOAJ file of "Okapi forest census" downloads
      (Rule 40).
-   - **"Export"**: untick "Validate XML before the export and
-     registration.", tick "Okapi forest census" and press "Export": the
-     DOAJ file of "Okapi forest census" downloads; both rows still read
-     "Not Deposited" (Rule 40).
-   - **"Mark registered"**: with only "Axolotl limb memory" ticked,
-     press "Mark registered": the tab shows again, "Axolotl limb memory" reading
-     "Marked registered" and "Okapi forest census" "Not Deposited"
-     (Rule 41).
+   - **"Export", refused**: untick every row, tick "Ptači spěw" and
+     "Okapi forest census" and press "Export": the tool leaves for a page
+     listing "Validation errors:" and, under "Invalid XML:", the file's
+     text, and nothing downloads, Upper Sorbian missing from DOAJ's list
+     of languages (Rule 40).
+   - **"Export", unchecked**: open Tools › "DOAJ Export Plugin" again and
+     press "Articles". Untick "Validate XML before the export and
+     registration.", tick "Ptači spěw" and "Okapi forest census" and press
+     "Export": a DOAJ file of both downloads; every row still reads "Not
+     Deposited" (Rule 40).
+   - **The box stays as left**: press "Settings", then "Articles":
+     "Validate XML before the export and registration." is still
+     unticked. Press "Search" at the list's top right and the filter's
+     "Search" button: it is still unticked (Fields).
+   - **"Mark registered"**: with only "Axolotl limb memory" ticked, press
+     "Mark registered": the tab shows again with no notice, "Axolotl limb
+     memory" reading "Marked registered" and the other three "Not
+     Deposited", and "Validate XML before the export and registration."
+     is ticked again (Rule 41; Fields).
    - **The filter**: press "Search": a list reading "Article Title"
      beside a text box, a list reading "Any Issue", a list reading "Any
-     Status" and a "Search" button show. Choose "Marked registered" in
-     the status list and press "Search": only "Axolotl limb memory" is
-     listed (Rule 36a; Fields).
+     Status", which offers "Not Deposited", "Marked registered" and
+     "Registered", and a "Search" button show. Choose "Marked registered"
+     in the status list and press the filter's "Search": only "Axolotl
+     limb memory" is listed, and the filter closes. Press "Search" again,
+     choose "Any Status", type Heron and press the filter's "Search":
+     only "The Heron wading depth" is listed. Press "Search" again, type
+     The Heron wading depth in place of Heron and press the filter's
+     "Search": no row is listed (Rule 36a; Fields).
+   - **The issue's window**: open the tool's "Articles" tab again and
+     press "Vol. 1 No. 1 (2025)" on the row of "Okapi forest census": a
+     window opens with the tabs "Table of Contents", "Issue Data" and
+     "Issue Galleys"; its heading is not judged here ⚠ [OJS1](#ojs1). On
+     "Issue Data" type 7 in "Number" in place of 1 and press "Save": every
+     row of the list now reads "Vol. 1 No. 7 (2025)" under "Issue" (Rule
+     36).
    - **Unpublished and published again**: press "Lovelace; Axolotl limb
-     memory" and unpublish it on its workflow screen
-     ([Publish schedule & versions](U49-publish-schedule-and-versions.md)).
-     Open the DOAJ "Articles" tab again, press "Search", choose "Any
-     Status" in the status list and press the filter's "Search" button:
-     only "Okapi forest census" is listed, and the filter closes. Press
-     "Search" again, choose "Needs Sync" and press the filter's "Search"
-     button: no row is listed. Publish "Axolotl limb memory"
-     again on its workflow screen, then open the DOAJ "Articles" tab:
-     its row reads "Needs Sync" (Rule 44). Tick it and press "Mark
-     registered": it reads "Marked registered" again (Rule 41).
-   - **A new version**: press "Lovelace; Axolotl limb memory": its
-     workflow screen opens (Rule 36). Publish a new version of it there
+     memory": its workflow screen opens. Unpublish it there
+     ([Publish schedule & versions](U49-publish-schedule-and-versions.md))
+     and open the DOAJ "Articles" tab again: it has no row. Publish it
+     again on its workflow screen and open the tab once more: its row is
+     back, reading "Marked registered" (Rules 36, 44).
+   - **A new version**: publish a new version of "Axolotl limb memory" on
+     its workflow screen
      ([Publish schedule & versions](U49-publish-schedule-and-versions.md)),
-     then open the DOAJ "Articles" tab again: "Axolotl limb memory"
-     reads "Needs Sync" (Rule 44).
+     then open the DOAJ "Articles" tab again: it still has one row,
+     reading "Marked registered" (Rules 44, 45).
    - **Control**: "Okapi forest census", never marked, still reads "Not
      Deposited" (Rule 37). <sup>sc</sup>
 
@@ -1588,66 +1663,67 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
 9. **DOAJ: registering articles** {OJS}
 
-   Given: Journal Manager of a scratch journal with "DOAJ Plugin" ticked
-   and no API key saved, whose published issue holds two published
-   articles, "Okapi forest census" and "Axolotl limb memory".
+   Given: Journal Manager of a scratch journal with no API key saved,
+   on an installation that cannot reach DOAJ, whose published issue holds
+   two published articles, "Okapi forest census" and "Axolotl limb
+   memory".
 
    - **No key**: open Tools › "DOAJ Export Plugin" and press "Articles":
      under the list sit "Export" and "Mark registered", and no
      "Register" (Rule 38).
-   - **Saving a key**: press "Settings" and type u63-dummy-key in "DOAJ
-     API Key": the characters show as dots. Press "Save": the notice
-     "Your changes have been saved." shows. Reload the page: the
-     Settings tab shows the "DOAJ API Key" box again, its characters as
-     dots (Rule 35; Fields).
-   - **"Register" offered**: press "Articles": the buttons under the
-     list read "Register", "Export" and "Mark registered", in that order
-     (Rule 38; Settings bullet 3).
-   - **Nothing ticked**: press "Register": the tab shows again with the
-     notice "No objects selected." (Rule 39).
-   - **"Register"**: untick "Validate XML before the export and
-     registration." ⚠ [OJS8](#ojs8), tick "Okapi forest census" and
-     press "Register": the tab shows again with the notice "Articles
-     submitted successfully" and "Okapi forest census" reading
-     "Submitted" (Rule 42). DOAJ's answer is not awaited, since the test
-     installs cannot reach DOAJ [OJS9](#ojs9).
-   - **Control**: "Axolotl limb memory", not ticked, still reads "Not
-     Deposited" (Rule 37). <sup>sc</sup>
+   - **"Mark registered"**: tick "Axolotl limb memory" and press "Mark
+     registered": it reads "Marked registered" (Rule 41).
+   - **Saving a key**: press "Settings", type u63-dummy-key in "DOAJ API
+     Key" and press "Save": the notice "Your changes have been saved."
+     shows, and the box shows the key as typed. Press "Articles": there
+     is still no "Register" (Rules 35, 38; Fields).
+   - **"Register" offered**: open Tools › "DOAJ Export Plugin" again: the
+     Settings tab's "DOAJ API Key" still reads u63-dummy-key. Press
+     "Articles": the buttons under the list read "Register", "Export" and
+     "Mark registered", in that order (Rules 35, 38; Settings bullet 3).
+   - **"Register", one article**: untick "Validate XML before the export
+     and registration." ⚠ [OJS8](#ojs8), tick "Okapi forest census" and
+     press "Register": the tab shows again with an error notice "Deposit
+     was not successful! The DOAJ API returned an error: '…'.", the
+     connection's own error inside the quotes, and "Okapi forest census"
+     still reads "Not Deposited" (Rules 37, 42).
+   - **"Register", two articles**: untick "Validate XML before the
+     export and registration." where it is ticked, tick both rows and
+     press "Register": the same notice shows twice, once for each
+     article. "Okapi forest census" still reads "Not Deposited", and
+     "Axolotl limb memory" "Marked registered" (Rules 37, 42).
+   - **Control**: press "Search", choose "Registered" in the status list
+     and press the filter's "Search": no row is listed (Rules 36a, 37).
+     <sup>sc</sup>
 
    A press and a preprint server have no DOAJ tool (scenario 1).
 
-10. **DOAJ with "DOI Versioning"** {OJS}
+10. **DOAJ lists articles, never versions** {OJS}
 
-    Given: Journal Manager of a scratch journal with DOIs on, "DOI
-    Versioning" "Yes" and "DOAJ Plugin" ticked, whose published issue
-    holds "Okapi forest census", published once (its version of record
-    1.0).
+    Given: Journal Manager of a scratch journal with DOIs on, whose
+    published issue holds "Okapi forest census", published once.
 
+    - **No "DOI Versioning"**: open Settings › Distribution › "DOIs":
+      the tab shows its box "Allow Digital Object Identifiers (DOIs) to
+      be assigned to work published in this journal."
+      ([DOIs](U45-dois.md)), and nothing on it is called "DOI
+      Versioning" (Settings bullet 5).
     - **The tabs**: open Tools › "DOAJ Export Plugin": its tabs are
-      "Settings" and "Publications" (Rule 34; Settings bullet 5).
-    - **The Publications tab**: press "Publications": the list titled
-      "Publications", with the columns "Select", "Submission ID",
-      "Publication Stage", "Author; Title" and "Status", holds one row
-      for "Okapi forest census", reading "VoR 1.0" and "Not Deposited"
-      (Rule 45; Fields).
-    - **A minor version**: publish version 1.1 of "Okapi forest census"
-      ([Publish schedule & versions](U49-publish-schedule-and-versions.md)):
-      the Publications tab's row reads "VoR 1.1" in place of "VoR 1.0"
-      (Rule 45).
-    - **A major version**: publish version 2.0 of it: the tab holds two
-      rows, "VoR 1.1" and "VoR 2.0" (Rule 45).
-    - **An unpublished version**: create version 2.1 of it and leave it
-      unpublished: the tab still holds "VoR 1.1" and "VoR 2.0" alone
-      (Rule 45).
-    - **"Mark registered"**: tick the "VoR 2.0" row and press "Mark
-      registered": it reads "Marked registered" (Rules 41, 45).
-    - **"DOI Versioning" back to "No"**: on Settings › Distribution ›
-      "DOIs" set "DOI Versioning" to "No" and save
-      ([DOIs](U45-dois.md)): the DOAJ page's tabs read "Settings" and
-      "Articles" (Rule 34).
-    - **Control**: on "Articles", "Okapi forest census" reads "Not
-      Deposited", although its "VoR 2.0" row read "Marked registered"
-      (Rule 45). <sup>sc</sup>
+      "Settings" and "Articles", and no other (Rule 34).
+    - **A second version**: on the workflow screen of "Okapi forest
+      census" create a new version, change its title to "Okapi forest
+      census revised" and publish it
+      ([Publish schedule & versions](U49-publish-schedule-and-versions.md)).
+      Open the DOAJ "Articles" tab: it holds one row for the article,
+      with the title "Okapi forest census revised" and no word of a
+      version, and under the list reads "1 - 1 of 1 items" (Rules 36,
+      45).
+    - **"Export"**: tick the row and press "Export": the DOAJ file that
+      downloads holds one article, "Okapi forest census revised" (Rules
+      40, 45).
+    - **Control**: with the row ticked, press "Mark registered": the one
+      row reads "Marked registered", so the tool works on the article as
+      on any other (Rule 41). <sup>sc</sup>
 
     A press and a preprint server have no DOAJ tool (scenario 1).
 
@@ -1658,13 +1734,15 @@ journal to another) with throwaway accounts. <sup>sc</sup>
     password "rolepass1" and the role "Reader" unless said otherwise:
     the first gives "ash" the start date "5.1.2024", "birch"
     "2024-W01-5", "cedar" "2024-01-05 09:30", "dove" "Friday, January
-    5, 2024", and "elder" an empty start date and an empty end date;
+    5, 2024", "finch" "05/01/2024", "gull" "2024-01", and "elder" an
+    empty start date and an empty end date;
     the second gives "ivy" the role "Copyeditor" from "soon" beside
     "Reader" with no dates, "juniper" the start date "0000-00-00
     00:00:00", "kauri" "1704447000", "larch" "Mon, 05 Jan 2024 09:30:00
     +0000", "maple" the start date "2027-01-01" and the end date
     "2027-01-01 00:00:00", "nutmeg" the start date "2027-01-01" and the
-    end date "2026-01-01", and, last, "oak" no dates.
+    end date "2026-01-01", "petrel" the start date "2024", and, last,
+    "oak" no dates.
 
     - **The first file**: on the "Users XML Plugin" page's "Import
       Users" tab press "Upload File", choose the first file and press
@@ -1674,21 +1752,23 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       user groups." (Rules 22, 22c).
     - **The start dates**: Settings › Users & Roles › "Users" lists
       "ash", "birch", "cedar" and "dove" with "Reader", "Start Date"
-      reading 5 January 2024 for each, and "elder" with "Reader", "Start
-      Date" reading the day of the import (Rules 22c, 24b).
+      reading 5 January 2024 for each; "finch" with "Reader" from 1 May
+      2024 and "gull" from 1 January 2024; and "elder" with "Reader",
+      "Start Date" reading the day of the import (Rules 22c, 24b).
     - **The second file**: back on "Import Users", press "Change File",
       choose the second file and press "Import Users": a second
       "Results" tab reads "Import/Export errors:" and no success
       sentence, with the lines "The role "Copyeditor" of the user "ivy"
       has not been imported because "soon" is not a valid date.", the
       same line for the "Reader" role of "juniper" with "0000-00-00
-      00:00:00", of "kauri" with "1704447000" and of "larch" with "Mon,
-      05 Jan 2024 09:30:00 +0000", and "The role "Reader" of the user
-      "maple" has not been imported because its start date is not before
-      its end date.", and the same line for "nutmeg" (Rules 22, 22c).
+      00:00:00", of "kauri" with "1704447000", of "larch" with "Mon, 05
+      Jan 2024 09:30:00 +0000" and of "petrel" with "2024", and "The
+      role "Reader" of the user "maple" has not been imported because
+      its start date is not before its end date.", and the same line for
+      "nutmeg" (Rules 22, 22c).
     - **The accounts**: the "Users" list now holds "ivy" with "Reader"
       alone and "oak" with "Reader", and none of "juniper", "kauri",
-      "larch", "maple" and "nutmeg" (Rule 22c).
+      "larch", "maple", "nutmeg" and "petrel" (Rule 22c).
     - **Control**: nutmeg signs in with "rolepass1": the sign-in
       succeeds, though the "Users" list does not list "nutmeg" (Rule
       22c). <sup>sc</sup>
@@ -1700,7 +1780,7 @@ journal to another) with throwaway accounts. <sup>sc</sup>
     Given: Journal Manager of a scratch journal with "Enable listing of
     reviewers on the masthead" unticked (a new journal's state), holding
     a throwaway Section Editor "rook" (rook@mail.test), whose role began
-    when the journal was created, and, as files on the computer, three users
+    when the journal was created, and, as files on the computer, four users
     files, each user with the plain password "rolepass1" and each role
     set to "Appear on the masthead" unless said otherwise: the
     first gives "quill" the role "Section editor" ("Series editor" on a
@@ -1710,11 +1790,15 @@ journal to another) with throwaway accounts. <sup>sc</sup>
     role ("Reviewer"; "External Reviewer" on a press) and "Section
     editor", both with no dates and set to "Does not appear on the
     masthead", and "wake" "Section editor" from "2019-01-01" to
-    "2020-12-31" alone; the second gives rook "Section editor" from
+    "2020-12-31" alone, and "vireo" "Section editor" from "2099-06-01"
+    alone; the second gives rook "Section editor" from
     "2020-01-01" with no end date and again from "2015-01-01" to
     "2016-01-01"; the third gives rook
     "Section editor" with no dates and quill "Section editor" from
-    "2099-06-01 00:00:00".
+    "2099-06-01 00:00:00"; the fourth gives no role a start date: quill
+    "Section editor" with no dates and "Reader" with the end date
+    "2100-12-31", rook "Section editor" with the end date "2098-12-31",
+    and vireo "Section editor" with the end date "2050-12-31".
 
     - **The first file**: on the "Users XML Plugin" page's "Import
       Users" tab press "Upload File", choose the first file and press
@@ -1748,7 +1832,7 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       has ended (Rule 26).
     - **"Export All Users"**: press "Export All Users", then "OK": an
       .xml file downloads, holding "quill" and no "wake" (Rule 27).
-      Close the "Confirm" window with its "Cancel" if it is still open
+      Close the "Confirm" window with Escape if it is still open
       ⚠ [A27](#a27), then go on.
     - **sage's file imported back**: tick "sage" and press "Export
       Users": an .xml file downloads, holding sage alone, its "Section
@@ -1774,8 +1858,16 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       "Results" tab reads the success sentence; rook's roles page still
       lists the current "Section editor" role once, and quill's lists
       "Section editor" once, from 1 June 2099 (Rules 22c, 24).
+    - **No start date, the role held for other dates**: press "Change
+      File", choose the fourth file and press "Import Users": the new
+      "Results" tab reads "Import/Export errors:" and no success sentence,
+      with the overlap line of "An overlapping period" for the "Section
+      editor" role of "quill" and for its "Reader" role, and no line for
+      "rook" or "vireo". quill's and rook's roles pages list what they
+      listed before; vireo's lists "Section editor" twice, from 1 June
+      2099, and from the day of the import to 31 December 2050 (Rule 24).
     - **Control**: the mail catcher holds no email to quill, sage, tern,
-      wake or rook from the imports (Side effects bullet 2).
+      wake, vireo or rook from the imports (Side effects bullet 2).
       <sup>sc</sup>
 
     A preprint server has no "Users XML Plugin" (scenario 1).
@@ -1784,13 +1876,17 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
     Given: Journal Manager of a scratch journal whose "Online ISSN" is
     1234-5679, holding "Axolotl limb memory", published in its published
-    issue, with no "Competing Interests" statement and no funder, and
-    "Caracal den survey", scheduled in an unpublished issue, its
-    "Publication Date" left empty.
+    issue, with no "Competing Interests" statement; "Caracal den survey",
+    scheduled in an unpublished issue that has no "Date Published", its
+    own "Date Published" left empty too; and, in a second unpublished
+    issue, whose "Date Published" is 9 November 2030, "Dunlin wader
+    counts", scheduled, its own "Date Published" left empty, and "Finch
+    song notes", only assigned to the issue and not scheduled.
 
     - **"Export Issues"**: open Tools › "PubMed XML Export Plugin" and
-      press "Export Issues": the tab lists both issues (Rule 18). Tick
-      the unpublished issue and press "Export Issues": the tool leaves
+      press "Export Issues": the tab lists the three issues (Rule 18).
+      Tick the issue of "Caracal den survey" and press "Export Issues":
+      the tool leaves
       for a page listing "Validation errors:" with the line "Element
       Journal content does not follow the DTD, expecting (PublisherName
       , JournalTitle , Issn , Volume? , Issue? , PubDate), got
@@ -1803,14 +1899,18 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       survey" (Rule 14). Tick it alone and press "Export Articles": the
       same "Validation errors:" page with the same line, and no file
       downloads (Rule 32).
+    - **The issue's own date**: open Tools › "PubMed XML Export Plugin"
+      again and press "Export Issues": the second unpublished issue reads
+      1 under "Items". Tick it alone and press "Export Issues": a file
+      downloads, holding "Dunlin wader counts" with the publication date
+      9 November 2030, and no "Finch song notes" (Rules 18, 32).
     - **Control**: open Tools › "PubMed XML Export Plugin" again, press
       "Export Articles", tick "Axolotl limb memory" alone and press
       "Export Articles": a file downloads at once, holding one article,
       "Axolotl limb memory", and the page stays on the tool's "Export
       Articles" tab, its tabs still "Settings", "Export Articles" and
       "Export Issues", with no "Validation errors:" page (Rules 29, 31).
-      The file has no "CoiStatement" and no "Object" of type "grant"
-      (Rule 31a). <sup>sc</sup>
+      The file has no "CoiStatement" (Rule 31a). <sup>sc</sup>
 
     A press and a preprint server have no PubMed tool (scenario 1).
 
@@ -1821,18 +1921,18 @@ journal to another) with throwaway accounts. <sup>sc</sup>
     section "Nabbed Notes" with no abbreviation (one made in an earlier
     version of the application, Rule 16b), and in it "Numbat notes",
     published (on a journal, in A's one issue, a published issue of
-    volume 7, number 1, year 2026), B in a new journal's state, with
-    its one section "Articles" ("Preprints") and no submission,
-    and, as files on the computer, one holding a submission "Gecko
-    notes" in the section "Articles" ("Preprints"), whose one
-    contributor, Ada Lovelace, has no Country, followed by a
-    submission "Mink notes" naming a section abbreviated "ZZZ", which
-    neither journal has, and, on a journal, four issue files of number
-    1, year 2026, each holding one section and no article: volume 93
-    a section "New Notes" abbreviated "NEW", volume 91 a section "Field
-    Notes" with no abbreviation, volume 94 a section with the
-    abbreviation "NOT" and no title, and volume 95 a section "Articles"
-    with no abbreviation.
+    volume 7, number 1, year 2026), B in a new journal's state, with its
+    one section "Articles" ("Preprints"), on a journal abbreviated
+    "ART", and no submission, and, as files on the computer, one holding
+    a submission "Gecko notes" in the section "Articles" ("Preprints"),
+    followed by a submission "Mink notes" naming a section abbreviated
+    "ZZZ", which neither journal has, and, on a journal, six issue files
+    of number 1, year 2026, each holding one section and no article:
+    volume 93 a section "New Notes" abbreviated "NEW", volume 91 a
+    section "Field Notes" with no abbreviation, volume 94 a section with
+    the abbreviation "NOT" and no title, volume 95 a section "Articles"
+    with no abbreviation, volume 97 a section "Letters" abbreviated
+    "ART", and volume 96 a section "Articles" abbreviated "OTH".
 
     - **The export's warning**: on A's "Native XML Plugin" page press
       "Export Articles" ("Export Preprints" on a preprint server), tick
@@ -1862,11 +1962,9 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       errors/warnings.", then, under "Errors occured:" and "Generic
       Items", "Nothing was imported because the section "ZZZ" of the
       article "Mink notes" does not exist." ("the preprint" on a
-      preprint server), and under that line, for "Gecko notes", "The
-      author Ada does not have a country."; the tab's other lines are
-      left unread [A8](#a8). B's Dashboard and its "Export Articles"
-      tab ("Export Preprints") still list no submission (Rules 12,
-      12a).
+      preprint server); the tab's other lines are left unread ⚠
+      [A8](#a8). B's Dashboard and its "Export Articles" tab ("Export
+      Preprints") still list no submission (Rules 11, 12a).
     - **The issue's export** {OJS}: on A's "Export Issues" tab tick
       the issue and press "Export Issues": the "Export Issues Results"
       tab reads the success sentence of "The export's warning" and
@@ -1916,6 +2014,17 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       imported:". B's "Sections" still lists "Articles" and "New Notes"
       alone, and B's issues are those of volumes 93 and 95 alone (Rule
       18a).
+    - **B's abbreviation under another title** {OJS}: press "Change
+      File", choose the volume 97 file and press "Import": another
+      "Import Results" tab reads the same success text, and no line names
+      the section. B's issues now include volume 97, and its "Sections"
+      still lists "Articles" and "New Notes" alone, with no "Letters"
+      (Rule 18a).
+    - **B's title under another abbreviation** {OJS}: press "Change
+      File", choose the volume 96 file and press "Import": another
+      "Import Results" tab reads the same success text. B's issues now
+      include volume 96, and its "Sections" lists "Articles" twice; in the
+      new one's "Edit" window the abbreviation reads "OTH" (Rule 18a).
     - **Control**: A's "Export Articles" tab ("Export Preprints") still
       lists "Numbat notes" (Rule 14; Side effects bullet 3).
       <sup>sc</sup>
@@ -1927,79 +2036,6 @@ journal to another) with throwaway accounts. <sup>sc</sup>
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - "Close" on a results tab: with another results tab left, that one
-    opens and runs again; on the only one, the page's last tab shows
-    (Fields; Rules 9, 17) [other 2027-01-02]
-  - the days slider of "Filters", standing greyed out at 30 until its "+"
-    is pressed (Fields) [other 2027-01-02]
-  - the export list narrowed by typing alone, by a part of a word, by a
-    submission's number and by several words (Rule 14)
-    [other 2027-01-02]
-  - a published submission listed under the stage it was published from,
-    "Production" (Rule 14a) [other 2027-01-02]
-  - the copy of a published submission: its public page opens, and the
-    Dashboard lists it under "Published" and not under "Active
-    submissions" (Rule 10) [other 2027-01-02]
-  - an empty file chosen on "Import", turned away with "File size error."
-    (Rule 8) [other 2027-01-02]
-  - a contributor whose Country or email the file leaves empty, imported
-    with no line, and the copy's "Edit" window refusing "Save" until an
-    email is typed (Rules 12, 12b) [other 2027-01-02]
-  - a 3.4 file refused for a subject, a discipline or a supporting agency
-    (Rule 11) [other 2027-01-02]
-  - an issue file whose issue the journal already has: its articles
-    added, with the warning {OJS} (Rule 12) [other 2027-01-02]
-  - an issue file whose section has the journal's title and another
-    abbreviation, making a second section, and one with the journal's
-    abbreviation under another title, taken as that section {OJS} (Rule
-    18a) [other 2027-01-02]
-  - an uploaded revision, and a file of a press's internal round, left
-    out of the export with the line of Rule 16a {OJS OMP}
-    [other 2027-01-02]
-  - a contributor's ORCID iD that arrives unverified (Rule 20c)
-    [other 2027-01-02]
-  - an issue edited and saved, keeping its place in "Export Issues" {OJS}
-    (Rule 18) [other 2027-01-02]
-  - a role date with slashes, a month alone and a year alone {OJS OMP}
-    (Rule 22c) [other 2027-01-02]
-  - a user with no registration date who already has an account, given the
-    file's roles {OJS OMP} (Rule 22d) [other 2027-01-02]
-  - a role the file defines and the journal lacks, added to the journal
-    and listed on "Roles" {OJS OMP} (Rule 24) [other 2027-01-02]
-  - a file that gives a role no start date against a role held from a
-    later date, and one with an end date still to come {OJS OMP} (Rule
-    24) [other 2027-01-02]
-  - "Current Users" without a disabled account, its "Search" by a word of
-    the biography, and "Export All Users" after a search, holding every
-    account {OJS OMP} (Rules 26, 27) [other 2027-01-02]
-  - the "Settings" box of the manager's own role, ticked and greyed out
-    (Settings bullet 1) [other 2027-01-02]
-  - the copyright line of a French article, in French words {OJS} (Rule
-    31a) [other 2027-01-02]
-  - "Export Issues" of the PubMed tool without an article only assigned to
-    the issue, and with an undated one that takes the issue's date {OJS}
-    (Rule 32) [other 2027-01-02]
-  - the browser's question on leaving the PubMed or DOAJ "Settings" tab
-    with a change unsaved {OJS} (Rule 35a) [other 2027-01-02]
-  - the "DOAJ Export Plugin" row on the Plugins list, ticked and not
-    pressable, and the tool on "Tools" {OJS} (Rules 3, 33)
-    [other 2027-01-02]
-  - the DOAJ list's row for an article with two authors, and "Article
-    Title" searched with and without the prefix {OJS} (Rules 36, 36a)
-    [other 2027-01-02]
-  - an issue renamed in the window the DOAJ list opens, its new name in
-    the list at once {OJS} (Rule 36) [other 2027-01-02]
-  - "Validate XML before the export and registration." unticked, kept so
-    over tabs and searches and ticked again after "Mark registered" {OJS}
-    (Fields) [other 2027-01-02]
-  - "Register" shown after a key is saved only once the tool is opened
-    again {OJS} (Rule 38) [other 2027-01-02]
-  - "Register" with DOAJ out of reach: an error notice for each ticked
-    article, the rows' status kept {OJS} (Rules 37, 42)
-    [other 2027-01-02]
-  - an article in a language missing from DOAJ's list, refused with the
-    others ticked beside it {OJS} (Rule 40) [other 2027-01-02]
 - **Rarely met**:
   - the PubMed file of a published article whose Copyright Holder or
     Copyright Year was emptied after publishing, which has no copyright
@@ -2021,14 +2057,21 @@ Left out of the scenarios above, by reason:
     (Rule 13)
   - "Import Users" pressed with no file up, and pressed again with the
     imported file still in the box (Rule 22b)
-  - a second press of the same "Download Exported File", and the
-    results tab chosen again to run the export once more (Rule 17)
+  - a second press of the same "Download Exported File", and an export's
+    results tab chosen again, which runs the export once more as in
+    scenario 3's "Close" (Rule 17)
   - a file left up without importing, then the page left (Rule 8)
   - "View" on an unfinished submission, opening "Make a Submission"
     (Rule 14)
   - a reload removing every users "Results" tab (Fields)
-  - a Native XML file exported from a 3.4 installation, refused as
-    scenario 4's file that does not match the format (Rule 11)
+  - a Native XML file exported from a 3.4 installation, refused for a
+    keyword, a subject, a discipline, a supporting agency or an
+    affiliation, as scenario 4's file that does not match the format is
+    (Rule 11)
+  - a DOAJ button pressed with no row ticked, which makes the server fail
+    {OJS} (Rule 39)
+  - the questions on leaving the DOAJ "Settings" tab with a change
+    unsaved, those of the PubMed one in scenario 7 {OJS} (Rule 35a)
   - the DOAJ list past one page, and its "Items per page" (Rule 36)
   - the press's ONIX details all filled, with no reminder {OMP} (Rule
     19; Settings bullet 7)
@@ -2051,8 +2094,8 @@ Left out of the scenarios above, by reason:
   - A6 ("Upload File" from the keyboard; Rule 8)
   - A7 (a second "Import" press, an earlier results tab chosen again or
     another one closed; Rule 9)
-  - A8 (the "Errors occured:" lines of a round trip; Rule 10a; scenario
-    4 marks it)
+  - A8 (the "Errors occured:" lines of a round trip; Rule 10a; scenarios
+    4 and 14 mark it)
   - A11 (ticks on another page or hidden by a search, on every export
     list; Rules 15a, 27, 31, 36)
   - A12 (an export with nothing ticked; Rules 16, 18)
@@ -2076,7 +2119,7 @@ Left out of the scenarios above, by reason:
   - A25 (a file over the server's upload limit chosen on "Import";
     Rule 8a)
   - A27 (the "Confirm" window of "Export All Users" left open after
-    "OK"; Rule 27; scenario 12 marks it)
+    "OK"; Rule 27; scenarios 6 and 12 mark it)
   - A28 (the "Export Users" list read on the page of the import that
     made its accounts; Rule 26)
   - A29 (an article in a section abbreviated "0", exported and
@@ -2090,8 +2133,10 @@ Left out of the scenarios above, by reason:
   - A33 (a submission whose files a decision copied to a later stage,
     imported elsewhere {OJS OMP}; Rule 11)
   - A34 (a file whose publication has no internal ID; Rule 12)
-  - A35 (Enter in the export list's search box; Rules 14, 31)
-  - A36 (the question on leaving a searched export list; Rule 14)
+  - A35 (Enter in the export list's search box; Rules 14, 31; scenario 3
+    marks it)
+  - A36 (the question on leaving a searched export list; Rule 14;
+    scenario 3 marks it)
   - A37 (a submission's "Supporting Agencies", lost on the copy; Rule 20)
   - A38 (a submission's categories, not in the file; Rule 20)
   - A39 (a number that is none of the journal's, exported from the
@@ -2102,18 +2147,21 @@ Left out of the scenarios above, by reason:
     20c)
   - A42 (an earlier users "Results" tab chosen again; Rule 22b)
   - A43 (an affiliation in two languages in a users file; Rule 23)
-  - OJS1 (the DOAJ list's issue window heading; Rule 36)
-  - OJS5 (an unsaved Settings change and the forms' "Cancel"; Rule 35a)
+  - OJS1 (the DOAJ list's issue window heading; Rule 36; scenario 8 marks
+    it)
+  - OJS5 (the "Cancel" of the PubMed and DOAJ "Settings" forms, and their
+    note on required fields; Rule 35a)
   - OJS6 (the DOAJ list's search in another letter case; Rule 36a)
   - OJS8 ("Register" not held back by the validation box; Rule 42;
     scenario 9 marks it)
-  - OJS10 (the order of the "Export Issues" list; Rule 18)
+  - OJS10 (the order of the "Export Issues" list, and with it the place
+    of an issue once edited; Rule 18)
   - OJS12 (an unpublished article that DOAJ still lists; Side effects
     bullet 5)
   - OJS13 (the PubMed tool's `issue` form, and a wrong journal path, on
     the server's command line; Rule 32a)
   - OJS14 (the server failure behind every PubMed "Validation errors:"
-    page; Rule 31)
+    page; Rule 31; scenario 13 marks it)
   - OJS15 (an issue file whose new section is abbreviated "0"; Rule
     18a)
   - OJS16 (a section's type words, left out of the issue's file; Rule
@@ -2138,7 +2186,8 @@ Left out of the scenarios above, by reason:
     file; Rule 6a)
   - OMP10 (a CSV row whose PDF is missing; Rule 6a)
   - OMP11 (the CSV tool's "--dry-run"; Rule 6a)
-  - OPS1 (the "Sections" filters of the export list; Rule 14a)
+  - OPS1 (the "Sections" filters of the export list; Rule 14a; scenario 3
+    marks it)
 - **No seed**:
   - a deposit DOAJ answers: "Registered", or an error notice with DOAJ's
     message (Rule 42), since the test installs cannot reach DOAJ
@@ -2175,6 +2224,9 @@ Left out of the scenarios above, by reason:
   - the PubMed file of an article in a language other than the journal's
     primary one, published with no copyright line {OJS} (Rule 31a;
     *[Publication metadata](U40-publication-metadata.md#a42)*, its A42)
+  - the "Permit changes to Settings" box of the manager's own role,
+    ticked and greyed out (Settings bullet 1;
+    *[Roles configuration](U54-roles-configuration.md)*, scenario 5)
   - an imported reviewer role's words on the roles page while "Enable
     listing of reviewers on the masthead" is ticked, "Appear on the
     masthead" (Rule 24a;
@@ -4189,135 +4241,144 @@ notes q11, q13.
 
 <a id="fn-sc"></a>
 **sc** — Scenarios. Scenarios 1 to 4 run on OJS, OMP and OPS, 5, 6,
-11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS, 14 on OJS and OPS. Scenario 2 reads
-`publicknowledge` with the roster: `sectioneditor.ana`, `copyeditor.carla` (OPS
-`assistant.rita`, Editorial Board Member), `reviewer.julia` (OJS, OMP),
-`author.alex`, `reader.rosa`, and `manager.maya` for its control, each
-with the username twice as password (`docs/process/users.md`); its
-addresses are `{context}/management/tools` and
+11 and 12 on OJS and OMP, 7 to 10 and 13 on OJS, 14 on OJS and OPS.
+The kept check scripts named below are this version's, under
+`lines/stable-3_5_0/shared/playwright/checks/U63-stable-3_5_0/` unless a
+full path is given.
+
+Scenario 2 reads `publicknowledge` with the roster:
+`sectioneditor.ana`, `copyeditor.carla` (OPS `assistant.rita`, Editorial
+Board Member), `reviewer.julia` (OJS, OMP), `author.alex`,
+`reader.rosa`, and `manager.maya` for its control, each with the
+username twice as password (`docs/process/users.md`); its addresses are
+`{context}/management/tools` and
 `{context}/management/importexport/plugin/NativeImportExportPlugin`,
 and its signed-out visitor is a fresh browser context. Every other
 scenario builds its contexts with `POST scenarios/context` (with
 `contactName`, `contactEmail` and `country`, so scenario 5's email has
 a principal contact to reply to) and a throwaway `manager`, named in
-both contexts of scenarios 1, 4 and 6 so that one account manages both;
+both contexts of scenarios 4, 6 and 14 so that one account manages both;
 `admin` is enrolled as a manager in each, so the users lists hold it
 too. The names in the scenarios ("kiwi", "moss", "Okapi field notes"…)
 stand for the test's tag-prefixed throwaways, each with its username
-twice as password, as the roster's. Scenario 1: the first
-context as created, with an `editor` in `users[]` and
-`roles: {editor: {permitSettings: false}}` on OJS and OMP; the second OJS journal
-`plugins: {doajplugin: {enabled: false}}`. Scenario 3: `issues[]` on OJS
-(one `published`, one not) and `POST scenarios/submission` for the three
-submissions, "Quokka survey" with `decisions: ['sendExternalReview']`
-and one `reviewRounds[]` entry holding one `files[]` file on OJS and
-OMP, "Axolotl limb memory" `published` (on OJS with `issue` the
-published one); a new press has its ONIX details blank. Scenario 4: both
-contexts with
-`metadata: {plainLanguageSummary: 'request', dataAvailability: 'request', fundingStatement: 'request'}`; A's
-submission with a file (`files[]`, or a `galleys[]` entry on OPS, which
-has no `files[]` key), its submitter's contributor record made with no
-country, and the three statements put on its publication through the
-publications API the way
-`shared/playwright/checks/sync/pkp-lib-13377/roundtrip.js` puts them,
-since no submission key sets `dataAvailability` or `fundingStatement`; the three further files are written by the test
-from A's export, the way `shared/playwright/checks/U63/K2/k2.js` writes
-them (an `<issue_identification>` of volume 99, number 9, year 2099; a
-`<series>` with path `zzz` and title "Zed Series"; an unknown element
-after the first submission). Scenario 4, on all three apps: "Puffin
-colony notes" a `POST scenarios/submission` submitted by a throwaway `author`
-named Ada Lovelace, with
-`author: {orcid: 'https://orcid.org/0000-0002-1825-0097', orcidIsVerified: false}`,
-its "Organization or group" (`contributorType: 'ORGANIZATION'`,
-`organizationName`, `country: 'CA'`, no email) and "Anonymous"
-(`contributorType: 'ANONYMOUS'`) contributors added through the
-contributors API as A's manager, the request the "Add Contributor"
-form sends, the way `shared/playwright/checks/U63/S11972/s11972.js`
-adds them, since `contributors[]` makes a Person alone; the "Kea notes"
-file written by the test from A's export of "Puffin colony notes", the
-way that script writes its variants: the title and the two names
-replaced, the Person's `<email>` removed, an `<orcid>` added to the
-organization's `<author>` and the Anonymous one's `<author>` removed.
-Scenario 5: `users[]` with the `author`
-"kiwi"; the two users files written the way `K3/k3.js` writes them, with
-`<user_groups>` defining each role named, `<date_registered>` and a
-`<masthead>` per role, which the import needs (A13), and wren's password
-an md5 value with `encryption="md5"`. Scenario 6: `users[]` with the
-`author`, `masthead: {author: false}`, and "moss" created in A by a
-users import on A's own "Import Users" giving "Copyeditor" a
-`<date_start>` of 2020-01-01 and that password in plain text, since no `users[]` key gives a current
-role a past start (`scenarios.md`, "Field shapes not built yet"); each
-then signed in once through the
-login form, since a seeded account keeps an older stored password until
-then (seed-facts; A15) and the test tools' session sign-in does not
-replace it; the manager's role in each context begins when that context
-is created, a second or two apart in every run seen 2026-10-01; nova's and moss's sign-ins in scenarios 5 and 6 go through
-the login form too. Scenarios 11 and 12: the users files written the
-way `K3/k3.js` writes them, each role's `<date_start>` and
-`<date_end>` as the kept checks
-`shared/playwright/checks/sync/pkp-lib-13414/fixed-dates.js` and
-`role-periods.js` write them (an element left out for "no date", an
-empty element for "empty"), `<masthead>` false for "Does not appear on
-the masthead"; 12's "rook" is a `users[]` `sectionEditor` and its
-files name rook's own username and email. The day of the import is
-the server's, in UTC (`seed-facts.md`). nutmeg's sign-in goes through
-the login form. Scenarios 7 to 10: `issues[]` with one `published`
-issue (7 also an unpublished one, and `onlineIssn: '1234-5679'`, set
-before the publish, which stamps it on the publication) and
-`POST scenarios/submission` with
-`published` and `issue` for each article, 8's submitted by a throwaway
-`author` named Ada Lovelace; 7's "Axolotl limb memory" is submitted by
-a throwaway `author` named Ada Lovelace, with `copyrightHolder`,
-`copyrightYear`, `author.competingInterests` (hers, with `<strong>`
-around "Acme Foods"), `contributors[]` for Ben Okafor (with
-`competingInterests`) and Chen Wu (without), and `funders[]`, "Test
-Foundation" with its two `grants[]` and "Second Foundation" with none,
-on a journal without `requireAuthorCompetingInterests` (with it on, the
-seed refuses Chen Wu for having no statement, as the screen does); 10
-adds `enableDois: true`, `doiPrefix: '10.1234'` and
-`doiVersioning: true`. The new versions of scenarios 8 and 10 are made
-on screen ("Create New Version"), since no key makes one. Scenario 13
-seeds as scenario 7, without that copyright, those statements, the
-added contributors and the funders, with `onlineIssn` and one
-`published` issue and one not, "Axolotl limb memory" `published` with
-`issue` the published one and "Caracal den survey" `published` with `issue` the
-unpublished one and no `datePublished`, which makes it a scheduled
-article with an empty "Publication Date" (`scenarios.md`, "OJS:
-`section`, `issue`"), the state the kept check
-`shared/playwright/checks/U63/I1/i1.js` seeds. Scenario 14, as the
-kept check `shared/playwright/checks/U63/S13144/s13144.js` seeds it:
-A with `sections[]` `{abbrev: 'ART', title: 'Articles'}` (OPS `PRE`
-"Preprints", the default section renamed to itself) and
-`{abbrev: 'NAB', title: 'Nabbed Notes'}`, on OJS `issues[]` with volume 7,
-number 1, year 2026 `published`; "Numbat notes" a
-`POST scenarios/submission` `published` with `section: 'NAB'` (on OJS `issue`
-that issue); then NAB's `abbrev` rows deleted from `section_settings`
-through the app's query builder (PHP CLI), the state no screen makes
-(the section window refuses "Save" with the box empty). B as created.
-The "Gecko notes" file is written by the test from A's export of a
-throwaway submission in "Articles" ("Preprints"), submitted by a
-throwaway `author` named Ada Lovelace whose contributor record has no
-country, as scenario 4's, the way that script writes its
-`unknownSecond` file: the `<article>` (`<preprint>`) copied twice
-under one root, titled "Gecko notes" and "Mink notes", the second's
-`section_ref` set to "ZZZ"; the four issue files the way its
-`issueXml()` writes them (one `<issue>` with `published="0"`, its
+twice as password, as the roster's. "Published" below means
+`published: true` with `files[]` and, on OJS and OMP,
+`decisions: ['skipExternalReview', 'sendToProduction']`, since a
+published seed with no decisions stays at Copyediting
+(`lines/stable-3_5_0/NOTES.md`); on OJS always with `issue`, as an
+article seeded with none lands in the current one. No submission key of
+this version makes a further contributor, a prefix, a data availability
+statement or an uploaded revision: a test makes each on screen on the
+unpublished submission, and publishes on screen after that.
+
+Scenario 1: one context as created, with an `editor` in `users[]` and
+`roles: {editor: {permitSettings: false}}` on OJS and OMP. Scenario 3:
+`issues[]` on OJS (one `published`, one not) and
+`POST scenarios/submission` for the submissions, "Quokka survey" with
+`decisions: ['sendExternalReview']` and one `reviewRounds[]` entry
+holding one `files[]` file on OJS and OMP, its revision uploaded by the
+manager under the round's "Revisions Uploaded" as `K3/k3.js`, part `files`, does; "Bison
+herd ledger" (OMP) with `decisions: ['sendInternalReview']` and
+`reviewRounds: [{stage: 'internal', files: […]}]`, a submission of its
+own because a press's seed into both rounds was not tried; "Axolotl limb
+memory" published. A new press has its ONIX details blank.
+
+Scenario 4: both contexts with `metadata: {dataAvailability: 'request'}`
+and on OJS the same `issues[]` entry, `published`. "Okapi field notes"
+with a file (`files[]`, or a `galleys[]` entry on OPS, which has no
+`files[]` key), its submitter's contributor record seeded with no
+country, its statement typed on the "Metadata" page or put through the
+publications API as the manager. "Puffin colony notes" submitted by a
+throwaway `author` named Ada Lovelace, Ben Okafor added with "Add
+Contributor". "Egret count" published, with
+`author: {orcid: 'https://orcid.org/0000-0002-1825-0097', orcidIsVerified: true}`,
+as `K3/k3.js`, part `carry`, seeds it; A and B share one installation,
+so the files its decisions copied do not stop the import (A33). The
+further files are written by the test from A's export, the way
+`shared/playwright/checks/U63/K2/k2.js` writes them (an
+`<issue_identification>` of volume 99, number 9, year 2099; a `<series>`
+with path `zzz` and title "Zed Series"; an unknown element after the
+first submission); "Kea notes" has an empty `<email>` and a `<country>`
+of CA, "Lemur notes" the contributor's `user_group_ref` set to "Quokka
+Wrangler"; `empty.xml` has no byte.
+
+Scenario 5: `users[]` with the `author`s "kiwi" and "pipit"; the two
+users files written the way `K4/k4.js` writes them, with `<user_groups>`
+defining each role but "Quokka Wrangler" (each with `<show_title>` and
+`<masthead>`), a `<masthead>` per role of a user and `<date_registered>`
+for each user but "pipit", which the import needs (A13, A21), and wren's
+password an md5 value with `encryption="md5"`; "Field Keeper" is defined
+as its part `newrole` does. Scenario 6: `users[]` with the `author`,
+`masthead: {author: false}`, and "lichen", an `author` with
+`disabled: true`; "moss" created in A by a users import on A's own
+"Import Users" giving "Copyeditor" a `<date_start>` of 2020-01-01, the
+`<biography>` and that password in plain text, since no `users[]` key
+gives a current role a past start or a biography (`scenarios.md`, "Field
+shapes not built yet"); each account of the list then signed in once
+through the login form, since a seeded account keeps an older stored
+password until then (seed-facts; A15) and the test tools' session
+sign-in does not replace it; the manager's role in each context begins
+when that context is created; nova's and moss's sign-ins in scenarios 5
+and 6 go through the login form too. Scenarios 11 and 12: the users files
+written the same way, each role's `<date_start>` and `<date_end>` as
+`K4/k4.js`, parts `dates` and `held`, write them (an element left out for
+"no date", an empty element for "empty"), `<masthead>` false for "Does
+not appear on the masthead"; 12's "rook" is a `users[]` `sectionEditor`
+and its files name rook's own username and email. The day of the import
+is the server's, in UTC (`seed-facts.md`). nutmeg's sign-in goes through
+the login form.
+
+Scenario 7: `issues[]` with one `published` issue and one not,
+`onlineIssn: '1234-5679'` and `requireAuthorCompetingInterests: true`;
+"Axolotl limb memory" submitted by a throwaway `author` named Ada
+Lovelace, with `copyrightHolder`, `copyrightYear` and
+`author.competingInterests` (with `<strong>` around "Acme Foods"), left
+at Production; Ben Okafor added on the contributor form with his
+statement, the requirement then taken off, Chen Wu added without one,
+and the article published on screen, as `K1/k1.js`, part `pubmeta`,
+does. "Chant du huard" published with `locale: 'fr_CA'`, `title` and
+`copyrightHolder` as language maps and `copyrightYear`, on a journal
+with French (Canada) among its `supportedSubmissionLocales`. Scenario 8:
+one `published` issue; "Okapi forest census" and "Axolotl limb memory"
+published, submitted by a throwaway `author` named Ada Lovelace; "Heron
+wading depth" left at Production, its prefix typed on "Title &
+Abstract", Ben Okafor added, then published on screen, as `K5/k5.js`,
+part `list`, does; "Ptači spěw" with `locale: 'hsb'` and language maps
+for `title` and `abstract`, after Upper Sorbian was added to the
+journal's submission languages on screen, as its `articlesIn()` does.
+Scenario 9: two published articles, its deposits failing at connection
+since the test installs cannot reach DOAJ (note u). Scenario 10:
+`enableDois: true` and `doiPrefix: '10.1234'`; with no "DOI Versioning"
+on this version its test needs no run of its own apart from the others.
+The new versions of scenarios 8 and 10, and scenario 8's unpublishing and
+publishing again, are done on the workflow screen.
+
+Scenario 13: `onlineIssn` and three `issues[]`, one `published`, one not,
+and one not with `datePublished: '2030-11-09'`; "Axolotl limb memory"
+published; "Caracal den survey" and "Dunlin wader counts" with
+`published: true`, `issue` the unpublished issue of each and no
+`datePublished`, which makes each a scheduled article with an empty "Date
+Published"; "Finch song notes" left at Production and given its issue
+with "Assign to Issue" on its "Issue" page, as `K1/k1.js`, part
+`pubissue`, does. Scenario 14, as the kept check
+`shared/playwright/checks/U63/S13144/s13144.js` seeds it: A with
+`sections[]` `{abbrev: 'ART', title: 'Articles'}` (OPS
+`{abbrev: 'PRE', title: 'Preprints', wordCount: 0}`, the default section
+renamed to itself) and `{abbrev: 'NAB', title: 'Nabbed Notes'}`, on OJS
+`issues[]` with volume 7, number 1, year 2026 `published`; "Numbat notes"
+published with `section: 'NAB'` (on OJS `issue` that issue); then NAB's
+`abbrev` rows deleted from `section_settings` through the app's query
+builder (PHP CLI), the state no screen makes (the section window refuses
+"Save" with the box empty). B as created, on OPS with the same "Preprints"
+section. The "Gecko notes" file is written by the test from A's export of
+a throwaway submission in "Articles" ("Preprints"), the way that script
+writes its `unknownSecond` file: the `<article>` (`<preprint>`) copied
+twice under one root, titled "Gecko notes" and "Mink notes", the second's
+`section_ref` set to "ZZZ"; the six issue files the way its `issueXml()`
+writes them (one `<issue>` with `published="0"`, its
 `<issue_identification>`, one `<section>` with the `<abbrev>` and
-`<title>` the scenario names, and `<articles/>`). Scenario 10 ends with
-"DOI Versioning" back on "No", a step of its own, which a test also
-restores when it fails part-way. Since
-pkp/ojs#5947 (merged 2026-10-16 as ojs `2815f33e65`;
-[OAI-PMH](U19-oai-pmh.md#a22) A22, retired) a journal left on "Yes" no
-longer makes the install's OJS OAI requests fail on `main`; the
-scenario's test still runs in the `ojs-serial` project, because most
-open pkp/ojs PRs, whose checks run this suite at their own heads,
-predate that fix (99 of 100 on 2026-10-19), and an OJS older than it
-still fails every OAI list request while any journal is on "Yes"
-(`scenarios.md`). Scenario 8's
-unpublish and publish again are done on the workflow screen. Scenario
-9's "Register" queues a deposit that fails at connection and stays on
-Administration › "View Failed Jobs" (note u). Live-probed 2026-09-27:
-these keys seeded the claim check's states.
+`<title>` the scenario names, and `<articles/>`), each `<section>` with
+an `abstract_word_count`, which this version's import needs (OJS20).
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-27, three apps, as the Journal Manager:
