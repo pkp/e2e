@@ -4,20 +4,23 @@
  *
  * Plugins management — OMP suite: scenarios 1–6 (all common), in OMP
  * vocabulary (press, Press Manager, "Hosted Presses").
- * Spec: docs/specs/U62-plugins-management.md
+ * Spec: lines/stable-3_5_0/docs/specs/U62-plugins-management.md
  *
- * Serial folder (PRINCIPLES A7, A9): S3 ticks plugins on the site's list,
- * which every test shares, and S4 and S5 upload, upgrade and delete
- * plugins, which lands in `plugins/generic/<name>` of the app checkout
- * that every worker server reads, so every press's and the site's list
- * shows them, and S6 puts a gallery list into the application's cache,
- * which every test of the app reads; the four carry `@solo` and run alone
- * in the `omp-solo` project (harness.md "Project chain"; spec footnote
- * sc). S1 and S2 read and tick on scratch presses of their own and run in
- * `omp-serial`. S3 puts back the site's ticks in a `finally`; S4 and S5
- * remove what they uploaded through the row's "Delete", and the
- * `afterAll` removes any folder their own packages created that is still
- * there. S6 forgets its gallery list in a `finally`.
+ * Serial folder (PRINCIPLES A7, A9): S3 ticks plugins on the site's list
+ * and places a block in the site's "Sidebar", which every test shares; S4
+ * and S5 upload, upgrade and delete plugins, which land in the `plugins/`
+ * folder of the app checkout that every worker server reads, so every
+ * press's and the site's list shows them; S6 puts a gallery list into the
+ * application's cache, which every test of the app reads. The four carry
+ * `@solo` and run alone in the `omp-solo` project (harness.md "Project
+ * chain"; spec footnote sc). S1 and S2 read and tick on scratch presses of
+ * their own and run in `omp-serial`; S2 leaves its first press with
+ * "Default Theme" unticked, which no other test reads. S3 puts back the
+ * site's "Sidebar", then the site's ticks, in a `finally` (in that order:
+ * "Setup" refuses a save while a placed block's plugin is off); S4 and S5
+ * remove what they uploaded through the row's "Delete", and the `afterAll`
+ * removes any folder their own packages created that is still there. S6
+ * forgets its gallery list in a `finally`.
  *
  * OMP specifics: the category headings in the press's order (OMP2, S1);
  * the Site Administrator's press list leaves out "Usage event" on an
@@ -26,14 +29,17 @@
  *
  * Not covered, by register ID (the spec's Coverage section is the record
  * of everything else left out): A1, A2, A3, A4, A5, A6, A7, A8, A9, A10,
- * A11, A12, A13, A14, A15, A16, A17, A18, A19.
+ * A11, A12, A13, A14, A15, A16, A17, A19, A20, A21, A22, A23, A24, A26,
+ * A27, A29, A30, A31, A32.
  *
  * Seeding (footnote sc): scratch presses from `POST scenarios/context`
  * with a throwaway Press Manager (the username twice as password); the
  * Site Administrator is `admin`, enrolled as a manager in every scratch
- * press; every actor is opened through `asUser`. The plugin packages are
- * built at run time by `shared/playwright/support/pluginPackages.js`, each
- * plugin under a product name carrying the test's own run tag (spec A5:
+ * press; every actor is opened through `asUser`. S2's style sheet has no
+ * seed key, so the Press Manager uploads it on "Appearance" › "Advanced"
+ * first. The plugin packages are built at run time by
+ * `shared/playwright/support/pluginPackages.js`, each plugin under a
+ * product name carrying the test's own run tag (spec A5:
  * the installation keeps a plugin's recorded version). S5's "Harbour Test
  * Plugin" 1.0.1.0 adds an `upgrade.xml` with one step outside any range
  * that appends a line to a file in the test's output folder, as
@@ -73,14 +79,19 @@ const {
     expectFreshNotice,
     pastModalCloseWindow,
 } = require('../../../../../shared/playwright/pages/PluginsPages.js');
+const {WebsiteSettings, PublicLook} = require('../../../../../shared/playwright/pages/AppearancePages.js');
+const {SitePublicPage} = require('../../../../../shared/playwright/pages/SiteSettingsPages.js');
 const {
     pluginNames,
     buildPlugin,
+    buildEmptyFile,
     buildNoVersion,
     buildNotAPlugin,
     removePluginFolders,
 } = require('../../../../../shared/playwright/support/pluginPackages.js');
 const {
+    LONG_DESCRIPTION,
+    LONG_DESCRIPTION_END,
     galleryApplication,
     galleryXml,
     stageGallery,
@@ -116,6 +127,19 @@ const GA = {id: 'googleanalyticsplugin', name: 'Google Analytics Plugin'};
 const USAGE = {id: 'usageeventplugin', name: 'Usage event'};
 const TINYMCE = {id: 'tinymceplugin', name: 'TinyMCE Plugin'};
 const CBM = {id: 'customblockmanagerplugin', name: 'Custom Block Manager'};
+const THEME = {id: 'defaultthemeplugin', name: 'Default Theme'};
+const DEVELOPED_BY = {id: 'developedbyblockplugin', name: '"Developed By" Block'};
+/** The link the block shows (S3). */
+const APP_NAME = 'Open Monograph Press';
+
+/** S2's "Press style sheet": one rule, every heading red. */
+const RED = 'rgb(255, 0, 0)';
+const RED_RULE = {
+    name: 'red-headings.css',
+    mimeType: 'text/css',
+    buffer: Buffer.from('h1, h2, h3, h4, h5, h6 { color: rgb(255, 0, 0); }\n'),
+};
+const ABOUT = 'About the Press';
 
 // ---- the notices and windows --------------------------------------------------------
 const ENABLED = (name) => `The plugin "${name}" has been enabled.`;
@@ -124,6 +148,7 @@ const DISABLE_TEXT = 'Are you sure you want to disable this plugin?';
 const INSTALLED = (version) => `Successfully installed version ${version}`;
 const UPGRADED = (version) => `Successfully upgraded to version ${version}`;
 const NO_FILE = 'Please ensure a file was selected for upload.';
+const FILE_SIZE_ERROR = 'File size error.';
 const UP_TO_DATE = 'Plugin already installed and up-to-date.';
 const PLEASE_UPGRADE = 'Plugin already exists, but is newer than installed version. Please upgrade instead';
 const NO_FOLDER = 'The uploaded plugin archive does not contain a folder that corresponds to the plugin name.';
@@ -131,6 +156,8 @@ const INVALID = 'version.xml in plugin directory contains invalid data.';
 const WRONG_CATEGORY = 'The uploaded plugin does not fit the category of the upgraded plugin.';
 const WRONG_NAME = 'The version.xml in the uploaded plugin contains a plugin name that does not fit the name of the upgraded plugin.';
 const UPGRADE_LINE = 'This form allows you to upgrade a plugin.  Please ensure the plugin is compressed as a .tar.gz file.';
+const DOWNGRADE = (product, from, to) =>
+    `You are trying to downgrade the product "${product}" from version [${from}] to version [${to}]. Downgrades are not supported.`;
 const DELETE_TEXT = 'Are you sure you wish to delete this plugin from the system?';
 /** The Delete notice, either spelling of "successfully" (A7 left unasserted either way). */
 const DELETED = (name) => new RegExp(`^\\s*Plugin "${esc(name)}" successfu(l)?ly deleted\\s*(×\\s*)?(Close\\s*)?$`);
@@ -141,6 +168,7 @@ const DESCRIPTION = (version) => `A scratch plugin of the U62 tests, version ${v
 /** The scenario's own plugins (Given of S4 and S5). */
 const HARBOUR_TEST = 'Harbour Test Plugin';
 const HARBOUR_ROOT = 'Harbour Root Plugin';
+const HARBOUR_REPORT = 'Harbour Report Plugin';
 const HARBOUR_BLOCK = 'Harbour Block Plugin';
 const HARBOUR_OTHER = 'Harbour Other Plugin';
 const HARBOUR_TABLE = 'Harbour Table Plugin';
@@ -545,7 +573,10 @@ test.describe('plugins management', () => {
         expect(counted.map((c) => [c.heading, c.count])).toEqual(counted.map((c) => [c.heading, String(c.rows.length)]));
         await expect(list.filterForm).toBeHidden();
 
-        // Capitals and Enter: the same rows (Rule 7).
+        // The filter opened again still holds "feed"; capitals and Enter: the
+        // same rows (Rule 7).
+        await list.openFilter();
+        await expect(list.nameBox).toHaveValue('feed');
         await list.search({text: 'FEED', enter: true});
         await expect.poll(async () => sorted(await list.outline()), {timeout: T}).toEqual(feedOnly);
 
@@ -586,6 +617,14 @@ test.describe('plugins management', () => {
         const website = new WebsitePluginsPage(mp, tag);
         const list = website.list;
 
+        // Given: the first press's "Press style sheet" of one rule
+        // (footnote sc; no seed key).
+        const settings = new WebsiteSettings(mp, tag);
+        await settings.goto();
+        const advanced = await settings.open('advanced');
+        expect(await advanced.styleSheet.choose(RED_RULE)).toBe(200);
+        await advanced.save();
+
         // Ticking: nothing asks, the enabled notice; ticked after a reload (Rule 8).
         await website.goto();
         await tickWithNotice(list, GA.id, GA.name);
@@ -615,9 +654,22 @@ test.describe('plugins management', () => {
         await website.reload();
         await expect(list.box(GA.id)).not.toBeChecked();
 
-        // Control: ticked again, then "Cancel" in "Disable": the window
-        // closes, nothing is sent, the box stays ticked, also after a
-        // reload (Rule 9).
+        // The theme in use, unticked: "Default Theme" under "Theme Plugins",
+        // "OK" in "Disable" (A8: its notice and the missing styling left
+        // unasserted); the heading of "About the Press" is red by the
+        // press's own style sheet (Rule 12).
+        await expect(list.rowIn('Theme Plugins', THEME.id)).toBeVisible();
+        await expect(list.rowName(THEME.id)).toHaveText(THEME.name);
+        await list.pressTicked(THEME.id);
+        await list.confirmDisable(THEME.id);
+        const look = new PublicLook(mp, tag);
+        await look.goto('/about');
+        expect(await look.headingColour(ABOUT)).toBe(RED);
+
+        // Control: back on the list, ticked again, then "Cancel" in
+        // "Disable": the window closes, nothing is sent, the box stays
+        // ticked, also after a reload (Rule 9).
+        await website.goto();
         await tickWithNotice(list, GA.id, GA.name);
         await list.pressTicked(GA.id);
         expect(await list.cancelDisable()).toEqual([]);
@@ -646,6 +698,7 @@ test.describe('plugins management', () => {
             await expect(list.emptyLine('Generic Plugins')).toBeHidden();
             await expect(list.box(GA.id)).not.toBeChecked();
             await expect(list.box(CBM.id)).not.toBeChecked();
+            await expect(list.box(DEVELOPED_BY.id)).not.toBeChecked();
 
             // "Usage event": ticked, cannot be pressed; "Delete" and
             // "Upgrade" alone (Rules 10, 14).
@@ -678,15 +731,48 @@ test.describe('plugins management', () => {
             await site.reload();
             await expect(list.box(GA.id)).toBeChecked();
 
+            // A sidebar block: the site's home page has no sidebar block
+            // (Given; the read's control); ticked under "Block Plugins", the
+            // notice; after a reload "Appearance" › "Setup" offers it in
+            // "Sidebar"; ticked there and saved, the home page's sidebar shows
+            // the block with its link (Rules 8, 14).
+            const home = new SitePublicPage(ap);
+            await home.goto();
+            await expect(home.contextList).toBeVisible();
+            expect(await home.sidebarBlocks()).toEqual([]);
+            await site.goto();
+            await expect(list.rowIn('Block Plugins', DEVELOPED_BY.id)).toBeVisible();
+            await expect(list.rowName(DEVELOPED_BY.id)).toHaveText(DEVELOPED_BY.name);
+            await tickWithNotice(list, DEVELOPED_BY.id, DEVELOPED_BY.name);
+            await site.reload();
+            await expect(list.box(DEVELOPED_BY.id)).toBeChecked();
+            const setup = await site.site.appearanceSetup();
+            await expect(setup.sidebar.row(DEVELOPED_BY.name)).toBeVisible();
+            await expect(setup.sidebar.box(DEVELOPED_BY.name)).not.toBeChecked();
+            await setup.sidebar.box(DEVELOPED_BY.name).check();
+            await setup.save();
+            await home.goto();
+            await expect.poll(() => home.sidebarBlocks(), {timeout: T}).toEqual(['block_developed_by']);
+            await expect(home.sidebar.locator('.block_developed_by').getByRole('link', {name: APP_NAME, exact: true})).toBeVisible();
+
             // Control: the scratch press's box is unticked (Rule 11).
             const press = new WebsitePluginsPage(ap, tag);
             await press.goto();
             await expect(press.list.box(GA.id)).not.toBeChecked();
             await expect(press.list.box(WEB_FEED.id)).toBeChecked();
         } finally {
-            // Put back the site's ticks through its own list (footnote sc).
+            // Put back the site's "Sidebar" first, then the ticks through the
+            // site's own list (footnote sc: "Setup" refuses a save while a
+            // placed block's plugin is off).
+            await site.site.gotoFromAdministration();
+            const setup = await site.site.appearanceSetup();
+            const placed = (await setup.sidebar.read()).some((row) => row.label === DEVELOPED_BY.name && row.checked);
+            if (placed) {
+                await setup.sidebar.box(DEVELOPED_BY.name).uncheck();
+                await setup.save();
+            }
             await site.goto();
-            for (const plugin of [GA, CBM]) {
+            for (const plugin of [DEVELOPED_BY, GA, CBM]) {
                 if (await list.box(plugin.id).isChecked()) {
                     await list.pressTicked(plugin.id);
                     await list.confirmDisable(plugin.id);
@@ -707,13 +793,16 @@ test.describe('plugins management', () => {
         fs.mkdirSync(dir, {recursive: true});
         const testPlugin = pluginNames(`u62s4test${run}`);
         const rootPlugin = pluginNames(`u62s4root${run}`);
+        const reportPlugin = pluginNames(`u62s4report${run}`);
         const nover = `u62s4nover${run}`;
         const notPlugin = `u62s4bad${run}`;
-        products.push(testPlugin.product, rootPlugin.product, nover, notPlugin);
+        products.push(testPlugin.product, rootPlugin.product, reportPlugin.product, nover, notPlugin);
         const pkg = {
             test100: buildPlugin(dir, {product: testPlugin.product, version: '1.0.0.0', displayName: HARBOUR_TEST}),
             test101: buildPlugin(dir, {product: testPlugin.product, version: '1.0.1.0', displayName: HARBOUR_TEST}),
             root: buildPlugin(dir, {product: rootPlugin.product, version: '1.0.0.0', displayName: HARBOUR_ROOT, enabled: true, atRoot: true}),
+            report: buildPlugin(dir, {product: reportPlugin.product, version: '1.0.0.0', displayName: HARBOUR_REPORT, category: 'reports', packing: 'zip'}),
+            empty: buildEmptyFile(dir),
             nover: buildNoVersion(dir, nover),
             notPlugin: buildNotAPlugin(dir, notPlugin),
         };
@@ -754,6 +843,17 @@ test.describe('plugins management', () => {
         await expect(win.dialog).toHaveCount(0);
         await pastModalCloseWindow(ap);
         expect(await list.outline()).toEqual(before);
+
+        // An empty file: "File size error.", the button still "Upload File",
+        // nothing sent; "Save" asks for a file; "Cancel" (Fields).
+        win = await list.openUpload();
+        expect(await win.chooseRefused(pkg.empty, FILE_SIZE_ERROR)).toEqual([]);
+        await markNotices(ap);
+        await win.save();
+        await expectFreshNotice(ap, NO_FILE);
+        await win.cancelLink.click();
+        await expect(win.dialog).toHaveCount(0);
+        await pastModalCloseWindow(ap);
 
         // No file chosen: the window stays, the refusal notice (Rule 17).
         win = await list.openUpload();
@@ -819,22 +919,51 @@ test.describe('plugins management', () => {
         await expect(list.rowName(rootPlugin.id)).toHaveText(HARBOUR_ROOT);
         await expect(list.box(rootPlugin.id)).toBeChecked();
 
-        // Control: the Press Manager's list shows both, and no "Upload A
-        // New Plugin" (Side effects bullet 2; Actors row 8).
+        // A report plugin, packed as ".zip": installed, listed under "Report
+        // Plugins" with a ticked box that cannot be pressed (Rules 10, 16).
+        await markNotices(ap);
+        await list.upload(pkg.report);
+        await expectFreshNotice(ap, INSTALLED('1.0.0.0'));
+        await expect(list.rowIn('Report Plugins', reportPlugin.id)).toBeVisible({timeout: T});
+        await expect(list.rowName(reportPlugin.id)).toHaveText(HARBOUR_REPORT);
+        await expect(list.box(reportPlugin.id)).toBeChecked();
+        await expect(list.box(reportPlugin.id)).toBeDisabled();
+
+        // Deleted while ticked, then uploaded again: listed, ticked this time
+        // (Rules 16, 21).
+        await list.tick(testPlugin.id);
+        await list.openDelete(testPlugin.id);
+        await list.confirmDelete();
+        await expect(list.row(testPlugin.id)).toHaveCount(0, {timeout: T});
+        await expect(list.rowIn('Generic Plugins', rootPlugin.id)).toBeVisible();
+        await pastModalCloseWindow(ap);
+        await markNotices(ap);
+        await list.upload(pkg.test100);
+        await expectFreshNotice(ap, INSTALLED('1.0.0.0'));
+        await expect(list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible({timeout: T});
+        await expect(list.rowName(testPlugin.id)).toHaveText(HARBOUR_TEST);
+        await expect(list.box(testPlugin.id)).toBeChecked();
+
+        // Control: the Press Manager's list shows the three, all ticked, and
+        // no "Upload A New Plugin" (Rule 10; Side effects bullet 2; Actors
+        // row 8).
         const mine = new WebsitePluginsPage(mp, tag);
         await mine.goto();
         await expect(mine.list.rowIn('Generic Plugins', testPlugin.id)).toBeVisible();
-        await expect(mine.list.box(testPlugin.id)).not.toBeChecked();
+        await expect(mine.list.box(testPlugin.id)).toBeChecked();
         await expect(mine.list.rowIn('Generic Plugins', rootPlugin.id)).toBeVisible();
         await expect(mine.list.box(rootPlugin.id)).toBeChecked();
+        await expect(mine.list.rowIn('Report Plugins', reportPlugin.id)).toBeVisible();
+        await expect(mine.list.box(reportPlugin.id)).toBeChecked();
         await expect(mine.list.headerLinks).toHaveText([SEARCH]);
         await expect(mine.list.uploadLink).toHaveCount(0);
 
-        // Put back: the two plugins deleted through their rows (footnote sc).
-        for (const plugin of [testPlugin, rootPlugin]) {
+        // Put back: the three plugins deleted through their rows (footnote sc).
+        for (const plugin of [testPlugin, rootPlugin, reportPlugin]) {
             await list.openDelete(plugin.id);
             await list.confirmDelete();
             await expect(list.row(plugin.id)).toHaveCount(0, {timeout: T});
+            await pastModalCloseWindow(ap);
         }
     });
 
@@ -968,6 +1097,15 @@ test.describe('plugins management', () => {
         await expectFreshNotice(ap, DELETED(HARBOUR_TEST));
         await expect(list.row(testPlugin.id)).toHaveCount(0, {timeout: T});
 
+        // An older version, after "Delete": the downgrade refused, no row
+        // added; "Google Analytics Plugin" as the control (Rule 17).
+        await pastModalCloseWindow(ap);
+        await markNotices(ap);
+        await list.upload(pkg.test101);
+        await expectFreshNotice(ap, DOWNGRADE(testPlugin.product, '1.0.2.0', '1.0.1.0'));
+        await expect(list.rowIn('Generic Plugins', GA.id)).toBeVisible();
+        await expect(list.row(testPlugin.id)).toHaveCount(0);
+
         // A plugin's table, after "Delete": "Harbour Table Plugin" installed,
         // listed under "Generic Plugins"; its table there (none before the
         // upload, the read's control); "Delete", "OK": the row leaves, the
@@ -1028,7 +1166,7 @@ test.describe('plugins management', () => {
                 name: LANTERN,
                 homepage: 'https://lantern.example.org',
                 summary: 'Lights a lantern.',
-                description: 'A block of the gallery tests.',
+                description: LONG_DESCRIPTION,
                 maintainer: {name: 'Lantern Maintainer', institution: 'Harbour Institute', email: 'lantern@mail.test'},
                 releases: release(version, 'The first lantern release.'),
             },
@@ -1082,6 +1220,17 @@ test.describe('plugins management', () => {
             await expect(gallery.names).toHaveText([exact(LANTERN)]);
             await expect(gallery.filterForm).toBeHidden();
 
+            // A long description: cut short with "Read More" under it, its last
+            // sentence out of sight; "Read More" shows it to its end (Rule 25;
+            // Fields).
+            const lantern = await gallery.openDetails(LANTERN);
+            await expect(lantern.readMoreButton).toBeVisible();
+            expect(await lantern.descriptionShows(LONG_DESCRIPTION.slice(0, 20)), 'the description starts in sight').toBe(true);
+            expect(await lantern.descriptionShows(LONG_DESCRIPTION_END), 'its end is cut off').toBe(false);
+            await lantern.readMore();
+            expect(await lantern.descriptionShows(LONG_DESCRIPTION_END), 'its end after "Read More"').toBe(true);
+            await lantern.close();
+
             // Searching by category: "Search" again, the box (still LANTERN,
             // T-ojs-1) cleared, "Generic Plugins" leaves
             // "Beacon Gallery Plugin" alone (Rule 24).
@@ -1090,11 +1239,11 @@ test.describe('plugins management', () => {
             await gallery.search({text: '', category: 'Generic Plugins'});
             await expect(gallery.names).toHaveText([exact(BEACON)]);
 
-            // A plugin's details: the window headed with the name; "Install" at
-            // its top where a status sentence would be, then the release line
-            // with its notes under it, the maintainer, the home page as a link
-            // and the description. "Install" is not pressed (Rules 25, 26;
-            // Fields).
+            // A plugin's details: the window headed with the name; at its left
+            // the maintainer, the home page as a link and the description; in
+            // a box at its right "Install" where a status sentence would be,
+            // then the release line with its notes under it. "Install" is not
+            // pressed (Rules 25, 26; Fields).
             const details = await gallery.openDetails(BEACON);
             await expect(details.heading).toHaveText(BEACON);
             await expect(details.installButton).toBeVisible();
@@ -1107,11 +1256,15 @@ test.describe('plugins management', () => {
             await expect(details.homepage).toHaveText(exact('https://beacon.example.org'));
             await expect(details.homepage).toHaveAttribute('href', 'https://beacon.example.org');
             await expect(details.description).toHaveText(exact('A plugin of the gallery tests.'), {useInnerText: true});
+            const [box] = await details.places([details.statusBlock]);
+            for (const part of await details.textPlaces([details.maintainer, details.homepage, details.description])) {
+                expect(part.x + part.width, 'the parts at the left end before the box at the right').toBeLessThanOrEqual(box.x + 1);
+            }
             await details.close();
 
-            // Control: the Press Manager's details of the same plugin read the
-            // status sentence at the top and offer no "Install" (Rules 25, 26;
-            // Actors row 10).
+            // Control: the Press Manager's details of the same plugin read
+            // the status sentence in the box at the right, where "Install"
+            // stood, and offer no "Install" (Rules 25, 26; Actors row 10).
             const mp = await signedIn(asUser, mgr);
             const managerSite = new WebsitePluginsPage(mp, tag);
             await managerSite.goto();
@@ -1122,7 +1275,10 @@ test.describe('plugins management', () => {
             await expect(managerDetails.installButton).toHaveCount(0);
             await expect(managerDetails.dialog.getByText('Install', {exact: true})).toHaveCount(0);
             const [sentenceTop, managerReleaseTop] = await managerDetails.tops([managerDetails.statusSentence, managerDetails.release]);
-            expect(sentenceTop < managerReleaseTop, 'the status sentence at the top').toBe(true);
+            expect(sentenceTop < managerReleaseTop, 'the status sentence above the release line').toBe(true);
+            const [managerBox] = await managerDetails.places([managerDetails.statusBlock]);
+            const [author] = await managerDetails.textPlaces([managerDetails.maintainer]);
+            expect(author.x + author.width, 'the box stands at the right').toBeLessThanOrEqual(managerBox.x + 1);
         } finally {
             forgetGallery();
         }
