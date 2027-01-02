@@ -62,7 +62,7 @@ order. <sup>c</sup> <sup>td1</sup>
 | "Import" | the upload box headed "Upload XML file to import" ("Upload File", or a file dropped on "Drag and drop a file here to begin upload"; once a file is up, its name and "Change File"), and the "Import" button (Rules 8–13) <sup>e</sup> |
 | "Export Articles" ("Export" on a press, "Export Preprints" on a preprint server) | the list titled "Articles" ("Monographs", "Preprints") with a search box and "Filters" at its top right; each line a tick box, the title and "View"; under the list "Select All" and the export button, "Export Articles" ("Export Submissions" on a press, "Export Preprints" on a preprint server) (Rules 14–17) <sup>g</sup> |
 | "Export Issues" {OJS} | the issue list with the columns "Select", "Issue" and "Items", and "Export Issues" (Rule 18); each issue's name is a link that opens its "Issue Management: {issue}" window, with the tabs "Table of Contents", "Issue Data" and "Issue Galleys" ([Issues](U50-issues.md)) <sup>i</sup> |
-| a results tab | added by each "Import" or export press: "Import Results" ("Results" on a press), "Export Submissions Results", "Export Issues Results" {OJS} (Rules 9, 16). Each carries "Close". On the open tab it removes that tab, and the page shows its last tab: another results tab where there is one, which then runs again (Rules 9, 17), else "Export Issues" on a journal, "Export" on a press, "Export Preprints" on a preprint server. Pressed while another tab is open, it only removes its own. With two or more results tabs only the last can be closed ⚠ [A31](#a31) <sup>f</sup> |
+| a results tab | added by each "Import" or export press: "Import Results" ("Results" on a press), "Export Submissions Results", "Export Issues Results" {OJS} (Rules 9, 16). Each carries "Close". On the tab that is showing, it removes that tab and opens the page's last one: another results tab where one is left, which then runs again (Rules 9, 17), else "Export Issues" on a journal, "Export" on a press, "Export Preprints" on a preprint server. On any other results tab, it only removes that tab. With two or more results tabs only the last can be closed ⚠ [A31](#a31) <sup>f</sup> |
 
 The "Filters" panel of the export list holds, top to bottom: under
 "Stages", "Submission", "Review", "Copyediting" and "Production" (a
@@ -82,7 +82,7 @@ line per section, which on a preprint server filters nothing ⚠
 |----------------|---------------|
 | "Import Users" | the paragraph "Select an XML data file containing user information to import into this journal. See the journal help for details on the format of this file." (on a press: "…import into this press. See the press help for details on the format of this file.") and "Note that if the imported file contains any usernames or email addresses that already exist in the system, the user data for those users will not be imported and any new roles to be created will be assigned to the existing users."; the upload box headed "File"; the "Import Users" button <sup>k</sup> |
 | "Export Users" | the list titled "Current Users", with "Export All Users" and "Search" at its top right and the columns "Select", "Given Name", "Family Name", "Username" and a last column headed "Email" on some installs and "Email address" on others, with no setting behind the difference (the same split as the contributor form's email field, [Contributors & affiliations](U41-contributors-and-affiliations.md#a19)); under it "Export Users" <sup>m</sup> |
-| "Results" | added by each "Import Users" press (Rule 22), each with its own "Close". "Close" on the last "Results" tab removes it; an earlier one's cannot be pressed ⚠ [A31](#a31). Closing the open one shows the "Results" tab before it, which imports its file again (Rule 22b), or "Export Users" when none is left. Reloading the page removes every "Results" tab <sup>k</sup> |
+| "Results" | added by each "Import Users" press (Rule 22), each with its own "Close". "Close" on the last "Results" tab removes it; an earlier one's cannot be pressed ⚠ [A31](#a31). Closing the one showing opens the "Results" tab before it, which imports its file again (Rule 22b), or "Export Users" when none is left. Reloading the page removes every "Results" tab <sup>k</sup> |
 
 The "Current Users" filter: "Search" at the list's top right shows it,
 and pressed again hides it. It holds a text box, a list of the
@@ -210,8 +210,8 @@ top right. <sup>q</sup> <sup>q3</sup>
    and 11. The file stays in the box, so each press of "Import" adds one
    more tab of the same name and imports the file again. Choosing an
    earlier results tab again also imports the file once more, adding
-   another copy of every item, and so does closing a results tab while
-   another is open, as the page then goes to that one (Fields)
+   another copy of every item, and so does closing the one showing when
+   another is left, as the page then opens that one (Fields)
    ⚠ [A7](#a7). <sup>f</sup> <sup>td8</sup>
 10. **A successful import.** The tab reads "The import completed
     successfully. The following items were imported:", then, under a
@@ -544,10 +544,10 @@ top right. <sup>q</sup> <sup>q3</sup>
     file's name and "Change File", and pressing "Import Users" again
     imports the same file into a new "Results" tab (the accounts it
     created are then existing accounts, Rule 23). Going back to an
-    earlier "Results" tab from another tab, or closing the open one when
-    another is left, also imports that tab's file again, and gives back
-    a role the manager has ended meanwhile ⚠ [A42](#a42). With no file
-    up, "Import Users" still adds a "Results" tab, reading "Please
+    earlier "Results" tab from another tab, or closing the one showing
+    when another is left, also imports that tab's file again, and gives
+    back a role the manager has ended meanwhile ⚠ [A42](#a42). With no
+    file up, "Import Users" still adds a "Results" tab, reading "Please
     upload a file under "Import" in order to continue."; each press adds
     another. A file that is up but not imported is dropped on leaving
     the page, as in Rule 8. <sup>k</sup>
@@ -995,9 +995,9 @@ top right. <sup>q</sup> <sup>q3</sup>
 - **An import adds to the journal.** A Native XML import creates the
   file's submissions (on a journal, also its issues), with their files,
   sections and contributors (Rule 10), once more at each further press
-  of "Import", each choice of an earlier results tab and each results
-  tab closed while another is open (Rule 9); on a press it can also add
-  a series (Rule 12a). It sends no email. <sup>f</sup>
+  of "Import", each choice of an earlier results tab and each "Close"
+  that makes one show again (Rule 9); on a press it can also add a
+  series (Rule 12a). It sends no email. <sup>f</sup>
 - **A users import creates accounts, gives roles and adds to the journal
   the roles its file defines and the journal lacks** (Rules 23–24b); it
   sends the "Journal Registration" email ("Press Registration" on a
@@ -1320,15 +1320,15 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      ("Export" on a press, "Export Preprints" on a preprint server) tick
      "Puffin colony notes" alone, press "Export Articles" ("Export
      Submissions", "Export Preprints"), then "Download Exported File".
-     On B's "Import" press "Change File" ("Upload File" whenever the page
-     was opened anew), choose that file and press "Import": an "Import
-     Results" tab ("Results" on a press) opens with the success text of
-     "Import" and the line ""{number}" - "Puffin colony notes"". On the
-     copy's workflow screen in B, open "Contributors" under Publication
-     ([Contributors and affiliations](U41-contributors-and-affiliations.md)):
-     it lists Ada Lovelace and Ben Okafor. Press "Edit" on Ben Okafor:
-     his role, given name, family name, email, Country, "Homepage URL"
-     and "Bio Statement" are those he had in A (Rules 12c, 20c).
+     On B's "Import" press "Upload File", choose that file and press
+     "Import": an "Import Results" tab ("Results" on a press) opens with
+     the success text of "Import" and the line ""{number}" - "Puffin
+     colony notes"". On the copy's workflow screen in B, open
+     "Contributors" under Publication ([Contributors and
+     affiliations](U41-contributors-and-affiliations.md)): it lists Ada
+     Lovelace and Ben Okafor. Press "Edit" on Ben Okafor: his role,
+     given name, family name, email, Country, "Homepage URL" and "Bio
+     Statement" are those he had in A (Rules 12c, 20c).
    - **A published submission's copy**: export "Egret count" from A
      alone the same way and import its file into B: an "Import Results"
      tab ("Results" on a press) opens with the success text and the line
@@ -1423,8 +1423,8 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      now lists "Field Keeper", and no "Quokka Wrangler" (Rule 24).
    - **nova signs in**: nova signs in with "novapass1": the sign-in
      succeeds (Rule 25).
-   - **The second file**: back on "Import Users", press "Change File",
-     choose the second file and press "Import Users": a second "Results"
+   - **The second file**: open "Users XML Plugin" again, press "Upload
+     File", choose the second file and press "Import Users": a "Results"
      tab opens, reading "Import/Export errors:", then the lines "The
      imported user "wren" password could not be imported as is. A new
      password is been send to the user email. The user has been
@@ -1464,16 +1464,16 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      address" on some installs; Fields), lists "moss" and "fern", with
      "Export Users" under it. It has no "lichen", which A's Settings ›
      Users & Roles › "Users" does list (Rule 26; Fields).
-   - **The filter**: press "Search" at the list's top right: a text box,
-     a list of the journal's roles reading "All Roles" and a "Search"
-     button show. Type moss in the box and press the "Search" button:
-     only "moss" is listed and the filter closes. Press "Search" at the
-     list's top right, clear the box, choose "Author" in the roles list
-     and press the "Search" button: "fern" is listed and "moss" is not.
-     Press "Search" at the list's top right, choose "All Roles" and press
-     the "Search" button: both are listed again. Press "Search" at the
-     list's top right: the filter shows; press it again: the filter
-     hides (Rule 26; Fields).
+   - **The filter**: back on A's "Export Users", press "Search" at the
+     list's top right: a text box, a list of the journal's roles reading
+     "All Roles" and a "Search" button show. Type moss in the box and
+     press the "Search" button: only "moss" is listed and the filter
+     closes. Press "Search" at the list's top right, clear the box,
+     choose "Author" in the roles list and press the "Search" button:
+     "fern" is listed and "moss" is not. Press "Search" at the list's
+     top right, choose "All Roles" and press the "Search" button: both
+     are listed again. Press "Search" at the list's top right: the
+     filter shows; press it again: the filter hides (Rule 26; Fields).
    - **Ticked rows**: tick "moss" and press "Export Users": an .xml file
      downloads, holding "moss" alone (Rule 27).
    - **A word of the biography**: press "Search" at the list's top right,
@@ -1755,8 +1755,8 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       reading 5 January 2024 for each; "finch" with "Reader" from 1 May
       2024 and "gull" from 1 January 2024; and "elder" with "Reader",
       "Start Date" reading the day of the import (Rules 22c, 24b).
-    - **The second file**: back on "Import Users", press "Change File",
-      choose the second file and press "Import Users": a second
+    - **The second file**: open "Users XML Plugin" again, press "Upload
+      File", choose the second file and press "Import Users": the
       "Results" tab reads "Import/Export errors:" and no success
       sentence, with the lines "The role "Copyeditor" of the user "ivy"
       has not been imported because "soon" is not a valid date.", the
@@ -1822,14 +1822,13 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       "sage" with "– 2020". "Editorial Masthead" does not list "tern"
       (Rules 24a, 24b).
     - **Imported again**: open Tools › "Users XML Plugin" again, press
-      "Upload File" on "Import Users", choose the first file again and
-      press "Import Users": a new
-      "Results" tab reads the success sentence of "The first file",
-      and quill's roles page still lists "Section editor" and "Reader"
-      once each (Rules 8, 24).
-    - **The "Export Users" list**: press "Export Users": "Current Users"
-      lists "quill", "sage" and "tern", and not "wake", whose only role
-      has ended (Rule 26).
+      "Upload File", choose the first file and press "Import Users": the
+      "Results" tab reads the success sentence of "The first file", and
+      quill's roles page still lists "Section editor" and "Reader" once
+      each (Rules 8, 24).
+    - **The "Export Users" list**: open the tool again and press "Export
+      Users": "Current Users" lists "quill", "sage" and "tern", and not
+      "wake", whose only role has ended (Rule 26).
     - **"Export All Users"**: press "Export All Users", then "OK": an
       .xml file downloads, holding "quill" and no "wake" (Rule 27).
       Close the "Confirm" window with Escape if it is still open
@@ -1837,35 +1836,34 @@ journal to another) with throwaway accounts. <sup>sc</sup>
     - **sage's file imported back**: tick "sage" and press "Export
       Users": an .xml file downloads, holding sage alone, its "Section
       editor" role with its end date alone (Rules 24b, 27). On "Import
-      Users" press "Change File", choose that file and press "Import
-      Users": the new "Results" tab has no line naming a role of sage's
+      Users" press "Upload File", choose that file and press "Import
+      Users": the "Results" tab has no line naming a role of sage's
       (on a server whose PHP is older than 8.4 it holds "The imported
       user "sage" password could not be imported as is. A new password
       is been send to the user email. The user has been imported."
       [A16](#a16)), and sage's roles page still lists "Section editor"
       once, "---" under "Start Date" (Rules 24, 24b).
-    - **An overlapping period**: press "Change File", choose the second
-      file and press "Import Users": the new "Results" tab reads
-      "Import/Export errors:", then "The role "Section editor" of the
-      user "rook" has not been imported because the user already holds
-      this role in an overlapping period." once, and no success
-      sentence. "Editorial History" now lists "rook" under "Section
-      editor" with "2015 – 2016", and rook's roles page still lists the
-      current "Section editor" role once, starting on the day the
-      journal was created (Rule 24).
-    - **No dates, and a start written with a time**: press "Change
-      File", choose the third file and press "Import Users": the new
-      "Results" tab reads the success sentence; rook's roles page still
-      lists the current "Section editor" role once, and quill's lists
-      "Section editor" once, from 1 June 2099 (Rules 22c, 24).
-    - **No start date, the role held for other dates**: press "Change
-      File", choose the fourth file and press "Import Users": the new
-      "Results" tab reads "Import/Export errors:" and no success sentence,
-      with the overlap line of "An overlapping period" for the "Section
-      editor" role of "quill" and for its "Reader" role, and no line for
-      "rook" or "vireo". quill's and rook's roles pages list what they
-      listed before; vireo's lists "Section editor" twice, from 1 June
-      2099, and from the day of the import to 31 December 2050 (Rule 24).
+    - **An overlapping period**: import the second file as in "Imported
+      again": the "Results" tab reads "Import/Export errors:", then "The
+      role "Section editor" of the user "rook" has not been imported
+      because the user already holds this role in an overlapping
+      period." once, and no success sentence. "Editorial History" now
+      lists "rook" under "Section editor" with "2015 – 2016", and rook's
+      roles page still lists the current "Section editor" role once,
+      starting on the day the journal was created (Rule 24).
+    - **No dates, and a start written with a time**: import the third
+      file as in "Imported again": the "Results" tab reads the success
+      sentence; rook's roles page still lists the current "Section
+      editor" role once, and quill's lists "Section editor" once, from 1
+      June 2099 (Rules 22c, 24).
+    - **No start date, the role held for other dates**: import the
+      fourth file as in "Imported again": the "Results" tab reads
+      "Import/Export errors:" and no success sentence, with the overlap
+      line of "An overlapping period" for the "Section editor" role of
+      "quill" and for its "Reader" role, and no line for "rook" or
+      "vireo". quill's and rook's roles pages list what they listed
+      before; vireo's lists "Section editor" twice, from 1 June 2099,
+      and from the day of the import to 31 December 2050 (Rule 24).
     - **Control**: the mail catcher holds no email to quill, sage, tern,
       wake, vireo or rook from the imports (Side effects bullet 2).
       <sup>sc</sup>
@@ -1965,41 +1963,40 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       preprint server); the tab's other lines are left unread ⚠
       [A8](#a8). B's Dashboard and its "Export Articles" tab ("Export
       Preprints") still list no submission (Rules 11, 12a).
-    - **The issue's export** {OJS}: on A's "Export Issues" tab tick
-      the issue and press "Export Issues": the "Export Issues Results"
-      tab reads the success sentence of "The export's warning" and
-      lists the same "Numbat notes" line under it. Press "Download
-      Exported File", then, on B's "Import", press "Change File", choose that
-      file and press "Import": another "Import Results" tab reads "The
-      process failed. Check below for errors/warnings.", then, under
-      "Errors occured:", "Nothing was imported because the section
-      "Nabbed Notes" in the issue "Vol. 7 No. 1 (2026)" does not have
-      both a title and an abbreviation." B's issues
-      ([Issues](U50-issues.md)) hold none, and its Settings › Journal
-      › "Sections" lists "Articles" alone (Rules 18, 18a).
-    - **The abbreviation added**: on A's Settings › Journal ›
-      "Sections" (Settings › Server › "Sections" on a preprint server)
-      press "Edit" on "Nabbed Notes", type NAB as its abbreviation and
-      press "Save" ([Sections](U17-sections.md)). Export "Numbat notes"
-      again as under "The export's warning": the new "Export
-      Submissions Results" tab has no line saying it "was exported
-      without a section". Download the file, and on B's "Import" press
-      "Change File", choose it and press "Import": another "Import
-      Results" tab reads "The process failed. Check below for
-      errors/warnings.", then, under "Errors occured:" and "Generic
-      Items", "Nothing was imported because the section "NAB" of the
-      article "Numbat notes" does not exist." ("the preprint" on a
-      preprint server) (Rules 12a, 16b, 20).
+    - **The issue's export** {OJS}: on A's "Export Issues" tab tick the
+      issue and press "Export Issues": the "Export Issues Results" tab
+      reads the success sentence of "The export's warning" and lists the
+      same "Numbat notes" line under it. Press "Download Exported File",
+      then open B's tool again, press "Upload File", choose that file
+      and press "Import": the "Import Results" tab reads "The process
+      failed. Check below for errors/warnings.", then, under "Errors
+      occured:", "Nothing was imported because the section "Nabbed
+      Notes" in the issue "Vol. 7 No. 1 (2026)" does not have both a
+      title and an abbreviation." B's issues ([Issues](U50-issues.md))
+      hold none, and its Settings › Journal › "Sections" lists
+      "Articles" alone (Rules 18, 18a).
+    - **The abbreviation added**: on A's Settings › Journal › "Sections"
+      (Settings › Server › "Sections" on a preprint server) press "Edit"
+      on "Nabbed Notes", type NAB as its abbreviation and press "Save"
+      ([Sections](U17-sections.md)). Export "Numbat notes" again as
+      under "The export's warning": the "Export Submissions Results" tab
+      has no line saying it "was exported without a section". Download
+      the file, open B's tool again, press "Upload File", choose it and
+      press "Import": the "Import Results" tab reads "The process
+      failed. Check below for errors/warnings.", then, under "Errors
+      occured:" and "Generic Items", "Nothing was imported because the
+      section "NAB" of the article "Numbat notes" does not exist." ("the
+      preprint" on a preprint server) (Rules 12a, 16b, 20).
     - **A new section with a title and an abbreviation** {OJS}: on B's
       "Import" press "Change File", choose the volume 93 file and press
       "Import": another "Import Results" tab reads "The import
       completed successfully. The following items were imported:". B's
       Settings › Journal › "Sections" now lists "New Notes", and B's
       issues include volume 93 (Rule 18a; Side effects bullet 1).
-    - **A new section with no abbreviation** {OJS}: press "Change
-      File", choose the volume 91 file and press "Import": another
-      "Import Results" tab reads "The process failed. Check below for
-      errors/warnings.", then, under "Errors occured:", "Nothing was
+    - **A new section with no abbreviation** {OJS}: open B's tool again,
+      press "Upload File", choose the volume 91 file and press "Import":
+      the "Import Results" tab reads "The process failed. Check below
+      for errors/warnings.", then, under "Errors occured:", "Nothing was
       imported because the section "Field Notes" in the issue "…" does
       not have both a title and an abbreviation.", the file's issue
       inside the second quotes (Rule 18a).
@@ -2014,17 +2011,18 @@ journal to another) with throwaway accounts. <sup>sc</sup>
       imported:". B's "Sections" still lists "Articles" and "New Notes"
       alone, and B's issues are those of volumes 93 and 95 alone (Rule
       18a).
-    - **B's abbreviation under another title** {OJS}: press "Change
-      File", choose the volume 97 file and press "Import": another
-      "Import Results" tab reads the same success text, and no line names
-      the section. B's issues now include volume 97, and its "Sections"
-      still lists "Articles" and "New Notes" alone, with no "Letters"
-      (Rule 18a).
-    - **B's title under another abbreviation** {OJS}: press "Change
-      File", choose the volume 96 file and press "Import": another
-      "Import Results" tab reads the same success text. B's issues now
-      include volume 96, and its "Sections" lists "Articles" twice; in the
-      new one's "Edit" window the abbreviation reads "OTH" (Rule 18a).
+    - **B's abbreviation under another title** {OJS}: open B's tool
+      again, press "Upload File", choose the volume 97 file and press
+      "Import": the "Import Results" tab reads the same success text,
+      and no line names the section. B's issues now include volume 97,
+      and its "Sections" still lists "Articles" and "New Notes" alone,
+      with no "Letters" (Rule 18a).
+    - **B's title under another abbreviation** {OJS}: open B's tool
+      again, press "Upload File", choose the volume 96 file and press
+      "Import": the "Import Results" tab reads the same success text.
+      B's issues now include volume 96, and its "Sections" lists
+      "Articles" twice; in the new one's "Edit" window the abbreviation
+      reads "OTH" (Rule 18a).
     - **Control**: A's "Export Articles" tab ("Export Preprints") still
       lists "Numbat notes" (Rule 14; Side effects bullet 3).
       <sup>sc</sup>
@@ -2244,7 +2242,7 @@ unless an entry notes otherwise; the team settles them on spec review.
 | [A1](#a1) | An address naming a tool the installation lacks prints the Import/Export list as raw code text | 🐞 | low | issues (claude), 2026-10-01 — re-verified |
 | [A4](#a4) | A users import says a user with a short or empty password "has not been imported", yet creates the account | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A6](#a6) | "Upload File" cannot be reached with the keyboard: no revision, galley or import upload without a mouse | 🐞 | high | issues (claude), 2026-12-30 — re-verified |
-| [A7](#a7) | Going back to a Native XML "Import Results" tab, or closing one while another is open, imports a file again, duplicating every item | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
+| [A7](#a7) | Going back to a Native XML "Import Results" tab, or closing one so that another shows, imports a file again, duplicating every item | 🐞 | high | issues (claude), 2026-10-01 — re-verified |
 | [A8](#a8) | Importing a file the app itself exported lists errors or warnings under the success text | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A11](#a11) | The import/export tools' lists leave out of an export what was ticked on another page, or what a search hides | 🐞 | medium | issues (claude), 2026-10-01 — re-verified |
 | [A12](#a12) | A Native XML export with nothing ticked opens an empty results tab: the server fails | 🐞 | low · crash: server | issues (claude), 2026-10-01 — re-verified |
@@ -2345,7 +2343,7 @@ be reached and opens the file picker from the keyboard.
 Basis: probe, 2026-10-01; probe, 2026-12-30. <sup>f-a6</sup>
 
 <a id="a7"></a>
-**A7 — Going back to a Native XML "Import Results" tab, or closing one while another is open, imports a file again, duplicating every item** · 🐞 · high.
+**A7 — Going back to a Native XML "Import Results" tab, or closing one so that another shows, imports a file again, duplicating every item** · 🐞 · high.
 On the Native XML Plugin page, a manager imports a file, opens another
 tab, and then chooses the "Import Results" tab ("Results" on a press)
 again to look at the outcome. Instead of showing it, the plugin runs the
@@ -2357,12 +2355,12 @@ file of an issue the journal already has: its warning says that
 "articles will be added" (Rule 12). When the file is a published issue,
 the copies are published at once: the issue's public table of contents
 lists every article one more time, each copy with its own article page
-and PDF. Each further visit to the tab adds another set. Closing a
-results tab does the same when another one is open: the page goes to
-that one, which imports its file again. Removing the copies is manual
-work, one copy at a time.
+and PDF. Each further visit to the tab adds another set. Closing the
+results tab that is showing does the same when another is left, which
+opens and imports its file again. Removing the copies is manual work,
+one copy at a time.
 Basis: probe, 2026-10-01 and 2027-01-02. <sup>f-a7</sup>
-Report: refresh owed — the 3.5 drive of 2027-01-02 (OJS, OMP, OPS) corrects the Way round: closing a results tab with its "Close" link, while another results tab is open, opens that one and imports its file again. It adds that an issue file whose issue the journal has does say so ("Existing issue with id …"), against "Nothing tells the manager"; and that the Users XML Plugin runs its import again the same way, now walked (A42). The cause, `ImportExportPlugin::getBounceTab()` with `TabHandler::addTab()`, stands (2027-01-02)
+Report: refresh owed — the 3.5 drive of 2027-01-02 (OJS, OMP, OPS) corrects the Way round: closing the results tab showing with its "Close" link, when another results tab is left, opens that one and imports its file again. It adds that an issue file whose issue the journal has does say so ("Existing issue with id …"), against "Nothing tells the manager"; and that the Users XML Plugin runs its import again the same way, now walked (A42). The cause, `ImportExportPlugin::getBounceTab()` with `TabHandler::addTab()`, stands (2027-01-02)
 
 <a id="a8"></a>
 **A8 — A clean round trip reports errors** · 🐞 · medium.
@@ -2775,7 +2773,7 @@ Accounts and roles that are still as the file says stay as they are, so
 usually nothing shows. But when the manager has ended one of the file's
 roles in between ("Remove Role" on the user's roles page), the role is
 given again from that moment, and the tab reads the success sentence.
-Closing the last "Results" tab does the same with the one before it.
+Closing the "Results" tab that is showing runs the one before it again.
 {OJS OMP}
 Basis: probe, 2027-01-02. <sup>f-a42</sup>
 
