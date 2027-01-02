@@ -319,10 +319,11 @@ class SectionsTab extends BasePage {
     /**
      * Press a row's arrow and return its controls row (the next `tr`). A
      * click that lands before the grid's handlers bind leaves the controls
-     * hidden, so it is repeated (patterns.md, pitfall 10).
+     * hidden, so it is repeated (patterns.md, pitfall 10). With `nth`, the
+     * nth of several rows of that title, from 0.
      */
-    async rowControls(title) {
-        const row = this.row(title);
+    async rowControls(title, {nth} = {}) {
+        const row = nth === undefined ? this.row(title) : this.row(title).nth(nth);
         const controls = row.locator('xpath=following-sibling::tr[1]');
         for (let attempt = 0; attempt < 3; attempt++) {
             const toggle = row.locator('a.show_extras');
@@ -357,9 +358,15 @@ class SectionsTab extends BasePage {
         return win;
     }
 
-    /** A row's arrow, then "Edit": the window, once its title box is there. */
-    async openEdit(title) {
-        const controls = await this.rowControls(title);
+    /**
+     * A row's arrow, then "Edit": the window, once its title box is there.
+     * With `nth`, the nth of several rows of that title, from 0.
+     *
+     * @param {string} title
+     * @param {{nth?: number}} [options]
+     */
+    async openEdit(title, options = {}) {
+        const controls = await this.rowControls(title, options);
         await controls.getByRole('link', {name: 'Edit', exact: true}).click();
         const win = new SectionWindow(this.page, {formId: this.formId});
         await win.waitLoaded();
