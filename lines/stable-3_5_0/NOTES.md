@@ -665,5 +665,5 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
 - **DOAJ** is the import/export plugin `DOAJExportPlugin` alone: no "DOAJ Plugin" to switch on, no "Publications" tab, no "Needs Sync", "Submitted"
   or "Error" status. Pressing its buttons with no row ticked, or opening its list while a published article has no issue, ends on a server error.
   `doaj-stub.js` of `checks/U63-stable-3_5_0/K5/` stands in for DOAJ on an `ownServer()`.
-- **An element at the end of a tab strip**: with two or more results tabs the next tab lies over an earlier one's "Close" (U63's spec, A31), and
+- **The results tabs of the import/export tools**: with two or more, the next tab lies over an earlier one's "Close" (U63's spec, A31), and
   choosing a results tab runs its import or export again.
