@@ -265,15 +265,15 @@ address or institution, or the home page, opens no details (Rule 25a).
     unticked, unless the plugin arrives switched on, as metadata,
     import/export, OAI format and report plugins do (Rule 10), or was
     ticked there before a "Delete" (Rule 21). <sup>k</sup>
-    <sup>td16</sup> The application's own version stays as it was,
-    whatever version the plugin's installation file names. <sup>v</sup>
+    <sup>td16</sup> The application's own version ("Current version" on
+    Administration › "View System Information") stays the same,
+    whatever version the plugin's "install.xml" names. <sup>v</sup>
 
-    A plugin may carry an installation step of its own, such as
-    creating its tables in the database. When that step fails partway,
-    "Save" still ends as above: the notice "Successfully installed
-    version {version}", the plugin listed under its category
-    ⚠ [A12](#a12). Nothing on screen shows that the step failed; a
-    tester checks what it left in the database.
+    A plugin may carry its own installation step, such as creating its
+    tables in the database. When that step fails partway, "Save" still
+    ends as above, with the same notice and the plugin listed
+    ⚠ [A12](#a12). Nothing on screen shows the failure; a tester checks
+    what the step left in the database.
 
     A step that stops on a database error is reported for some plugins:
     a report, payment or OAI format plugin, and on a journal and a
@@ -281,11 +281,12 @@ address or institution, or the home page, opens no details (Rule 25a).
     configuration (a "filter/filterConfig.xml" file, which plugins that
     convert data between formats carry). The red notice then begins
     "Installation failed. DB:" and goes on in the database's own words
-    ⚠ [A13](#a13), no row is added, and the plugin's files are removed
-    from the server. For an import/export plugin it can go either way.
-    <sup>w</sup> Test packages whose step fails, and the reads that show
-    the recorded version, the tables and the plugin's folder on the
-    server, are in the footnote. <sup>x</sup>
+    ⚠ [A13](#a13), no row is added, and the plugin's files are removed.
+    For an import/export plugin either result can show: the order of the
+    plugin folders on the server's disk decides.
+    <sup>w</sup> Test packages whose step fails, and the reads of the
+    recorded version, the tables and the plugin's folder, are in the
+    footnote. <sup>x</sup>
 17. **Upload refused.** Each of these closes the window, shows its
     notice at the top right and installs nothing: <sup>l</sup>
     - the same plugin already installed at the same or a newer version:
@@ -461,12 +462,12 @@ address or institution, or the home page, opens no details (Rule 25a).
     for good ⚠ [A27](#a27). <sup>t</sup>
 
     With the built-in task runner on (Settings bullet 5), the page load
-    that "OK" starts may be the one that runs the due routine tasks,
-    which run at most once a minute. When it is, and the plugin deleted
-    ships its own translations, the deletion goes through as above, but
-    the server's log receives errors that the plugin's translation file
-    cannot be read, and a routine task due in that run fails
-    ⚠ [A22](#a22). <sup>f-a22</sup> <sup>q10</sup>
+    that "OK" starts may run the due routine tasks, which run at most
+    once a minute. When it does, and the plugin deleted ships its own
+    translations, the deletion goes through as above, but the server's
+    log (PHP's error log <sup>x</sup>) receives errors that the plugin's
+    translation file cannot be read, and a routine task due in that run
+    fails ⚠ [A22](#a22). <sup>f-a22</sup> <sup>q10</sup>
 
     An upgrade of the application to a version that no longer ships one
     of its plugins, such as 3.4's "Acron" after an upgrade from 3.4,
@@ -482,20 +483,19 @@ address or institution, or the home page, opens no details (Rule 25a).
     status, and leaves out a plugin whose releases are all for other
     versions; "Status" is empty for a plugin not installed (Fields).
     <sup>o</sup> <sup>p</sup> <sup>td22</sup>
-23. **Without a connection.** When the installation cannot reach PKP's
-    site, the gallery's list fails: the tab shows "Loading" with a
-    spinner that never ends, and no list or message ⚠ [A1](#a1). The
-    failure comes with every opening of Settings › Website, of Site
-    Settings and of the Settings Wizard, since the gallery loads with
-    them (Rule 1); "Installed Plugins" works as usual meanwhile.
-    <sup>td18</sup>
+23. **Without a connection.** The gallery shows a copy of its list, kept
+    for a day; Administration › "Delete Data Caches" empties it
+    ([System administration & jobs](U61-system-administration.md),
+    Rule 10). <sup>o</sup> With no copy and PKP's site out of reach, the
+    tab shows "Loading" with a spinner that never ends, and no list or
+    message ⚠ [A1](#a1). The list fails at every opening of Settings ›
+    Website, Site Settings and the Settings Wizard, which load it
+    (Rule 1); "Installed Plugins" works as usual. <sup>td18</sup>
 
-    A list that is reached fails the same way, on Settings › Website,
-    Site Settings and the Settings Wizard, when one plugin's release for
-    this version has no release notes (the notes a plugin's details show
-    under its version line, Fields) or no address to download its
-    package from: the tab stays on "Loading", though every other entry
-    is complete ⚠ [A19](#a19). <sup>f-a19</sup>
+    A list that is reached fails the same way, on the same pages, when
+    one plugin's release for this version has no release notes (Fields,
+    a plugin's details) or no address to download its package from,
+    though every other entry is complete ⚠ [A19](#a19). <sup>f-a19</sup>
 
     When a web page comes back from the gallery's address in place of
     the list, the tab reads "No Items" ⚠ [A29](#a29). <sup>f-a29</sup>
@@ -590,11 +590,12 @@ there while it is left out of the file
    of plugins (Rule 4). On: they show in plain weight, with no number
    and without the grey band behind them. <sup>c</sup> <sup>q14</sup>
 2. **The gallery's source** ("plugin_gallery_urls"; left out of the
-   file, which reads PKP's own list). Another list of addresses: the
-   gallery reads those lists instead. A plugin named in two of them
-   shows once, as the last of those lists has it, whichever version is
-   newer; when one of the lists cannot be reached, the gallery stays on
-   "Loading" (Rule 23, [A1](#a1)). <sup>o</sup> <sup>q</sup>
+   file, which reads PKP's own list). Other addresses, written
+   `'["{address}","{address}"]'`: the gallery reads those lists instead,
+   from its next opening. A plugin named in two shows once, as the last
+   list has it, whichever version is newer; when one list cannot be
+   reached, the gallery stays on "Loading" (Rule 23, [A1](#a1)).
+   <sup>o</sup> <sup>q</sup>
 3. **The number of journals** (*Site settings*). With exactly one
    journal, Site Settings has no "Plugins" tab (Rule 2).
 4. **"Permit changes to Settings"** (a manager-level role's "Edit" on
@@ -646,7 +647,7 @@ there while it is left out of the file
 Every scenario runs on a scratch journal with throwaway accounts, signed
 in as its Journal Manager or as the Site Administrator (a ready
 account); scenarios 3 to 6 change the whole installation, so they run
-one at a time and put back what they changed. <sup>sc</sup>
+one at a time, each undone as the footnote says. <sup>sc</sup>
 
 1. **A journal's installed plugins**
 
@@ -1196,9 +1197,9 @@ load, even when nobody presses "Plugin Gallery", so the server fails and
 logs an error on every opening of these pages.
 Every installation without outbound access to PKP's site meets it. During
 an outage of PKP's site, an installation that normally reaches it meets
-it too, once its cached copy of the list (kept for a day) has expired.
-An installation that reads several lists (Settings bullet 2) meets it as
-soon as one of them cannot be reached, whatever the others hold.
+it too, once its copy of the list (Rule 23) has expired.
+An installation that reads several lists (Settings bullet 2) meets it
+when one of them cannot be reached, whatever the others hold.
 Basis: probe, 2027-01-02. <sup>f-a1</sup>
 Report: refresh owed — the 3.5 drive of 2027-01-02 (OJS, OMP, OPS) adds a case the Summary does not have: with two lists in `plugin_gallery_urls` and one out of reach, the whole gallery stays on "Loading" (`PluginGalleryDAO::_getDocument()`) (2027-01-02)
 
@@ -1349,7 +1350,7 @@ Escape or a press beside the window closes it; it has no "Close". After
 a reload both boxes are as before.
 Expected: the refusal in words, and the window closed.
 Basis: probe, 2027-01-02. <sup>f-a9</sup> <sup>q17</sup>
-Report: refresh owed — the 3.5 drive of 2027-01-02 (OJS, OMP, OPS) corrects one sentence of #511's Steps, "On 3.5 both buttons are disabled as well, so only Escape closes it": a press beside the window closes it too, which the Summary and the Way round do not have either (2027-01-02)
+Report: refresh owed — the 3.5 drive of 2027-01-02 (OJS, OMP, OPS) corrects one Steps sentence of report [pkp-e2e#511](https://github.com/pkp/e2e/issues/511), "On 3.5 both buttons are disabled as well, so only Escape closes it": a press beside the window closes it too, which its Summary and Way round lack as well (2027-01-02)
 
 <a id="a10"></a>
 **A10 — Uploading a file that is not a plugin package shows PHP's archive error with a server path** · 🐞 · low.
@@ -1400,8 +1401,8 @@ step stops on a PHP error the log receives it, and the notice is the
 same. An upgrade hides such a failure too: the notice reads
 "Successfully upgraded to version 1.0.1.0", and the log gets no line.
 For a database error this holds for block, gateway, generic and metadata
-plugins, and for themes on a press; for an import/export plugin it can
-go either way. A failing theme on a journal or a preprint server, and a
+plugins, and for themes on a press; for an import/export plugin see
+Rule 16. A failing theme on a journal or a preprint server, and a
 failing report, payment or OAI format plugin, is reported as failed
 instead; that notice has faults of its own ([A13](#a13)). A PHP error is
 hidden for a theme as well.
@@ -1461,10 +1462,10 @@ one or another is upgraded to a release with an upgrade file
 (`upgrade.xml`).
 
 It happens whenever the new release changes that step: with an upgrade
-file the replaced version's step runs, without one none does. PKP's own
-PN plugin has an upgrade file, with its data repairs inside its
-installation step. The next PN release that adds a repair would be the
-first PN upgrade to skip one.
+file the replaced version's step runs, without one none does. PKP's
+"PKP|PN (PKP Preservation Network) Plugin" has an upgrade file, with its
+data repairs inside its installation step. Its next release that adds a
+repair would be the first upgrade to skip one.
 Since: 2020-05-12 (pkp/pkp-lib#2493) · Basis: probe, 2027-01-02. <sup>f-a14</sup>
 Report: refresh owed — the 3.5 drive of 2027-01-02 (OJS, OMP, OPS) widens the condition in the Summary, "and ships an upgrade file": without one the change is missing the same way, since no step runs (`PluginHelper::upgradePlugin()`). It corrects "until another plugin is installed" and the Way round: a later "Upgrade" of this plugin or another, to a release with an `upgrade.xml`, makes the change too. And it walked what the report has as code, the gallery's "Upgrade" (`PluginGalleryGridHandler::installPlugin()`), which on Site Settings goes by the tick on the site's list (2027-01-02)
 
@@ -1659,21 +1660,21 @@ Basis: probe, 2027-01-02. <sup>f-a27</sup>
 
 <a id="a28"></a>
 **A28 — "COUNTER Reports" offers "Delete" and "Upgrade", and both are refused {OJS}** · 🐞 · minor.
-The "COUNTER Reports" row offers the Site Administrator "Delete" and
-"Upgrade" like every other, but "Delete" › "OK" answers "Plugin "COUNTER
-Reports" does not exist". "Upgrade" with a higher version is refused
-with "Plugin does not exist. Please Install instead", or, for a package
-under the name its "version.xml" uses, with "The version.xml in the
-uploaded plugin contains a plugin name that does not fit the name of the
-upgraded plugin." Nothing changes. Expected: both work as on the other
-rows, or are not offered.
+The row offers the Site Administrator both, like every other, but
+"Delete" › "OK" answers "Plugin "COUNTER Reports" does not exist".
+"Upgrade" with a higher version is refused: a package whose
+"version.xml" names it "counter", its folder's name, gets "Plugin does
+not exist. Please Install instead"; one that names it "counterReport",
+the installed name, gets "The version.xml in the uploaded plugin
+contains a plugin name that does not fit the name of the upgraded
+plugin." Nothing changes. Expected: both work, or are not offered.
 Basis: probe, 2027-01-02. <sup>f-a28</sup>
 
 <a id="a29"></a>
 **A29 — A web page answered once in place of the gallery's list leaves "Plugin Gallery" on "No Items" after the list is back** · 🐞 · minor.
 When the gallery's address answers with a web page, such as a
 maintenance or sign-in page, in place of the list, the application keeps
-that page as if it were the list, for a day. The "Plugin Gallery" tab
+that page as its copy of the list (Rule 23). The "Plugin Gallery" tab
 reads "No Items", and goes on doing so after the list is back. Expected:
 the list read again at the next opening, or a message that it could not
 be read.
@@ -2186,7 +2187,15 @@ both shown once, as the list named last had it, also with the older
 version there; with one of the two out of reach `fetch-grid` answered
 500 (f-a1); one address answering 404, with no copy kept, gave A1's
 "Loading", and a list read before went on showing after its address went
-away. Rule 24's texts were each searched for; an accented name matched
+away. Each change of the addresses showed at the next opening of the
+page, the copy being kept per address. "Delete Data Caches" empties the
+copy: [System administration & jobs](U61-system-administration.md),
+Rule 10 (live-probed 2027-01-01, three apps: the gallery kept its first
+list and showed a changed one after the press). The value is a JSON list
+in single quotes, as `config.TEMPLATE.inc.php` has it with one address:
+`plugin_gallery_urls = '["https://pkp.sfu.ca/ojs/xml/plugins.xml"]'`;
+two stand in it as `'["{address}","{address}"]'` (driven so).
+Rule 24's texts were each searched for; an accented name matched
 in another case, and a name typed with no match read "No Items". Test run 2026-12-08 (Rule 24; Fields;
 scenario 6 on OJS, OMP and OPS `main`): the gallery's filter was hidden
 at first, with "Search" alone at the list's top right; "Search" showed
@@ -2596,7 +2605,8 @@ The reads, on the installation's database (PostgreSQL; on MySQL use
   version recorded (the row's version on "Installed Plugins", the
   `versions` read above) are the same either way, so this read is
   what tells the two apart;
-- the server's log (A5, A22): on the test installs the PHP
+- the server's log (Rule 21; Side effects bullet 3; Settings bullet 5;
+  A1, A5, A12, A22, A27): on the test installs the PHP
   server's output, `apps/<app>/playwright/.server-logs/server-<port>.log`
   (a probe server's `server-<port>-probe.log`, a dataset fleet's
   `server-<port>-ds<n>.log`; harness.md "Server output"); on a
@@ -2659,7 +2669,12 @@ unticks that plugin and "Google Analytics Plugin" on the site's list (in
 this order: "Setup" refuses a save while a placed block's plugin is off,
 Appearance & theming, its A4), 4 deletes its three plugins (through the
 row's "Delete" or the tooling), 5 deletes its own through the scenario, 6
-removes its list in the teardown. The packages are built by the test from files kept with the
+removes its list in the teardown. What "Delete" leaves (Rule 21: the
+recorded version, a plugin's tables) stays: each run's packages carry a
+product name of their own in "version.xml" (the test's run tag), and a
+second run by hand needs them renamed there, or scenario 5's recorded
+1.0.2.0 refuses "Harbour Test Plugin" 1.0.0.0 as a downgrade (Rule 17).
+The packages are built by the test from files kept with the
 tests, the way `shared/playwright/checks/U62/K2/pkg.js` builds its
 scratch plugins (`u62k2test` at three versions, `u62k2on` packed at the
 archive's root with `getEnabled()` answering true, `nover`, `badtype`),
@@ -3141,6 +3156,8 @@ for one that brings its first installation step. The table was made by
 the next "Upload A New Plugin" of another plugin, by another plugin's
 "Upgrade" and by the plugin's own next "Upgrade", each to a release with
 an `upgrade.xml`. The gallery: q7.
+The PN plugin is `pkp/pln`, named "PKP|PN (PKP Preservation Network)
+Plugin" in PKP's own gallery list (read 2027-01-02).
 Issue report: [pkp-e2e#1108](https://github.com/pkp/e2e/issues/1108) ([docs/issues/U62-A14-plugin-upgrade-runs-replaced-install-step.md](../../../../docs/issues/U62-A14-plugin-upgrade-runs-replaced-install-step.md)).
 
 <a id="fn-f-a15"></a>
@@ -3448,7 +3465,9 @@ the folder could be written.
 **f-a28** — The folder is `plugins/reports/counter`, its `version.xml`
 names `counterReport`, and both controls look the version up by the
 folder's name (fn-n, fn-m). Live-probed 2027-01-02 (Rule 21; A28; K3,
-`rows`; OJS): the three notices, the row still ticked and locked and
+`rows`; OJS): the three notices ("Upgrade" with the shipped plugin repacked at
+9.0.0.0, its `version.xml` naming `counter`, then `counterReport`), the
+row still ticked and locked and
 every folder in place.
 
 <a id="fn-f-a29"></a>
