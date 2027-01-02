@@ -1,6 +1,6 @@
 ---
 name: plugins-management
-status: draft
+status: verified
 ---
 
 # Plugins management
