@@ -54,7 +54,7 @@ function galleryCache(args) {
 }
 
 /**
- * The running application's gallery name and version (`ojs2`, `3.6.0.0`),
+ * The running application's gallery name and version (`ojs2`, `3.5.0.7`),
  * as a release's `<compatibility>` names them.
  *
  * @returns {{application: string, version: string}}
@@ -151,4 +151,11 @@ function forgetGallery() {
     return galleryCache(['forget']);
 }
 
-module.exports = {galleryApplication, galleryXml, stageGallery, forgetGallery};
+/**
+ * A plugin's long description, cut short with "Read More" in its details
+ * window: one sentence thirty times over, then `end`.
+ */
+const LONG_DESCRIPTION_END = 'The lantern goes out.';
+const LONG_DESCRIPTION = `${'A block of the gallery tests, described at length. '.repeat(30)}${LONG_DESCRIPTION_END}`;
+
+module.exports = {LONG_DESCRIPTION, LONG_DESCRIPTION_END, galleryApplication, galleryXml, stageGallery, forgetGallery};

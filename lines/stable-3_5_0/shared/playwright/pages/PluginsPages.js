@@ -19,8 +19,8 @@
  *   "Disable" window, "Upload A New Plugin", a row's "Upgrade" and
  *   "Delete" with its window.
  * - PluginUploadWindow — the "Upload A New Plugin" / "Upgrade Plugin"
- *   window: the file field, "Upload File" / "Change File", "Save",
- *   "Cancel", "Close".
+ *   window: the file field, "Upload File" / "Change File", the box's error
+ *   ("File size error."), "Save", "Cancel", "Close".
  * - GalleryList — the "Plugin Gallery" list (a staged list,
  *   shared/playwright/support/pluginGallery.js): its title, header links,
  *   column headings, rows by plugin name with their "Description" and
@@ -28,7 +28,8 @@
  *   name's details.
  * - GalleryDetailsWindow — a gallery plugin's details window: the status
  *   sentence or "Install" / "Upgrade", the release line and its notes, the
- *   maintainer, the home page, the description.
+ *   maintainer, the home page, the description with its "Read More"; where
+ *   its parts stand.
  * - WebsitePluginsPage — a context's Settings › Website › "Plugins", with
  *   `openGallery()` for its "Plugin Gallery" tab.
  * - SitePluginsPage — Administration › "Site Settings" › "Plugins" (U60's
@@ -75,13 +76,19 @@
  *   "Upgrade" (`.action_button`, a link) or the sentence (`.status_notice`)
  *   and, unless incompatible, `.release` and `.release_description`; then
  *   `.maintainer .author` (a mail link when an address is given),
- *   `.institution`, `.url a`, `.description`.
+ *   `.institution`, `.url a`, `.description`; a description taller than
+ *   192 px is cut (`.pkp_controllers_revealMore.isHidden`) with the button
+ *   "Read More" over its last line, both gone once it is pressed;
+ * - the file field is a plupload box: a file it refuses itself (nothing in
+ *   it, or over the server's limit) sends no request, its error reads in
+ *   `.pkpUploaderError` and the button stays "Upload File".
  */
 const {expect} = require('@playwright/test');
 const {BasePage} = require('./BasePage.js');
 const {SiteSettingsPage} = require('./SiteSettingsPages.js');
 const {SettingsWizard} = require('./AppearancePages.js');
 const {waitForJQueryIdle} = require('../support/legacy.js');
+const {motionEnded} = require('../support/motion.js');
 
 const T = 30_000;
 
@@ -191,6 +198,8 @@ class PluginUploadWindow extends BasePage {
         this.uploadButton = this.dialog.getByRole('button', {name: 'Upload File', exact: true});
         this.changeButton = this.dialog.getByRole('button', {name: 'Change File', exact: true});
         this.fileInput = this.dialog.locator('input[type=file]').first();
+        /** What the box says of a file it did not take ("File size error."). */
+        this.fileError = this.dialog.locator('.pkpUploaderError');
         this.temporaryFileId = this.dialog.locator('input[name=temporaryFileId]');
         this.saveButton = this.dialog.getByRole('button', {name: 'Save', exact: true});
         this.cancelLink = this.dialog.getByRole('link', {name: 'Cancel', exact: true});
@@ -224,6 +233,32 @@ class PluginUploadWindow extends BasePage {
         expect((await uploaded).status()).toBe(200);
         await expect(this.temporaryFileId).not.toHaveValue('', {timeout: T});
         await expect(this.changeButton).toBeVisible({timeout: T});
+    }
+
+    /**
+     * Choose a file the box itself refuses (one with nothing in it): the
+     * error under the field, the button still "Upload File", the field
+     * without a file. Returns the upload requests sent meanwhile (none
+     * expected).
+     *
+     * @param {string} file absolute path
+     * @param {string|RegExp} message the box's whole error
+     */
+    async chooseRefused(file, message) {
+        const sent = [];
+        const onRequest = (r) => {
+            if (/upload-plugin-file/.test(r.url())) sent.push(r.url());
+        };
+        this.page.on('request', onRequest);
+        await this.fileInput.setInputFiles(file);
+        await expect(this.fileError).toBeVisible({timeout: T});
+        await expect(this.fileError).toHaveText(message, {timeout: T});
+        await expect(this.uploadButton).toBeVisible();
+        await expect(this.changeButton).toHaveCount(0);
+        await expect(this.temporaryFileId).toHaveValue('');
+        await waitForJQueryIdle(this.page);
+        this.page.off('request', onRequest);
+        return sent;
     }
 
     /** Press "Save" and return the save's response. */
@@ -584,6 +619,8 @@ class GalleryDetailsWindow extends BasePage {
         this.institution = this.details.locator('.maintainer .institution');
         this.homepage = this.details.locator('.url a');
         this.description = this.details.locator('.description');
+        /** "Read More" under a description cut short (absent from the screen otherwise). */
+        this.readMoreButton = this.description.getByRole('button', {name: 'Read More', exact: true});
         this.closeButton = this.dialog.getByRole('button', {name: 'Close', exact: true});
     }
 
@@ -601,14 +638,94 @@ class GalleryDetailsWindow extends BasePage {
      * @param {import('@playwright/test').Locator[]} parts
      */
     async tops(parts) {
+        return (await this.places(parts)).map((box) => box.y);
+    }
+
+    /**
+     * Where the given parts stand (`{x, y, width, height}` each), for "at
+     * its left" and "in a box at its right" claims; every part must be
+     * visible. Read once the window has stopped moving. The box at the right
+     * floats over the left column, whose blocks run the window's whole width
+     * behind it: compare that box with `textPlaces()` of the left parts.
+     *
+     * @param {import('@playwright/test').Locator[]} parts
+     */
+    async places(parts) {
+        await motionEnded(this.details);
         const out = [];
         for (const part of parts) {
             await expect(part).toBeVisible({timeout: T});
             const box = await part.boundingBox();
-            if (!box) throw new Error('GalleryDetailsWindow.tops: a part has no box');
-            out.push(box.y);
+            if (!box) throw new Error('GalleryDetailsWindow.places: a part has no box');
+            out.push(box);
         }
         return out;
+    }
+
+    /**
+     * Where the words shown in the given parts stand (`places()` of their
+     * text, not of the blocks that hold it).
+     *
+     * @param {import('@playwright/test').Locator[]} parts
+     */
+    async textPlaces(parts) {
+        await motionEnded(this.details);
+        const out = [];
+        for (const part of parts) {
+            await expect(part).toBeVisible({timeout: T});
+            const box = await part.evaluate((el) => {
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                const rects = [];
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    if (!(node.textContent || '').trim()) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(node);
+                    rects.push(...range.getClientRects());
+                }
+                if (!rects.length) return null;
+                const x = Math.min(...rects.map((r) => r.left));
+                const y = Math.min(...rects.map((r) => r.top));
+                return {x, y, width: Math.max(...rects.map((r) => r.right)) - x, height: Math.max(...rects.map((r) => r.bottom)) - y};
+            });
+            if (!box) throw new Error('GalleryDetailsWindow.textPlaces: a part shows no words');
+            out.push(box);
+        }
+        return out;
+    }
+
+    /**
+     * Whether words of the description are in sight, not cut off below its
+     * box nor behind the "Read More" line (the window's own scrolling
+     * aside). Fails when the description does not hold them at all.
+     *
+     * @param {string} words within one piece of text
+     */
+    async descriptionShows(words) {
+        await motionEnded(this.details);
+        return this.description.evaluate((description, wanted) => {
+            const box = description.querySelector('.pkp_controllers_revealMore') || description;
+            const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                const at = (node.textContent || '').indexOf(wanted);
+                if (at < 0) continue;
+                const range = document.createRange();
+                range.setStart(node, at);
+                range.setEnd(node, at + wanted.length);
+                const rects = [...range.getClientRects()];
+                const strip = box.querySelector('.reveal_more_wrapper');
+                const cut = getComputedStyle(box).overflowY !== 'visible';
+                const bottom =
+                    strip && strip.getClientRects().length ? strip.getBoundingClientRect().top : cut ? box.getBoundingClientRect().bottom : Infinity;
+                return rects.length > 0 && rects.every((rect) => rect.bottom <= bottom + 1);
+            }
+            throw new Error(`the description does not hold "${wanted}"`);
+        }, words);
+    }
+
+    /** Press "Read More": the button goes. */
+    async readMore() {
+        await this.readMoreButton.click();
+        await expect(this.readMoreButton).toHaveCount(0, {timeout: T});
     }
 
     /** Close the window with its "Close". */

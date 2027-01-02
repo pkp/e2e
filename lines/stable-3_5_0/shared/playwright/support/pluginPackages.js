@@ -5,8 +5,10 @@
  * Plugin packages a U62 "Plugins management" test uploads through "Upload A
  * New Plugin" and a row's "Upgrade" (docs/specs/U62-plugins-management.md,
  * footnote sc), built at run time into a folder of the test's own. Ported
- * from the claim check's package builder
- * (shared/playwright/checks/U62/K2/pkg.js); tests never import the kit.
+ * from the claim checks' package builders
+ * (shared/playwright/checks/U62/K2/pkg.js, and for the report plugin and
+ * the ".zip" packing shared/playwright/checks/U62-stable-3_5_0/K3/pkg.js);
+ * tests never import the kit.
  *
  * Only a package built here is ever installed, upgraded or deleted. Every
  * plugin carries a product name of the test's own (a run tag in it), so a
@@ -23,10 +25,28 @@ const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 
-/** The class each category's plugin extends, and its namespace segment. */
+/**
+ * The class each category's plugin extends, its type in "version.xml", and
+ * what the category's class must add to be complete (a report plugin has no
+ * `getName()` of its own, and `display()` is abstract).
+ */
 const CATEGORIES = {
     generic: {base: 'PKP\\plugins\\GenericPlugin', type: 'plugins.generic'},
     blocks: {base: 'PKP\\plugins\\BlockPlugin', type: 'plugins.blocks'},
+    reports: {
+        base: 'PKP\\plugins\\ReportPlugin',
+        type: 'plugins.reports',
+        extra: ({id}) => `
+    public function getName()
+    {
+        return '${id}';
+    }
+
+    public function display($args, $request)
+    {
+    }
+`,
+    },
 };
 
 function versionXml({product, version, className, type}) {
@@ -44,7 +64,8 @@ function versionXml({product, version, className, type}) {
 }
 
 function pluginPhp({product, className, category, displayName, description, enabled}) {
-    const {base} = CATEGORIES[category];
+    const {base, extra} = CATEGORIES[category];
+    const own = extra ? extra(pluginNames(product)) : '';
     const on = enabled
         ? `
     public function getEnabled($contextId = null)
@@ -74,7 +95,7 @@ class ${className} extends ${base.split('\\').pop()}
     {
         return '${description}';
     }
-${on}}
+${on}${own}}
 `;
 }
 
@@ -101,6 +122,21 @@ function tgz(out, dir, entries) {
     return out;
 }
 
+/** A ".zip" of everything `dir` holds (PHP's own zip writing is an extension not every install has). */
+function zip(out, dir) {
+    fs.rmSync(out, {force: true});
+    const script =
+        'import os,sys,zipfile\n' +
+        'z = zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED)\n' +
+        'os.chdir(sys.argv[2])\n' +
+        'for r, d, f in os.walk("."):\n' +
+        '    for x in f:\n' +
+        '        z.write(os.path.join(r, x))\n' +
+        'z.close()\n';
+    execFileSync('python3', ['-I', '-c', script, out, dir]);
+    return out;
+}
+
 /**
  * A plugin's names from its product name: the class (`U62testk3f9qaPlugin`)
  * and the row id the Plugins list gives it (the class name in lower case).
@@ -121,14 +157,17 @@ function pluginNames(product) {
  *   version: string,
  *   displayName: string,
  *   description?: string,
- *   category?: 'generic'|'blocks',
+ *   category?: 'generic'|'blocks'|'reports',
  *   enabled?: boolean,
  *   atRoot?: boolean,
+ *   packing?: 'tar.gz'|'zip',
  * }} spec `enabled`: the plugin answers "on" by its own code (it arrives
- *   switched on); `atRoot`: the files sit at the archive's root, no folder
+ *   switched on; a report plugin does without it); `atRoot`: the files sit
+ *   at the archive's root, no folder; `packing`: the archive's kind and its
+ *   file's ending
  */
 function buildPlugin(outDir, spec) {
-    const {product, version, displayName, category = 'generic', enabled = false, atRoot = false} = spec;
+    const {product, version, displayName, category = 'generic', enabled = false, atRoot = false, packing = 'tar.gz'} = spec;
     const description = spec.description || `A scratch plugin of the U62 tests, version ${version}.`;
     const {className} = pluginNames(product);
     const {type} = CATEGORIES[category];
@@ -141,7 +180,21 @@ function buildPlugin(outDir, spec) {
         [`${prefix}index.php`]: indexPhp({product, className, category}),
     });
     const entries = atRoot ? ['version.xml', `${className}.php`, 'index.php'] : [product];
-    return tgz(path.join(outDir, `${product}-${version}${atRoot ? '-root' : ''}.tar.gz`), src, entries);
+    const out = path.join(outDir, `${product}-${version}${atRoot ? '-root' : ''}.${packing}`);
+    return packing === 'zip' ? zip(out, src) : tgz(out, src, entries);
+}
+
+/**
+ * A file with nothing in it (0 bytes), named like a package.
+ *
+ * @param {string} outDir
+ * @param {string} [name]
+ */
+function buildEmptyFile(outDir, name = 'empty.tar.gz') {
+    const out = path.join(outDir, name);
+    fs.mkdirSync(outDir, {recursive: true});
+    fs.writeFileSync(out, '');
+    return out;
 }
 
 /**
@@ -196,7 +249,9 @@ function pluginFolders(appRoot, products) {
 }
 
 /**
- * Remove every folder `pluginFolders` finds; returns what was removed.
+ * Remove every folder `pluginFolders` finds; returns what was removed. A
+ * category folder left empty goes too: on an app that ships no plugin of a
+ * category (OPS: no report plugin) the upload made it.
  *
  * @param {string} appRoot
  * @param {string[]} products
@@ -206,7 +261,15 @@ function removePluginFolders(appRoot, products) {
     for (const dir of found) {
         fs.rmSync(dir, {recursive: true, force: true});
     }
+    for (const base of appRoot ? [appRoot, path.join(appRoot, 'lib', 'pkp')] : []) {
+        for (const category of Object.keys(CATEGORIES)) {
+            const dir = path.join(base, 'plugins', category);
+            if (fs.existsSync(dir) && !fs.readdirSync(dir).length) {
+                fs.rmdirSync(dir);
+            }
+        }
+    }
     return found;
 }
 
-module.exports = {pluginNames, buildPlugin, buildNoVersion, buildNotAPlugin, pluginFolders, removePluginFolders};
+module.exports = {pluginNames, buildPlugin, buildEmptyFile, buildNoVersion, buildNotAPlugin, pluginFolders, removePluginFolders};
