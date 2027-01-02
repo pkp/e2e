@@ -453,7 +453,9 @@ raw codes ⚠ [OPS3](#ops3). <sup>g</sup>
       copyright line ("DC.Rights" gives the license alone; journal and
       press); the MARC21 record a journal gives harvesters
       ([→ OAI-PMH](U19-oai-pmh.md#marc)) reads "Copyright (c) 2026"
-      with no name. After publishing, such an item's Copyright Holder
+      with no name, and the PubMed file a journal exports
+      ([→ Import & export](U63-import-export.md), Rule 31a) has no
+      copyright line ⚠ [A42](#a42). After publishing, such an item's Copyright Holder
       ("Permissions & Disclosure") is empty and open in the item's
       language; the name stands in the primary language's column.
       <sup>td18</sup>
@@ -1569,6 +1571,9 @@ Left out of the scenarios above, by reason:
     by the page opened before; Rule 3; scenario 14 marks it)
   - A41 (the language panel's refusal of a long abstract showing no
     reason; Rule 13b; scenario 6 marks it)
+  - A42 (an item in a language other than the journal's primary one, its
+    automatic copyright holder missing from the records other services
+    read; Rule 12b)
   - OMP5 (the press's "License" link that leads nowhere with terms and no
     license; Rule 15; scenario 5 marks it)
   - OMP6 (a Thema category's heading typed in full, not listed: kept as
@@ -1628,7 +1633,8 @@ and the rewriting of OJS1 and A5 2026-10-07; A23 2026-11-27; A24
 2026-11-30; OMP6 2026-12-08; A25 and A26 2026-12-09; A25 widened to
 every rich-text box tried 2026-12-20; A27 2026-12-22; every entry but
 A27 driven on `stable-3_5_0`, A4 brought back, A28–A41 and OMP7
-added, A17, A18, OJS1 and OJS2 retired 2026-12-30), unreviewed unless an
+added, A17, A18, OJS1 and OJS2 retired 2026-12-30; A42 added
+2027-01-02), unreviewed unless an
 entry notes otherwise; the team settles them on spec review. The summary
 is sorted 🐞 → ❓ → ✅ and the entries below are the source; badges, Impact
 and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
@@ -1656,6 +1662,7 @@ and Basis: [Reading a spec](GLOSSARY.md#reading-a-spec).
 | [A35](#a35) | An item published or reset by someone working in French names the author's role in French on its English page | 🐞 | minor | — |
 | [A38](#a38) | License setting: going through the choices with the Tab key switches to "Other license URL" with an empty address, and Save removes the default license | 🐞 | user-visible | — |
 | [A41](#a41) | Change Submission Language: a refusal for an over-long abstract does not show its reason | 🐞 | minor | — |
+| [A42](#a42) | An item in a language other than the journal's primary one is handed to harvesters and indexers without its copyright holder {OJS OMP} | 🐞 | low | — |
 | [A3](#a3) | Reset permissions rewrites every submission, unpublished, declined and not yet submitted ones included, and logs one "metadata updated" line per version | ❓ | user-visible | — |
 | [A5](#a5) | A scheduled item keeps "Change", and a language change on it is accepted | ❓ | minor | claim check (claude), 2026-12-30 — seen live |
 | [A6](#a6) | The "Current Submission Language" readout leaves the Publication pages once a second version exists or the item is published | ❓ | minor | — |
@@ -2143,6 +2150,23 @@ The reason is in the "Go to Abstract: …" button alone, which the page
 does not show. Journal and preprint server; a press asks for no abstract
 here.
 Basis: test run, 2026-12-30. <sup>f-a41</sup>
+
+<a id="a42"></a>
+**A42 — An item in a language other than the journal's primary one is handed to harvesters and indexers without its copyright holder** {OJS OMP} · 🐞 · low.
+On a journal whose primary language is English, with "Copyright Holder"
+set to "Author" on Settings › Distribution › License, an article
+submitted in French is published. Its page names the author as holder in
+both languages, and the records made from it should too. Instead the
+page's "DC.Rights" tag
+([Search engine metadata & analytics](U20-search-engine-metadata-and-analytics.md))
+gives the license alone, the MARC21 record's rights field
+([OAI-PMH](U19-oai-pmh.md)) reads "Copyright (c) 2026" with no name, and
+the PubMed file ([Import & export](U63-import-export.md)) has no
+copyright line. On a press the book's page lacks the "DC.Rights"
+sentence the same way. The holder is stored in the primary language
+only, and these outputs ask for the item's own. The article submitted in
+English beside it is right in all of them.
+Basis: probe, 2026-12-30 and 2027-01-02. <sup>f-a42</sup>
 
 ### OMP
 
@@ -3859,6 +3883,19 @@ and OPS: `PUT …/changeLocale` answered 400 with the sentence under
 language, so `FieldBase.vue` hands the field the whole answer, keyed by
 language, and `FieldRichTextarea.vue` shows a message only for a list;
 `FormErrors.vue` takes the first language's.
+
+<a id="fn-f-a42"></a>
+**f-a42 — A42 evidence.** The page, "DC.Rights" and the MARC21 record:
+note td18. The PubMed file: live-probed 2027-01-02 on `stable-3_5_0`
+alone, OJS, two runs (kept script
+`lines/stable-3_5_0/shared/playwright/checks/U63-stable-3_5_0/K1/k1.js`,
+part `pubmeta`), a scratch journal in English (primary) and French with
+Copyright Holder "Author", one article in each language. Both stored
+`copyrightHolder` in `en` alone ("Ada Lovelace (Author)"); the English
+article's file read "Copyright (c) 2027 Ada Lovelace (Author)", the
+French one's had no `CopyrightInformation`. `ArticlePubMedXmlFilter` asks
+for the holder in the publication's own language, with no other to fall
+back to. Only "Author" was driven.
 
 <a id="fn-f-omp1"></a>
 **f-omp1 — OMP1 evidence.** fn-l template comparison (OMP
