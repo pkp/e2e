@@ -1326,9 +1326,11 @@ journal to another) with throwaway accounts. <sup>sc</sup>
      colony notes"". On the copy's workflow screen in B, open
      "Contributors" under Publication ([Contributors and
      affiliations](U41-contributors-and-affiliations.md)): it lists Ada
-     Lovelace and Ben Okafor. Press "Edit" on Ben Okafor: his role,
-     given name, family name, email, Country, "Homepage URL" and "Bio
-     Statement" are those he had in A (Rules 12c, 20c).
+     Lovelace and Ben Okafor. Press "Edit" on Ben Okafor: his role (on a
+     preprint server, whose window offers no role, the "Author" badge on
+     his row of the list), given name, family name, email, Country,
+     "Homepage URL" and "Bio Statement" are those he had in A (Rules 12c,
+     20c).
    - **A published submission's copy**: export "Egret count" from A
      alone the same way and import its file into B: an "Import Results"
      tab ("Results" on a press) opens with the success text and the line
@@ -4288,7 +4290,9 @@ with a file (`files[]`, or a `galleys[]` entry on OPS, which has no
 country, its statement typed on the "Metadata" page or put through the
 publications API as the manager. "Puffin colony notes" submitted by a
 throwaway `author` named Ada Lovelace, Ben Okafor added with "Add
-Contributor". "Egret count" published, with
+Contributor"; on OPS, whose one Author-level role leaves the form no role
+choice, his role is the row's badge (seen in the suite's run on
+`stable-3_5_0`, 2027-01-02). "Egret count" published, with
 `author: {orcid: 'https://orcid.org/0000-0002-1825-0097', orcidIsVerified: true}`,
 as `K3/k3.js`, part `carry`, seeds it; A and B share one installation,
 so the files its decisions copied do not stop the import (A33). The
