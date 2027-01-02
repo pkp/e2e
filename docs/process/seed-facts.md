@@ -836,7 +836,7 @@ validation-variant server (harness.md) covers the config-file settings.
   journal a `published: true` article carries no galley, so its assigned
   editor still reads the "Assign a user to create galleys…" notice after
   publication. Production entry, OJS and OMP.
-- A `published: true` seed sits at stage 6: its workflow shows it published,
+- On `main` a `published: true` seed sits at stage 6: its workflow shows it published,
   and no "Stages" filter of a submission list matches it. Native XML "Export"
   list, all three apps.
 - {OJS} A `published: true` seed whose `issue` names an unpublished issue sits
