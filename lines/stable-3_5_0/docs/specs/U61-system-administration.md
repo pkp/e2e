@@ -429,10 +429,12 @@ quotes. A setting left commented out in the file, as "smtp_auth" under
    the pages do not ask PKP's site; "Check for updates" still does
    (Rule 6). <sup>e</sup>
 8. **Stored copies of public pages** ("web_cache" under "cache"; off,
-   with "web_cache_hours" 1). On: visitors who are not signed in get
-   stored copies of many public pages for that many hours; neither
-   "Delete Data Caches" nor "Delete Template Cache" empties them
-   ⚠ [A5](#a5). The "404 Not Found" page of an address that does not
+   with "web_cache_hours" 1). On: visitors who are not signed in get, for
+   that many hours, stored copies of a journal's home page, About pages,
+   announcements, Information pages {OJS OMP} and issue pages {OJS};
+   neither "Delete Caches" button empties them ⚠ [A5](#a5). Not stored:
+   Search, Login, Register, a press's catalog, a preprint server's list
+   of preprints. The "404 Not Found" page of an address that does not
    exist is stored too, and then answered as if the page existed
    ⚠ [A18](#a18). <sup>k</sup> <sup>x</sup>
 
@@ -837,7 +839,7 @@ link again gives the same empty page.
 The newer-release notice on Administration and its pages makes the same
 request and handles the same failure quietly.
 Basis: probe, 2026-10-02. <sup>f-a1</sup>
-Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) saw on screen what the report's Cause has as "read in the code, not walked" and its fix leaves out: a reply that is not XML makes `VersionCheck::parseVersionXML()` throw past the `catch` of `checkIfNewVersionExists()`, so Administration, the pages under it and Settings › Journal open empty (entry A11); the same empty page of "Check for updates" was seen with PKP's site answering 503 or 404 or dropping the connection, and with "show_upgrade_warning" Off (2027-01-01)
+Report: refresh owed — the 3.5 drive (OJS, OMP, OPS) adds to the issue report (pkp-e2e#381): "Check for updates" opens the same empty page when PKP's site answers with an error or drops the connection, and when it is out of reach with the upgrade warning Off (Settings bullet 7); and the empty pages of [A11](#a11) were seen on screen (2027-01-01)
 
 <a id="a2"></a>
 **A2 — The deleting buttons give no feedback** · ❓ · minor.
@@ -878,10 +880,10 @@ Basis: probe, 2026-10-02. <sup>f-a4</sup>
 
 <a id="a5"></a>
 **A5 — "Delete Caches" leaves the stored public pages** · ❓ · latent.
-With stored copies of public pages switched on (Settings bullet 8), a
-change a journal makes stays invisible to visitors who are not signed in
+A change to a page stored under Settings bullet 8, such as a journal's new
+name on its home page, stays invisible to visitors who are not signed in
 for up to the configured hours, and the "Delete Caches" panel, whose text
-says it deletes cache files, does not empty those copies.
+says it deletes cache files, leaves those copies.
 Question: should one of the panel's buttons empty the stored public pages
 too? Lean: yes; it is the one stored copy a visitor sees, and the
 configuration file's own note asks operators to clear it with a separate
@@ -1847,7 +1849,13 @@ page; the server log reads "Uncaught
 GuzzleHttp\Exception\ConnectException: cURL error 7 … for
 https://pkp.sfu.ca/ojs/xml/ojs-version.xml" (OMP and OPS their own
 version files), after the notice check's own caught failure for the same
-request.
+request. Live-probed 2027-01-01, on the copy of note e: the same empty page
+with PKP's site answering 503 or 404 or dropping the connection, and, with
+the site out of reach, with `show_upgrade_warning` Off too. For the
+report's refresh: its Cause has the reply that is not XML, which makes
+`VersionCheck::parseVersionXML()` throw past the `catch` of
+`checkIfNewVersionExists()`, as "read in the code, not walked", and its fix
+leaves it out; it is walked now (note f-a11).
 Issue report: [pkp-e2e#381](https://github.com/pkp/e2e/issues/381) ([docs/issues/U61-A1-check-for-updates-offline-empty-page.md](../../../../docs/issues/U61-A1-check-for-updates-offline-empty-page.md)).
 
 <a id="fn-f-a2"></a>
