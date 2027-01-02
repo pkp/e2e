@@ -666,7 +666,7 @@ one at a time and put back what they changed. <sup>sc</sup>
      Plugins", "Block Plugins", "Generic Plugins", "Gateway Plugins",
      "Theme Plugins", "Import/Export Plugins", "OAI Metadata Format
      Plugins", "Payment Plugins", "Report Plugins" [OMP2](#omp2)), each
-     in bold and followed by the number of rows under it in brackets.
+     name in bold and followed by the number of rows under it in brackets.
      "Gateway Plugins" reads "(0)" and "No Items", and on a preprint
      server so do "Payment Plugins", "Public Identifier Plugins" and
      "Report Plugins". "Generic Plugins" has no "Usage
@@ -684,8 +684,9 @@ one at a time and put back what they changed. <sup>sc</sup>
      Plugin" among them; every heading stays, its number counting the
      rows left, with "No Items" under those left empty, and the filter
      is hidden again (Rule 7; Fields).
-   - **Capitals and Enter**: press "Search", clear the box, type FEED
-     and press Enter: the same rows remain (Rule 7).
+   - **The filter opened again, capitals and Enter**: press "Search": the
+     box still holds "feed". Clear it, type FEED and press Enter: the same
+     rows remain (Rule 7).
    - **Searching by category**: press "Search", clear the box, choose
      "Block Plugins" in the drop-down and press "Search": the "Block
      Plugins" heading alone remains, with its rows. Press "Search", type
@@ -703,10 +704,12 @@ one at a time and put back what they changed. <sup>sc</sup>
    Website › "Plugins", with a second scratch journal and the Site
    Administrator signed in in a second browser, and "Google Analytics
    Plugin" unticked in both journals and on the site's list (a new
-   journal's and a new installation's state); {OJS} the first journal
-   uses "Default Theme" (a new journal's theme) and holds a published
-   issue, Vol. 1 No. 1 (2025), with one published article, "Tides of
-   the Harbour".
+   journal's and a new installation's state); the first journal uses
+   "Default Theme" (a new journal's theme) and has a "Journal style
+   sheet" ("Press style sheet", "Server style sheet") of one rule, which
+   colours every heading red; {OJS} it also holds a published issue,
+   Vol. 1 No. 1 (2025), with one published article, "Tides of the
+   Harbour".
 
    - **Ticking**: tick the "Google Analytics Plugin" box: nothing asks
      first, and the notice "The plugin "Google Analytics Plugin" has
@@ -722,11 +725,14 @@ one at a time and put back what they changed. <sup>sc</sup>
      this plugin?", with "OK" and "Cancel". Press "OK": the notice "The
      plugin "Google Analytics Plugin" has been disabled." shows. Reload
      the page: the box is unticked (Rule 9).
-   - **The theme in use, unticked** {OJS}: untick the "Default Theme"
-     box under "Theme Plugins" and press "OK" in the "Disable" window
-     ⚠ [A8](#a8). Open the journal's home page: it still shows its
-     current issue, Vol. 1 No. 1 (2025), and that issue's article
-     "Tides of the Harbour" (Rule 12).
+   - **The theme in use, unticked**: untick the "Default Theme" box under
+     "Theme Plugins" and press "OK" in the "Disable" window ⚠ [A8](#a8).
+     Open the journal's "About the Journal" page ("About the Press",
+     "About the Server"): its heading, "About the Journal", is red, since
+     the journal's own style sheet still applies (Rule 12).
+   - **The home page, the theme unticked** {OJS}: open the journal's home
+     page: it still shows its current issue, Vol. 1 No. 1 (2025), and
+     that issue's article "Tides of the Harbour" (Rule 12).
    - **Control**: back on Settings › Website › "Plugins", tick the
      "Google Analytics Plugin" box again (the enabled notice shows),
      untick it and press "Cancel" in the "Disable" window: the window
@@ -737,9 +743,10 @@ one at a time and put back what they changed. <sup>sc</sup>
 
    Given: Site Administrator, on an installation hosting the seeded
    journal and a scratch journal, with "Google Analytics Plugin"
-   unticked on the site's list and in the scratch journal and "Custom
-   Block Manager" unticked on the site's list (a new installation's and
-   a new journal's state).
+   unticked on the site's list and in the scratch journal, "Custom Block
+   Manager" and ""Developed By" Block" unticked on the site's list, and
+   no block in the site's sidebar (a new installation's and a new
+   journal's state).
 
    - **The tab**: open Administration › "Site Settings" › "Plugins":
      two tabs, "Installed Plugins" (open) and "Plugin Gallery" (not
@@ -761,6 +768,15 @@ one at a time and put back what they changed. <sup>sc</sup>
    - **"Google Analytics Plugin"**: tick its box: the notice "The plugin
      "Google Analytics Plugin" has been enabled." shows. Reload the
      page: the box is ticked (Rule 8).
+   - **A sidebar block, ticked and placed**: tick the ""Developed By"
+     Block" box under "Block Plugins": the notice "The plugin ""Developed
+     By" Block" has been enabled." shows. Reload the page and open
+     "Appearance" › "Setup": the "Sidebar" list offers ""Developed By"
+     Block". Tick it there and press "Save". Open the site's home page:
+     its sidebar shows the block, a link "Open Journal Systems" ("Open
+     Monograph Press", "Open Preprint Systems") (Rules 8, 14;
+     [Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md),
+     Rule 21).
    - **Control**: open the scratch journal's Settings › Website ›
      "Plugins": the "Google Analytics Plugin" box is unticked (Rule 11).
      <sup>sc</sup>
@@ -771,12 +787,15 @@ one at a time and put back what they changed. <sup>sc</sup>
    › "Plugins", on an installation hosting two or more journals, whose
    "Web Feed Plugin" is ticked with a "Settings" link (a new journal's
    state), with the scratch journal's Journal Manager signed in in a
-   second browser and, as files on the computer, packages of two generic plugins of
-   the scenario's own: "Harbour Test Plugin" at version 1.0.0.0 and at
-   1.0.1.0, which arrives unticked, and "Harbour Root Plugin" at 1.0.0.0,
-   which arrives switched on, with its files at the archive's root;
-   plus an archive holding a folder with no "version.xml" and one whose
-   "version.xml" names no plugin.
+   second browser and, as files on the computer, packages of three
+   plugins of the scenario's own: "Harbour Test Plugin", a generic
+   plugin, at version 1.0.0.0 and at 1.0.1.0, which arrives unticked;
+   "Harbour Root Plugin", a generic plugin at 1.0.0.0, which arrives
+   switched on, with its files at the archive's root; and "Harbour
+   Report Plugin", a report plugin at 1.0.0.0, packed as a ".zip" file
+   where the others are ".tar.gz"; plus an archive holding a folder with
+   no "version.xml", one whose "version.xml" names no plugin, and
+   "empty.tar.gz", a file with nothing in it.
 
    - **The Site Administrator's list**: "Upload A New Plugin" stands
      beside "Search" at the right of the "Plugins" title. Under "Generic
@@ -792,6 +811,11 @@ one at a time and put back what they changed. <sup>sc</sup>
      are marked with an asterisk: *" under "Save", and no line saying
      what file it wants ⚠ [A2](#a2). Press "Cancel": the window closes
      and the list is as it was (Rule 15; Fields).
+   - **An empty file**: press "Upload A New Plugin" again, press "Upload
+     File" and choose "empty.tar.gz": the box reads "File size error."
+     and the button still reads "Upload File". Press "Save": the notice
+     "Please ensure a file was selected for upload." shows at the top
+     right. Press "Cancel" (Fields).
    - **No file chosen**: press "Upload A New Plugin" again and "Save":
      the window stays open, and the red notice "Please ensure a file was
      selected for upload." shows at the top right (Rule 17).
@@ -822,11 +846,21 @@ one at a time and put back what they changed. <sup>sc</sup>
      package: the notice "Successfully installed version 1.0.0.0" shows,
      and "Harbour Root Plugin" is listed under "Generic Plugins", ticked
      (Rule 16; Fields).
+   - **A report plugin, packed as ".zip"**: upload the "Harbour Report
+     Plugin" package: the notice "Successfully installed version 1.0.0.0"
+     shows, and "Harbour Report Plugin" is listed under "Report Plugins"
+     with a ticked box that cannot be pressed (Rules 10, 16; Fields).
+   - **Deleted while ticked, then uploaded again**: tick the "Harbour Test
+     Plugin" box, press "Delete" in the row's arrow and "OK" in the
+     "Delete" window: the row leaves the list. Upload the "Harbour Test
+     Plugin" 1.0.0.0 package again: the notice "Successfully installed
+     version 1.0.0.0" shows, and "Harbour Test Plugin" is listed, ticked
+     this time (Rules 16, 21).
    - **Control**: the Journal Manager reloads the scratch journal's
-     Settings › Website › "Plugins": "Harbour Test Plugin" is listed
-     unticked and "Harbour Root Plugin" ticked, and the list's title has
-     no "Upload A New Plugin" at its right (Side effects bullet 2;
-     Actors row 8). <sup>sc</sup>
+     Settings › Website › "Plugins": "Harbour Test Plugin", "Harbour Root
+     Plugin" and "Harbour Report Plugin" are listed, all three ticked, and
+     the list's title has no "Upload A New Plugin" at its right (Rule 10;
+     Side effects bullet 2; Actors row 8). <sup>sc</sup>
 
 5. **A plugin upgraded, then deleted**
 
@@ -850,16 +884,19 @@ one at a time and put back what they changed. <sup>sc</sup>
      file." above "Select plugin file". Press the window's "Close": the
      window closes with the row as it was (Rules 15, 18).
    - **Another category's plugin**: open the row's "Upgrade" again, press
-     "Upload File" in the window, choose the "Harbour Block Plugin" package and press "Save":
-     the notice "The uploaded plugin does not fit the category of the
-     upgraded plugin." shows, and the row is still ticked (Rule 19).
+     "Upload File" in the window, choose the "Harbour Block Plugin"
+     package and press "Save": the notice "The uploaded plugin does not
+     fit the category of the upgraded plugin." shows, and the row is
+     still ticked (Rule 19).
    - **Another plugin**: open the row's "Upgrade" again and "Save" the
-     "Harbour Other Plugin" package the same way: the notice reads "The version.xml in the uploaded plugin
-     contains a plugin name that does not fit the name of the upgraded
-     plugin.", and the row is still ticked (Rule 19).
+     "Harbour Other Plugin" package the same way: the notice reads "The
+     version.xml in the uploaded plugin contains a plugin name that does
+     not fit the name of the upgraded plugin.", and the row is still
+     ticked (Rule 19).
    - **The newer version**: open the row's "Upgrade" again and "Save"
-     the "Harbour Test Plugin" 1.0.1.0 package the same way: the notice "Successfully upgraded to version
-     1.0.1.0" shows, and the row is still ticked (Rule 18).
+     the "Harbour Test Plugin" 1.0.1.0 package the same way: the notice
+     "Successfully upgraded to version 1.0.1.0" shows, and the row is
+     still ticked (Rule 18).
    - **The upgrade's own step**: the file the 1.0.1.0 step writes to
      holds its line; the file and the read are in the footnote
      (Rule 18).
@@ -869,9 +906,10 @@ one at a time and put back what they changed. <sup>sc</sup>
      `php lib/pkp/tools/installPluginVersion.php plugins/generic/{plugin}/version.xml`
      with the plugin's folder name for {plugin}: the recorded version
      reads 1.0.2.0, and the table the 1.0.2.0 installation step makes
-     is in the database; the folder name and the reads are in the
-     footnote. Reload the page: the "Harbour Test Plugin" row's
-     description names version 1.0.2.0 (Rule 18b).
+     is in the database, which shows that the tool did its work; the
+     folder name and the reads are in the footnote. Reload the page: the
+     "Harbour Test Plugin" row's description names version 1.0.2.0, which
+     shows that the new files are in place (Rule 18b).
    - **"Delete", "Cancel"**: press "Delete" in the row's arrow: a window
      headed "Delete" reads "Are you sure you wish to delete this plugin
      from the system?", with "OK" and "Cancel". Press "Cancel": the
@@ -879,6 +917,13 @@ one at a time and put back what they changed. <sup>sc</sup>
    - **"Delete", "OK"**: press "Delete" again and "OK": the notice
      "Plugin "Harbour Test Plugin" successfuly deleted" shows ⚠
      [A7](#a7), and the row leaves the list (Rule 21).
+   - **An older version, after "Delete"**: press "Upload A New Plugin",
+     press "Upload File" in the window, choose the "Harbour Test Plugin"
+     1.0.1.0 package and press "Save": the window closes, the notice reads
+     "You are trying to downgrade the product "{plugin}" from version
+     [1.0.2.0] to version [1.0.1.0]. Downgrades are not supported.", with
+     the plugin's folder name for {plugin}, and no "Harbour Test Plugin"
+     row is added (Rule 17).
    - **A plugin's table, after "Delete"**: press "Upload A New Plugin",
      press "Upload File" in the window, choose the "Harbour Table
      Plugin" package and press "Save": the notice "Successfully
@@ -901,17 +946,19 @@ one at a time and put back what they changed. <sup>sc</sup>
    a second browser and the gallery reading a list of the scenario's
    own, in which "Beacon Gallery Plugin", a generic plugin, and
    "Lantern Gallery Plugin", a block plugin, each have a release
-   1.0.0.0 for this application's version, dated 2026-12-07 and with
-   release notes ([A19](#a19)), and "Anchor Gallery Plugin", a generic
-   plugin, has one release, for the application's version 3.1.0.0
-   alone; "Beacon Gallery
-   Plugin" has the summary "Sends a beacon.", the description "A plugin
-   of the gallery tests.", the release notes "First release.", the
-   maintainer "Beacon Maintainer" and the home page
-   "https://beacon.example.org"; every maintainer has an email address
-   and the institution "Harbour Institute" (Rule 25a); only "Lantern
-   Gallery Plugin"'s entry holds the word "lantern", and none of the
-   three is installed.
+   1.0.0.0 for this application's version, dated 2026-12-07, with release
+   notes and an address to download its package from ([A19](#a19)), and
+   "Anchor Gallery Plugin", a generic plugin, has one release, for the
+   application's version 3.1.0.0 alone; "Beacon Gallery Plugin" has the
+   summary "Sends a beacon.", the description "A plugin of the gallery
+   tests.", the release notes "First release.", the maintainer "Beacon
+   Maintainer" and the home page "https://beacon.example.org"; "Lantern
+   Gallery Plugin" has a long description, the sentence "A block of the
+   gallery tests, described at length." thirty times over and then "The
+   lantern goes out."; every plugin has a home page, and every maintainer
+   an email address and the institution "Harbour Institute" (Rule 25a);
+   only "Lantern Gallery Plugin"'s entry holds the word "lantern", and
+   none of the three is installed.
 
    - **The list**: press the "Plugin Gallery" tab: the list titled
      "Plugin Gallery", with "Search" at its right and the columns
@@ -924,51 +971,33 @@ one at a time and put back what they changed. <sup>sc</sup>
    - **Searching by text**: type LANTERN in the box and press "Search":
      "Lantern Gallery Plugin" alone remains, and the drop-down and the
      box are hidden again (Rule 24; Fields).
+   - **A long description**: press "Lantern Gallery Plugin": in the window
+     that opens the description is cut short, with "Read More" under it
+     and "The lantern goes out." not in sight. Press "Read More": the
+     description shows to its end, "The lantern goes out." Close the
+     window (Rule 25; Fields).
    - **Searching by category**: press "Search" at the list's top right
      again: the box still reads "LANTERN". Clear it, choose "Generic
      Plugins" in the drop-down and press "Search": "Beacon Gallery
      Plugin" alone remains (Rule 24).
    - **A plugin's details**: press "Beacon Gallery Plugin": a window
-     headed "Beacon Gallery Plugin" opens with "Install" at its top
-     where a status sentence would be, then "v1.0.0.0 released on
-     2026-12-07" with "First release." under it, "Beacon Maintainer",
-     "https://beacon.example.org" as a link, and "A plugin of the
-     gallery tests." "Install" is not pressed (Rules 25, 26; Fields).
+     headed "Beacon Gallery Plugin" opens. At its left stand "Beacon
+     Maintainer", "https://beacon.example.org" as a link, and "A plugin
+     of the gallery tests."; in a box at its right "Install", where a
+     status sentence would be, then "v1.0.0.0 released on 2026-12-07"
+     with "First release." under it. "Install" is not pressed (Rules 25,
+     26; Fields).
    - **Control**: the Journal Manager opens the scratch journal's
      Settings › Website › "Plugins" › "Plugin Gallery" and presses
-     "Beacon Gallery Plugin": the window reads "The plugin has not yet
-     been installed." at its top and offers no "Install" (Rules 25, 26;
-     Actors row 10). <sup>sc</sup>
+     "Beacon Gallery Plugin": the box at the window's right reads "The
+     plugin has not yet been installed." where "Install" stood, and the
+     window offers no "Install" (Rules 25, 26; Actors row 10).
+     <sup>sc</sup>
 
 ## Coverage
 
 Left out of the scenarios above, by reason:
 
-- **Planned**:
-  - an empty file chosen in "Upload A New Plugin", turned away with "File
-    size error." (Fields) [other 2027-01-02]
-  - a plugin packed as ".zip" installing like a ".tar.gz" one (Fields;
-    Rule 16) [other 2027-01-02]
-  - a gallery plugin's long description cut short, with "Read More"
-    (Fields) [other 2027-01-02]
-  - the "Installed Plugins" filter still holding the text searched for
-    when "Search" opens it again (Rule 7) [other 2027-01-02]
-  - a "Journal style sheet" still applying with the journal's theme
-    unticked (Rule 12) [other 2027-01-02]
-  - a sidebar block ticked on the site's list, offered in the "Sidebar"
-    list of the site's "Appearance" › "Setup" and, for ""Developed By"
-    Block", shown on the site's home page (Rule 14) [other 2027-01-02]
-  - a report plugin arriving ticked, with a box that cannot be pressed
-    (Rules 10, 16) [other 2027-01-02]
-  - an older version of a plugin deleted earlier, refused as a downgrade
-    (Rule 17) [other 2027-01-02]
-  - a plugin deleted while ticked in a journal and uploaded again, ticked
-    there (Rules 16, 21) [other 2027-01-02]
-  - "Crossref Manager Plugin" {OJS OPS} or "DataCite Manager Plugin"
-    {OJS} deleted, taking its export plugin's row along (Rule 21)
-    [other 2027-01-02]
-  - the category headings with "strict" on, a line of the configuration
-    file every test shares (Settings bullet 1) [other 2027-01-02]
 - **Rarely met**:
   - the Plugin Gallery's statuses for an installed plugin: "Up to
     date", "Can be upgraded" and "Newer than available version" in
@@ -977,6 +1006,9 @@ Left out of the scenarios above, by reason:
   - "Delete" when the server cannot remove the plugin's files: an
     installation whose plugins folder the web server cannot write
     (Rule 21)
+  - a sidebar block that shows no box on the site's home page once it is
+    ticked on the site's list and placed: every block but "Web Feed
+    Plugin" and ""Developed By" Block" (Rule 14)
 - **Nothing new to test**:
   - a tick made in the Settings Wizard's "Plugins" tab showing on the
     journal's own list, and the reverse (Rule 3)
@@ -988,8 +1020,24 @@ Left out of the scenarios above, by reason:
     instead of chosen with "Upload File" (Fields)
   - the Editor and the Production Editor {OJS OMP}, offered the Journal
     Manager's list and boxes of scenarios 1 and 2 (Actors rows 1, 3)
+  - a file larger than the server accepts, turned away with the same
+    "File size error." as the empty file of scenario 4 (Fields)
+  - a plugin packed as ".tgz" or ".tar", installed like the ".tar.gz" and
+    ".zip" packages of scenario 4 (Fields)
+  - an uploaded metadata, import/export or OAI format plugin, arriving
+    ticked with a box that cannot be pressed like the report plugin of
+    scenario 4 (Rules 10, 16)
+  - "JATS Metadata Format" {OJS}, unticked at first and pressed like any
+    box of scenario 2 (Rule 10)
+  - a style sheet a plugin adds, applying with the theme unticked like
+    the journal's own of scenario 2 (Rule 12)
+  - "Web Feed Plugin" ticked on the site's list and placed, shown on the
+    site's home page like the block of scenario 3 (Rule 14)
+  - a gallery plugin's badges and installation instructions, more lines
+    of the window scenario 6 reads (Fields)
 - **Register carries it**:
-  - A1 (the "Plugin Gallery" tab stuck on "Loading"; Rule 23; scenarios
+  - A1 (the "Plugin Gallery" tab stuck on "Loading", also when one of
+    several lists is out of reach; Rule 23; Settings bullet 2; scenarios
     1 and 3 pass the tab)
   - A2 (the upload window's missing line; Rule 15; scenario 4 marks it)
   - A3 (an upgrade refused for the same or an older version, blaming
@@ -998,23 +1046,24 @@ Left out of the scenarios above, by reason:
     theme in use, which leaves the journal with no theme chosen;
     Rule 21)
   - A5 (a failed upgrade removing the plugin; the newer release
-    uploaded afterwards skipping its installation step; the log
-    errors meanwhile; Rule 20)
+    uploaded afterwards skipping its installation step; the blank home
+    page a theme lost this way can leave; Rule 20)
   - A6 and A9 (a Site Administrator with no manager-level role in the
     journal, whose ticks are refused with an alert, a raw code except
     on a press; Actors row 3)
   - A7 (the Delete notice's spelling; Rule 21; scenario 5 marks it)
   - A8 (the theme in use unticked, and the pages that theme replaced;
-    Rule 12)
-  - A10 (a file that is not a ".tar.gz" archive, refused in the
-    server's own words; Rule 17)
+    Rule 12; scenario 2 marks it)
+  - A10 (a file that is not an archive, a "version.xml" that is not XML,
+    or a gallery package that cannot be fetched or checked, refused in
+    the server's own words; Rules 17, 26)
   - A11 (an upgrade step limited to the plugin's own earlier versions,
     skipped, and one limited to the application's versions, run;
     Rule 18)
   - A12 (an installation whose own database step fails, reported
     installed; the other plugins' steps run again; Rule 16)
-  - A13 (a theme's failed installation: the notice's raw markup and
-    database details, and the same package refused again; Rule 16)
+  - A13 (a failed installation that is reported: the notice's raw markup
+    and database details, and the same package refused again; Rule 16)
   - A14 (an upgrade that runs the replaced version's installation step,
     so the new release's database change is not made; Rules 18, 18c)
   - A15 (the replaced version's description on the row right after an
@@ -1024,19 +1073,16 @@ Left out of the scenarios above, by reason:
     saved; Rule 18a; Side effects bullet 2)
   - A17 (the command-line tool stopping with a PHP fatal error on
     plugins that ship with the applications; Rule 18b)
-  - A18 (an installation upgraded from 3.4 logging an error on every
-    page for a plugin this version no longer ships, and on a journal
-    two more at the routine tasks, one of them after an upgrade from
-    3.5 as well; Rule 21)
-  - A19 (one gallery entry with no release notes leaving the whole
-    gallery on "Loading"; Rule 23)
-  - A20 (a gallery plugin whose maintainer has no email address
-    opening an "Error" window instead of its details; Rule 25a)
+  - A19 (one gallery entry with no release notes, or no package address,
+    leaving the whole gallery on "Loading"; Rule 23)
+  - A20 (a gallery plugin whose maintainer has no email address or no
+    institution, or that has no home page, opening an "Error" window
+    instead of its details; Rule 25a)
   - A21 (a gallery plugin named with "&" heading its details window
     with `&amp;`; Fields)
-  - A22 (a theme with its own translations deleted while the routine
-    tasks run, failing a task with errors in the server's log; Rule 21;
-    Settings bullet 5)
+  - A22 (a plugin with its own translations deleted as the routine tasks
+    run, writing errors to the server's log and failing a task that is
+    due; Rule 21; Settings bullet 5)
   - A23 (an upgrade step failing with a PHP error: no notice, the
     window left spinning, the plugin removed; the gallery's second
     "Upgrade" then succeeding; Rules 18c, 20)
@@ -1057,19 +1103,22 @@ Left out of the scenarios above, by reason:
   - A32 (an installation from a press's or preprint server's Settings
     Wizard ending on the access-denied page; Rule 26)
 - **No seed**:
-  - installing or upgrading from the Plugin Gallery, since the test
-    installs cannot download a package from PKP's site (Actors row 10;
-    Rule 26)
-  - the install policy "gallery_only", a line of the configuration file
-    every test shares (Settings bullet 1)
-  - the install policy "upgrade_only", the same (Settings bullet 1)
-  - the install policy "off", or an unknown value, the same (Settings
-    bullet 1)
+  - installing or upgrading from the Plugin Gallery, the refusals and the
+    upgrade of an unticked plugin included, since the shared test installs
+    cannot download a package (Actors row 10; Rules 18c, 26)
+  - the category headings with "strict" on, a line of the configuration
+    file every test shares (Settings bullet 1)
   - another gallery source, the same (Settings bullet 2)
-  - audit logging on, the same, and no screen shows the log (Side
-    effects bullet 3)
+  - "Crossref Manager Plugin" {OJS OPS} or "DataCite Manager Plugin"
+    {OJS} deleted, taking its export plugin's row along, and "Delete" on
+    that export row itself, which removes nothing: plugins that ship with
+    the application and that every test shares (Rule 21)
   - the site's "Plugins" tab on an installation hosting no journal,
-    since the seeded journal cannot be removed (Actors row 2; Rule 2)
+    since the shared test installs keep their seeded journal (Actors
+    row 2; Rule 2)
+  - an upgrade of the application that takes away a plugin it no longer
+    ships, since the test installs are not upgraded from an older version
+    (Rule 21)
 - **Owned by another feature**:
   - the Section Editor and every other role refused at the Settings
     pages (Actors row 1;
@@ -2598,20 +2647,33 @@ journal and `publicknowledge` make the "two or more" of Rule 2 and of
 OMP1. Seed-facts: "Google Analytics Plugin" arrives unticked on every
 scratch context and on the site's list, "Custom Block Manager" unticked
 on the site's list, "Web Feed Plugin" ticked with "Settings" in its row.
+""Developed By" Block" arrives unticked on the site's list (K2, `site`)
+and the site's "Sidebar" has nothing ticked.
 Scenarios 1 and 2 run with the rest of the suite; 3 ticks plugins on the
 site's list, which every test shares, and 4 and 5 put plugin folders
 into the checkout that every fleet of the app serves, and 6 puts a
 gallery list into the application's cache, which every test of the app
 reads, so these four run alone (`@solo`) and put back what they changed:
-3 unticks the site's "Google Analytics Plugin" after its control, 4
-deletes its two plugins (through the row's "Delete" or the tooling), 5
-deletes its own through the scenario, 6 removes its list in the
-teardown. The packages are built by the test from files kept with the
+3 unticks ""Developed By" Block" in the site's "Sidebar" and saves, then
+unticks that plugin and "Google Analytics Plugin" on the site's list (in
+this order: "Setup" refuses a save while a placed block's plugin is off,
+Appearance & theming, its A4), 4 deletes its three plugins (through the
+row's "Delete" or the tooling), 5 deletes its own through the scenario, 6
+removes its list in the teardown. The packages are built by the test from files kept with the
 tests, the way `shared/playwright/checks/U62/K2/pkg.js` builds its
 scratch plugins (`u62k2test` at three versions, `u62k2on` packed at the
 archive's root with `getEnabled()` answering true, `nover`, `badtype`),
 renamed for the scenarios; the block plugin and "Harbour Other Plugin"
-of scenario 5 are built the same way. Scenario 5's given, "Harbour Test
+of scenario 5 are built the same way. Scenario 4's "Harbour Report
+Plugin" is a `reports` plugin packed as ".zip", as
+`build(dir, {cat: 'reports', as: '<name>.zip'})` in
+`lines/stable-3_5_0/shared/playwright/checks/U62-stable-3_5_0/K3/pkg.js`
+builds one (its class needs a `getName()` and a `display()`); on OPS,
+which ships no report plugin, the upload makes the folder
+`plugins/reports` and the server's log gets fn-n's `mkdir()` warning.
+"empty.tar.gz" is a file of 0 bytes. The second upload of "Harbour Test
+Plugin" in scenario 4 is the same package at the same version, as K3's
+part `delete` drove it. Scenario 5's given, "Harbour Test
 Plugin" at 1.0.0.0 installed and ticked, is an upload through "Upload A
 New Plugin" and a tick on the scratch journal's list (or
 `plugins: {<plugin>: {enabled: true}}` once installed) before the
@@ -2638,21 +2700,33 @@ fn-x's table read; the descriptions are the packages' "A scratch plugin
 of the U62 tests, version {version}." The leg runs after the upgrade and
 before "Delete", with no installation between, since a later
 installation runs the plugin's install step again, which throws on its
-own table (f-a12); that table, too, stays in the test database. Scenario
-2's {OJS} given is
+own table (f-a12); that table, too, stays in the test database. The
+refused 1.0.1.0 after "Delete" is the package of the upgrade, uploaded
+again; the message compares it with the version installed last, the
+1.0.2.0 the tool recorded (`VersionDAO::insertVersion()`, the newest row
+by `date_installed`), and {plugin} is the package's product name; it
+comes before "Harbour Table Plugin" and leaves no folder. Scenario 2's
+style sheet has no seed key: the Journal Manager uploads a ".css" file
+with the one rule `h1, h2, h3, h4, h5, h6 { color: rgb(255, 0, 0); }`
+under Settings › Website › "Appearance" › "Advanced" and saves it, before
+the scenario starts (`AdvancedForm` in `AppearancePages.js`, as Appearance
+& theming's scenario 11 does). Its {OJS} given is
 `issues: [{volume: 1, number: 1, year: 2025, published: true}]` on the
 first scratch journal and a submission published into that issue through
 the submission scenario's `issue` key, titled "Tides of the Harbour";
-the journal is left with "Default Theme" unticked, which no other test
-reads. Scenario 6's list is a gallery XML the test writes: the three
+in every app the first journal is left with "Default Theme" unticked,
+which no other test reads. Scenario 6's list is a gallery XML the test writes: the three
 plugins of its given, each a
 `<plugin category="generic|block" product="…">` with `<name>`,
 `<homepage>`, `<summary>`, `<description>` and `<maintainer>` (its
 `<name>`, `<institution>` "Harbour Institute" and an `<email>` at
-`mail.test`, f-a20), and one
+`mail.test`, f-a20), "Lantern Gallery Plugin"'s `<description>` the long
+one of the given (K5, `lists`, read one of thirty sentences cut short
+with "Read More"), and one
 `<release date="2026-12-07" version="1.0.0.0">` whose `<compatibility>`
 names the running application and its version, or `3.1.0.0` for "Anchor
-Gallery Plugin", every release with its `<description>` (f-a19). It is
+Gallery Plugin", every release with its `<description>` and its
+`<package>` (f-a19). It is
 put into the application's cache under the key
 `PluginGalleryDAO::getCachedDocument()` reads by the kept script
 `shared/playwright/checks/U62/I07B/gallery-cache.php` (`put <xml file>`
