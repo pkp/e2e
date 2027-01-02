@@ -1,6 +1,6 @@
 ---
 name: system-administration
-status: draft
+status: verified
 ---
 
 # System administration & jobs
