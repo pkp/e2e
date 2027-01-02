@@ -654,3 +654,6 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   the stand-in `crossref-stub.js` of `checks/sync/pkp-lib-13508`: part `release` of `checks/U61-stable-3_5_0/K1/k1.js`.
 - **The routine tasks' midnight** with the built-in task runner is that of PHP's `date.timezone`, never `[general] time_zone`; no configuration key
   moves it (U61's spec, Rule 21a). Parts `zone` and `utc` of `checks/U61-stable-3_5_0/K4/k4.js` wait for a full UTC hour.
+- **Installing plugins** cannot be limited: the configuration file has no
+  `allow_plugin_install` line, and adding one changes nothing, so the Site
+  Administrator can always install, upgrade and delete plugins.
