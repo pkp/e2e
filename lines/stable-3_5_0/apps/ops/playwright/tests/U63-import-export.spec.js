@@ -1,65 +1,43 @@
 // @ts-check
 /**
- * @file playwright/tests/U63-import-export.spec.js
+ * @file lines/stable-3_5_0/apps/ops/playwright/tests/U63-import-export.spec.js
  *
- * Import & export — OPS suite, one test per canonical scenario the spec
- * runs on a preprint server: S1–S4 (common), in the preprint server's own
- * words (the Preprint Server Manager, the "Export Preprints" tab, list
- * and button, the "Production" stage the seeded preprints wait in). S5–S6
- * are {OJS OMP} and S7–S10 {OJS}: a preprint server has no "Users XML
- * Plugin", no PubMed and no DOAJ tool, which S1's control reads on the
- * server's own Tools list (its two lines alone). S1's Editor bullet and
- * "DOAJ Plugin" bullet are the journal's and the press's (a preprint
- * server has no Editor role and no DOAJ tool), S3's "Export Issues" and
- * ONIX bullets the journal's and the press's (the ONIX reminder is read
- * absent), S4's unknown-issue and unknown-series bullets likewise. S11–S13
- * are {OJS OMP} and {OJS}. S14 (sections in a Native XML file, Rules 12a,
- * 16b, 20) runs without its {OJS} bullets: the issue export and the four
- * issue files are the journal's (a preprint server has no issues).
- * Everything runs in the parallel `ops` project: every scenario reads its
- * own scratch server or the seeded one, and nothing here scans globally.
- * Spec: docs/specs/U63-import-export.md
+ * Import & export — OPS suite of stable-3_5_0, one test per canonical
+ * scenario the spec runs on a preprint server: S1–S4 (common) and S14 {OJS
+ * OPS}, in the preprint server's own words (the Preprint Server Manager,
+ * the "Export Preprints" tab, list and button, the "Production" stage the
+ * seeded preprints wait in). S5–S6 and S11–S12 are {OJS OMP}, S7–S10 and
+ * S13 {OJS}: a preprint server has no "Users XML Plugin", no PubMed and no
+ * DOAJ tool, which S1's control reads on its own Tools list. Inside the
+ * scenarios run here, the bullets marked {OJS}, {OMP} and {OJS OMP} are
+ * the other apps'; S3 reads the press's ONIX reminder absent.
+ * Spec: lines/stable-3_5_0/docs/specs/U63-import-export.md
  *
  * Deliberately NOT covered (register IDs from the spec's Findings register;
  * a 🐞 is never asserted as the contract, a ❓ is parked, not a gap; the
  * spec's Coverage section is the record of everything else left out):
- * - A8: S4's and S14's "Errors occured:" lines are left unread, S4's
- *   no-Country and no-email lines and S14's refusal and no-Country lines
- *   aside.
- * - A10: S3 reads the posted preprint's absence under "Production" only.
- * - A1, A4, A6, A7, A11–A16, A19–A26, A29: not on these scenarios' paths.
- * - OJS1, OJS2, OJS4–OJS15: the journal's. OMP1–OMP6: the press's.
+ * - A8: S4's and S14's further "Errors occured:" lines are left unread.
+ * - A35: no test presses Enter in the export list's search box.
+ * - A36: S3 answers the question on leaving after a search, unasserted.
+ * - OPS1: S3 reads that the "Sections" filters are there, never presses one.
+ * - A1, A4, A6, A7, A11–A16, A19–A25, A27–A34, A37–A43: not on these
+ *   scenarios' paths. OJS1, OJS5, OJS6, OJS8, OJS10, OJS12–OJS21, OMP1–OMP3,
+ *   OMP5, OMP6, OMP8–OMP11: the journal's and the press's.
  *
  * Seeding (footnote sc): S2 reads `publicknowledge` with the OPS roster
- * (`assistant.rita` is the Editorial Board Member; a preprint server has
- * no Reviewer); every other scenario seeds its own scratch servers with
- * `POST scenarios/context` (a principal contact, a throwaway Preprint
- * Server Manager named in both servers of S4, whose two servers also
- * take `metadata` with the three statements at "request") and `POST
- * scenarios/submission` (`galleys[]` with `preprint.pdf`, `published`). A
- * seeded preprint without `published` is submitted and waits in
- * Production; its submitter's contributor entry has no Country
- * (seed-facts). Two test-side workarounds the footnote names: S4's three
- * statements are put on A's preprint with the publication page's own PUT,
- * sent from the manager's session, since no submission key sets
- * `dataAvailability` or `fundingStatement` (`putPublication`), and S4's
- * "Organization or group" and "Anonymous" contributors of "Puffin colony
- * notes" (the submitter's record, Ada Lovelace, seeded with her ORCID iD
- * through `author`) are added through the contributors API, since
- * `contributors[]` makes a Person alone (`addContributor`; footnote sc).
- * The files S4 imports are written by the test into its own output
- * folder from the exports it made on screen, "Kea notes" included.
- * S14 seeds A with `sections[]` ("Preprints" as `PRE`, the default
- * section renamed to itself, and "Nabbed Notes" as `NAB`), "Numbat notes"
- * `published` in `NAB` and a throwaway "Gecko notes" in "Preprints" by
- * Ada Lovelace (no Country); then NAB's `abbrev` rows are deleted from
- * `section_settings`, the state no screen makes (Rule 16b; footnote sc),
- * through the app's own query builder in the PHP CLI (`tools/bootstrap.php`,
- * PRINCIPLES D8, as the U62 suites read `versions`), since no scenario key
- * or test fixture does it. Its "Gecko notes"/"Mink notes" file is written
- * from A's export of "Gecko notes": the `<preprint>` twice under one
- * `<preprints>` root, the second titled "Mink notes" with `section_ref`
- * "ZZZ" (footnote sc).
+ * (`assistant.rita` is the Editorial Board Member; a preprint server has no
+ * Reviewer); every other scenario seeds its own scratch servers with `POST
+ * scenarios/context` (a principal contact, a throwaway Preprint Server
+ * Manager named in both servers of S4 and S14, and one `sections[]` entry,
+ * the default section as itself, without which "Title & Abstract" answers
+ * with an error on this version) and `POST scenarios/submission`. A seeded
+ * preprint without `published` waits in Production; its submitter's
+ * contributor entry has no Country. What no key makes is done on screen:
+ * S4's data availability statement and second contributor. S14's "Nabbed
+ * Notes" is stripped of its abbreviation through the app's query builder in
+ * the PHP CLI (`deleteSectionAbbrev`), the state no screen makes. The files
+ * a test imports are written by the test into its own output folder, from
+ * an export it made on screen.
  * Scratch names carry the test's tag.
  *
  * Every absence is read settled (the list's own fetch, the landing after
@@ -76,9 +54,10 @@ const {LoginPage} = require('../../../../shared/playwright/pages/LoginPage.js');
 const {WorkflowPage} = require('../../../../shared/playwright/pages/WorkflowPage.js');
 const {EditorialDashboardPage} = require('../pages/EditorialDashboardPage.js');
 const {GalleyFilesPage} = require('../pages/SubmissionFilesPages.js');
-const {PublicationScreen} = require('../pages/PublicationPages.js');
+const {PreprintScreen, PreprintPage} = require('../pages/PublicationPages.js');
 const {ContributorsScreen} = require('../pages/ContributorPages.js');
-const {SectionsTab} = require('../../../../shared/playwright/pages/SectionsPages.js');
+const {ArchivePage, SectionsTab} = require('../../../../shared/playwright/pages/SectionsPages.js');
+const {PagePrompts} = require('../../../../shared/playwright/pages/TasksDiscussionsPages.js');
 const {
     ToolsPage,
     NativeXmlPage,
@@ -87,13 +66,10 @@ const {
     deniedSentence,
     resultLines,
     nativeWithUnknownElement,
-    putPublication,
-    addContributor,
-    nativeWithContributorsEdited,
-    authorsInFile,
+    nativeWithContributor,
+    nativeWithUnknownSection,
     whole,
     loose,
-    nativeWithUnknownSection,
 } = require('../../../../shared/playwright/pages/ImportExportPages.js');
 
 const T = 30_000;
@@ -102,18 +78,27 @@ const SERVER = 'publicknowledge';
 // ---- the OPS words ------------------------------------------------------------------
 /** Native XML Plugin's labels on a preprint server (Fields). */
 const NATIVE = {exportTab: 'Export Preprints', exportButton: 'Export Preprints', importResults: 'Import Results'};
-/** The Tools list's lines, in no fixed order (Rule 2; Fields; T-ojs-2). */
+/** The Tools list's lines, in no fixed order (Rule 2; Fields). */
 const TOOL_LINES = [
     'Crossref XML Export Plugin: Export preprint metadata in Crossref XML format.',
     "Native XML Plugin: Import and export submissions in OPS's native XML format.",
 ];
 const TOOL_NAMES = TOOL_LINES.map((l) => l.slice(0, l.indexOf(':')));
 /** The journal's and the press's tools a preprint server does not list (Purpose; Fields). */
-const NOT_LISTED = ['Users XML Plugin', 'DOAJ Export Plugin', 'PubMed XML Export Plugin', 'DataCite Export/Registration Plugin'];
+const NOT_LISTED = [
+    'Users XML Plugin',
+    'DOAJ Export Plugin',
+    'PubMed XML Export Plugin',
+    'DataCite Export/Registration Plugin',
+    'Tab Delimited Content Import Plugin',
+    'ONIX 3.0 Monograph Export Plugin',
+];
 const NATIVE_TABS = ['Import', 'Export Preprints'];
+const EXPORT_RESULTS = 'Export Submissions Results';
 const EXPORTED = 'The export completed successfully. Download the exported file from the button below.';
 const IMPORTED = 'The import completed successfully. The following items were imported:';
 const FAILED = 'The process failed. Check below for errors/warnings.';
+const EMPTY_FILE = 'File size error.';
 const ONIX_REMINDER = /missing some required information for ONIX metadata/;
 const PREPRINT_LABELS = {publicationGroup: 'Preprint'};
 
@@ -122,26 +107,28 @@ const QUOKKA = 'Quokka survey';
 const AXOLOTL = 'Axolotl limb memory';
 const WOMBAT = 'Wombat notes';
 const PUFFIN = 'Puffin colony notes';
+const EGRET = 'Egret count';
 const KEA = 'Kea notes';
-/** Ada Lovelace's ORCID iD on "Puffin colony notes" (S4, footnote sc). */
+const LEMUR = 'Lemur notes';
+const NUMBAT = 'Numbat notes';
+const GECKO = 'Gecko notes';
+const MINK = 'Mink notes';
+/** The throwaway S14's "Gecko notes" file is written from. */
+const HERON = 'Heron notes';
+const NABBED = 'Nabbed Notes';
+/** Ada Lovelace's ORCID iD on "Egret count" (S4, footnote sc). */
 const ORCID = 'https://orcid.org/0000-0002-1825-0097';
-const GALLEY = 'PDF';
-const PREPRINT_FILE = 'preprint.pdf';
+const STATEMENT = 'Data on request from the station';
+const PDF_GALLEY = {label: 'PDF', file: 'preprint.pdf'};
+/** A new server's one section, named as it is (footnote sc). */
+const PREPRINTS = {abbrev: 'PRE', title: 'Preprints', wordCount: 0};
 
-/** S4's three statements: the setting, the field (page, form, name, label) and A's text (Rule 20a). */
-const STATEMENT_METADATA = {plainLanguageSummary: 'request', dataAvailability: 'request', fundingStatement: 'request'};
-const STATEMENT_HTML =
-    '<p>Okapi <strong>notes</strong> <em>in the field</em>, see <a href="https://pkp.sfu.ca">PKP</a> &amp; more</p>';
-const STATEMENT_TEXT = 'Okapi notes in the field, see PKP & more';
-const STATEMENTS = [
-    {page: 'Title & Abstract', form: 'titleAbstract', name: 'plainLanguageSummary', label: 'Plain Language Summary'},
-    {page: 'Data', form: 'dataAvailability', name: 'dataAvailability', label: 'Data Availability Statement'},
-    {page: 'Funding', form: 'fundingStatement', name: 'fundingStatement', label: 'Funding Statement'},
-];
-/** Rule 12's line for a contributor with no Country ({name}: the given name the app prints). */
-const NO_COUNTRY = (givenName) => `The author ${givenName} does not have a country.`;
-/** Rule 12b's line for a contributor with no email ({name}: the given name the app prints). */
-const NO_EMAIL = (givenName) => `The author ${givenName} does not have an email.`;
+/** Rule 16b's line on a preprint server (heading "Preprint"). */
+const NO_ABBREV_LINE = (title, section) =>
+    `The preprint "${title}" was exported without a section because its section "${section}" does not have an abbreviation. Add an abbreviation to the section and export the preprint again.`;
+/** Rule 12a's two refusals on a preprint server. */
+const NO_SECTION_LINE = (title) => `Nothing was imported because the preprint "${title}" does not have a section.`;
+const UNKNOWN_SECTION_LINE = (abbrev, title) => `Nothing was imported because the section "${abbrev}" of the preprint "${title}" does not exist.`;
 
 /** Unique per-run tag: single alphanumeric token, feature + scenario + app + worker. */
 function makeTag(scenario, testInfo) {
@@ -190,63 +177,100 @@ async function expectNoMailBesidesControl(browser, baseURL, pkpMail, tag, manage
 }
 
 /**
- * The sidebar's global search on a server's Dashboard (every status);
- * resolves once the list answered the phrase.
+ * On the export tab of a Native page (opened anew), tick `title` alone,
+ * export it and download the file; returns the results panel and the
+ * file's text.
  */
-async function dashboardSearch(dashboard, phrase) {
-    const answered = dashboard.page.waitForResponse(
-        (r) => /\/api\/v1\/_submissions/.test(r.url()) && r.url().includes(`searchPhrase=${encodeURIComponent(phrase)}`),
-        {timeout: T}
-    );
-    await dashboard.globalSearch(phrase);
-    await answered;
+async function exportAlone(native, title) {
+    await native.goto();
+    await native.openExportTab();
+    await native.list.box(title).check();
+    const panel = await native.list.pressExport(native);
+    await expect(panel).toContainText(EXPORTED);
+    await expect(native.downloadButton(panel)).toBeVisible();
+    const file = await native.download(panel);
+    expect(file.name).toMatch(/\.xml$/);
+    return {panel, text: file.text};
 }
-
-// ---- S14: sections in a Native XML file ----------------------------------------------
-const NUMBAT = 'Numbat notes';
-const GECKO = 'Gecko notes';
-const MINK = 'Mink notes';
-const NABBED = 'Nabbed Notes';
-/** Rule 16b's line on a preprint server (heading "Preprint"). */
-const NO_ABBREV_LINE = (title, section) =>
-    `The preprint "${title}" was exported without a section because its section "${section}" does not have an abbreviation. Add an abbreviation to the section and export the preprint again.`;
-/** Rule 12a's two refusals on a preprint server. */
-const NO_SECTION_LINE = (title) => `Nothing was imported because the preprint "${title}" does not have a section.`;
-const UNKNOWN_SECTION_LINE = (abbrev, title) => `Nothing was imported because the section "${abbrev}" of the preprint "${title}" does not exist.`;
 
 /**
- * Delete a section's `abbrev` rows (every locale) on a scratch server,
- * found by its abbreviation, through the app's own query builder in the
- * PHP CLI (PRINCIPLES D8; the same bootstrap the U62 suites read
- * `versions` through). The state no screen makes (Rule 16b: the section
- * window refuses "Save" with the box empty). Returns the rows deleted.
- *
- * @param {number} serverId
- * @param {string} abbrev letters only
+ * Import `file` on a Native page: opened anew, or, with `again: false`, on
+ * the "Import" tab of the open page, whose box keeps the last file ("Change
+ * File"). Returns the new results tab's panel, its number checked.
  */
-function deleteSectionAbbrev(serverId, abbrev) {
-    if (!Number.isInteger(serverId) || !/^[A-Z]+$/.test(abbrev)) throw new Error(`deleteSectionAbbrev: unexpected ${serverId} ${abbrev}`);
-    const out = execFileSync(
-        'php',
-        [
-            '-r',
-            `require 'tools/bootstrap.php'; $db = \\Illuminate\\Support\\Facades\\DB::class; ` +
-                `$ids = $db::table('sections')->join('section_settings', 'section_settings.section_id', '=', 'sections.section_id')` +
-                `->where('sections.server_id', ${serverId})->where('section_settings.setting_name', 'abbrev')->where('section_settings.setting_value', '${abbrev}')` +
-                `->pluck('sections.section_id')->unique()->values()->all(); ` +
-                `$n = count($ids) === 1 ? $db::table('section_settings')->where('section_id', $ids[0])->where('setting_name', 'abbrev')->delete() : 0; ` +
-                `echo "\\n" . json_encode(['sections' => $ids, 'deleted' => $n]);`,
-        ],
-        {cwd: process.env.PKP_APP_ROOT, env: process.env, encoding: 'utf8', timeout: 60_000}
-    );
-    const result = JSON.parse(out.trim().split('\n').pop() || 'null');
-    if (!result || result.sections.length !== 1) throw new Error(`deleteSectionAbbrev(${serverId}, ${abbrev}): ${out}`);
-    return result.deleted;
+async function importFile(native, file, {again = true} = {}) {
+    let before = 0;
+    if (again) {
+        await native.goto();
+        await native.expectSelected('Import');
+        await expect(native.uploadButton()).toBeVisible();
+    } else {
+        before = await native.tabsNamed(NATIVE.importResults).count();
+        await native.openTab('Import');
+        await expect(native.changeFileButton()).toBeVisible();
+    }
+    await native.upload(file);
+    const panel = await native.pressImport();
+    await expect(native.tabsNamed(NATIVE.importResults)).toHaveCount(before + 1);
+    return panel;
 }
 
-/** A results panel's text from `lines` in order, any space between words. */
-function inOrder(...lines) {
-    return new RegExp(lines.map(loose).join('[\\s\\S]*?'));
+/** The results panel lists `title` once as imported; returns its new number. */
+async function importedNumber(panel, title) {
+    await expect(panel).toContainText(IMPORTED);
+    const line = resultLines(panel).filter({hasText: new RegExp(`^\\s*"\\d+" - "${title}"\\s*$`)});
+    await expect(line).toHaveCount(1);
+    return Number(((await line.innerText()).match(/"(\d+)"/) || [])[1]);
+}
+
+/**
+ * A refused import's results panel (Rules 11, 12a): "The process failed…",
+ * "Errors occured:", "Generic Items" and `line`, listed once.
+ */
+async function expectRefused(panel, line) {
+    await expect(panel).toContainText(FAILED);
+    await expect(panel).toHaveText(new RegExp(`${loose(FAILED)}\\s*Errors occured:\\s*Generic Items\\s*${loose(line)}`));
+    await expect(resultLines(panel).filter({hasText: whole(line)})).toHaveCount(1);
+}
+
+/** `phrase` finds nothing on a Dashboard's active list, whose search finds "Okapi field notes" the same way. */
+async function expectNotOnDashboard(dashboard, phrase) {
+    await dashboard.gotoView('active');
+    await dashboard.typeSearch('Okapi');
+    await expect(dashboard.row(OKAPI)).toHaveCount(1, {timeout: T});
+    await dashboard.typeSearch(phrase);
+    await expect(dashboard.noItemsRow()).toHaveCount(1, {timeout: T});
+}
+
+/**
+ * Delete a section's abbreviation (every locale) on a scratch server: the
+ * state an earlier version of the application left (S14, Rule 16b), which
+ * no screen and no scenario key makes. It runs through the app's own query
+ * builder in the PHP CLI, on the fleet's config (PKP_CONFIG_FILE), so it
+ * holds on every database the suites run on (PRINCIPLES D8). Returns the
+ * rows deleted.
+ */
+function deleteSectionAbbrev(contextPath, abbrev) {
+    const code = `
+        define('INDEX_FILE_LOCATION', getcwd() . '/index.php');
+        require 'lib/pkp/classes/cliTool/CommandLineTool.php';
+        \\APP\\core\\Application::get();
+        [$path, $abbrev] = json_decode($argv[1], true);
+        $db = '\\Illuminate\\Support\\Facades\\DB';
+        $serverId = $db::table('servers')->where('path', $path)->value('server_id');
+        $sectionId = $db::table('section_settings as s')
+            ->join('sections as x', 'x.section_id', '=', 's.section_id')
+            ->where('x.server_id', $serverId)->where('s.setting_name', 'abbrev')->where('s.setting_value', $abbrev)
+            ->value('s.section_id');
+        echo $sectionId ? $db::table('section_settings')->where('section_id', $sectionId)->where('setting_name', 'abbrev')->delete() : 0;
+    `;
+    const out = execFileSync('php', ['-r', code, '--', JSON.stringify([contextPath, abbrev])], {
+        cwd: process.env.PKP_APP_ROOT,
+        env: process.env, // PKP_CONFIG_FILE points the CLI at the fleet's config
+        encoding: 'utf8',
+        timeout: 60_000,
+    });
+    return Number(out.trim().split('\n').pop());
 }
 
 test.describe('Import & export', () => {
@@ -314,7 +338,7 @@ test.describe('Import & export', () => {
         const ana = await pageAs(asUser, 'sectioneditor.ana');
         await ana.goto(`/index.php/${SERVER}/user/profile`);
         await expectSideMenu(ana);
-        await expect(sideMenuEntry(ana, 'Start A New Submission')).toHaveCount(1);
+        await expect(sideMenuEntry(ana, 'Editor Dashboard')).toHaveCount(1);
         await expect(sideMenuEntry(ana, 'Tools')).toHaveCount(0);
         for (const url of [toolsUrl, nativeUrl]) {
             await ana.goto(url);
@@ -358,34 +382,30 @@ test.describe('Import & export', () => {
         await opsApi.createContext({
             tag,
             context: contact(tag),
+            sections: [PREPRINTS],
             users: [user(manager, 'Mona', 'Manager', ['manager']), user(ada, 'Ada', 'Lovelace', ['author'])],
         });
         const okapi = await opsApi.createSubmission({tag: `${tag}ok`, context: tag, submitter: ada, title: OKAPI});
-        await opsApi.createSubmission({tag: `${tag}qu`, context: tag, submitter: ada, title: QUOKKA});
-        await opsApi.createSubmission({
-            tag: `${tag}ax`,
-            context: tag,
-            submitter: ada,
-            title: AXOLOTL,
-            galleys: [{label: GALLEY, file: PREPRINT_FILE}],
-            published: true,
-        });
+        const quokka = await opsApi.createSubmission({tag: `${tag}qu`, context: tag, submitter: ada, title: QUOKKA});
+        await opsApi.createSubmission({tag: `${tag}ax`, context: tag, submitter: ada, title: AXOLOTL, galleys: [PDF_GALLEY], published: true});
+        const all = [OKAPI, QUOKKA, AXOLOTL];
         const page = await pageAs(asUser, manager);
+        const prompts = new PagePrompts(page);
         const native = new NativeXmlPage(page, tag, NATIVE);
         const list = native.list;
 
         // The export tab: the list titled "Preprints" with its search box and
         // "Filters"; three lines, each a box, the title and "View"; "Select
         // All" and "Export Preprints" under it (Rule 14; Fields). No ONIX
-        // reminder on a preprint server, read beside the list's title
-        // (Rule 19).
+        // reminder on a preprint server, read beside the loaded list (Rule
+        // 19).
         await native.goto();
         await native.openExportTab();
         await expect(list.title()).toHaveText('Preprints');
         await expect(list.searchBox()).toBeVisible();
         await expect(list.filtersButton()).toBeVisible();
-        await list.expectTitles([OKAPI, QUOKKA, AXOLOTL]);
-        for (const title of [OKAPI, QUOKKA, AXOLOTL]) {
+        await list.expectTitles(all);
+        for (const title of all) {
             await expect(list.box(title), title).not.toBeChecked();
             await expect(list.viewLink(title), title).toBeVisible();
         }
@@ -396,10 +416,10 @@ test.describe('Import & export', () => {
         // "Select All": every line ticked, "Select None"; pressed, every line
         // unticked (Rule 15).
         await list.selectButton().click();
-        for (const title of [OKAPI, QUOKKA, AXOLOTL]) await expect(list.box(title), title).toBeChecked();
+        for (const title of all) await expect(list.box(title), title).toBeChecked();
         await expect(list.selectButton()).toHaveText('Select None');
         await list.selectButton().click();
-        for (const title of [OKAPI, QUOKKA, AXOLOTL]) await expect(list.box(title), title).not.toBeChecked();
+        for (const title of all) await expect(list.box(title), title).not.toBeChecked();
         await expect(list.selectButton()).toHaveText('Select All');
 
         // Exporting two: "Export Submissions Results" with the sentence and
@@ -414,16 +434,32 @@ test.describe('Import & export', () => {
         expect(file.text).toContain(OKAPI);
         expect(file.text).toContain(AXOLOTL);
 
-        // "Close": the tab goes; "Export Preprints" shows (Fields).
-        await native.closeResultsTab('Export Submissions Results');
+        // "Close": a second export adds a second results tab; its "Close"
+        // takes it away and shows the first, whose "Download Exported File"
+        // downloads again; that one closed too, "Export Preprints" shows
+        // (Rules 15, 17; Fields).
+        await native.openExportTab();
+        await list.selectButton().click();
+        await expect(list.selectButton()).toHaveText('Select None');
+        await list.selectButton().click();
+        for (const title of all) await expect(list.box(title), title).not.toBeChecked();
+        await list.box(OKAPI).check();
+        await list.pressExport(native);
+        await expect(native.tabsNamed(EXPORT_RESULTS)).toHaveCount(2);
+        await native.closeResultsTab(EXPORT_RESULTS);
+        await native.expectTabs([...NATIVE_TABS, EXPORT_RESULTS]);
+        await native.expectSelected(EXPORT_RESULTS);
+        const again = native.visiblePanel();
+        await expect(native.downloadButton(again)).toBeVisible();
+        expect((await native.download(again)).name).toMatch(/\.xml$/);
+        await native.closeResultsTab(EXPORT_RESULTS);
         await native.expectTabs(NATIVE_TABS);
         await native.expectSelected('Export Preprints');
 
         // "Filters": the panel's groups; "Production" alone under "Stages"
-        // (the journal's stages read absent beside it), "Days since last
-        // activity" with "Add filter", the section's line; "Production"
-        // pressed lists the two unposted preprints (Rule 14a; Fields). The
-        // posted one matches no stage (A10, read as the list's set).
+        // (the journal's and the press's stages read absent beside it), one
+        // line per section, not pressed (OPS1); the days slider at 30, greyed
+        // out until "+" and again after it is pressed once more (Fields).
         await list.expectLoaded();
         await list.openFilters();
         await expect(list.sidebarHeadings()).toHaveText(['Stages', 'Activity', 'Sections']);
@@ -431,432 +467,348 @@ test.describe('Import & export', () => {
         for (const stage of ['Submission', 'Review', 'Internal Review', 'External Review', 'Copyediting']) {
             await expect(list.filterButton(stage), stage).toHaveCount(0);
         }
-        await expect(list.addActivityFilterButton()).toBeVisible();
-        await expect(list.sidebar().getByRole('slider', {name: 'Days since last activity', exact: true})).toBeVisible();
         await expect(list.filterButton('Preprints')).toBeVisible();
-        await list.pressFilter('Production');
-        await list.expectTitles([OKAPI, QUOKKA]);
+        await expect(list.activitySlider()).toHaveValue('30');
+        await expect(list.activitySlider()).toBeDisabled();
+        await list.pressActivityFilter(list.addActivityFilterButton());
+        await expect(list.activitySlider()).toBeEnabled();
+        await list.pressActivityFilter(list.clearActivityFilterButton());
+        await expect(list.activitySlider()).toBeDisabled();
 
-        // Search: typed, nothing changes until Enter; Enter: "Okapi field
-        // notes" alone; its "View" opens its workflow (Rule 14).
-        const searched = [];
-        page.on('request', (r) => {
-            if (/\/api\/v1\/submissions\?/.test(r.url()) && r.url().includes('searchPhrase=')) searched.push(r.url());
-        });
-        await list.typeSearch('Okapi');
-        await expect(list.searchBox()).toHaveValue('Okapi');
-        await list.expectTitles([OKAPI, QUOKKA]);
-        expect(searched, 'no search sent before Enter').toEqual([]);
-        await list.commitSearch();
-        await list.expectTitles([OKAPI]);
+        // The stages: "Production" pressed, its line on: all three listed,
+        // the posted one among them (Rule 14a).
+        await list.expectTitles(all);
+        await expect(list.filterButton('Production')).not.toHaveClass(/-isActive/);
+        await list.pressFilter('Production');
+        await expect(list.filterButton('Production')).toHaveClass(/-isActive/);
+        await list.expectTitles(all);
+
+        // "View" opens the submission's workflow (Rule 14).
         await list.viewLink(OKAPI).click();
         const workflow = new WorkflowPage(page, tag, {appContext, labels: PREPRINT_LABELS});
         await workflow.expectOpen(okapi.submissionId);
         await expect(workflow.titleLine()).toContainText(OKAPI);
+
+        // The search narrows as the typing stops: part of a word, one of two
+        // words, a submission's number (Rule 14). Enter is not pressed (A35);
+        // the page is then left, the browser's question answered by
+        // `prompts` and not asserted (A36).
+        await native.goto();
+        await native.openExportTab();
+        await list.expectTitles(all);
+        await list.search('kapi');
+        await list.expectTitles([OKAPI]);
+        await list.search('Okapi Axolotl');
+        await list.expectTitles([OKAPI, AXOLOTL]);
+        await list.search(String(quokka.submissionId));
+        await expect(list.item(QUOKKA)).toHaveCount(1);
+        await new ToolsPage(page, tag).goto();
+        expect(prompts.seen.filter((p) => p.type !== 'beforeunload'), 'no other question').toEqual([]);
 
         // Control: the downloaded file holds no "Quokka survey", which was not
         // ticked (Rule 16).
         expect(file.text).not.toContain(QUOKKA);
     });
 
-    test('S4: importing submissions from another journal', async ({browser, baseURL, asUser, opsApi, pkpMail, appContext}, testInfo) => {
-        test.setTimeout(300_000);
+    test('S4: importing submissions from another journal', async ({browser, baseURL, asUser, opsApi, pkpMail}, testInfo) => {
+        test.setTimeout(360_000);
         const tag = makeTag('s4', testInfo);
         const a = `${tag}a`;
         const b = `${tag}b`;
         const manager = `${tag}mg`;
         const ada = `${tag}al`;
+        const server = {metadata: {dataAvailability: 'request'}, sections: [PREPRINTS]};
         await opsApi.createContext({
             tag: a,
             context: contact(a),
-            metadata: STATEMENT_METADATA,
+            ...server,
             users: [user(manager, 'Mona', 'Manager', ['manager']), user(ada, 'Ada', 'Lovelace', ['author'])],
         });
-        await opsApi.createContext({
-            tag: b,
-            context: contact(b),
-            metadata: STATEMENT_METADATA,
-            users: [{username: manager, roles: ['manager']}],
-        });
-        const okapi = await opsApi.createSubmission({
-            tag: `${a}ok`,
+        await opsApi.createContext({tag: b, context: contact(b), ...server, users: [{username: manager, roles: ['manager']}]});
+        // The submitter's contributor record carries no Country: the
+        // throwaway account has none (footnote sc).
+        const okapi = await opsApi.createSubmission({tag: `${a}ok`, context: a, submitter: ada, title: OKAPI, galleys: [PDF_GALLEY]});
+        const puffin = await opsApi.createSubmission({tag: `${a}pf`, context: a, submitter: ada, title: PUFFIN});
+        const egret = await opsApi.createSubmission({
+            tag: `${a}eg`,
             context: a,
             submitter: ada,
-            title: OKAPI,
-            galleys: [{label: GALLEY, file: PREPRINT_FILE}],
-        });
-        // "Puffin colony notes": Ada Lovelace with her ORCID iD as the
-        // submitter's contributor record; its "Organization or group" and
-        // "Anonymous" contributors are added below through the contributors
-        // API (footnote sc).
-        const puffin = await opsApi.createSubmission({
-            tag: `${a}pf`,
-            context: a,
-            submitter: ada,
-            title: PUFFIN,
-            galleys: [{label: GALLEY, file: PREPRINT_FILE}],
-            author: {orcid: ORCID, orcidIsVerified: false},
+            title: EGRET,
+            galleys: [PDF_GALLEY],
+            published: true,
+            author: {orcid: ORCID, orcidIsVerified: true},
         });
         const page = await pageAs(asUser, manager);
-        // Dashboard reads go through a second page, so the Native page's
-        // upload box keeps its file between the imports (Rule 8).
+        // A's tool and every read go through a second page.
         const side = await page.context().newPage();
 
-        // A's file: "Okapi field notes", its three statements put on it
-        // first (footnote sc), exported and downloaded (Rule 16).
-        const nativeA = new NativeXmlPage(page, a, NATIVE);
-        await nativeA.goto();
-        const put = await putPublication(page, a, okapi, Object.fromEntries(STATEMENTS.map((f) => [f.name, {en: STATEMENT_HTML}])));
-        expect(put.status, `the publication's PUT: ${JSON.stringify(put.body).slice(0, 300)}`).toBe(200);
-        for (const f of STATEMENTS) expect(put.body[f.name], f.name).toEqual({en: STATEMENT_HTML});
-        for (const contributor of [
-            {contributorType: 'ORGANIZATION', organizationName: {en: 'Puffin Trust'}, country: 'CA'},
-            {contributorType: 'ANONYMOUS'},
-        ]) {
-            const added = await addContributor(page, a, puffin, contributor);
-            expect(added.status, `${contributor.contributorType} added: ${JSON.stringify(added.body).slice(0, 300)}`).toBe(200);
-        }
-        await nativeA.openExportTab();
-        await nativeA.list.box(OKAPI).check();
-        const exported = await nativeA.list.pressExport(nativeA);
-        const file = await nativeA.download(exported);
-        expect(file.name).toMatch(/\.xml$/);
-        const okapiFile = testInfo.outputPath('okapi-from-a.xml');
-        fs.writeFileSync(okapiFile, file.text);
-        // The file the format refuses, written from A's (footnote sc).
-        const wombatFile = testInfo.outputPath('wombat-unknown-element.xml');
-        fs.writeFileSync(wombatFile, nativeWithUnknownElement(file.text, {element: 'preprint', from: OKAPI, to: WOMBAT}));
+        // A's data availability statement and Ben Okafor, made on screen: no
+        // scenario key sets either (footnote sc).
+        const screenA = new PreprintScreen(side, a);
+        await screenA.openPublicationPage(okapi.submissionId, 'Metadata');
+        await screenA.typeStatement(STATEMENT);
+        await screenA.saveForm();
+        await screenA.gotoEditorial(puffin.submissionId);
+        const contributors = new ContributorsScreen(side);
+        await contributors.openFromWorkflow();
+        const ben = {given: 'Ben', family: 'Okafor', email: mailOf(`${tag}ben`), country: 'Canada', url: 'https://example.org/ben'};
+        let form = await contributors.openAddPanel();
+        await contributors.fillPerson(ben);
+        await contributors.fillRichText('biography', 'en', 'Counts puffins.');
+        await contributors.saveContributor(form);
+        await expect(contributors.roleBadge('Ben Okafor', 'Author')).toBeVisible();
 
-        // Choosing the file on B's "Import": its name in the box and "Change
-        // File" (Rule 8).
+        // A's file: "Okapi field notes" exported and downloaded (Rule 16);
+        // its results tab says nothing of the statement (Rule 20a).
+        const nativeA = new NativeXmlPage(side, a, NATIVE);
+        const exported = await exportAlone(nativeA, OKAPI);
+        await expect(exported.panel).not.toContainText(/availability/i);
+        const write = (name, xml) => {
+            const file = testInfo.outputPath(name);
+            fs.writeFileSync(file, xml);
+            return file;
+        };
+        const okapiFile = write('okapi-from-a.xml', exported.text);
+        // The further files, written from A's (footnote sc).
+        const wombatFile = write('wombat-unknown-element.xml', nativeWithUnknownElement(exported.text, {element: 'preprint', from: OKAPI, to: WOMBAT}));
+        const keaFile = write(
+            'kea-no-email.xml',
+            nativeWithContributor(exported.text, {from: OKAPI, to: KEA, names: {Ada: 'Kea', Lovelace: 'Moana'}, country: 'CA', email: ''})
+        );
+        const lemurFile = write(
+            'lemur-unknown-role.xml',
+            nativeWithContributor(exported.text, {from: OKAPI, to: LEMUR, names: {Ada: 'Lena', Lovelace: 'Moss'}, role: 'Quokka Wrangler'})
+        );
+
+        // An empty file on B's "Import": "File size error." (Rule 8).
         const nativeB = new NativeXmlPage(page, b, NATIVE);
         await nativeB.goto();
         await nativeB.expectSelected('Import');
+        await nativeB.uploadRefused(write('empty.xml', ''), EMPTY_FILE);
+
+        // Choosing A's file on the page reloaded: its name in the box and
+        // "Change File" (Rule 8).
+        await page.reload();
+        await nativeB.expectLoaded();
+        await expect(nativeB.uploadButton()).toBeVisible();
         await nativeB.upload(okapiFile);
         await expect(nativeB.importForm()).toContainText('okapi-from-a.xml');
         await expect(nativeB.changeFileButton()).toBeVisible();
 
-        // "Import": "Import Results" with the success text and the line
-        // ""{number}" - "Okapi field notes"" (Rules 9, 10). A8's other error
-        // lines are left unread.
+        // "Import": "Import Results" with the success text and the item's
+        // line; no line names its contributor or the missing Country, the
+        // item's line their control in the same panel (Rules 9, 10, 12). The
+        // other lines are left unread (A8).
         const imported = await nativeB.pressImport();
-        await expect(imported).toContainText(IMPORTED);
-        const itemLine = resultLines(imported).filter({hasText: new RegExp(`^\\s*"\\d+" - "${OKAPI}"\\s*$`)});
-        await expect(itemLine).toHaveCount(1);
-        const number = Number(((await itemLine.innerText()).match(/"(\d+)"/) || [])[1]);
-        expect(number).toBeGreaterThan(0);
-
-        // The contributor with no Country: among the lines under the success
-        // text, "The author Ada does not have a country." (Rule 12).
-        await expect(resultLines(imported).filter({hasText: new RegExp(`^\\s*${NO_COUNTRY('Ada').replace(/\./g, '\\.')}\\s*$`)})).toHaveCount(1);
+        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(1);
+        const number = await importedNumber(imported, OKAPI);
+        await expect(resultLines(imported).filter({hasText: /Ada|Lovelace|country/i})).toHaveCount(0);
+        await expect(imported).not.toContainText(/availability/i);
 
         // B's Dashboard: "Okapi field notes" under that number in
-        // "Production", the stage it had in A; its workflow shows the
-        // contributor and, on the "Galleys" page, its file's galley (Rule 10).
+        // "Production"; its workflow shows the contributor and, on the
+        // "Galleys" page, its file's galley (Rule 10).
         const dashB = new EditorialDashboardPage(side, b);
-        await dashB.goto();
-        await dashboardSearch(dashB, 'Okapi');
+        await dashB.gotoView('active');
         const row = dashB.row(OKAPI);
-        await expect(row).toHaveCount(1);
+        await expect(row).toHaveCount(1, {timeout: T});
         await expect(row.getByRole('cell').first()).toHaveText(new RegExp(`^\\s*${number}\\s*$`));
         await expect(dashB.stageCell(row)).toContainText('Production');
-        const workflow = new WorkflowPage(side, b, {appContext, labels: PREPRINT_LABELS});
-        await workflow.gotoEditorial(number);
-        await expect(workflow.contributorsLine()).toContainText('Lovelace');
-        await workflow.selectPage('Galleys');
-        await expect(new GalleyFilesPage(side, workflow).galleyRow(GALLEY)).toBeVisible({timeout: T});
+        const copy = new PreprintScreen(side, b);
+        await copy.gotoEditorial(number);
+        await expect(copy.contributorsLine()).toContainText('Lovelace');
+        const galleys = new GalleyFilesPage(side, copy);
+        await galleys.select();
+        await expect(galleys.nameLink(PDF_GALLEY.label)).toBeVisible();
 
-        // The three statements on the copy's publication pages: "Plain
-        // Language Summary" ("Title & Abstract"), "Data Availability
-        // Statement" ("Data") and "Funding Statement" ("Funding") each read
-        // as in A, the bold, the italics, the link and "&" included (Rule 20a).
-        const publication = new PublicationScreen(side);
-        for (const f of STATEMENTS) {
-            await publication.openPage(f.page);
-            await expect(publication.fieldWrapper(f.form, f.name, 'en'), f.label).toContainText(f.label);
-            const body = publication.richTextBody(f.form, f.name, 'en');
-            await expect(body, f.label).toHaveText(STATEMENT_TEXT, {timeout: T});
-            await expect(body.locator('strong'), f.label).toHaveText('notes');
-            await expect(body.locator('em'), f.label).toHaveText('in the field');
-            await expect(body.locator('a[href="https://pkp.sfu.ca"]'), f.label).toHaveText('PKP');
-        }
+        // The data availability statement did not come along: empty on the
+        // copy's "Metadata", as typed on A's (Rule 20a).
+        await copy.selectPage('Metadata');
+        await copy.expectStatement('');
+        await screenA.openPublicationPage(okapi.submissionId, 'Metadata');
+        await screenA.expectStatement(`<p>${STATEMENT}</p>`);
+
+        // Contributors and their roles: "Puffin colony notes" moved; on the
+        // copy's "Contributors" Ada and Ben, Ben's form as he was in A. A
+        // preprint server's one Author role shows as the row's badge, the
+        // form offering no choice (Rules 12c, 20c).
+        const puffinFile = write('puffin-from-a.xml', (await exportAlone(nativeA, PUFFIN)).text);
+        const puffinNumber = await importedNumber(await importFile(nativeB, puffinFile), PUFFIN);
+        await copy.gotoEditorial(puffinNumber);
+        await contributors.openFromWorkflow();
+        await expect(contributors.rows()).toHaveCount(2, {timeout: T});
+        await expect(contributors.row('Ada Lovelace')).toHaveCount(1);
+        await expect(contributors.roleBadge('Ben Okafor', 'Author')).toBeVisible();
+        form = await contributors.openEditPanel('Ben Okafor');
+        await expect(contributors.input('givenName', 'en')).toHaveValue(ben.given);
+        await expect(contributors.input('familyName', 'en')).toHaveValue(ben.family);
+        await expect(contributors.input('email')).toHaveValue(ben.email);
+        await expect(contributors.input('country').locator('option:checked')).toHaveText(ben.country);
+        await expect(contributors.input('url')).toHaveValue(ben.url);
+        await expect(contributors.richTextBody('biography', 'en')).toHaveText('Counts puffins.', {timeout: T});
+        await contributors.closePanel(form);
+
+        // A published submission's copy: "Egret count" under "Published" in
+        // B, and, pressed in "Archives" on B's public site, its page with its
+        // author's iD "(unauthenticated)"; A's page shows the iD without that
+        // word (Rules 10, 20c).
+        const egretFile = write('egret-from-a.xml', (await exportAlone(nativeA, EGRET)).text);
+        const egretNumber = await importedNumber(await importFile(nativeB, egretFile), EGRET);
+        await dashB.gotoView('published');
+        await expect(dashB.row(EGRET)).toHaveCount(1, {timeout: T});
+        const visitor = await freshPage(browser, baseURL);
+        const orcid = visitor.locator('.authors .orcid');
+        const archive = new ArchivePage(visitor, b);
+        await archive.goto();
+        await expect(archive.heading()).toHaveText(whole('Archives'));
+        await archive.items().getByRole('link', {name: EGRET, exact: true}).click();
+        await expect(visitor).toHaveURL(new RegExp(`/${b}/(en/)?preprint/view/${egretNumber}$`));
+        await expect(visitor.getByRole('heading', {name: EGRET, exact: true, level: 1})).toBeVisible();
+        await expect(orcid).toHaveCount(1);
+        await expect(orcid).toContainText(ORCID);
+        await expect(orcid).toContainText('(unauthenticated)');
+        await new PreprintPage(visitor, a).open(egret.submissionId, EGRET);
+        await expect(orcid).toHaveCount(1);
+        await expect(orcid).toContainText(ORCID);
+        await expect(orcid).not.toContainText('unauthenticated');
+        await visitor.context().close();
 
         // A file that does not match the format: "The process failed…", then
         // "Errors occured:" and "Validation errors:", each with lines; no
-        // "Wombat notes" on B's Dashboard, read beside "Okapi field notes"
-        // (Rule 11).
-        await nativeB.openTab('Import');
-        await expect(nativeB.changeFileButton()).toBeVisible();
-        await nativeB.upload(wombatFile);
-        const failed = await nativeB.pressImport();
-        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(2);
+        // "Wombat notes" on B's Dashboard (Rule 11).
+        const failed = await importFile(nativeB, wombatFile);
         await expect(failed).toContainText(FAILED);
         await expect(failed).toHaveText(/The process failed\. Check below for errors\/warnings\.\s*Errors occured:\s*\S[\s\S]*Validation errors:\s*\S/);
         await expect(failed.locator('h2').filter({hasText: /^\s*Validation errors:\s*$/}).locator('+ ul > li').first()).toBeVisible();
-        await dashB.goto();
-        await dashboardSearch(dashB, 'Okapi');
-        await expect(dashB.row(OKAPI).first()).toBeVisible();
-        await dashboardSearch(dashB, 'Wombat');
-        await expect(dashB.row(WOMBAT)).toHaveCount(0);
+        await expectNotOnDashboard(dashB, 'Wombat');
 
-        // Contributors of three types: A's "Puffin colony notes" ticked alone
-        // on "Export Preprints" and imported into B: the success text and its
-        // line, and no "The author Puffin Trust does not have an email."
-        // (Rule 12b), the item line its positive control in the same settled
-        // panel; its other lines are left unread (A8). A's export tab is
-        // read on the second page, so B's upload box keeps its file.
-        const nativeA2 = new NativeXmlPage(side, a, NATIVE);
-        await nativeA2.goto();
-        await nativeA2.openExportTab();
-        await nativeA2.list.box(PUFFIN).check();
-        const puffinExported = await nativeA2.list.pressExport(nativeA2);
-        const puffinXml = (await nativeA2.download(puffinExported)).text;
-        const puffinFile = testInfo.outputPath('puffin-from-a.xml');
-        fs.writeFileSync(puffinFile, puffinXml);
-        // The "Kea notes" file, written from that export (footnote sc): the
-        // title and the two names replaced, the Person's email removed, an
-        // ORCID iD added to the organization, the Anonymous contributor
-        // removed.
-        const keaFile = testInfo.outputPath('kea-notes.xml');
-        fs.writeFileSync(
-            keaFile,
-            nativeWithContributorsEdited(puffinXml, {
-                from: PUFFIN,
-                to: KEA,
-                edits: {
-                    PERSON: {names: {Ada: 'Kea', Lovelace: 'Moana'}, dropEmail: true},
-                    ORGANIZATION: {names: {'Puffin Trust': 'Kea Trust'}, addOrcid: ORCID},
-                    ANONYMOUS: {remove: true},
-                },
-            })
+        // A contributor role B lacks: "The process failed…", under "Errors
+        // occured:" the two lines; no "Lemur notes" on B's Dashboard (Rules
+        // 11, 12c).
+        const roleless = await importFile(nativeB, lemurFile);
+        await expect(roleless).toContainText(FAILED);
+        await expect(roleless).toHaveText(
+            /Errors occured:[\s\S]*Process failed to parse authors[\s\S]*The import file includes an author '[^']*(Lena|Moss)[^']*', with the user group 'Quokka Wrangler'\. There is no user group defined in the destination installation with a user group with this name\./
         );
-        await nativeB.openTab('Import');
-        await expect(nativeB.changeFileButton()).toBeVisible();
-        await nativeB.upload(puffinFile);
-        const puffinResults = await nativeB.pressImport();
-        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(3);
-        await expect(puffinResults).toContainText(IMPORTED);
-        const puffinLine = resultLines(puffinResults).filter({hasText: new RegExp(`^\\s*"\\d+" - "${PUFFIN}"\\s*$`)});
-        await expect(puffinLine).toHaveCount(1);
-        await expect(resultLines(puffinResults).filter({hasText: whole(NO_EMAIL('Puffin Trust'))})).toHaveCount(0);
-        const puffinNumber = Number(((await puffinLine.innerText()).match(/"(\d+)"/) || [])[1]);
-        expect(puffinNumber).toBeGreaterThan(0);
+        await expectNotOnDashboard(dashB, 'Lemur');
 
-        // The copy's "Contributors" in B (under "Preprint"): each
-        // contributor's "Edit" shows the type it had in A, a Person with
-        // its names and email, an organization with its name and Country,
-        // an Anonymous one with no name box (Rule 20c).
-        await workflow.gotoEditorial(puffinNumber);
-        const contributors = new ContributorsScreen(side);
+        // A contributor with no email: imported, no line naming Kea Moana
+        // (other lines name the submission's title and are left unread, A8);
+        // the copy's form refuses "Save" with its email box empty and takes
+        // it once an email is typed (Rule 12b).
+        const keaResults = await importFile(nativeB, keaFile);
+        const keaNumber = await importedNumber(keaResults, KEA);
+        await expect(resultLines(keaResults).filter({hasText: /Moana|author Kea\b|e-?mail/i})).toHaveCount(0);
+        await copy.gotoEditorial(keaNumber);
         await contributors.openFromWorkflow();
-        await expect(contributors.rows()).toHaveCount(3, {timeout: T});
-        let edit = await contributors.openEditPanel('Ada Lovelace');
-        await expect(contributors.typeRadio(edit, 'Person')).toBeChecked();
-        await expect(contributors.input('givenName', 'en')).toHaveValue('Ada');
-        await expect(contributors.input('familyName', 'en')).toHaveValue('Lovelace');
-        await expect(contributors.input('email')).toHaveValue(mailOf(ada));
-        await contributors.closePanel(edit);
-        edit = await contributors.openEditPanel('Puffin Trust');
-        await expect(contributors.typeRadio(edit, 'Organization or group')).toBeChecked();
-        await expect(contributors.input('organizationName', 'en')).toHaveValue('Puffin Trust');
-        await expect(contributors.input('country').locator('option:checked')).toHaveText('Canada');
-        await contributors.closePanel(edit);
-        edit = await contributors.openEditPanel('Anonymous');
-        await expect(contributors.typeRadio(edit, 'Anonymous')).toBeChecked();
-        await expect(contributors.input('email')).toBeVisible();
-        await expect(contributors.input('givenName', 'en')).toHaveCount(0);
-        await expect(contributors.input('familyName', 'en')).toHaveCount(0);
-        await expect(contributors.input('organizationName', 'en')).toHaveCount(0);
-        await contributors.closePanel(edit);
-
-        // A Person with no email: the "Kea notes" file imported: the success
-        // text, its line and, under "Errors occured:", "The author Kea does
-        // not have an email."; the copy's Kea Moana has an empty email box,
-        // and "Save" is refused with "This field is required." under it, the
-        // panel staying open (Rule 12b).
-        await nativeB.openTab('Import');
-        await expect(nativeB.changeFileButton()).toBeVisible();
-        await nativeB.upload(keaFile);
-        const keaResults = await nativeB.pressImport();
-        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(4);
-        await expect(keaResults).toContainText(IMPORTED);
-        const keaLine = resultLines(keaResults).filter({hasText: new RegExp(`^\\s*"\\d+" - "${KEA}"\\s*$`)});
-        await expect(keaLine).toHaveCount(1);
-        await expect(keaResults).toContainText('Errors occured:');
-        await expect(resultLines(keaResults).filter({hasText: whole(NO_EMAIL('Kea'))})).toHaveCount(1);
-        const keaNumber = Number(((await keaLine.innerText()).match(/"(\d+)"/) || [])[1]);
-        expect(keaNumber).toBeGreaterThan(0);
-        await workflow.gotoEditorial(keaNumber);
-        await contributors.openFromWorkflow();
-        await expect(contributors.rows()).toHaveCount(2, {timeout: T});
-        edit = await contributors.openEditPanel('Kea Moana');
-        await expect(contributors.typeRadio(edit, 'Person')).toBeChecked();
+        form = await contributors.openEditPanel('Kea Moana');
         await expect(contributors.input('givenName', 'en')).toHaveValue('Kea');
         await expect(contributors.input('email')).toHaveValue('');
-        await contributors.saveButton(edit).click();
-        await expect(contributors.fieldError(edit, 'email').filter({hasText: 'This field is required.'})).toBeVisible({timeout: T});
-        await expect(edit).toBeVisible();
-        await contributors.closePanel(edit);
-
-        // The copies exported: B's "Puffin colony notes" and "Kea notes"
-        // ticked on "Export Preprints" and exported: Ada Lovelace's ORCID
-        // iD, "ANONYMOUS" for the Anonymous contributor's name, and no ORCID
-        // iD for Kea Trust, whose element is there (Rule 20c).
-        await nativeB.goto();
-        await nativeB.openExportTab();
-        await nativeB.list.box(PUFFIN).check();
-        await nativeB.list.box(KEA).check();
-        const copiesExported = await nativeB.list.pressExport(nativeB);
-        const copiesXml = (await nativeB.download(copiesExported)).text;
-        fs.writeFileSync(testInfo.outputPath('copies-from-b.xml'), copiesXml);
-        const authors = authorsInFile(copiesXml);
-        const named = (type, name) => authors.filter((x) => x.type === type && x.givenName === name);
-        expect(named('PERSON', 'Ada'), 'Ada Lovelace in the file').toHaveLength(1);
-        expect(named('PERSON', 'Ada')[0].xml).toContain(`<orcid>${ORCID}</orcid>`);
-        expect(named('ANONYMOUS', 'ANONYMOUS'), 'the Anonymous contributor named "ANONYMOUS"').toHaveLength(1);
-        expect(named('ORGANIZATION', 'Kea Trust'), 'Kea Trust in the file').toHaveLength(1);
-        expect(named('ORGANIZATION', 'Kea Trust')[0].xml).not.toContain('<orcid>');
+        await contributors.saveRefused(form, contributors.fieldError(form, 'email').filter({hasText: 'This field is required.'}));
+        await contributors.fillPerson({email: mailOf(`${tag}kea`)});
+        await contributors.saveContributor(form);
+        form = await contributors.openEditPanel('Kea Moana');
+        await expect(contributors.input('email')).toHaveValue(mailOf(`${tag}kea`));
+        await contributors.closePanel(form);
 
         // Control: A's Dashboard still lists "Okapi field notes" in
-        // "Production" (Side effects bullet 3); no email from the import
+        // "Production" (Side effects bullet 3); no email from the imports
         // (Rule 10; Side effects bullet 1).
         const dashA = new EditorialDashboardPage(side, a);
-        await dashA.goto();
-        await dashboardSearch(dashA, 'Okapi');
+        await dashA.gotoView('active');
         const rowA = dashA.row(OKAPI);
-        await expect(rowA).toHaveCount(1);
+        await expect(rowA).toHaveCount(1, {timeout: T});
         await expect(rowA.getByRole('cell').first()).toHaveText(new RegExp(`^\\s*${okapi.submissionId}\\s*$`));
         await expect(dashA.stageCell(rowA)).toContainText('Production');
-        await expectNoMailBesidesControl(browser, baseURL, pkpMail, a, manager, [ada]);
+        await expectNoMailBesidesControl(browser, baseURL, pkpMail, a, manager, [ada, `${tag}ben`, `${tag}kea`]);
     });
 
     test('S14: sections in a Native XML file', async ({asUser, opsApi}, testInfo) => {
-        test.setTimeout(300_000);
+        test.setTimeout(240_000);
         const tag = makeTag('s14', testInfo);
         const a = `${tag}a`;
         const b = `${tag}b`;
         const manager = `${tag}mg`;
         const ada = `${tag}al`;
-        // Given: A with "Preprints" and "Nabbed Notes", "Numbat notes"
-        // posted in the second; B a new server's state; the "Gecko notes"
-        // source by Ada Lovelace, no Country (footnote sc).
-        const created = await opsApi.createContext({
+        // A: "Preprints" and "Nabbed Notes" (NAB), "Numbat notes" posted in
+        // the second and the throwaway the "Gecko notes" file is written
+        // from in the first; B with its one section "Preprints" (footnote
+        // sc).
+        await opsApi.createContext({
             tag: a,
             context: contact(a),
-            sections: [
-                {abbrev: 'PRE', title: 'Preprints'},
-                {abbrev: 'NAB', title: NABBED},
-            ],
+            sections: [PREPRINTS, {abbrev: 'NAB', title: NABBED}],
             users: [user(manager, 'Mona', 'Manager', ['manager']), user(ada, 'Ada', 'Lovelace', ['author'])],
         });
-        await opsApi.createContext({tag: b, context: contact(b), users: [{username: manager, roles: ['manager']}]});
-        await opsApi.createSubmission({
-            tag: `${a}nb`,
-            context: a,
-            submitter: ada,
-            title: NUMBAT,
-            section: 'NAB',
-            galleys: [{label: GALLEY, file: PREPRINT_FILE}],
-            published: true,
-        });
-        await opsApi.createSubmission({tag: `${a}gk`, context: a, submitter: ada, title: GECKO, galleys: [{label: GALLEY, file: PREPRINT_FILE}]});
-        expect(deleteSectionAbbrev(Number(created.contextId), 'NAB'), "NAB's abbrev rows deleted").toBeGreaterThan(0);
+        await opsApi.createContext({tag: b, context: contact(b), sections: [PREPRINTS], users: [{username: manager, roles: ['manager']}]});
+        await opsApi.createSubmission({tag: `${a}nb`, context: a, submitter: ada, title: NUMBAT, section: 'NAB', galleys: [PDF_GALLEY], published: true});
+        await opsApi.createSubmission({tag: `${a}hr`, context: a, submitter: ada, title: HERON, galleys: [PDF_GALLEY]});
+        // "Nabbed Notes" loses its abbreviation, the state no screen makes
+        // (Rule 16b; footnote sc).
+        expect(deleteSectionAbbrev(a, 'NAB'), 'the abbreviation rows of "Nabbed Notes" deleted').toBeGreaterThan(0);
 
+        // `page` holds B's tool; A's pages and every read go through `side`.
         const page = await pageAs(asUser, manager);
-        // A's screens, the Dashboards and the export lists go through a second
-        // page, so B's upload box keeps its file between the imports (Rule 8).
         const side = await page.context().newPage();
         const nativeA = new NativeXmlPage(side, a, NATIVE);
         const nativeB = new NativeXmlPage(page, b, NATIVE);
-
-        // The "Gecko notes"/"Mink notes" file, written from A's export of
-        // "Gecko notes" (footnote sc).
-        await nativeA.goto();
-        await nativeA.openExportTab();
-        await nativeA.list.box(GECKO).check();
-        const geckoExport = await nativeA.download(await nativeA.list.pressExport(nativeA));
-        const geckoFile = testInfo.outputPath('gecko-mink.xml');
-        fs.writeFileSync(geckoFile, nativeWithUnknownSection(geckoExport.text, {element: 'preprint', from: GECKO, first: GECKO, second: MINK, sectionRef: 'ZZZ'}));
+        const write = (name, xml) => {
+            const file = testInfo.outputPath(name);
+            fs.writeFileSync(file, xml);
+            return file;
+        };
+        const heronXml = (await exportAlone(nativeA, HERON)).text;
+        const geckoFile = write(
+            'gecko-mink.xml',
+            nativeWithUnknownSection(heronXml, {element: 'preprint', from: HERON, first: GECKO, second: MINK, sectionRef: 'ZZZ'})
+        );
 
         // The export's warning: "Numbat notes" ticked alone and exported:
         // the success sentence, then "Warnings encountered:", "Preprint" and
-        // the line naming "Nabbed Notes"; "Download Exported File" gives an
-        // .xml file (Rules 16, 16b).
-        await nativeA.goto();
-        await nativeA.openExportTab();
-        await nativeA.list.box(NUMBAT).check();
-        const warned = await nativeA.list.pressExport(nativeA);
-        await expect(warned).toContainText(EXPORTED);
-        await expect(warned).toHaveText(inOrder(EXPORTED, 'Warnings encountered:', 'Preprint', NO_ABBREV_LINE(NUMBAT, NABBED)));
-        await expect(resultLines(warned).filter({hasText: whole(NO_ABBREV_LINE(NUMBAT, NABBED))})).toHaveCount(1);
-        await expect(nativeA.downloadButton(warned)).toBeVisible();
-        const numbatExport = await nativeA.download(warned);
-        expect(numbatExport.name).toMatch(/\.xml$/);
-        expect(numbatExport.text).toContain(NUMBAT);
-        const numbatFile = testInfo.outputPath('numbat-no-section.xml');
-        fs.writeFileSync(numbatFile, numbatExport.text);
-
-        // Imported with no section: on B's "Import", the file chosen and
-        // imported: "The process failed…", then under "Errors occured:" and
-        // "Generic Items" the article's refusal (Rules 11, 12a, 20).
-        await nativeB.goto();
-        await nativeB.expectSelected('Import');
-        await nativeB.upload(numbatFile);
-        const noSection = await nativeB.pressImport();
-        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(1);
-        await expect(noSection).toContainText(FAILED);
-        await expect(noSection).toHaveText(inOrder(FAILED, 'Errors occured:', 'Generic Items', NO_SECTION_LINE(NUMBAT)));
-        await expect(resultLines(noSection).filter({hasText: whole(NO_SECTION_LINE(NUMBAT))})).toHaveCount(1);
-
-        // A section B lacks, after a good submission: "Change File", the
-        // "Gecko notes" file imported: another "Import Results" tab, "The
-        // process failed…", the "ZZZ" refusal for "Mink notes" under
-        // "Errors occured:" and "Generic Items", and under it "The author Ada
-        // does not have a country." for "Gecko notes"; its other lines are
-        // left unread (A8) (Rules 12, 12a).
-        await nativeB.openTab('Import');
-        await expect(nativeB.changeFileButton()).toBeVisible();
-        await nativeB.upload(geckoFile);
-        const unknown = await nativeB.pressImport();
-        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(2);
-        await expect(unknown).toContainText(FAILED);
-        await expect(unknown).toHaveText(
-            inOrder(FAILED, 'Errors occured:', 'Generic Items', UNKNOWN_SECTION_LINE('ZZZ', MINK), NO_COUNTRY('Ada'))
+        // the no-abbreviation line; the file downloads (Rules 16, 16b).
+        const warned = await exportAlone(nativeA, NUMBAT);
+        await expect(warned.panel).toHaveText(
+            new RegExp(`${loose(EXPORTED)}[\\s\\S]*Warnings encountered:\\s*Preprint\\s*${loose(NO_ABBREV_LINE(NUMBAT, NABBED))}`)
         );
-        await expect(resultLines(unknown).filter({hasText: whole(UNKNOWN_SECTION_LINE('ZZZ', MINK))})).toHaveCount(1);
-        await expect(resultLines(unknown).filter({hasText: whole(NO_COUNTRY('Ada'))}).first()).toBeVisible();
+        await expect(resultLines(warned.panel).filter({hasText: whole(NO_ABBREV_LINE(NUMBAT, NABBED))})).toHaveCount(1);
+        expect(warned.text).toContain(NUMBAT);
+        const numbatFile = write('numbat-no-section.xml', warned.text);
 
-        // B's Dashboard lists no submission: "No Items" for "Numbat", "Gecko"
-        // and "Mink"; the positive control, A's Dashboard searched the same
-        // way, lists "Numbat notes" and "Gecko notes" (Rules 11, 12a).
+        // Imported with no section: "The process failed…", "Errors
+        // occured:", "Generic Items" and the no-section line (Rules 11, 12a,
+        // 20).
+        await expectRefused(await importFile(nativeB, numbatFile), NO_SECTION_LINE(NUMBAT));
+
+        // A section B lacks, after a good submission, on the same page
+        // ("Change File"): refused whole with the refusal line; the other
+        // lines are left unread (A8) (Rules 11, 12a).
+        await expectRefused(await importFile(nativeB, geckoFile, {again: false}), UNKNOWN_SECTION_LINE('ZZZ', MINK));
+
+        // B's Dashboard and its export list hold no submission, neither
+        // active nor published (Rules 11, 12a); A's, read the same way, hold
+        // one of each (the positive control).
         const dashA = new EditorialDashboardPage(side, a);
-        await dashA.goto();
-        for (const [phrase, title] of [['Numbat', NUMBAT], ['Gecko', GECKO]]) {
-            await dashboardSearch(dashA, phrase);
-            await expect(dashA.row(title), `A lists ${title}`).toHaveCount(1);
-        }
         const dashB = new EditorialDashboardPage(side, b);
-        await dashB.goto();
-        for (const [phrase, title] of [['Numbat', NUMBAT], ['Gecko', GECKO], ['Mink', MINK]]) {
-            await dashboardSearch(dashB, phrase);
-            await expect(dashB.noItemsRow(), `B: ${phrase}`).toHaveCount(1);
-            await expect(dashB.dataRows(), `B: ${phrase}`).toHaveCount(1);
-            await expect(dashB.row(title), `B: ${phrase}`).toHaveCount(0);
+        for (const [view, heading, title] of [['active', 'Active submissions', HERON], ['published', 'Published', NUMBAT]]) {
+            await dashA.gotoView(view);
+            await dashA.expectViewHeading(heading, 1);
+            await expect(dashA.row(title)).toHaveCount(1);
+            await dashB.gotoView(view);
+            await dashB.expectViewHeading(heading, 0);
+            await expect(dashB.noItemsRow()).toHaveCount(1);
         }
-
-        // B's "Export Preprints" lists no submission, read after the list's
-        // own fetch: its empty line and no lines; the positive control, A's
-        // list read the same way, lists "Numbat notes" (Rules 12a, 14).
         await nativeA.gotoExportList();
-        await expect(nativeA.list.item(NUMBAT)).toHaveCount(1);
+        await nativeA.list.expectTitles([NUMBAT, HERON]);
         const nativeBList = new NativeXmlPage(side, b, NATIVE);
         await nativeBList.gotoExportList();
-        await expect(nativeBList.list.title()).toHaveText('Preprints');
-        await expect(nativeBList.list.emptyLine()).toHaveText(/^\s*No submissions found\.\s*$/);
+        await expect(nativeBList.list.emptyLine()).toBeVisible();
         await expect(nativeBList.list.items()).toHaveCount(0);
 
         // The abbreviation added: Settings › Server › "Sections", "Edit" on
-        // "Nabbed Notes" (its box empty), NAB typed and saved (Rule 16b).
+        // "Nabbed Notes" (its box empty), NAB typed and saved; "Numbat notes"
+        // exported again: no "exported without a section" line beside the
+        // success sentence; that file refused by B, its section "NAB" missing
+        // (Rules 12a, 16b, 20).
         const sections = new SectionsTab(side, a);
         await sections.goto();
         const win = await sections.openEdit(NABBED);
@@ -864,39 +816,14 @@ test.describe('Import & export', () => {
         await win.type('abbrev[en]', 'NAB');
         const saved = await win.saveAndClose();
         expect(saved.ok(), 'the section saved').toBe(true);
-
-        // Exported again: the new results tab has no "exported without a
-        // section" line, read beside its success sentence and button (Rule
-        // 16b).
-        await nativeA.goto();
-        await nativeA.openExportTab();
-        await nativeA.list.box(NUMBAT).check();
-        const clean = await nativeA.list.pressExport(nativeA);
-        await expect(clean).toContainText(EXPORTED);
-        await expect(nativeA.downloadButton(clean)).toBeVisible();
-        await expect(clean).not.toContainText('was exported without a section');
-        await expect(resultLines(clean).filter({hasText: /was exported without a section/})).toHaveCount(0);
-        const nabExport = await nativeA.download(clean);
-        expect(nabExport.name).toMatch(/\.xml$/);
-        const nabFile = testInfo.outputPath('numbat-nab.xml');
-        fs.writeFileSync(nabFile, nabExport.text);
-
-        // That file on B's "Import" ("Change File"): another "Import Results"
-        // tab, "The process failed…", then under "Errors occured:" and
-        // "Generic Items" the "NAB" refusal for "Numbat notes" (Rules 12a, 20).
-        await nativeB.openTab('Import');
-        await expect(nativeB.changeFileButton()).toBeVisible();
-        await nativeB.upload(nabFile);
-        const nab = await nativeB.pressImport();
-        await expect(nativeB.tabsNamed(NATIVE.importResults)).toHaveCount(3);
-        await expect(nab).toContainText(FAILED);
-        await expect(nab).toHaveText(inOrder(FAILED, 'Errors occured:', 'Generic Items', UNKNOWN_SECTION_LINE('NAB', NUMBAT)));
-        await expect(resultLines(nab).filter({hasText: whole(UNKNOWN_SECTION_LINE('NAB', NUMBAT))})).toHaveCount(1);
+        const clean = await exportAlone(nativeA, NUMBAT);
+        await expect(clean.panel).not.toContainText(/was\s+exported\s+without\s+a\s+section/);
+        const nabFile = write('numbat-nab.xml', clean.text);
+        await expectRefused(await importFile(nativeB, nabFile), UNKNOWN_SECTION_LINE('NAB', NUMBAT));
 
         // Control: A's "Export Preprints" still lists "Numbat notes" (Rule 14;
         // Side effects bullet 3).
         await nativeA.gotoExportList();
-        await expect(nativeA.list.item(NUMBAT)).toHaveCount(1);
-        await expect(nativeA.list.box(NUMBAT)).toBeVisible();
+        await nativeA.list.expectTitles([NUMBAT, HERON]);
     });
 });
