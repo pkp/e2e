@@ -3,7 +3,7 @@
  * @file playwright/tests/serial/U61-system-administration.spec.js
  *
  * System administration & jobs — OPS suite: scenarios 1–9 (all common).
- * Spec: docs/specs/U61-system-administration.md
+ * Spec: lines/stable-3_5_0/docs/specs/U61-system-administration.md
  *
  * Serial project (PRINCIPLES A7, A9): the suite reads and changes what the
  * whole fleet shares, the job queue, the failed-job list, the sessions,
@@ -17,16 +17,18 @@
  * numbers on the Jobs page before and after, and only this suite puts
  * test jobs on that queue (scenarios.md "POST scenarios/job").
  *
- * Not asserted here, by register ID: A1, A4, A5, A6 (the register carries
- * them, the spec's Coverage section); A2 and A3 are passed by S4, S7 and
- * S9, which read the pages as the spec gives them (no message, nothing
- * asks first).
+ * Not asserted here, by register ID: A4, A5, A6, A8, A10, A11, A12, A13,
+ * A17, A18. Passed by, with the scenario that meets them: A1 (S2, which
+ * leaves "Check for updates" unpressed), A2 (S4, S9) and A3 (S7), which read
+ * the pages as the spec gives them (no message, nothing asks first), A14
+ * (S5 to S8, on an install whose time zone is UTC), A15 (S6, S8) and A16
+ * (S7), whose buttons are pressed once.
  *
  * Seeding (footnote sc): the Site Administrator is `admin`, the seeded
  * server's manager `manager.maya` (the spec's Journal Manager), each
- * opened through `asUser`; a signed-out
- * visitor is a browser context with an empty storage state (patterns.md
- * "Fixture selection", parallel lesson 8). Jobs come from
+ * opened through `asUser`; a signed-out visitor, and S9's signed-out Site
+ * Administrator, is a browser context with an empty storage state
+ * (patterns.md "Fixture selection", parallel lesson 8). Jobs come from
  * `pkpApi.createJob` (`{id, uuid, queue, connection, displayName}`) and
  * are found by their `id`, through the page links when a list runs past
  * 50 rows; S9's task run from `pkpApi.runTask`, its report found in
@@ -164,6 +166,11 @@ async function expectTopRight(page, locator) {
     }
 }
 
+/** The text of a download, once it has finished. */
+async function savedText(download) {
+    return fs.readFileSync(await download.path(), 'utf8');
+}
+
 /**
  * Open a report's log link in a page and wait for its download; returns
  * the file's text.
@@ -176,9 +183,7 @@ async function downloadLog(page, link) {
             throw error;
         }
     });
-    const download = await downloaded;
-    const file = await download.path();
-    return fs.readFileSync(file, 'utf8');
+    return savedText(await downloaded);
 }
 
 test.describe('system administration', () => {
@@ -256,7 +261,7 @@ test.describe('system administration', () => {
         await admin.link('View System Information').click();
         await info.expectOpen();
         await expect(info.sectionHeadings).toHaveText([
-            /^Current version: \d+\.\d+\.\d+\.\d+ \(.+\)$/,
+            /^Current version: \d+\.\d+\.\d+\.\d+ \([A-Z][a-z]+ \d{1,2}, \d{4} - \d{1,2}:\d{2} [AP]M\)$/,
             'Version history',
             'Server Information',
             CONFIG_TITLE,
@@ -277,10 +282,15 @@ test.describe('system administration', () => {
         ]);
         await expect(info.columns(info.configuration)).toHaveText(['Setting Name', 'Setting Value']);
         await expect(info.phpInfoLink).toBeVisible();
-        // The links' order: "Check for updates" first, "Extended PHP Information" last.
-        const links = await info.main.locator('a').evaluateAll((as) => as.map((a) => (a.textContent || '').trim()));
-        expect(links.indexOf('Check for updates')).toBeLessThan(links.indexOf('Extended PHP Information'));
-        expect(links[links.length - 1]).toBe('Extended PHP Information');
+        // The links' places among the headings, the trail's own link aside.
+        await expect(info.main.locator('h2, a:not(nav a)')).toHaveText([
+            /^Current version: /,
+            'Check for updates',
+            'Version history',
+            'Server Information',
+            CONFIG_TITLE,
+            'Extended PHP Information',
+        ]);
         // Nothing to type in, nothing to press; the links are there (positive control).
         await expect(info.main.getByRole('textbox')).toHaveCount(0);
         await expect(info.main.getByRole('combobox')).toHaveCount(0);
@@ -322,11 +332,15 @@ test.describe('system administration', () => {
         expect(tab.url()).toMatch(/\/admin\/phpinfo$/);
         await tab.close();
 
-        // Control: "security" has no "password_timeout" row, the file leaves it
-        // commented out; the same read finds "salt" (Settings preamble).
+        // Control: back in the first tab, "email" has no "smtp_auth" row, the
+        // file leaves it commented out; the same read finds "smtp_port", the
+        // setting above it in the file (Settings preamble).
         await expect(info.heading).toHaveText('System Information');
-        expect(value('security', 'password_timeout')).toBeUndefined();
-        expect(value('security', 'salt')).toBeDefined();
+        const email = (await info.configSections()).filter((s) => s.section === 'email');
+        expect(email, 'one "email" section').toHaveLength(1);
+        const emailSettings = email[0].settings.map(([name]) => name);
+        expect(emailSettings).toContain('smtp_port');
+        expect(emailSettings).not.toContain('smtp_auth');
     });
 
     test('S3: "Expire User Sessions" @solo', async ({asUser}) => {
@@ -458,8 +472,10 @@ test.describe('system administration', () => {
             expect(row, `job ${job.id} on the Jobs page`).not.toBeNull();
             await expect(jobs.cells(job.id)).toHaveText([String(job.id), job.displayName, job.queue, '0', CREATED_AT]);
 
-            // The job runner Off: the job still waits after other pages (Rule 14).
-            await ap.goto(`/index.php/${SERVER}/en`);
+            // The job runner Off: the job still waits after the site's home page
+            // and Administration (Rule 14).
+            await ap.goto('/index.php/index/en');
+            await expect(ap.locator('header.pkp_structure_head')).toBeVisible({timeout: T});
             await admin.goto();
             await jobs.goto();
             await jobs.reload();
@@ -643,6 +659,7 @@ test.describe('system administration', () => {
         test.slow();
         const run = await opsApi.runTask({result: 'error'});
         const vp = await newVisitor();
+        const sp = await newVisitor();
 
         // The report email (Rule 22).
         const message = await pkpMail.find({to: CONTACT.Address, subject: run.processId});
@@ -662,6 +679,18 @@ test.describe('system administration', () => {
         const log = await downloadLog(await signedIn(asUser, 'admin'), link);
         expect(log).toContain('Task process started.');
         expect(log).toContain('Task process stopped.');
+
+        // The log link, signed out: the Login page; signed in there, the log
+        // downloads and the same form stays, what was typed still in it: a
+        // form drawn again has an empty password box (Rule 23).
+        const login = new LoginPage(sp);
+        await sp.goto(link);
+        await expectLoginPage(sp);
+        const downloaded = sp.waitForEvent('download', {timeout: T});
+        await login.submitCredentials('admin', 'admin');
+        expect(await savedText(await downloaded)).toBe(log);
+        await expectLoginPage(sp);
+        await expect(login.passwordInput).toHaveValue('admin');
 
         // "Delete Task Logs", "Cancel": the link downloads again (Rule 12).
         const ap = await signedIn(asUser, 'admin');
