@@ -650,3 +650,7 @@ when a second feature would meet the same thing (`VERSIONS.md` step 3).
   box, and nothing changes; a scratch context enrols `admin` as a manager, so the box works there.
 - **A journal's path** holds 32 characters at most; a longer one fails on the server with no message under "Path" (U59's spec, A16): keep a
   tag that becomes a path short.
+- **PKP's version answer.** A newer, same, older, broken or slow answer from PKP's site is served to an `ownServer()` copy whose `[proxy]` points at
+  the stand-in `crossref-stub.js` of `checks/sync/pkp-lib-13508`: part `release` of `checks/U61-stable-3_5_0/K1/k1.js`.
+- **The routine tasks' midnight** with the built-in task runner is that of PHP's `date.timezone`, never `[general] time_zone`; no configuration key
+  moves it (U61's spec, Rule 21a). Parts `zone` and `utc` of `checks/U61-stable-3_5_0/K4/k4.js` wait for a full UTC hour.

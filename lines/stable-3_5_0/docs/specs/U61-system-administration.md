@@ -91,15 +91,18 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
 
 **The Administration page**
 
-1. <a id="administration-page"></a> **Where it is.** Administration opens
-   a page headed "Administration" (its browser tab reads "Site
+1. <a id="administration-page"></a> **Where it is.** Administration opens a
+   page headed "Administration" (its browser tab reads "Site
    Administration"), holding the six panels of the Fields table in that
-   order. It is reached from the "Administration" entry of the user menu
-   on the site's and each journal's public pages, from the side menu's
-   "Administration" on a journal's editorial screens
+   order. It is reached from the "Administration" entry of the user menu on
+   the site's and each journal's public pages, from the side menu's
+   "Administration" on the editorial screens of a journal where the Site
+   Administrator holds a role
    ([Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)),
-   or at the site's address with "admin" after it. The Administration
-   pages themselves carry no side menu. <sup>b</sup> <sup>c</sup>
+   or at the site's address with "admin" after it. In a journal where the
+   Site Administrator holds no role, the editorial screens have no side
+   menu, and the user menu is the way. The Administration pages themselves
+   carry no side menu. <sup>b</sup> <sup>c</sup>
 2. **The trail back.** Each page a panel leads to shows a trail above its
    heading: "Administration", a link back to this page, then the page's
    own name ("System Information", "Jobs", "Failed Jobs", "Failed Job
@@ -121,14 +124,27 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
    download the most recent version and find upgrade instructions.",
    "this page" being a link to PKP's download page in a new tab (a press
    and a preprint server name their own application, and a press's link
-   reads "the PKP website" [OMP1](#omp1)). The installation asks PKP's
-   site on every load of those pages, and of the Jobs and Failed Jobs
-   pages, which never show the notice; when the answer does not come, the
-   page shows no notice and nothing else. The test installs never reach
+   reads "the PKP website" [OMP1](#omp1)). The test installs never reach
    PKP's site, so they never show it. A journal's own Settings › Journal
    page carries the managers' version of the notice
    ([Journal identity & about pages](U07-journal-identity-and-about-pages.md),
    Rule 4b). <sup>e</sup>
+   - 4b. **When PKP's site is asked.** While the upgrade warning is on
+     (Settings bullet 7), the installation asks PKP's site for the latest
+     release each time one of these is opened or pressed, and no other
+     editorial page asks: <sup>e</sup>
+     - Administration and every page it leads to, those that never show
+       the notice included: Jobs, Failed Jobs, Failed Job Details, a
+       journal's settings wizard and "Extended PHP Information"
+     - "Expire User Sessions", "Delete Data Caches", "Delete Template
+       Cache" and "Delete Task Logs"
+     - a journal's Settings › Journal page.
+   - 4c. **What the answer does to the page.** The page opens only once
+     PKP's site has answered, so a slow answer holds it back. When the
+     site cannot be reached, or answers with an error, the page opens with
+     no notice and nothing else to tell of it. When the answer is
+     something other than version information, such as a maintenance page,
+     the pages listed in ⚠ [A11](#a11) open empty. <sup>e</sup>
 
 **System Information**
 
@@ -142,11 +158,12 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
    <sup>f</sup>
 6. **"Check for updates".** The link reloads the page after asking PKP's
    site for its latest release. In the link's place the page then shows
-   "Latest version: {release} ({date})" and under it either "Your system
-   is up-to-date" or "An updated version is available: Download |
-   Download Patch | More Information", "Download" and "More Information"
-   being links, and "Download Patch" a link only when PKP offers a patch
-   from this version. An installation that cannot reach PKP's site, as
+   "Latest version: {release} ({date})" and under it either "Your system is
+   up-to-date" or "An updated version is available: Download | Download
+   Patch | More Information", "Download" and "More Information" being links
+   and "Download Patch" plain text. While PKP's version file offers a
+   patch, System Information itself opens empty, and the link cannot be
+   reached ⚠ [A12](#a12). An installation that cannot reach PKP's site, as
    the test installs cannot, gets an empty page instead, with no heading
    and no text ⚠ [A1](#a1). <sup>g</sup> <sup>td1</sup>
 7. **The configuration table.** It lists every setting of the
@@ -205,6 +222,10 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     (Rule 21); the Administration page shows again with no message
     [A2](#a2). A log link in an earlier report email (Rule 23) then opens
     an empty page. "Cancel" changes nothing. <sup>m</sup> <sup>td5</sup>
+    - 12b. **A page left open.** On an Administration page left open since
+      an earlier sign-in, "Delete Data Caches" and "Delete Task Logs"
+      delete nothing and end on a white page of code ⚠ [A13](#a13).
+      <sup>m</sup>
 
 **Jobs**
 
@@ -213,39 +234,46 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     whichever journal or feature put them there. A row gives the job's
     number ("ID"), its internal name ("Job"), the queue it waits on
     ("Queue"), how many times it was attempted ("Attempts"), and in the
-    "Created At" column the text "Created at {date} {time}" followed by a
-    time-zone name and a bare number, "GMT+0000 0" on the test installs
-    (for example "Created at 2026-09-26 22:16:23 GMT+0000 0"). A job
-    being run at that moment is neither listed nor counted. The rows
-    follow no particular order. Past 50 jobs, the table shows 50 at a
-    time with page links under it; with none, the table reads "No Items"
-    and the line reads "There's a total of **0** job(s) on the queue".
-    The page shows what was waiting when it was opened and does not
-    refresh by itself. <sup>n</sup> <sup>td6</sup>
+    "Created At" column the text "Created at {date} {time} GMT+0000 0" (for
+    example "Created at 2026-09-26 22:16:23 GMT+0000 0"): the time is UTC
+    whatever time zone the site sets ⚠ [A14](#a14). A job being run at that
+    moment is neither listed nor counted. The rows follow no particular
+    order. Past 50 jobs, the table shows 50 at a time with page links under
+    it; with none, the table reads "No Items" and the line reads "There's a
+    total of **0** job(s) on the queue". The page shows what was waiting
+    when it was opened and does not refresh by itself. <sup>n</sup>
+    <sup>td6</sup>
 14. **When jobs run.** On an installation with the built-in job runner
-    switched on (the install default, Settings bullet 1), waiting jobs
-    are run at the end of the requests people's pages make, so the list
-    is usually short. With it off, as on the test installs, a job waits
-    on the Jobs page until a job worker runs it outside the application.
-    A job that fails its last attempt leaves the queue for the Failed
-    Jobs page (Rule 15). <sup>o</sup>
+    switched on (the install default, Settings bullet 1), waiting jobs are
+    run at the end of the requests people's pages make, so the list is
+    usually short. With it off, as on the test installs, a job waits on the
+    Jobs page until a job worker runs it outside the application. A job
+    that fails with tries left goes back on the queue as a new row, with a
+    new ID and "Attempts" one higher, and is tried again later. A job that
+    fails its last attempt leaves the queue for the Failed Jobs page (Rule
+    15). <sup>o</sup>
 15. **The Failed Jobs page.** "View Failed Jobs" opens a page headed
     "Failed Jobs" whose table (Fields above) lists every job that failed
     for good, a row per job, with the date and time of the failure under
-    "Failed At", followed by a time-zone name and a bare number, "UTC 0"
-    on the test installs (for example "2026-09-26 22:16:41 UTC 0"; the
-    Failed Job Details page reads the same). Paging and order are as on
-    the Jobs page (Rule 13). With none, the table reads "No Items", the
-    line "There's a total of **0** failed job(s).", and "Requeue All
-    Failed Jobs" is not offered.
-    <sup>p</sup>
+    "Failed At". The time is in the site's time zone ("time_zone" under
+    "general" in the configuration file), followed by that zone's name and
+    a bare number: "2026-09-26 22:16:41 UTC 0" on the test installs,
+    "2027-01-01 17:31:34 -05 -18000" on a site set to Bogota's time
+    [A14](#a14). The Failed Job Details page reads the same. Paging and
+    order are as on the Jobs page (Rule 13). With none, the table reads "No
+    Items", the line "There's a total of **0** failed job(s).", and
+    "Requeue All Failed Jobs" is not offered. <sup>p</sup>
 16. **"Try Again".** It puts the row's job back on the queue it came from
-    as a new job (a new ID, "Attempts" 0) and takes it off the failed
-    list: the notice "Failed job redispatched successfully." shows at the
-    top right, the row leaves the table and the total drops by one. The
-    Jobs page then lists the job (Rule 13). A failed job with no stored
-    data to run from is refused with "The failed job missing the payload
-    to be redispatched." (Rule 17b). <sup>q</sup>
+    as a new job (a new ID, "Attempts" 0) and takes it off the failed list:
+    the notice "Failed job redispatched successfully." shows at the top
+    right, the row leaves the table and the total drops by one. With the
+    built-in job runner off, the Jobs page then lists the job (Rule 13).
+    With it on, the job runs at the end of that same request, and one that
+    again fails for good is back on the Failed Jobs page, under a new ID,
+    after a reload. A failed job with no stored data to run from is refused
+    with "The failed job missing the payload to be redispatched." (Rule
+    17b). Pressed twice in quick succession, the button can queue the job
+    twice ⚠ [A15](#a15). <sup>o</sup> <sup>q</sup>
 17. **"Delete".** Pressing it asks nothing ⚠ [A3](#a3). It removes the
     failed job for good: the notice "Failed job deleted successfully from
     failed list." shows at the top right, the row leaves the table and
@@ -255,6 +283,11 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
       the row stays. A job already taken off the list elsewhere (in
       another tab, say) gets "The failed job not found in failed list.".
       <sup>q</sup> <sup>td7</sup>
+    - 17c. **What the page shows after "Delete".** Pressed twice in quick
+      succession, "Delete" can take two off the total ⚠ [A16](#a16). When
+      it removes the last row of a later page, the table reads "No Items"
+      while the other pages still hold failed jobs ⚠ [A17](#a17).
+      <sup>q</sup>
 18. **"Details".** It opens, in the same tab, a page headed "Failed Job
     Details" whose table (Fields above) gives the failed job's number,
     internal name, queue, connection and failure time, then under
@@ -267,14 +300,17 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     bare one reading "404 Not Found", with no header and no way back.
     <sup>r</sup> <sup>td8</sup>
 19. **"Requeue All Failed Jobs".** It puts every failed job of the
-    installation back on its queue, those on later pages included, as
-    "Try Again" does one: the notice "All redispatchable failed jobs with
-    valid payload have been requeued successfully." shows at the top
-    right and the table reloads, empty (Rule 15). Failed jobs with no
-    stored data are left on the list ⚠ [A4](#a4). When the list was
-    already emptied elsewhere (in another tab, say), the button is
+    installation back on its queue, those on later pages included, as "Try
+    Again" does one: the notice "All redispatchable failed jobs with valid
+    payload have been requeued successfully." shows at the top right and
+    the table reloads: empty (Rule 15) or, with the built-in job runner on,
+    already listing the jobs that again failed for good. Pressed twice in
+    quick succession, it can queue the same jobs twice [A15](#a15). Failed
+    jobs with no stored data are left on the list ⚠ [A4](#a4). When the
+    list was already emptied elsewhere (in another tab, say), the button is
     refused: a window titled "Error" reads "No failed job found in the
-    list." with "OK", and the rows stay ⚠ [A6](#a6). <sup>s</sup>
+    list." with "OK", and the rows stay ⚠ [A6](#a6). <sup>o</sup>
+    <sup>s</sup>
 20. **Old failed jobs go by themselves.** Once a day a routine task
     (Rule 21) removes the failed jobs that failed before the start of the
     day 180 days ago (Settings bullet 4). The days are those of the time
@@ -323,21 +359,26 @@ Details" with the columns "Attribute" and "Attribute Value", and the rows
     "Completed". <sup>u</sup>
 23. **The log link.** Opened by the Site Administrator, the report's
     link downloads that run's log file; for who else may open it, see
-    Actors. After "Delete Task Logs" the link opens an empty page
-    (Rule 12). <sup>v</sup>
+    Actors. Opened signed out, it leads to the Login page; once the Site
+    Administrator signs in there, the log downloads and the Login form
+    stays on screen, though the sign-in worked. After "Delete Task Logs"
+    the link opens an empty page (Rule 12). <sup>v</sup>
 
 ## Side effects
 
 - "Expire User Sessions" changes no account (Rule 9b). <sup>td4</sup>
-- On an installation that cannot reach PKP's site, every load of the
-  pages Rule 4 names writes one line to the server's error log, and
-  "Check for updates" writes the error of [A1](#a1) there as well. No
-  other action of this spec writes to that log, and no screen shows it.
-  <sup>w</sup> <sup>q8</sup>
+- On an installation that cannot reach PKP's site, each page and press
+  that asks it (Rule 4b) writes one line to the server's error log, and
+  each of the three deleting buttons two: one for the press, one for the
+  page it returns to. "Check for updates" writes that line and the error
+  of [A1](#a1). A job that fails for good writes its error there too, so
+  with the built-in job runner on "Try Again" and "Requeue All Failed
+  Jobs" can write to it. No screen shows that log. <sup>w</sup>
+  <sup>q8</sup>
 - "Try Again" and "Requeue All Failed Jobs" put jobs back on the queue
-  (Rules 16, 19): with the built-in job runner on, they run again at the
-  end of a later request, and one that fails again returns to the Failed
-  Jobs page under a new ID. <sup>o</sup> <sup>q</sup>
+  (Rules 16, 19): with the built-in job runner on, they run at the end of
+  that same request, and one that again fails for good returns to the
+  Failed Jobs page under a new ID. <sup>o</sup> <sup>q</sup>
 - A routine task that ends in error emails the site's principal contact
   (Rule 22). No other action of this spec sends an email, raises a
   notification or writes to any journal's logs. <sup>u</sup>
@@ -362,9 +403,11 @@ quotes. A setting left commented out in the file, as "smtp_auth" under
    Jobs page. <sup>o</sup>
 3. **Jobs run by the routine tasks** ("process_jobs_at_task_scheduler"
    under "queues"; off). On: the every-minute task runs waiting jobs
-   (Rule 21), except while the built-in job runner and task runner are
-   both on. Off: that task does not run and writes no log.
-   <sup>t</sup> <sup>q10</sup>
+   (Rule 21). When the built-in task runner starts it while the built-in
+   job runner is on too, it runs none, because the job runner takes them
+   with each page. Started by the server's own timetable, it runs them
+   whatever the two runners are set to. Off: that task does not run and
+   writes no log. <sup>t</sup> <sup>q10</sup>
 4. **How long failed jobs are kept** ("delete_failed_jobs_after" under
    "queues"; 180 days). Another number: the daily removal of Rule 20
    uses it. Removed from the file: failed jobs stay until deleted by
@@ -383,12 +426,15 @@ quotes. A setting left commented out in the file, as "smtp_auth" under
    email. Off: every run sends one (Rule 22). <sup>u</sup>
 7. **The upgrade warning** ("show_upgrade_warning" under "general"; on).
    On: the notice of Rule 4 when a newer release exists. Off: never, and
-   the pages do not ask PKP's site. <sup>e</sup>
+   the pages do not ask PKP's site; "Check for updates" still does
+   (Rule 6). <sup>e</sup>
 8. **Stored copies of public pages** ("web_cache" under "cache"; off,
    with "web_cache_hours" 1). On: visitors who are not signed in get
    stored copies of many public pages for that many hours; neither
    "Delete Data Caches" nor "Delete Template Cache" empties them
-   ⚠ [A5](#a5). <sup>k</sup> <sup>x</sup>
+   ⚠ [A5](#a5). The "404 Not Found" page of an address that does not
+   exist is stored too, and then answered as if the page existed
+   ⚠ [A18](#a18). <sup>k</sup> <sup>x</sup>
 
 ## Cross-feature interactions
 
@@ -472,8 +518,8 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
 
    Given: Site Administrator, on the Administration page of an
    installation whose configuration file switches the built-in job runner
-   Off, writes "umask" as 0022 and leaves "password_timeout" commented
-   out, as the test installs' file does.
+   Off, writes "umask" as 0022 and leaves "smtp_auth" commented out, as
+   the test installs' file does.
 
    - **The page**: press "View System Information": the page headed
      "System Information" shows, top to bottom, "Current version:" with
@@ -500,9 +546,9 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
    - **"Extended PHP Information"**: press it: a new browser tab opens
      PHP's own page about the server's PHP installation, headed with its
      PHP version (Rule 8).
-   - **Control**: back in the first tab, the "security" section has no
-     "password_timeout" row, the setting the file leaves commented out
-     (Settings preamble). <sup>sc</sup>
+   - **Control**: back in the first tab, the "email" section has no
+     "smtp_auth" row, the setting the file leaves commented out (Settings
+     preamble). <sup>sc</sup>
 
 3. **"Expire User Sessions"**
 
@@ -553,7 +599,8 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
      using the page links under the table when it holds more than 50 jobs:
      "Job" gives the job's internal name, "Queue" its queue, "Attempts"
      0, and "Created At" reads "Created at" with the date and the time,
-     then "GMT+0000 0" on the test installs (Rule 13).
+     then "GMT+0000 0" (Rule 13; on a site with a time zone of its own,
+     ⚠ [A14](#a14)).
    - **The job runner Off**: open the site's home page and the
      Administration page, then come back to the Jobs page and reload it:
      the job's row is still there (Rule 14; Settings bullet 1).
@@ -562,8 +609,9 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
 
 6. **A failed job tried again**
 
-   Given: Site Administrator, with a failed job of the scenario's own
-   whose number, internal name and queue are known.
+   Given: Site Administrator, on an installation with the built-in job
+   runner switched Off, with a failed job of the scenario's own whose
+   number, internal name and queue are known.
 
    - **The Failed Jobs page**: on the Administration page press "View
      Failed Jobs": a page headed "Failed Jobs" with a table titled "View
@@ -575,9 +623,10 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
      "Failed At" gives the date and time of the failure, then "UTC 0" on
      the test installs, and "Actions" holds "Try Again", "Delete" in red
      and "Details" (Rule 15; Fields).
-   - **"Try Again"**: press it: the notice "Failed job redispatched
-     successfully." shows at the top right, the row leaves the table and
-     the total drops by one (Rule 16).
+   - **"Try Again"**: press it once, never twice in quick succession
+     (⚠ [A15](#a15)): the notice "Failed job redispatched successfully."
+     shows at the top right, the row leaves the table and the total drops
+     by one (Rule 16).
    - **The Jobs page**: press "Administration" in the trail, then "View
      Jobs": the job is listed again under a new number, with the same
      "Job" and "Queue" and "Attempts" 0 (Rules 13, 16).
@@ -597,15 +646,16 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
      with the job's number in place of {id}, has the columns "Attribute"
      and "Attribute Value", and gives in its rows "ID" the job's number,
      "Job" its internal name, "Queue" its queue, "Connection" its
-     connection, "Failed At" the date and time as on the Failed Jobs page, "Payload" the data
-     the job was queued with over several lines, and "Exception" the
-     error that made it fail. The page has no box and no button; note its
-     address (Rule 18; Fields).
+     connection, "Failed At" the date and time as on the Failed Jobs
+     page, "Payload" the data the job was queued with over several lines,
+     and "Exception" the error that made it fail. The page has no box and
+     no button; note its address (Rules 15, 18; Fields).
    - **"Delete"**: press "Administration" in the trail, then "View Failed
-     Jobs", and on the job's row press "Delete": nothing asks first
-     ⚠ [A3](#a3); the notice "Failed job deleted successfully from
-     failed list." shows at the top right, the row leaves the table and
-     the total drops by one (Rule 17).
+     Jobs", and on the job's row press "Delete" once, never twice in
+     quick succession (⚠ [A16](#a16)): nothing asks first ⚠ [A3](#a3);
+     the notice "Failed job deleted successfully from failed list." shows
+     at the top right, the row leaves the table and the total drops by one
+     (Rule 17).
    - **The details page again**: open the address noted above: a bare
      page reading "404 Not Found", with no header and no way back
      (Rule 18).
@@ -614,16 +664,16 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
 
 8. **"Requeue All Failed Jobs"**
 
-   Given: Site Administrator, on the Failed Jobs page, with two failed
-   jobs of the scenario's own whose numbers, internal name and queue are
-   known.
+   Given: Site Administrator, on the Failed Jobs page of an installation
+   with the built-in job runner switched Off, with two failed jobs of the
+   scenario's own whose numbers, internal name and queue are known.
 
-   - **The button**: press "Requeue All Failed Jobs": the notice "All
-     redispatchable failed jobs with valid payload have been requeued
-     successfully." shows at the top right, and the table reloads empty:
-     it reads "No Items", the line reads "There's a total of **0** failed
-     job(s).", and "Requeue All Failed Jobs" is no longer offered
-     (Rules 15, 19).
+   - **The button**: press "Requeue All Failed Jobs" once, never twice in
+     quick succession (⚠ [A15](#a15)): the notice "All redispatchable
+     failed jobs with valid payload have been requeued successfully."
+     shows at the top right, and the table reloads empty: it reads "No
+     Items", the line reads "There's a total of **0** failed job(s).", and
+     "Requeue All Failed Jobs" is no longer offered (Rules 15, 19).
    - **The Jobs page**: press "Administration" in the trail, then "View
      Jobs": both jobs are listed again, each under a new number, with the
      same "Job" and "Queue" and "Attempts" 0 (Rules 16, 19).
@@ -635,8 +685,8 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
 
    Given: Site Administrator, after a run of the routine task "Update
    DB-IP city lite database" that ended in error, its code known, with
-   the site's principal contact as installed and a visitor signed out in
-   a second browser.
+   the site's principal contact as installed, a visitor signed out in a
+   second browser and the Site Administrator signed out in a third.
 
    - **The report email**: the email arrives in the mail catcher, to the
      site's principal contact and from the same name and address. Its
@@ -644,6 +694,9 @@ All Failed Jobs" or "Delete Task Logs", run alone. <sup>sc</sup>
      and its body reads as Rule 22 gives it, ending in the link.
    - **The log link**: open the link: the run's log file downloads
      (Rule 23).
+   - **The log link, signed out**: in the third browser, open the link:
+     the Login page opens; sign in there as the Site Administrator: the
+     log file downloads and the Login form stays on screen (Rule 23).
    - **"Delete Task Logs", "Cancel"**: on the Administration page press
      "Delete Task Logs": the browser's confirmation box reads "Are you
      sure you want to delete all scheduled task execution logs?". Press
@@ -675,8 +728,8 @@ Left out of the scenarios above, by reason:
     (Actors rows 1–6)
   - every other account at the report's log link, the same access-denied
     page (Actors row 8)
-  - the built-in task runner switched Off, which no screen shows
-    (Settings bullet 5)
+  - the built-in task runner switched Off, as on every test install,
+    whose effect no screen shows (Settings bullet 5)
 - **Register carries it**:
   - A1 ("Check for updates" on an installation that cannot reach PKP's
     site; Rule 6; scenario 2 passes the link)
@@ -684,33 +737,58 @@ Left out of the scenarios above, by reason:
   - A5 (stored copies of public pages switched on; Settings bullet 8)
   - A6 (a refused "Requeue All Failed Jobs"; Rule 19)
   - A8 (the daily routine tasks on a site with a time zone of its own;
-    Rule 20)
-  - A9 (a day's routine tasks skipped with the built-in task runner on;
     Rule 21a)
   - A10 (the install page and a database on another port than the usual
     one; the rest of the install page is not specified)
+  - A11 (PKP's address answering with something other than version
+    information; Rule 4c)
+  - A12 (a version file that offers a patch; Rule 6)
+  - A13 (a deleting button pressed on an Administration page left open
+    since an earlier sign-in; Rule 12b)
+  - A14 (the times of the Jobs and Failed Jobs pages on a site with a
+    time zone of its own; Rules 13, 15)
+  - A15 (a double click on "Try Again" or "Requeue All Failed Jobs";
+    Rules 16, 19)
+  - A16 (a double click on "Delete"; Rule 17c)
+  - A17 (the last failed job of a later page deleted; Rule 17c)
+  - A18 (the stored "404 Not Found" page; Settings bullet 8)
 - **No seed**:
   - "Check for updates" answered, up to date or with an update
     available, since the test installs never reach PKP's site (Rule 6)
   - the newer-release notice, for the same reason (Rule 4; OMP1)
-  - the upgrade warning switched Off, since the notice cannot show on
-    the test installs either way (Settings bullet 7)
+  - which pages and presses ask PKP's site, since the test installs get
+    no answer and the line each leaves is in a log no screen shows
+    (Rule 4b; Side effects bullet 2)
+  - a page held back by a slow answer from PKP's site, since the test
+    installs never reach it (Rule 4c)
+  - the upgrade warning switched Off, "Check for updates" under it
+    included, since the test installs never reach PKP's site either way
+    (Settings bullet 7; Rule 6)
   - the Jobs page with no job waiting, since the test install's queue is
     shared by every test running at once (Rule 13)
   - old failed jobs removed by the daily task, which needs a failure 180
     days old and a run of that task (Rule 20)
-  - the job runner's limits changed, a value of the configuration file
-    the same for every test (Settings bullet 2)
-  - jobs run by the routine tasks switched On, the same (Settings
-    bullet 3)
+  - a job that failed with tries left, listed again under a new ID, since
+    a test job has one try (Rule 14)
+  - the built-in job runner switched On, a failed job tried again or
+    requeued under it included, since the configuration file is the same
+    for every test (Settings bullet 1; Rules 14, 16, 19)
+  - the job runner's limits changed, the same (Settings bullet 2)
+  - jobs run by the routine tasks switched On, started by the built-in
+    task runner or by the server's own timetable, the same (Settings
+    bullet 3; Rule 21)
   - failed jobs kept for another number of days, or for ever, the same
     (Settings bullet 4; Rule 20)
+  - the built-in task runner switched On, a missed task, a task's first
+    run and a task run twice beside the server's own timetable included,
+    the same (Settings bullet 5; Rules 21b, 21c)
   - a report on every run, the same (Settings bullet 6; Rule 22)
 - **Owned by another feature**:
   - the other people signed in when "Expire User Sessions" is pressed
     (Cross-feature bullet 2; *[Login & sessions](U01-login-and-sessions.md)*)
-  - the re-authentication window (Settings bullet 9;
-    *[Login & sessions](U01-login-and-sessions.md)*)
+  - a journal's editorial screens for a Site Administrator with no role
+    in it, which have no side menu (Rule 1;
+    *[Navigation menus & site chrome](U08-navigation-menus-and-site-chrome.md)*)
   - the page behind "Hosted Journals" (Rule 1; *Hosted journals*)
   - the page behind "Site Settings" (Rule 1;
     *[Site settings](U60-site-settings.md)*, scenario 1)
@@ -731,9 +809,17 @@ review.
 | [A6](#a6) | Failed Jobs: after a refused "Requeue All Failed Jobs", loading circles keep turning until the page is reloaded | 🐞 | low | issues (claude), 2026-10-02 — re-verified |
 | [A8](#a8) | With the built-in task runner, a site that sets its own time zone still gets its daily routine tasks at midnight UTC | 🐞 | minor | — |
 | [A10](#a10) | The install page cannot install to a database on another port than the usual one, even when the configuration file names the port | 🐞 | user-visible | — |
+| [A11](#a11) | Administration, its pages and Settings › Journal open empty while PKP's address answers with something other than version information | 🐞 | user-visible · crash: server | — |
+| [A12](#a12) | The same pages open empty while PKP's version file offers a patch, so "Download Patch" is never a link | 🐞 | latent · crash: server | — |
+| [A13](#a13) | On an Administration page left open since an earlier sign-in, a deleting button opens a page of code and deletes nothing | 🐞 | minor | — |
+| [A14](#a14) | On a site with a time zone of its own, the Jobs page gives its times in UTC and the Failed Jobs page in the site's zone | 🐞 | minor | — |
+| [A15](#a15) | Failed Jobs: a double click on "Try Again" or "Requeue All Failed Jobs" can queue the same job twice | 🐞 | minor · crash: server | — |
+| [A16](#a16) | Failed Jobs: a double click on "Delete" can take two off the total | 🐞 | minor | — |
+| [A17](#a17) | Failed Jobs: after the last row of a later page is deleted, the page reads "No Items" while other pages still hold failed jobs | 🐞 | minor | — |
 | [A2](#a2) | The three deleting buttons return to Administration with no message, and "Delete Data Caches" asks nothing first | ❓ | minor | — |
 | [A3](#a3) | A failed job's "Delete" removes it for good without asking | ❓ | minor | — |
 | [A5](#a5) | Neither "Delete Caches" button empties the stored copies of public pages | ❓ | latent | — |
+| [A18](#a18) | With stored public pages on, an address that does not exist is answered as a good page from the second visitor on | ❓ | latent | — |
 | [OMP1](#omp1) | A press's newer-release notice links "the PKP website" where the others link "this page" | ✅ | minor | — |
 
 ### All apps
@@ -751,6 +837,7 @@ link again gives the same empty page.
 The newer-release notice on Administration and its pages makes the same
 request and handles the same failure quietly.
 Basis: probe, 2026-10-02. <sup>f-a1</sup>
+Report: refresh owed — the 3.5 drive of 2027-01-01 (OJS, OMP, OPS) saw on screen what the report's Cause has as "read in the code, not walked" and its fix leaves out: a reply that is not XML makes `VersionCheck::parseVersionXML()` throw past the `catch` of `checkIfNewVersionExists()`, so Administration, the pages under it and Settings › Journal open empty (entry A11); the same empty page of "Check for updates" was seen with PKP's site answering 503 or 404 or dropping the connection, and with "show_upgrade_warning" Off (2027-01-01)
 
 <a id="a2"></a>
 **A2 — The deleting buttons give no feedback** · ❓ · minor.
@@ -799,7 +886,7 @@ Question: should one of the panel's buttons empty the stored public pages
 too? Lean: yes; it is the one stored copy a visitor sees, and the
 configuration file's own note asks operators to clear it with a separate
 server job.
-Basis: code. <sup>f-a5</sup>
+Basis: probe, 2027-01-01. <sup>f-a5</sup>
 
 <a id="a6"></a>
 **A6 — Failed Jobs: after a refused "Requeue All Failed Jobs", loading circles keep turning until the page is reloaded** · 🐞 · low.
@@ -825,7 +912,7 @@ of its own, it is that zone's midnight. The review reminders {OJS OMP},
 the usage statistics, a journal's automatic DOI deposits, a press's
 scheduled books and the removal of old failed jobs all keep that hour.
 They still run once a day, but at an hour the site did not choose.
-Since: 2024-07-30 · Basis: code. <sup>f-a8</sup> <sup>q5</sup>
+Since: 2024-07-30 · Basis: probe, 2027-01-02. <sup>f-a8</sup> <sup>q5</sup>
 
 <a id="a10"></a>
 **A10 — The install page cannot install to a database on another port than the usual one, even when the configuration file names the port** · 🐞 · user-visible.
@@ -840,7 +927,96 @@ the usual port, and nothing is installed.
 The page's "Database Settings" have no box for a port, and a port typed
 after the host ("127.0.0.1:17990") is refused as an unknown host name.
 Once installed, the application does use the port in the file.
-Basis: probe, 2026-12-23. <sup>f-a10</sup>
+Basis: probe, 2027-01-01. <sup>f-a10</sup>
+
+<a id="a11"></a>
+**A11 — Administration and its pages open empty while PKP's address answers with something other than version information** · 🐞 · user-visible · crash: server.
+PKP's address, or a proxy in front of it, answers the installation's
+question for the latest release (Rule 4b) with a web page, such as a
+maintenance page, or with nothing in the answer. The pages should open
+without the newer-release notice, as they do when the site cannot be
+reached. Instead the application fails on the server, and these open as an
+empty page, with no heading, no text and no tab title: Administration,
+Hosted Journals, Site Settings, System Information, Jobs, Failed Jobs,
+Failed Job Details, a journal's settings wizard and, for its managers too,
+a journal's Settings › Journal page.
+They stay so until the address answers properly or "show_upgrade_warning"
+is switched off in the configuration file (Settings bullet 7).
+Basis: probe, 2027-01-01. <sup>f-a11</sup>
+
+<a id="a12"></a>
+**A12 — Administration and its pages open empty while PKP's version file offers a patch** · 🐞 · latent · crash: server.
+"Check for updates" has a "Download Patch" link for a release that PKP
+offers as a patch (Rule 6). It can never show: when PKP's version file
+offers a patch, from this version or from another, the application fails
+on the server and the pages named in [A11](#a11) open empty, System
+Information among them. Latent, because the version files PKP published on
+2027-01-01 offer no patch.
+Basis: probe, 2027-01-01. <sup>f-a12</sup>
+
+<a id="a13"></a>
+**A13 — On an Administration page left open since an earlier sign-in, a deleting button opens a page of code and deletes nothing** · 🐞 · minor.
+Administration is open in a tab and the sign-in ends, for example by
+"Expire User Sessions" in another tab. Pressing "Delete Data Caches" or
+"Delete Task Logs" in the first tab leads to the Login page. Signing in
+there should return to Administration, with word that the press did not
+count. It opens a white page reading
+`{"status":false,"content":"","elementId":"0","events":[]}` instead, and
+nothing was deleted. The same page comes at once when the Site
+Administrator has meanwhile signed in again in another tab.
+Opening Administration again and pressing there works.
+Basis: probe, 2027-01-01. <sup>f-a13</sup>
+
+<a id="a14"></a>
+**A14 — The Jobs page gives its times in UTC, the Failed Jobs page in the site's time zone** · 🐞 · minor.
+On a site whose configuration file sets a time zone, both pages should
+give their times in it. "Created At" on the Jobs page stays in UTC, while
+"Failed At" on the Failed Jobs and Failed Job Details pages follows the
+site. On a site set to Bogota's time, a job queued and a job that failed
+in the same seconds read "Created at 2027-01-01 22:31:33 GMT+0000 0" and
+"2027-01-01 17:31:34 -05 -18000", five hours apart for an administrator
+who compares the two lists.
+Basis: probe, 2027-01-01. <sup>f-a14</sup>
+
+<a id="a15"></a>
+**A15 — Failed Jobs: a double click on "Try Again" or "Requeue All Failed Jobs" can queue the same job twice** · 🐞 · minor · crash: server.
+Both buttons can be pressed again until the first press is answered, where
+a second press should do nothing. It shows the success notice and a window
+titled "Error" together, and the Jobs page can then list the same job
+twice, under two IDs, so that its work, such as sending an email, would be
+done twice. The window reads "Unable to redispatch failed job." when the
+job was queued twice. When it was queued once, it reads "The failed job
+not found in failed list.", "No failed job found in the list." or, where
+the application failed on the server, "Unable to create query for empty
+collection.".
+Basis: probe, 2027-01-01. <sup>f-a15</sup>
+
+<a id="a16"></a>
+**A16 — Failed Jobs: a double click on "Delete" can take two off the total** · 🐞 · minor.
+With two failed jobs listed, a double click on one row's "Delete" should
+leave a total of 1. It can show the success notice twice and "There's a
+total of **0** failed job(s)." over a table that still lists the other
+job, with "Requeue All Failed Jobs" gone until the page is reloaded. Only
+the pressed job is deleted.
+Basis: probe, 2027-01-01. <sup>f-a16</sup>
+
+<a id="a17"></a>
+**A17 — Failed Jobs: after the last row of a later page is deleted, the page reads "No Items" while other pages still hold failed jobs** · 🐞 · minor.
+With 52 failed jobs, pressing "Delete" on both rows of page 2 should bring
+up the 50 that are left. The table reads "No Items" instead, under
+"There's a total of **50** failed job(s).", with the page links "Previous
+1 2 Next" still there. Nothing loads by itself; a reload shows the 50.
+Basis: probe, 2027-01-01. <sup>f-a17</sup>
+
+<a id="a18"></a>
+**A18 — With stored public pages on, an address that does not exist is answered as a good page from the second visitor on** · ❓ · latent.
+With stored copies of public pages switched on (Settings bullet 8), two
+visitors who are not signed in open the same address that does not exist.
+Both read "404 Not Found", but the second answer no longer tells search
+engines and link checkers that the page is missing.
+Question: should a "404 Not Found" page be stored at all? Lean: no, a
+fault, of little weight while the setting is off by default.
+Basis: probe, 2027-01-01. <sup>f-a18</sup>
 
 ### OMP
 
@@ -849,7 +1025,7 @@ Basis: probe, 2026-12-23. <sup>f-a10</sup>
 A press's notice (Rule 4) reads "Please visit the PKP website to
 download…", linking "the PKP website", where a journal's and a preprint
 server's read "Please visit this page…". Wording only.
-Basis: code. <sup>f-omp1</sup>
+Basis: probe, 2027-01-01. <sup>f-omp1</sup>
 
 ### Retired
 
@@ -872,6 +1048,15 @@ unless its note names `stable-3_5_0`; it is kept where the code it passed
 through reads the same here. The walks for the issue reports cited under
 the findings were made on `stable-3_5_0` too, at the commits each report
 names.
+A probe dated 2027-01-01 or 2027-01-02 was made on `stable-3_5_0` at the
+commits above, on all three apps, every part twice. It walked every row,
+rule and setting of this spec, Rules 20 to 21c and Settings bullets 3 to 5
+on 2027-01-02 and the rest on 2027-01-01; the notes name it where it adds
+to an earlier probe or replaces one. Where a value of the configuration
+file had to differ, it ran on a copy of the test install with a server of
+its own. Kept scripts:
+`lines/stable-3_5_0/shared/playwright/checks/U61-stable-3_5_0/`, `K1/k1.js`
+to `K4/k4.js`.
 No app carries a `pages/admin` directory or a `templates/admin` override;
 each app's `api/v1/jobs/index.php` mounts lib/pkp's `PKPJobController`
 unchanged, and the ui-library job pages are shared, so the shared claims
@@ -948,7 +1133,10 @@ site's, `publicknowledge`'s and a scratch journal's public pages carries
 "Administration" (landing on `index/en/admin/index`), and a journal's
 editorial side menu carries it as its last top entry (landing on
 `index/en/admin`); `index/admin` and `index/en/admin` both open the
-page.
+page. Live-probed 2027-01-01 (Rule 1): with `admin`'s role in a scratch
+journal ended in the database, that journal's editorial screens showed no
+side menu, a manager's the usual one, and the user menu's
+"Administration" still opened the page.
 
 <a id="fn-d"></a>
 **d** — `AdminHandler::authorize()` returns false whenever
@@ -962,33 +1150,51 @@ three apps): `admin` at every address of note a under
 afterwards.
 
 <a id="fn-e"></a>
-**e** — `AdminHandler::initialize()`: when `[general]
-show_upgrade_warning` is on (`config.TEMPLATE.inc.php` default On),
-`VersionCheck::checkIfNewVersionExists()` runs on every Administration
-op and assigns `newVersionAvailable`, `currentVersion`, `latestVersion`;
+**e** — `AdminHandler::initialize()`: when `[general] show_upgrade_warning`
+is on (`config.TEMPLATE.inc.php` default On),
+`VersionCheck::checkIfNewVersionExists()` runs on every Administration op
+and assigns `newVersionAvailable`, `currentVersion`, `latestVersion`;
 `admin/index.tpl`, `contexts.tpl`, `settings.tpl` and `systemInfo.tpl`
 print `site.upgradeAvailable.admin` in a `<notification>` (app keys: OJS
-link text "this page" to `pkp.sfu.ca/ojs_download`, OMP "the PKP
-website" to `pkp.sfu.ca/omp_download`, OPS "this page" to
+link text "this page" to `pkp.sfu.ca/ojs_download`, OMP "the PKP website"
+to `pkp.sfu.ca/omp_download`, OPS "this page" to
 `pkp.sfu.ca/ops/ops_download/`, all `target="_new"`). The check fetches
-`Application::getVersionDescriptorUrl()` through
-`FileManager::getStream()` (Guzzle) and catches `TransferException`,
-logging "Failed to retrieve the latest version info" and returning
-false; the version XML of a remote address is not cached
-(`VersionCheck::parseVersionXML()` gives it expiry 0). The test installs'
-`[proxy]` points at a dead local port (seed-facts "Outbound HTTP is
-dead"). `[general] enable_beacon` (default On, the test installs Off)
-adds the site's id and OAI address to that request and changes nothing
-on screen. Live-probed 2026-09-27 (Rule 4; Settings bullet 7; all three
-apps, two runs): System Information reads "show_upgrade_warning" "1";
-each load of Administration, Hosted Journals, Site Settings, System
-Information, Jobs, Failed Jobs and a journal's Settings › Journal page
-wrote "Failed to retrieve the latest version info: cURL error 7 … for
-https://pkp.sfu.ca/ojs/xml/ojs-version.xml" (OMP and OPS their own
-version files) to the server's log and answered 200 with no notice; a
-Dashboard load wrote none. The notice's wording and link, and bullet 7's
-Off end, are read from the code: no screen of the test installs can
-show the notice, and no screen changes the setting.
+`Application::getVersionDescriptorUrl()` through `FileManager::getStream()`
+(Guzzle) and catches `TransferException`, logging "Failed to retrieve the
+latest version info" and returning false; the version XML of a remote
+address is not cached (`VersionCheck::parseVersionXML()` gives it expiry
+0). `ManagementHandler` makes the same check for a journal's Settings ›
+Journal page. The test installs' `[proxy]` points at a dead local port
+(seed-facts "Outbound HTTP is dead"). `[general] enable_beacon` (default
+On, the test installs Off) adds the site's id and OAI address to that
+request and changes nothing on screen. Live-probed 2026-09-27 (Rule 4;
+Settings bullet 7; all three apps, two runs): System Information reads
+"show_upgrade_warning" "1"; each load of Administration, Hosted Journals,
+Site Settings, System Information, Jobs, Failed Jobs and a journal's
+Settings › Journal page wrote "Failed to retrieve the latest version info:
+cURL error 7 … for https://pkp.sfu.ca/ojs/xml/ojs-version.xml" (OMP and OPS
+their own version files) to the server's log and answered 200 with no
+notice; a Dashboard load wrote none. Live-probed 2027-01-01 (Rules 4 to 4c,
+6; Settings bullet 7), on a copy of the install whose `[proxy]` led to a
+local stand-in answering for PKP's site:
+- **A newer release** (3.5.0.9 served): the notice on Administration,
+  Hosted Journals, Site Settings and System Information, never on Jobs,
+  Failed Jobs, Failed Job Details or a journal's settings wizard. Its link
+  opened a new tab: OJS "this page" to `https://pkp.sfu.ca/ojs_download`,
+  OMP "the PKP website" to `https://pkp.sfu.ca/omp_download`, OPS "this
+  page" to `https://pkp.sfu.ca/ops/ops_download/`.
+- **Who asks**: one request for each page and press Rule 4b lists, and for
+  a task report's log link; none for other editorial pages, nor for an
+  Administration address opened by a manager or signed out.
+- **No usable answer**: no connection, a 503, a 404 and a dropped
+  connection each left the pages as usual, with no notice. A version file
+  that is not XML is note f-a11, one with a patch note f-a12.
+- **A slow answer**: the version file sent after 12 seconds opened
+  Administration after 13, with the notice. Whether the wait has an upper
+  limit was not driven.
+- **"show_upgrade_warning" Off**: no request from nine pages and no
+  notice; "Check for updates" sent its one request and showed the answer,
+  and with PKP's site out of reach opened the empty page of A1.
 
 <a id="fn-f"></a>
 **f** — `AdminHandler::systemInfo()` assigns `currentVersion`
@@ -1023,8 +1229,13 @@ then `admin.version.upToDate` or `admin.version.updateAvailable` with
 (a link only when the XML carries a patch) and `admin.version.moreInfo`,
 chosen by `Version::compare()`. `AdminHandler::systemInfo()` calls
 `VersionCheck::getLatestVersion()` with no `try`, unlike
-`checkIfNewVersionExists()`. The answered half of Rule 6 is read from
-the code: the test installs never reach PKP's site.
+`checkIfNewVersionExists()`. Live-probed 2027-01-01 (Rule 6), on the copy
+of note e: with a newer release served, "Latest version: 3.5.0.9 (February
+3, 2027)" and "An updated version is available: Download | Download Patch |
+More Information", "Download" and "More Information" links in the same tab,
+"Download Patch" plain text; with the same or an older release, "Your
+system is up-to-date". With a patch in the file the page does not open
+(note f-a12).
 
 <a id="fn-h"></a>
 **h** — `systemInfo.tpl` prints each `$configData` section as a bold
@@ -1038,7 +1249,11 @@ security `api_key_secret`, `salt`; captcha `recaptcha_private_key`.
 `On`/`true` into PHP `true` and `Off`/`false` into `false`, which Smarty
 prints as "1" and "", reads a number written with a leading 0 as octal
 (`intval($value, 8)`), which the page prints in decimal, and drops a
-quoted value's quotes and backslash escapes.
+quoted value's quotes and backslash escapes. Live-probed 2027-01-01, with
+values written without quotes on a copy: a value is read only up to its
+first space, `two words` as "two" and `5 ; five` as "5"; `1.50` read
+"1.5", `0777` "511", `true` "1", `FALSE` an empty cell. No file as
+installed has an unquoted value with a space in it.
 
 <a id="fn-i"></a>
 **i** — `systemInfo.tpl` ends with `<a href="{url op="phpinfo"}"
@@ -1057,25 +1272,26 @@ Live-probed 2026-09-27 (Rule 9; all three apps): the box read as Rule 9
 quotes; "Cancel" sent no request and left the sessions as they were.
 
 <a id="fn-k"></a>
-**k** — `AdminHandler::clearDataCache()` (a POST form with no
-`confirm()`): checks the token, calls `PKPContainer::getInstance()['cache']
-->store()->flush()` (the Laravel store, `[cache] default` file under
-`[cache] path`) and redirects to `admin` with no notification. Among the
-store's users: `PluginSettingsDAO` (24 hours per context),
-`PKPNavigationMenuService` (`navigationMenu-{id}`, 24 hours), the
-user-group repository (the masthead's people), `PluginGalleryDAO`, the
-translation bundles and `ThemePlugin` (`downloadStats-{submissionId}`, 24
-hours), plus the web task runner's and job runner's locks. The HTML galley
-plugin keeps no copy of a galley's page there. The stored public pages of `[cache] web_cache`
+**k** — `AdminHandler::clearDataCache()` (a POST form with no `confirm()`):
+checks the token, calls
+`PKPContainer::getInstance()['cache'] ->store()->flush()` (the Laravel
+store, `[cache] default` file under `[cache] path`) and redirects to
+`admin` with no notification. Among the store's users: `PluginSettingsDAO`
+(24 hours per context), `PKPNavigationMenuService` (`navigationMenu-{id}`,
+24 hours), the user-group repository (the masthead's people),
+`PluginGalleryDAO`, the translation bundles and `ThemePlugin`
+(`downloadStats-{submissionId}`, 24 hours), plus the web task runner's and
+job runner's locks. The HTML galley plugin keeps no copy of a galley's page
+there (note q3). The stored public pages of `[cache] web_cache`
 (`PKPPageRouter` writes `cache/wc-*.html`, `Dispatcher` serves them for
 `web_cache_hours`) are neither in that store nor matched by
-`clearCssCache()`'s glob. Live-probed 2026-09-27 (Rule 10; all three
-apps): no question; `clearDataCache` posted and Administration showed
-again, text unchanged, no notice. The store, read by key before, right
-after and once pages had loaded again: the scratch context's plugin
-settings, its menus and masthead role lists, the plugin gallery's list
-and the interface translations gone right after and built again; no
-entry older than the press left.
+`clearCssCache()`'s glob (driven, note x). Live-probed 2026-09-27 (Rule 10;
+all three apps): no question; `clearDataCache` posted and Administration
+showed again, text unchanged, no notice. The store, read by key before,
+right after and once pages had loaded again: the scratch context's plugin
+settings, its menus and masthead role lists, the plugin gallery's list and
+the interface translations gone right after and built again; no entry older
+than the press left.
 
 <a id="fn-l"></a>
 **l** — `admin/index.tpl`: a POST form with `confirm(…
@@ -1105,7 +1321,10 @@ the browser kept open fetched the style sheet again (200), so no browser
 copy kept the old look (U62 A16). A second "OK" with nothing pending
 left every page's text, style sheet links, fonts and colours the same,
 the rebuilt style sheets byte-identical. Kept check
-`shared/playwright/checks/U61/I30D/i30d.js`.
+`shared/playwright/checks/U61/I30D/i30d.js`. Live-probed 2027-01-01
+(Rule 11): the same script gave the same result on `stable-3_5_0`; the
+press left the stored data of note k alone, and the downloads chart at its
+old figure.
 
 <a id="fn-m"></a>
 **m** — `admin/index.tpl`: a POST form with `confirm(…
@@ -1119,7 +1338,9 @@ Live-probed 2026-09-27
 (Rule 12; all three apps): "Cancel" sent nothing and the logs stayed;
 "OK" posted `clearScheduledTaskLogFiles`, removed the `scheduledTaskLogs`
 folder itself (the next task run makes it again), and Administration
-showed again, text unchanged, no notice.
+showed again, text unchanged, no notice. Live-probed 2027-01-01 (Rule 12):
+the same, seven logs kept by "Cancel" and none left after "OK"; pressed
+with no log left, the button gives the same page. Rule 12b is note f-a13.
 
 <a id="fn-n"></a>
 **n** — `AdminHandler::jobs()` renders `admin/jobs.tpl` with
@@ -1143,7 +1364,10 @@ row and a total of 1; 52 waiting: 50 rows, "Previous 1 2 Next" under
 the table, 2 rows on page 2; none: "No Items", a total of 0, no page
 links; a job added while the page was open showed only after a reload;
 rows in no fixed order; jobs of the testing queue and the default queue
-side by side.
+side by side. Live-probed 2027-01-01 (Rule 13): an announcement's email,
+handed off by "Save" on a journal's Announcements page, stood in the list
+beside a test job; 50 jobs had no page links, 51 had them. The times are
+note f-a14.
 
 <a id="fn-o"></a>
 **o** — `config.TEMPLATE.inc.php` `[queues]`: `default_connection
@@ -1162,9 +1386,29 @@ bullets 1–2; Side effects; all three apps): System Information reads
 "job_runner_cross_request_lock" "1"; waiting jobs stayed on the Jobs
 page across every page load until the app's worker (`jobs.php run
 --test`) ran them, and requeued jobs that failed again came back on
-Failed Jobs under new IDs. The runner's On end, its limits at work and
-a requeued job run at the end of a request are read from the code: the
-test installs keep the runner off and no screen changes it.
+Failed Jobs under new IDs. Live-probed 2027-01-01, on copies of the
+install:
+- **The runner on** (Rule 14; Settings bullet 1): three waiting jobs were
+  gone after one page a visitor opened. Opening the Jobs page is such a
+  request too. A test job on the queue `queuedTestJob` stayed: the runner
+  leaves that queue alone.
+- **The limits** (Settings bullet 2): of 35 waiting jobs at 30 a request,
+  5 were left; of six jobs of a second each, a limit of 3 seconds let one
+  run; a memory limit of 80 let all run, 1 none ("job_runner_max_memory"
+  also takes a size, such as "128M"); of two requests at once, the lock let
+  one run jobs, and without it both did.
+- **Tries** (Rule 14): a job with three tries was listed with "Attempts" 1,
+  then under the next ID with 2, then on Failed Jobs; an announcement's
+  email, the applications' own job, did the same. The wait of 5 seconds
+  between tries is `BaseJob`'s `$backoff`, read from the code.
+- **"Try Again" and "Requeue All Failed Jobs" with the runner on** (Rules
+  16, 19; Side effects): after "Try Again" the browser sent that one
+  request, and the job had failed again under a new ID, on the page after a
+  reload; after "Requeue All Failed Jobs" the success notice stood over a
+  table already listing the job's new ID.
+- **Not settled**: on PHP's own web server the notice of "Try Again" came
+  only when the job, one of 4 seconds, was done. Apache or nginx with
+  PHP-FPM was not driven, so the rules say nothing of it.
 
 <a id="fn-p"></a>
 **p** — `AdminHandler::failedJobs()` renders `admin/failedJobs.tpl` with
@@ -1219,7 +1463,8 @@ values pretty-printed; `label` `navigation.tools.job.failed.details.view`
 (`index/admin/failedJobDetails/{id}`), same tab. Live-probed 2026-09-27
 (Fields: Failed Job Details; Rule 18; all three apps): the table as the
 Fields table says; "Payload" 18 lines of indented data, "Exception" 459
-lines; no button or field, the trail's "Administration" its one link.
+lines (414 on `stable-3_5_0`, 2027-01-01); no button or field, the trail's
+"Administration" its one link.
 
 <a id="fn-s"></a>
 **s** — `FailedJobsPage.vue` `requeueAll()` posts
@@ -1247,7 +1492,8 @@ beside them. `APP\scheduler\Scheduler` adds, OJS: `ReviewReminder`,
 `DepositDois`, `UsageStatsLoader`, `OpenAccessNotification` daily,
 `EditorialReminders`, `SubscriptionExpiryReminder` monthly; OMP:
 `ReviewReminder`, `PublishSubmissions`, `UsageStatsLoader` daily,
-`EditorialReminders` monthly; OPS: `UsageStatsLoader` daily.
+`EditorialReminders` monthly; OPS: `UsageStatsLoader` daily. OJS has one
+more daily task from a plugin, the DOAJ plugin's `DOAJInfoSender`.
 `RemoveFailedJobs::executeActions()` (name
 `admin.scheduledTask.removeFailedJobs` "Remove much older failed jobs from
 failed job list.") prunes failed jobs older than `delete_failed_jobs_after`
@@ -1266,7 +1512,8 @@ task's last run, kept in the site's `taskRunnerLastRunSummary` setting
 under the task's name, with the task's latest due time, and runs the task
 when the last run is older; a task with no last run is given the latest
 due time and not run; a task that recurs within `task_runner_interval`
-(`ProcessQueueJobs`) runs only in its own minute. `scheduler.php run` goes
+(`ProcessQueueJobs`) runs only in its own minute when the interval is 60
+or more. `scheduler.php run` goes
 through Laravel's `ScheduleRunCommand`, which runs what is due in the
 current minute and records no last run.
 `ScheduledTask::execute()` writes the log (`addExecutionLogEntry()`) and
@@ -1289,9 +1536,26 @@ at 19:11 or 20:11 of the site's day left the last two. With "task_runner"
 Off, four pages over 75 seconds started no task. With "job_runner" Off, a
 waiting job stayed on the Jobs page over 75 seconds of page loads while
 "process_jobs_at_task_scheduler" was Off, and left it when that was On.
-The server's own timetable starting the tasks, the monthly tasks, and
-another "delete_failed_jobs_after" or none are read from the code: no
-screen changes any of these settings.
+Live-probed 2027-01-02 (Rules 20 to 21c; Settings bullets 3 to 5), on
+copies of the install, at real midnights, a run of a task read from the log
+file it writes; notes q4 to q7, q10 and q11 have the drives of the rules
+they stand on. Besides those:
+- **"delete_failed_jobs_after"** (Settings bullet 4): with 30, of jobs 400,
+  181, 31 and 29 days old only the last was left; with the key removed all
+  four stayed, though the task ran and logged. The same from the server's
+  tool and from the built-in runner.
+- **"task_runner_interval"** (Settings bullet 5): at 60 the every-minute
+  task ran 60 to 70 seconds apart, at 180 every 180 to 200 seconds, and at
+  20, with a page every 5 seconds, still once in each minute.
+- **Which pages start the tasks** (Rule 21b): five pages at the same second
+  ran each due task once. A page at an address with no journal ("404 Not
+  Found") started none; the site's Login page did.
+- **The server's error log**: each time the built-in task runner stores its
+  last runs it gets the warning "Undefined array key "redirectContextId""
+  (`SiteDAO::updateObject()`); no page shows it.
+The monthly tasks were driven with their last runs moved back in the
+database, not on a real 1st or 10th. That a monthly task too runs twice
+(Settings bullet 5) is read from the code.
 
 <a id="fn-u"></a>
 **u** — `ScheduledTaskHelper::notifyExecutionResult()`: sends when the
@@ -1322,7 +1586,10 @@ name and address; a `RemoveFailedJobs` run ending well sent nothing, and
 with `scheduled_tasks_report_error_only` Off sent "Remove much older
 failed jobs from failed job list. - {processId} - Completed". With every
 other action of this spec used in one window, no email arrived and no
-notification, event log or email log row was added.
+notification, event log or email log row was added. Live-probed 2027-01-01
+(Rule 22; Side effects): the same, with the job runner off. The report of a
+run started by the built-in task runner carries the link without its
+language part (`index/admin/…`), and that link works.
 
 <a id="fn-v"></a>
 **v** — `AdminHandler::downloadScheduledTaskLogFile()`: `basename()` of
@@ -1334,20 +1601,35 @@ site-admin-only like every Administration op (note a). Live-probed
 the run's log as an attachment (four lines: the base address, "Task
 process started.", the error, "Task process stopped."); every other
 level landed on the access-denied page of note a, and signed out on the
-Login page.
+Login page. Live-probed 2027-01-01 (Rule 23): after the sign-in from there
+the log downloaded, and the Login form stayed on screen.
 
 <a id="fn-w"></a>
 **w** — `VersionCheck::checkIfNewVersionExists()` writes "Failed to
 retrieve the latest version info: …" with PHP's `error_log()`, and the
 error "Check for updates" meets is left to PHP, so both go wherever the
 server sends PHP's errors. `AdminHandler`'s four buttons, `phpinfo()` and
-the jobs requests write no log line of their own.
+the jobs requests write no log line of their own; a button's line is the
+version check's, made by `AdminHandler::initialize()` on every op. A job
+that fails for good is written there by the `Queue::failing` listener of
+`PKPQueueProvider::boot()`. The drive is note q8.
 
 <a id="fn-x"></a>
 **x** — Settings bullet 8: the test installs run with `web_cache` off, and
-no screen changes it. Its other end is read from the code (note k) and was
-not driven. Live-probed 2026-09-27 (all three apps): no stored public page
-(`cache/wc-*.html`) existed before or after either "Delete Caches" button.
+no screen changes it. Live-probed 2026-09-27 (all three apps): no stored
+public page (`cache/wc-*.html`) existed before or after either "Delete
+Caches" button. Live-probed 2027-01-01, on a copy of the install with
+`web_cache` On:
+- **Kept** for a visitor who is not signed in: the home page, the About
+  pages, the announcements, a journal's and a press's Information pages
+  and a journal's issue pages.
+- **Not kept**: Search, Login, Register, a press's catalog, a preprint
+  server's list of preprints, and anything for a signed-in person. An
+  article's page was not opened.
+- **For how long**: copies 58 minutes old were still shown, at 62 minutes
+  the current page was, and with "web_cache_hours" 2 the old copy still.
+  Switching `web_cache` off showed the current page at once.
+The two buttons are note f-a5, the "404 Not Found" page note f-a18.
 
 <a id="fn-td1"></a>
 **td1** — Live-probed 2026-09-27 (Rule 6; all three apps, two runs): as
@@ -1384,7 +1666,8 @@ unchanged, and each signed in again with its old password.
 `admin`, the report's link downloaded the run's log before "Delete Task
 Logs"; after it, the same link, opened in a fresh browser, answered 200
 with an empty document: no download, no message, no error. A `file=`
-name that never existed gives the same empty page.
+name that never existed gives the same empty page. Live-probed 2027-01-01:
+the same, after a reload too.
 
 <a id="fn-td6"></a>
 **td6** — Live-probed 2026-09-27 (Rules 13, 15, 18; all three apps, runs
@@ -1409,118 +1692,108 @@ reading "404 Not Found", with an empty tab title, no header and no link;
 an unknown Administration address gets the same page.
 
 <a id="fn-q1"></a>
-**q1** — to drive: as the Site Administrator, signed in once, open
-Administration and each page and button of the Fields tables, on the
-plain server and on the one whose configuration file sets
-"password_timeout" to 1 (there again after 70 seconds without a press):
-record whether any step asks for the password. Then open the
-Administration address with "/confirmAccess" after it: record the page.
-Code: `AdminHandler::authorize()` adds `PKPSiteAccessPolicy` alone,
+**q1** — Live-probed 2027-01-01 (Actors): `admin`, signed in once, opened
+Administration and every page and button of the Fields tables; no step
+showed a password box, nor did it with "password_timeout" set to 1 in the
+configuration file, 70 seconds after the last press included.
+`admin/confirmAccess` answered "404 Not Found".
+`AdminHandler::authorize()` adds `PKPSiteAccessPolicy` alone,
 `PKPJobController` has no `authorize()` of its own, and no file reads
 `password_timeout`. The Login & sessions spec drove the same on
-`stable-3_5_0` on 2026-12-24 (its note td1): no password asked,
-`admin/confirmAccess` "404 Not Found".
+2026-12-24 (its note td1).
 
 <a id="fn-q2"></a>
-**q2** — to drive: as the Site Administrator open Administration ›
-"System Information" and list every row of "OJS Configuration" ("OMP
-Configuration", "OPS Configuration") whose value reads "**************".
-Expected, of the test file's settings: "app_key", the database's
-"password", "salt", "api_key_secret" and "recaptcha_private_key".
-"smtp_username" and "smtp_password" are commented out in the test file:
-set both on a private copy of the install and record their two rows.
+**q2** — Live-probed 2027-01-01 (Rule 7b), on a copy of the install with
+"smtp_username" and "smtp_password" filled in: all seven settings of the
+rule read "**************".
 
 <a id="fn-q3"></a>
-**q3** — to drive: as the Site Administrator press Administration ›
-"Delete Data Caches", reading the store before, right after and once pages
-have loaded again: are the scratch journal's plugin settings, its menus
-and masthead lists, the translations and the plugin gallery's list gone
-and built again? On an article's public page with the theme's downloads
-chart on, and a counted download added after the chart was first opened:
-record the chart before and after the press. On a journal, open an HTML
-galley signed out before and after: record that the page reads the same
-and that the store held no copy of it.
+**q3** — Live-probed 2027-01-01 (Rule 10). Every store the rule names was read
+before the press, right after it and once pages had loaded again: the
+journal's plugin settings, its menus, the masthead's role lists, the plugin
+gallery's list, the chart's figures and the translations were gone and
+built again, and no entry older than the press was left. On screen, in a
+second browser: an article's downloads chart kept its total of 4 after
+five more downloads were counted and read 9 after the press; the plugin
+gallery kept its first list and showed a changed one after it. An HTML
+galley read the same before and after on OJS and OMP, and no stored entry
+held its text (on OPS an "HTML" galley is a download).
 
 <a id="fn-q4"></a>
-**q4** — to drive: with three failed jobs dated 181 days, 180 days and 3
-hours, and 179 days back, run the daily removal once in the first hour of
-the site's day and once in its evening ("time_zone" set to a zone where it
-is that hour now): open Administration › "View Failed Jobs" after each run
-and record which of the three are left. Expected: only the last after the
-early run, the last two after the evening run. Once from the server's tool
-and once from the built-in task runner.
+**q4** — Live-probed 2027-01-02 (Rule 20): five failed jobs dated, in the site's
+clock, 181 days back, 180 days and 3 hours, one minute before and one
+minute after the start of the day 180 days ago, and 179 days. A run in the
+first hour of the site's day left the last two; one in the evening left
+those two and the job of 180 days and 3 hours. A run at the site's real
+midnight removed a job of 200 days and kept one of 179. The same from the
+server's tool (`scheduler.php run`) and from the built-in task runner.
 
 <a id="fn-q5"></a>
-**q5** — to drive: on a private install with the built-in task runner on,
-set "time_zone" to a zone whose midnight is the next full UTC hour; read it
-on Administration › "System Information"; open one page before that
-midnight, so that the runner knows the tasks (Rule 21c), and one just after
-it: record whether a daily task's log file appears and whether an old
-failed job leaves "View Failed Jobs". Expected: neither. The same with
-"time_zone" left at UTC and the server's PHP started with its own
-`date.timezone` set to that zone: expected, both. Then the server's tool,
-`scheduler.php list`, with "time_zone" set and PHP's zone unset: record the
-time zone it names, the next run of `RemoveFailedJobs` and the next run of
-each monthly task. Expected: midnight of the site's zone, the monthly ones
-on the 1st or the 10th.
+**q5** — Live-probed 2027-01-02 (Rules 21, 21a; A8), at 22:00, 23:00 and 00:00
+UTC. With "time_zone" set to a zone whose midnight it was and no zone given
+to PHP, a page opened just after started no task, and the server's tool in
+the same minute started every daily task. With "time_zone" UTC and PHP's
+`date.timezone` set to that zone it was the other way round. At 00:00 UTC
+with "time_zone" America/Bogota, 19:00 of the site's day, the first page
+ran every daily task (a failed job of 200 days left "Failed Jobs") and the
+server's tool none. `scheduler.php list` named `RemoveFailedJobs` daily at
+00:00, the monthly tasks at 00:00 on the 1st and `UpdateIPGeoDB` on the
+10th. On the test installs no last run is stored.
 
 <a id="fn-q6"></a>
-**q6** — to drive: on a private install with the built-in task runner on
-and its daily tasks already run once, let a midnight of the runner's zone
-pass with no page opened (PHP's `date.timezone` can bring one close), then
-open a page some minutes later and another two minutes after that: record
-which daily tasks wrote a log file, and when. Expected: each once, with the
-first page, none with the second. Repeat with the tasks' last runs moved
-back three days: expected, once each. Repeat for a monthly task with its
-last run moved back two months: expected, once.
+**q6** — Live-probed 2027-01-02 (Rule 21b): a midnight passed with no page opened;
+the page four minutes later ran each daily task once, the next page none.
+With the last runs moved back three days, each daily task ran once, then
+none; with a monthly task's moved back 62 days, each monthly task once,
+then none. A page within the minute after the last check started nothing
+with a task due.
 
 <a id="fn-q7"></a>
-**q7** — to drive: on a private install with the built-in task runner on
-where it has never run, open a page and record the log files: expected, no
-daily or monthly task. Let the next midnight of the runner's zone pass and
-open a page: expected, each daily task once and no monthly one.
+**q7** — Live-probed 2027-01-02 (Rule 21c), on a copy whose runner had never run:
+two pages a minute apart started nothing, the first storing each task's
+latest due time as its last run. After the next midnight each daily task
+ran once and no monthly one.
 
 <a id="fn-q8"></a>
-**q8** — to drive: as the Site Administrator open, one at a time,
-Administration, Hosted Journals, Site Settings, System Information, Jobs
-and Failed Jobs, press "Check for updates", "Extended PHP Information" and
-the four buttons of Rules 9 to 12, and try again, delete, look into and
-requeue a failed job: record the lines each adds to the server's error
-log, and whether any file appears under the files folder's "logs".
-Expected: one line per page load ("Failed to retrieve the latest version
-info: …"), for "Check for updates" that line and the uncaught connection
-error, and nothing of any other kind.
+**q8** — Live-probed 2027-01-01 (Side effects), one page or press at a time, with
+PKP's site out of reach: one line ("Failed to retrieve the latest version
+info: …") for each page and press of Rule 4b, two for each of the three
+deleting buttons, one for "Expire User Sessions", and for "Check for
+updates" that line and the uncaught connection error. With the job runner
+off, "Try Again", "Delete" and "Requeue All Failed Jobs" wrote nothing;
+with it on, a test job that failed wrote "Exception: Test failure job" with
+its trace. Site Settings and a journal's settings wizard add the plugin
+gallery's own failure, which [Plugins management](U62-plugins-management.md)
+describes.
 
 <a id="fn-q9"></a>
-**q9** — to drive: as the Site Administrator open Administration › "System
-Information" and look under "email" for "smtp_auth", and under "security"
-for "password_timeout": expected, no row for either. The first is commented
-out in `config.TEMPLATE.inc.php`; the second is not in the file at all.
+**q9** — Live-probed 2027-01-01 (Settings preamble): as installed, System
+Information had no "smtp_auth" row under "email" and no "password_timeout"
+row under "security"; set in the file of a copy, both had one. The first is
+commented out in `config.TEMPLATE.inc.php`; the second is not in it.
 
 <a id="fn-q10"></a>
-**q10** — to drive: on a private install with the built-in task runner on
-and "process_jobs_at_task_scheduler" Off, open a page every 25 seconds for
-75 seconds: record whether a log file of the every-minute task
-(`ProcessQueueJobs`) appears. Expected: none. Then On, with "job_runner"
-Off and one waiting job on the default queue: expected, a log file, and the
-job gone from the Jobs page. Then On, with "job_runner" On too: record
-which of the two ran the waiting job.
+**q10** — Live-probed 2027-01-02 (Settings bullet 3), with three waiting jobs, one
+allowed per go and a page every 25 seconds. "process_jobs_at_task_scheduler"
+Off: all three stayed and the task wrote no log, from pages and from the
+server's tool. On, with "job_runner" Off: one went with each run of the
+task. On, with both built-in runners on: one went with every page, taken by
+the job runner, while the task wrote its log and took none; started by the
+server's tool, the task took one each time, whatever the two runners were
+set to. `ProcessQueueJobs::executeActions()` tests `job_runner` only when it
+does not run from the command line.
 
 <a id="fn-q11"></a>
-**q11** — to drive: on a private install with the built-in task runner on
-and its daily tasks already known to it, start the server's own scheduler
-(`scheduler.php run`) in the minute of a midnight, the site's zone and
-PHP's being the same, and open a page some minutes later: record the log
-files of `RemoveFailedJobs`. Expected: two, one from each.
+**q11** — Live-probed 2027-01-02 (Settings bullet 5), the site's zone and PHP's
+being the same: the server's tool run at the real midnight and a page
+opened four minutes later left two log files of every daily task, one from
+each. With "task_runner" Off and every last run moved back three days, four
+pages over 75 seconds started no task, and the server's tool then ran the
+one that was due.
 
 <a id="fn-q12"></a>
-**q12** — to drive: as the Site Administrator open Administration ›
-"System Information": record the "expiration_days" row under
-"invitations", its value, and that it cannot be changed there. The User
-invitations spec saw it read 3 on `stable-3_5_0` on 2026-12-25 (kept
-script
-`lines/stable-3_5_0/shared/playwright/checks/U06-stable-3_5_0/K4/k4.js`,
-part `lifetime`).
+**q12** — Live-probed 2027-01-01: "expiration_days" under "invitations" read 3 and
+could not be changed there, as the User invitations spec saw on 2026-12-25.
 
 <a id="fn-sc"></a>
 **sc** — Scenario seeding. Every scenario runs on OJS, OMP and OPS. The
@@ -1537,13 +1810,15 @@ from `pkpApi.createJob({state: 'queued'})` (scenario 5) or `{state:
 displayName}`: lib/pkp's queue smoke-test job
 `PKP\jobs\testJobs\TestJobFailure` on the `queuedTestJob` queue,
 connection `database` (`scenarios.md` "`POST scenarios/job`"). No drain
-of the fleets runs that queue, and the web job runner skips it (code
-read), so a seeded or requeued test job stays on the Jobs page for good.
+of the fleets runs that queue, and the web job runner skips it (note o),
+so a seeded or requeued test job stays on the Jobs page for good.
 The two pages list every job of the install, 50 to a page in no set
 order: a test finds its row by `id`, never by position or by a total, and
 a requeued job comes back as a new row with a new `id`, the same `queue`
-and `displayName`, "Attempts" 0 (note q). Scenario 2's values are the
-test configuration's (`config.test.inc.php`, notes h and td2).
+and `displayName`, "Attempts" 0 (note q). Scenario 2's values, its
+commented-out "smtp_auth" (note q9) and the job runner switched Off in
+scenarios 5, 6 and 8 are the test configuration's (`config.test.inc.php`,
+notes h, o and td2).
 Scenario 4's second tab is `publicknowledge`'s home page. Scenario 9's
 run is `pkpApi.runTask({result: 'error'})`, a run of
 `PKP\task\UpdateIPGeoDB` ("Update DB-IP city lite database") that ends
@@ -1552,7 +1827,9 @@ report goes to and from `admin@mail.test`, named after the application,
 and is found in Mailpit by the `processId` (the Given's code) in its
 subject; the link is
 `…/index/en/admin/downloadScheduledTaskLogFile?file={logFile}` on the
-suite's own server. Scenarios 3, 8 and 9 run alone (`@solo`, the serial
+suite's own server. Scenario 9's second and third browsers are fresh browser
+contexts; the third signs in as `admin` on the Login page the link leads
+to (note v). Scenarios 3, 8 and 9 run alone (`@solo`, the serial
 project): "Expire User Sessions" empties the sessions of every worker of
 the fleet, "Requeue All Failed Jobs" acts on every failed job of the
 fleet, and "Delete Task Logs" empties `{files_dir}/scheduledTaskLogs`
@@ -1613,18 +1890,23 @@ Issue report: [pkp-e2e#382](https://github.com/pkp/e2e/issues/382) ([docs/issues
 clear out cache files such as CRON" (`find …/cache -name wc-\*.html
 -mtime +1 -exec rm`). `PKPPageRouter` stores `cache/wc-{md5}.html`;
 `clearDataCache()` flushes the Laravel store and `clearCssCache()`
-matches `cache/*.css` only. Read from the code: the test installs run
-with `web_cache` off and no screen changes it, so no screen of theirs
-shows a stored public page (note x).
+matches `cache/*.css` only. Live-probed 2027-01-01, on the copy of note x:
+a manager changed the journal's name on Settings › Journal and saw the new
+name on the home page, while a visitor who was not signed in saw the old
+one there and on About. After "Delete Data Caches", then "Delete Template
+Cache", the visitor still saw the old name, and every stored page was still
+in `cache/`.
 
 <a id="fn-f-a6"></a>
-**f-a6** — Live-probed 2026-09-27 (all three apps): with the list
-emptied in a first tab, "Requeue All Failed Jobs" in the second answered
-406 with "No failed job found in the list."; 1.5 seconds after "OK" one
-loading circle was turning beside the button, the button pressable, the
-row and the old total kept. The same after A4's 500. On OJS, with page
-links under the table, a circle also turned in place of the page number.
-The request is `FailedJobsPage.vue`'s `requeueAll()` (note s).
+**f-a6** — Live-probed 2026-09-27 (all three apps): with the list emptied
+in a first tab, "Requeue All Failed Jobs" in the second answered 406 with
+"No failed job found in the list."; 1.5 seconds after "OK" one loading
+circle was turning beside the button, the button pressable, the row and the
+old total kept. The same after A4's 500. With page links under the table, a
+circle also turned in place of the page number (OJS; on all three apps
+2027-01-01, both circles still turning 10 seconds after "OK", and a page
+link stopping both). The request is `FailedJobsPage.vue`'s `requeueAll()`
+(note s).
 Issue report: [pkp-e2e#383](https://github.com/pkp/e2e/issues/383) ([docs/issues/U61-A6-requeue-all-refused-circle-keeps-turning.md](../../../../docs/issues/U61-A6-requeue-all-refused-circle-keeps-turning.md)).
 
 <a id="fn-f-a7"></a>
@@ -1657,7 +1939,8 @@ callback is skipped (`runningInConsole()`), and the schedule is made later,
 in the site's zone. Since: lib/pkp `fc332ed9e3` (committed 2024-07-30,
 pkp/pkp-lib#9678), the move of the timetable to Laravel's scheduler;
 `82845b035d` (2026-09-14, pkp/pkp-lib#13041) made the command line follow
-the site's zone. Read from the code; note q5 has the drive.
+the site's zone. Live-probed 2027-01-02 at real midnights; note q5 has the
+drive.
 
 <a id="fn-f-a10"></a>
 **f-a10** — `PKPInstall::preInstall()` connects with
@@ -1678,16 +1961,91 @@ successfully." (OMP, OPS alike), `port` kept in the file; with `PGPORT`
 gone again, the new administrator signed in. MySQL and MariaDB were not
 driven: the same code connects to them. Read from the code: the
 command-line installer asks for no port either. The parameter came with
-lib/pkp `f5d886940c` (committed 2022-09-10). The probe ran on the
-development line; `PKPInstall::preInstall()` and `InstallForm` read the
-same here on both points.
+lib/pkp `f5d886940c` (committed 2022-09-10). Live-probed 2027-01-01 (two
+runs), on fresh copies of `stable-3_5_0`: the same two refusals, no table
+made, `installed` still Off; with `PGPORT` set the installation completed,
+and with it gone again the new administrator signed in. A server did listen
+on 5432 this time: the page named that port all the same, with "password
+authentication failed".
 Kept script: `shared/playwright/checks/U60/I3-1223/install.js`.
+
+<a id="fn-f-a11"></a>
+**f-a11** — `VersionCheck::parseVersionXML()` hands the fetched text to
+`new SimpleXMLElement()`, which throws a plain `Exception` when it is not
+XML; `checkIfNewVersionExists()` catches `TransferException` alone.
+Live-probed 2027-01-01, on the copy of note e. With a web page served in
+place of the version file, all nine pages of the entry answered 500 with an
+empty document (`GET index/en/admin` and the rest; Settings › Journal as a
+manager); with an empty reply, Administration and System Information, the
+two opened, did the same. The server log read "Uncaught Exception: String
+could not be parsed as XML" (`VersionCheck.php`). Issue report
+[pkp-e2e#381](https://github.com/pkp/e2e/issues/381), on A1, names this
+reply and leaves it out of its fix.
+
+<a id="fn-f-a12"></a>
+**f-a12** — `VersionCheck::parseVersionXML()` reads each `<patch>` of the
+version file with `$version['patch'][$patch['from']]`, whose key is a
+`SimpleXMLElement`, and PHP refuses it as an array key. Live-probed
+2027-01-01, on the copy of note e: with a patch from the installed version
+in the file, all nine pages of A11 answered 500 with an empty document;
+with a patch from another version, Administration and System Information,
+the two opened, did the same. The server log read "Uncaught TypeError:
+Cannot access offset of type SimpleXMLElement on array"
+(`VersionCheck.php`). The version files PKP published for the three apps
+were read the same day: none has a `<patch>`.
+
+<a id="fn-f-a13"></a>
+**f-a13** — `AdminHandler::clearDataCache()` and
+`clearScheduledTaskLogFiles()` return `new JSONMessage(false)` when the CSRF
+token does not match, and the browser shows it as the page (200).
+Live-probed 2027-01-01 on these two buttons, by both ways to an old token:
+two logs before, two after, none once the button was pressed on a reloaded
+page. `clearTemplateCache()` and `expireSessions()` return the same answer;
+read from the code.
+
+<a id="fn-f-a14"></a>
+**f-a14** — `JobResource::formatDate()` prints the date with no zone
+applied. The `jobs` table holds a timestamp, which reads as UTC;
+`failed_at` is stored in the site's clock. Live-probed 2027-01-01 with
+"time_zone" America/Bogota, on both pages and on Failed Job Details, and
+2027-01-02 with Africa/Johannesburg, where "Failed At" ended "SAST 7200".
+
+<a id="fn-f-a15"></a>
+**f-a15** — The repository's `FailedJob::redispatchToQueue()` reads the
+failed rows, adds the jobs in a transaction and deletes the rows after it,
+with no lock, and `FailedJobsPage.vue` keeps both buttons pressable while a
+request runs. Live-probed 2027-01-01, ten double clicks of each button on
+each app in each of two runs: the job was queued twice in 39 of 60 on "Try
+Again" and 30 of 60 on "Requeue All Failed Jobs", on every app in both
+runs. `POST index/api/v1/jobs/redispatch/all` answered 500 in 8 of 60 (all
+three apps) and `POST index/api/v1/jobs/redispatch/{id}` in 2 of 60 (OPS),
+with the window "Unable to create query for empty collection.". That a
+job's work is done twice is inferred from the two rows, not driven.
+
+<a id="fn-f-a16"></a>
+**f-a16** — Each answer that succeeds takes one off the total in
+`FailedJobsPage.vue` (`removeJob()`), and two presses can both succeed.
+Live-probed 2027-01-01: 18 of 60 double clicks, on every app in both runs.
+In the other 42 the second press got the "Error" window "The failed job not
+found in failed list." beside the success notice, and the total was right.
+
+<a id="fn-f-a17"></a>
+**f-a17** — `removeJob()` takes the row out of the page's own list and asks
+the server for nothing. Live-probed 2027-01-01: nothing had loaded six
+seconds later, and a reload showed the 50. "Try Again" takes its row out
+the same way; on a later page it was not driven.
+
+<a id="fn-f-a18"></a>
+**f-a18** — `Dispatcher::_cacheContent()` stores the page's text without
+its status. Live-probed 2027-01-01, on the copy of note x: an unknown
+address under About answered 404 to the first visitor and 200 to the next,
+with the same text.
 
 <a id="fn-f-omp1"></a>
 **f-omp1** — `site.upgradeAvailable.admin` in each app's
 `locale/en/locale.po`: OJS and OPS "Please visit <a …>this page</a>",
-OMP "Please visit <a …>the PKP website</a>". Read from the code: no
-screen of the test installs can show the notice (note e).
+OMP "Please visit <a …>the PKP website</a>". Live-probed 2027-01-01: the
+notice of each app seen with its own link text (note e).
 
 ## Reference — entry points & surfaces
 

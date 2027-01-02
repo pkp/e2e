@@ -3401,6 +3401,9 @@ Facts a suite meets:
   waits on, leaves `queuedTestJob` out. A waiting test job (seeded, or put
   back by "Try Again" or "Requeue All Failed Jobs") stays on the Jobs page for
   good and never holds up another suite's drain.
+  The built-in job runner, switched on in a copy of the install, leaves
+  `queuedTestJob` alone too: a test job it is to run is moved to the queue
+  `queue` in the copy's database first.
 - The Jobs and Failed Jobs pages list every job of the install (all tests, all
   workers), 50 to a page in no set order. A test finds its row by the returned
   `id`, never by position or by a total.
